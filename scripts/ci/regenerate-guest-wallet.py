@@ -54,7 +54,7 @@ def regenerate(encoded):
     signing_env = {key: value for key, value in os.environ.items() if key != "PAPUPAY_GUEST_DEMO_BASE64"}
     with TemporaryDirectory(prefix="papupay-demo-wallet-") as temporary:
         subprocess.run(
-            ["node", str(HERE / "sign-guest-wallet.mjs"), temporary],
+            ["node", str(HERE / "sign-guest-wallet.mjs"), temporary, "--compact-seed"],
             input=json.dumps(identity), text=True, check=True, timeout=120, env=signing_env,
         )
         payload["walletPasses"] = [

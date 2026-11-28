@@ -24,7 +24,6 @@ enum SweetoLanguage: String, CaseIterable {
 
 struct VenueGuestPalette {
   let language: SweetoLanguage
-  let posterScale: CGFloat
   var isSweeto = false
 
   var paper: Color { isSweeto ? Papu.cream : Color(hex: "F7F0E2") }
@@ -46,16 +45,20 @@ struct VenueGuestPalette {
     case .title2: 24
     default: 18
     }
+    if isSweeto {
+      return .custom("Nunito-Black", size: size, relativeTo: style)
+    }
     return language == .ru
       ? .system(style, weight: .heavy)
-      : .custom(isSweeto ? "PapuDisplay-Bold" : "PapuDisplay-ExtraBold", size: size, relativeTo: style)
+      : .custom("PapuDisplay-ExtraBold", size: size, relativeTo: style)
   }
 
   func poster(_ size: CGFloat) -> Font {
+    if isSweeto {
+      return .custom("ClimateCrisis-1990", size: size, relativeTo: .largeTitle)
+    }
     if language == .ru {
-      return isSweeto
-        ? .system(size: size * posterScale, weight: .black).width(.condensed)
-        : .system(.largeTitle, weight: .black).width(.condensed)
+      return .system(.largeTitle, weight: .black).width(.condensed)
     }
     return .custom("PapuPoster-Regular", size: size, relativeTo: .largeTitle)
   }
@@ -68,13 +71,11 @@ struct PapupayGuestView: View {
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.openURL) private var openURL
-  @ScaledMetric(relativeTo: .largeTitle) private var posterScale: CGFloat = 1
   @State private var path: [VenueGuestScreen] = []
   @State private var link = VenueGuestLink.starter
   @State private var homeStamps: VenueLoyaltyCard?
   @State private var homeStampsAreSaved = false
   @State private var ticketPull: CGFloat = 0
-  @State private var welcome = PapuGuestArrival()
   @State private var showLaunchHandoff = true
   @State private var config: VenueGuestConfig?
   @State private var configFailed = false
@@ -92,7 +93,7 @@ struct PapupayGuestView: View {
 #endif
 
   private var palette: VenueGuestPalette {
-    VenueGuestPalette(language: language, posterScale: posterScale, isSweeto: isSweeto)
+    VenueGuestPalette(language: language, isSweeto: isSweeto)
   }
   private var api: VenueGuestAPI { VenueGuestAPI(venue: link) }
   private var isSweeto: Bool { link.slug == "sweeto" }
@@ -180,14 +181,9 @@ struct PapupayGuestView: View {
       if reduceMotion || !path.isEmpty || !isSweeto {
         showLaunchHandoff = false
       } else {
-        try? await Task.sleep(for: .milliseconds(50))
-        withAnimation(.easeOut(duration: 0.30)) { showLaunchHandoff = false }
+        do { try await Task.sleep(for: .milliseconds(970)) } catch { return }
+        withAnimation(.easeOut(duration: 0.16)) { showLaunchHandoff = false }
       }
-    }
-    .task(id: path.isEmpty && scenePhase == .active && isSweeto && !reduceMotion && !showLaunchHandoff) {
-      if !path.isEmpty || !isSweeto || reduceMotion { welcome.finish(); return }
-      guard scenePhase == .active, !showLaunchHandoff else { return }
-      await welcome.play()
     }
     .task(id: path.isEmpty && scenePhase == .active ? link : nil) { await refreshHomeStamps() }
     .alert(t("Sprawdź kod", "Check your QR code", "Проверьте QR-код"), isPresented: $badLink) {
@@ -436,6 +432,14 @@ struct PapupayGuestView: View {
     .padding(.top, topInset + 3)
   }
 
+  private var homeTitleFont: Font {
+    if dynamicTypeSize.isAccessibilitySize {
+      return isSweeto ? palette.display(.title) : .title.weight(.bold)
+    }
+    let sweetoTitleSize: CGFloat = language == .ru ? 29 : 33
+    return palette.poster(isSweeto ? sweetoTitleSize : 47)
+  }
+
   private func heroCopy(onPhoto: Bool) -> some View {
     VStack(alignment: .leading, spacing: 5) {
       if isSweeto && venueCover == nil && dynamicTypeSize < .accessibility3 {
@@ -443,20 +447,19 @@ struct PapupayGuestView: View {
           Rectangle().fill(palette.primary).frame(width: 17, height: 2)
             .accessibilityHidden(true)
           Text(t("Matylda czekoladowa", "Matylda chocolate cake", "Шоколадная Матильда"))
-            .font(.footnote.weight(.semibold))
+            .font(.custom("Nunito-Bold", size: 13, relativeTo: .footnote))
             .foregroundStyle(onPhoto ? palette.peach : palette.muted)
             .fixedSize(horizontal: false, vertical: true)
         }
       }
       Text(isSweeto ? t("Menu deserów", "Dessert menu", "Меню десертов") : t("Menu", "Menu", "Меню"))
-        .font(dynamicTypeSize.isAccessibilitySize ? .title.weight(.bold) : palette.poster(47))
-        .textCase(isSweeto && !dynamicTypeSize.isAccessibilitySize ? .uppercase : nil)
+        .font(homeTitleFont)
         .tracking(-0.4)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityAddTraits(.isHeader)
       if isSweeto {
         Text(t("Zamów przy ladzie", "Order at the counter", "Заказ у стойки"))
-          .font(.footnote)
+          .font(.custom("Nunito-Regular", size: 13, relativeTo: .footnote))
           .fixedSize(horizontal: false, vertical: true)
       }
     }
@@ -622,7 +625,7 @@ struct PapupayGuestView: View {
         .accessibilityHidden(true)
 
       actionCopy(title, detail: detail)
-        .font((isSweeto ? Font.subheadline : .body).weight(.semibold))
+        .font(isSweeto ? .custom("Nunito-ExtraBold", size: 17, relativeTo: .headline) : .body.weight(.semibold))
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -690,7 +693,7 @@ struct PapupayGuestView: View {
   @ViewBuilder private func actionCopy(_ title: String, detail: String?) -> some View {
     let description = detail.map {
       Text($0)
-        .font(isSweeto ? .caption.weight(.medium) : .footnote.weight(.semibold))
+        .font(isSweeto ? .custom("Nunito-SemiBold", size: 12, relativeTo: .caption) : .footnote.weight(.semibold))
         .foregroundStyle(palette.muted)
         .monospacedDigit()
         .contentTransition(.numericText())
@@ -776,7 +779,7 @@ struct PapupayGuestView: View {
   private var homeFooter: some View {
     HStack(spacing: 12) {
       venueDetails
-      GuestWordmark(palette: palette, size: 14, welcome: welcome)
+      GuestWordmark(palette: palette, size: 14)
     }
     .frame(maxWidth: .infinity)
   }
@@ -912,7 +915,6 @@ struct PapupayGuestView: View {
   private func follow(_ url: URL) {
     if let recovery = VenueWalletRecovery(url) {
       showLaunchHandoff = false
-      welcome.finish()
 #if !PAPUPAY_APP_CLIP
       handledInvocation = true
       showVenues = false
@@ -936,7 +938,6 @@ struct PapupayGuestView: View {
     walletRecovery = nil
     if screen != nil || location.slug != "sweeto" {
       showLaunchHandoff = false
-      welcome.finish()
     }
 #if !PAPUPAY_APP_CLIP
     handledInvocation = true
@@ -1061,17 +1062,12 @@ struct VenueIdentityMark: View {
 private struct GuestWordmark: View {
   let palette: VenueGuestPalette
   let size: CGFloat
-  var welcome: PapuGuestArrival? = nil
 
   var body: some View {
     HStack(spacing: 4) {
       palette.muted
         .mask { GuestPapayaMark(palette: palette) }
         .frame(width: size * 1.05, height: size * 1.13)
-        .opacity(welcome?.player == nil ? 1 : 0)
-        .overlay {
-          if let welcome { PapuGuestArrivalMark(welcome: welcome) }
-        }
       Text("papupay")
         .font(Papu.wordmark(size))
         .tracking(-0.7)
@@ -1523,7 +1519,7 @@ private struct VenueDirectory: View {
   @State private var venues: [VenueGuestConfig]?
   @State private var failed = false
 
-  private var palette: VenueGuestPalette { VenueGuestPalette(language: language, posterScale: 1) }
+  private var palette: VenueGuestPalette { VenueGuestPalette(language: language) }
 
   var body: some View {
     NavigationStack {

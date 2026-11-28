@@ -35,76 +35,37 @@ import class RiveRuntime.Worker
 }
 
 struct PapuLaunchHandoff: View {
-  @State private var moving = false
+  @State private var player: Rive?
 
   var body: some View {
     ZStack {
       Color("GuestLaunchPaper")
-      Image("PapuPayLaunchLockup")
-        .resizable()
-        .scaledToFit()
-        .frame(width: 180, height: 44)
-        .scaleEffect(moving ? 1.07 : 1)
-        .offset(y: moving ? -5 : 0)
+      if let player {
+        RiveUIViewRepresentable(rive: player).frameRate(.fps(60)).paused(false)
+          .aspectRatio(340.0 / 110, contentMode: .fit)
+          .frame(maxWidth: 306)
+      } else {
+        Image("PapuPayLaunchLockup").resizable().scaledToFit()
+          .frame(width: 180, height: 44)
+      }
     }
     .ignoresSafeArea()
     .allowsHitTesting(false)
     .accessibilityHidden(true)
-    .onAppear {
-      withAnimation(.easeOut(duration: 0.34)) { moving = true }
+    .task {
+      do {
+        let worker = try await Worker()
+        let file = try await File(source: .local("papupay-arrival", Bundle.main), worker: worker)
+        let artboard = try await file.createArtboard("PapuPay")
+        let machine = try await artboard.createStateMachine("Arrival")
+        let animation = try await Rive(file: file, artboard: artboard, stateMachine: machine, dataBind: .none)
+        try Task.checkCancellation()
+        player = animation
+      } catch { /* The system launch lockup remains available. */ }
     }
   }
 }
 
-/// The same bundled artwork has independent welcome and loyalty timelines.
-/// Preparing this decoration never delays the venue content.
-@MainActor @Observable final class PapuGuestArrival {
-  private(set) var player: Rive?
-  private(set) var docked = false
-  @ObservationIgnored private var consumed = false
-
-  func finish() {
-    consumed = true
-    player = nil
-    docked = false
-  }
-
-  func play() async {
-    guard !consumed else { return }
-    consumed = true
-    let deadline = ContinuousClock.now.advanced(by: .milliseconds(850))
-    do {
-      let file = try await SweetoStampMotionSource.file.value
-      let artboard = try await file.createArtboard("SweetoPass")
-      let machine = try await artboard.createStateMachine("PapuPay Welcome")
-      let welcome = try await Rive(file: file, artboard: artboard, stateMachine: machine, dataBind: .none)
-      try Task.checkCancellation()
-      guard ContinuousClock.now < deadline else { return }
-      player = welcome
-      try await Task.sleep(for: .milliseconds(720))
-      withAnimation(.easeInOut(duration: 0.28)) { docked = true }
-      try await Task.sleep(for: .milliseconds(300))
-    } catch {}
-    finish()
-  }
-}
-
-struct PapuGuestArrivalMark: View {
-  let welcome: PapuGuestArrival
-  var body: some View {
-    if let player = welcome.player {
-      RiveUIViewRepresentable(rive: player)
-        .frameRate(.fps(60)).paused(false)
-        .frame(width: 20, height: 20)
-        .scaleEffect(welcome.docked ? 1 : 2.45)
-        .offset(x: welcome.docked ? 0 : -5, y: welcome.docked ? 0 : -27)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-    }
-  }
-}
-
-/// Owned by the confirmed receipt so a remounted row cannot start the same stamp a second time.
 @MainActor @Observable final class SweetoStampPlayback {
   fileprivate enum Phase {
     case waiting

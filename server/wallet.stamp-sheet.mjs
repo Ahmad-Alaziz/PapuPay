@@ -1,5 +1,4 @@
 import { crc32, deflateSync } from "node:zlib";
-import sweetoInk from "./wallet-assets/sweeto-strip-ink.json" with { type: "json" };
 
 const width = 375;
 const height = 144;
@@ -10,6 +9,9 @@ const earnedGlyph = 10;
 const goalRing = 13;
 const ticketEdge = 16;
 const insetRim = 19;
+
+export const sweetoPassStock = "#123c2d";
+export const sweetoCheckoutStock = "#527a63";
 
 const classic = {
   paper: [242, 231, 212], detail: [204, 186, 153], guide: [114, 132, 112],
@@ -34,25 +36,6 @@ function pngChunk(type, data) {
   data.copy(chunk, 8);
   chunk.writeUInt32BE(crc32(chunk.subarray(4, -4)), chunk.length - 4);
   return chunk;
-}
-
-// Our indexed template puts its palette immediately after IHDR. Recolour only
-// the occupied seals. Every balance preserves the identical compressed raster.
-export function inkSweetoStrip(template, stamps) {
-  const result = Buffer.from(template);
-  const chunk = 33;
-  if (result.toString("ascii", chunk + 4, chunk + 8) !== "PLTE") throw Error("Missing Sweeto strip palette");
-  const end = chunk + 8 + result.readUInt32BE(chunk);
-  const palette = result.subarray(chunk + 8, end);
-  const { firstSlot, earnedColours } = sweetoInk;
-  for (let slot = 0; slot < Math.min(6, stamps); slot++) {
-    for (const [index, source] of earnedColours.entries()) {
-      const offset = (firstSlot + slot * earnedColours.length + index) * 3;
-      palette.copy(palette, offset, source * 3, source * 3 + 3);
-    }
-  }
-  result.writeUInt32BE(crc32(result.subarray(chunk + 4, end)), end);
-  return result;
 }
 
 export function encodePng(pixels, pixelWidth, pixelHeight, palette, subFilter = false) {
