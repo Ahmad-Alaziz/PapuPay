@@ -48,6 +48,12 @@ keychain initialize --path "$keychain_path" --password "$keychain_password"
 # Reuse one dedicated private key across runs; do not create a new Apple certificate per build.
 # Exact identifiers prevent this workflow from touching unrelated apps on the team.
 for bundle in com.papupay.app com.papupay.app.Clip; do
+  bundle_id=$(app-store-connect --json bundle-ids list --bundle-id-identifier "$bundle" --strict-match-identifier |
+    jq -er --arg bundle "$bundle" 'select(length == 1) | .[0] | select(.attributes.identifier == $bundle) | .id')
+  capabilities=$(app-store-connect --json bundle-ids capabilities "$bundle_id")
+  if [[ "$(jq -r 'any(.[]; .attributes.capabilityType == "WALLET")' <<<"$capabilities")" == false ]]; then
+    app-store-connect bundle-ids enable-capabilities "$bundle_id" --capability Wallet
+  fi
   app-store-connect fetch-signing-files "$bundle" --type IOS_APP_STORE \
     --strict-match-identifier --create \
     --certificates-dir "$signing_dir/certificates" --profiles-dir "$signing_dir/profiles"
