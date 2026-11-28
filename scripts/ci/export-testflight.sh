@@ -32,9 +32,6 @@ cleanup() {
     rm -f "$demo_resource"
   fi
   security delete-keychain "$keychain_path" >/dev/null 2>&1 || true
-  if [[ -f "$signing_dir/installed-profiles.txt" ]]; then
-    while IFS= read -r profile; do rm -f "$profile"; done < "$signing_dir/installed-profiles.txt"
-  fi
   rm -rf "$signing_dir"
 }
 trap cleanup EXIT
@@ -45,54 +42,35 @@ python3 scripts/ci/prepare-guest-demo.py --refresh-wallet "$demo_resource"
 unset PAPUPAY_GUEST_DEMO_BASE64
 
 keychain initialize --path "$keychain_path" --password "$keychain_password"
-# Reuse one dedicated private key across runs; do not create a new Apple certificate per build.
-# Exact identifiers prevent this workflow from touching unrelated apps on the team.
-for bundle in com.papupay.app com.papupay.app.Clip; do
-  bundle_id=$(app-store-connect bundle-ids list --json --bundle-id-identifier "$bundle" --strict-match-identifier |
-    jq -er --arg bundle "$bundle" 'select(length == 1) | .[0] | select(.attributes.identifier == $bundle) | .id')
-  capabilities=$(app-store-connect bundle-ids capabilities "$bundle_id" --json)
-  if [[ "$(jq -r 'any(.[]; .attributes.capabilityType == "WALLET")' <<<"$capabilities")" == false ]]; then
-    app-store-connect bundle-ids enable-capabilities "$bundle_id" --capability Wallet
-  fi
-  app-store-connect fetch-signing-files "$bundle" --type IOS_APP_STORE \
-    --strict-match-identifier --create \
-    --certificates-dir "$signing_dir/certificates" --profiles-dir "$signing_dir/profiles"
-done
+# Import the existing distribution identity. Xcode manages each target's profiles.
+app-store-connect fetch-signing-files com.papupay.app --type IOS_APP_STORE \
+  --strict-match-identifier --create \
+  --certificates-dir "$signing_dir/certificates" --profiles-dir "$signing_dir/profiles"
 keychain add-certificates --path "$keychain_path" \
   --certificate "$signing_dir/certificates/*.p12"
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$keychain_password" "$keychain_path" >/dev/null
-# Xcode looks for installed profiles, not arbitrary downloaded paths.
-python3 - "$signing_dir" <<'PY_PROFILE'
-import plistlib, shutil, subprocess, sys
-from pathlib import Path
-source = Path(sys.argv[1]) / 'profiles'
-destination = Path.home() / 'Library/Developer/Xcode/UserData/Provisioning Profiles'
-destination.mkdir(parents=True, exist_ok=True)
-for profile in source.glob('*.mobileprovision'):
-    decoded = subprocess.check_output(['security', 'cms', '-D', '-i', str(profile)])
-    identifier = plistlib.loads(decoded)['UUID']
-    installed = destination / f'{identifier}.mobileprovision'
-    shutil.copy2(profile, installed)
-    with (source.parent / 'installed-profiles.txt').open('a') as paths:
-        paths.write(str(installed) + '\n')
-PY_PROFILE
-xcode-project use-profiles --project apps/ios/PapuPay.xcodeproj \
-  --profile "$signing_dir/profiles/*.mobileprovision" \
-  --export-options-plist "$signing_dir/export-options.plist" \
-  --custom-export-options '{"destination":"export","manageAppVersionAndBuildNumber":false}'
-
-# The pinned signing helper models the old method enum; Xcode uses the current name.
+export PAPUPAY_SIGNING_KEY_PATH="$signing_dir/AuthKey_${APP_STORE_CONNECT_KEY_IDENTIFIER}.p8"
+printf '%s\n' "$APP_STORE_CONNECT_PRIVATE_KEY" > "$PAPUPAY_SIGNING_KEY_PATH"
 python3 - "$signing_dir/export-options.plist" <<'PY_EXPORT'
 import plistlib, sys
 from pathlib import Path
-path = Path(sys.argv[1])
-options = plistlib.loads(path.read_bytes())
-options['method'] = 'app-store-connect'
-path.write_bytes(plistlib.dumps(options))
+
+options = {
+    "method": "app-store-connect",
+    "destination": "export",
+    "signingStyle": "automatic",
+    "teamID": "5W4JVD497D",
+    "manageAppVersionAndBuildNumber": False,
+}
+Path(sys.argv[1]).write_bytes(plistlib.dumps(options))
 PY_EXPORT
 
 bash scripts/ci/archive-ios.sh signed
-xcodebuild -exportArchive -archivePath "$PWD/build/PapuPay.xcarchive" \
+xcodebuild -exportArchive -allowProvisioningUpdates \
+  -authenticationKeyPath "$PAPUPAY_SIGNING_KEY_PATH" \
+  -authenticationKeyID "$APP_STORE_CONNECT_KEY_IDENTIFIER" \
+  -authenticationKeyIssuerID "$APP_STORE_CONNECT_ISSUER_ID" \
+  -archivePath "$PWD/build/PapuPay.xcarchive" \
   -exportOptionsPlist "$signing_dir/export-options.plist" \
   -exportPath "$PWD/build/export" > build/reports/export.log 2>&1 || {
     tail -n 100 build/reports/export.log
