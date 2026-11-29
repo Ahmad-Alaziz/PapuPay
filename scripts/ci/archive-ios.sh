@@ -28,6 +28,9 @@ xcodebuild -project apps/ios/PapuPay.xcodeproj -scheme PapuPay \
   CURRENT_PROJECT_VERSION="$build_number" \
   "${signing[@]}" archive > build/reports/archive.log 2>&1 || {
     tail -n 100 build/reports/archive.log
+    if [[ "$mode" == signed ]]; then
+      awk '/(^|: )error: / {print "::error title=Xcode archive::" $0}' build/reports/archive.log
+    fi
     exit 1
   }
 python3 scripts/ci/verify-ios-archive.py build/PapuPay.xcarchive "$build_number" \
