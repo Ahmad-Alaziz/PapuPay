@@ -31,7 +31,7 @@
 .papu-wifi-heading h2 {
   max-width: 12ch;
   margin: 0;
-  font: 800 clamp(2rem, 8.8vw, 3rem) / 0.99 var(--headline);
+  font: 800 clamp(1.625rem, 7.2vw, 2.5rem) / 1.06 var(--headline);
   letter-spacing: -0.045em;
   overflow-wrap: anywhere;
   text-wrap: balance;
@@ -72,7 +72,7 @@
 .papu-wifi-network dt { color: #ffbd8c; }
 .papu-wifi-network dd {
   font-weight: 750;
-  font-size: 1.2rem;
+  font-size: 1.05rem;
   line-height: 1.3;
 }
 
@@ -96,10 +96,12 @@
 .papu-wifi-password::after { right: -8px; }
 .papu-wifi-password dt { color: var(--muted); }
 
-.papu-wifi-password-row {
+.papu-wifi-password-actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  margin-top: 8px;
 }
 .papu-wifi .papu-wifi-password-row input {
   width: 100%;
@@ -111,8 +113,7 @@
   font: 600 1.05rem/1.4 ui-monospace, monospace;
 }
 
-.papu-wifi .papu-wifi-password-row button,
-.papu-wifi .papu-wifi-copy,
+.papu-wifi .papu-wifi-password-actions button,
 .papu-wifi .papu-wifi-secondary {
   display: flex;
   align-items: center;
@@ -125,20 +126,13 @@
   font-weight: 750;
 }
 
-.papu-wifi .papu-wifi-password-row button {
-  width: 44px;
-  flex: none;
-  background: var(--surface);
-  border-radius: 50%;
-}
-.papu-wifi .papu-wifi-copy {
-  width: 100%;
-  margin-top: 10px;
-  padding: 7px 14px;
+.papu-wifi .papu-wifi-password-actions button {
+  min-width: 44px;
+  padding: 6px 12px;
   border-radius: 8px;
-  background: var(--accent);
-  box-shadow: 0 2px 0 var(--ink);
+  background: color-mix(in srgb, var(--ink) 10%, var(--surface));
 }
+.papu-wifi-password-actions svg { flex: none; }
 .papu-wifi .papu-wifi-secondary {
   padding: 7px 14px;
   border-radius: 8px;

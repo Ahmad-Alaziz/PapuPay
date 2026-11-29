@@ -548,13 +548,21 @@ export default function GuestApp() {
                   }
                 />
               )}
-              <div className="papu-cover-copy papu-home-width">
-                {defaultSweetoCover && <p className="papu-cover-dish">{t.gallery[0]}</p>}
-                <h1 id="guest-welcome">
-                  {isSweeto ? t.dessertMenu : venue.name}
-                </h1>
-                {isSweeto ? <p className="papu-cover-order">{t.help}</p> : menuAction}
-              </div>
+              {isSweeto ? (
+                <>
+                  <h1 id="guest-welcome" className="sweeto-sr-only">{venue.name}</h1>
+                  {defaultSweetoCover && (
+                    <div className="papu-cover-copy papu-home-width">
+                      <p className="papu-cover-dish">{t.gallery[0]}</p>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="papu-cover-copy papu-home-width">
+                  <h1 id="guest-welcome">{venue.name}</h1>
+                  {menuAction}
+                </div>
+              )}
             </section>
             <nav
               className="papu-home-actions papu-home-width"

@@ -784,7 +784,7 @@ body:has(.sweeto-guest[data-venue="sweeto"]) {
   --guest-green: #123c2d;
   --home-gutter: 20px;
   --home-width: 35rem;
-  --home-cover-height: clamp(286px, 92.5vw, 500px);
+  --home-cover-height: clamp(250px, 75vw, 360px);
   --home-row-height: clamp(52px, calc((100svh - var(--home-cover-height) - 110px) / 4), 64px);
   --paper-edge: rgb(18 60 45 / 16%);
   container: sweeto-home / inline-size;
@@ -800,6 +800,10 @@ body:has(.sweeto-guest[data-venue="sweeto"]) {
 
 .sweeto-guest[data-venue="sweeto"] .sweeto-venue-mark {
   width: clamp(118px, 36vw, 142px);
+}
+
+.sweeto-guest[data-venue="sweeto"] .papu-header .sweeto-venue-mark:not([data-custom-logo]) {
+  width: clamp(132px, 36.5vw, 156px);
 }
 
 .sweeto-venue-mark[data-custom-logo] {
@@ -844,9 +848,9 @@ body:has(.sweeto-guest[data-venue="sweeto"]) {
   mask-image: none;
 }
 
-@media (360px < width < 800px) {
+@media (max-width: 799px) {
   .sweeto-guest[data-venue="sweeto"] .papu-cover:not([data-custom-cover]) {
-    --cake-position: center calc(50% - 7px);
+    --cake-position: center calc(50% + 8px);
   }
 }
 
@@ -856,24 +860,17 @@ body:has(.sweeto-guest[data-venue="sweeto"]) {
 
 .sweeto-guest[data-venue="sweeto"] .papu-cover::before {
   background:
-    linear-gradient(180deg, rgb(0 0 0 / 35%), transparent 49%),
-    linear-gradient(0deg, #1a1711, rgb(0 0 0 / 10%) 23%, transparent 38%),
-    linear-gradient(
-      to top right,
-      rgb(0 0 0 / 85%),
-      rgb(0 0 0 / 40%) 35%,
-      transparent 65%
-    );
+    linear-gradient(180deg, rgb(0 0 0 / 48%), transparent 37%),
+    linear-gradient(0deg, #1a1711, transparent 26%);
 }
 
 .sweeto-guest[data-venue="sweeto"] .papu-cover-copy {
-  padding-top: 12px;
-  padding-bottom: 19px;
+  padding-block: 12px 16px;
 }
 
 .sweeto-guest[data-venue="sweeto"] .papu-cover-dish {
   position: static;
-  margin: 0 0 5px;
+  margin: 0;
   color: #fff2d6;
   font-size: 0.8125rem;
   font-weight: 680;
@@ -885,28 +882,6 @@ body:has(.sweeto-guest[data-venue="sweeto"]) {
   width: 17px;
   height: 2px;
   background: var(--accent);
-}
-
-.sweeto-guest[data-venue="sweeto"] .papu-cover h1 {
-  max-width: none;
-  margin: 0 0 6px;
-  font: 400 clamp(1.85rem, 11.28vw, 3.85rem) / 1.08 "Shrikhand", var(--headline);
-  letter-spacing: -0.018em;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-
-.sweeto-guest[data-venue="sweeto"] .papu-cover h1:is(:lang(ru), :lang(uk)) {
-  font-family: "Climate Crisis", var(--headline);
-  font-size: clamp(1.55rem, 7.6vw, 2.7rem);
-  line-height: 1.06;
-  letter-spacing: -0.012em;
-}
-
-.sweeto-guest[data-venue="sweeto"] .papu-cover-order {
-  margin: 0;
-  font-size: 0.8125rem;
-  line-height: 1.43;
 }
 
 .sweeto-guest[data-venue="sweeto"] .papu-home-actions {
@@ -1072,6 +1047,7 @@ body:has(.sweeto-guest[data-venue="sweeto"]) {
   padding-top: 14px;
   padding-bottom: 12px;
   margin-top: auto;
+  font-size: 0.75rem;
 }
 
 .sweeto-guest[data-venue="sweeto"] .papu-footer-location {
@@ -1105,7 +1081,7 @@ body:has(.sweeto-guest[data-venue="sweeto"]) {
     --home-gutter: 14px;
   }
   .sweeto-guest[data-venue="sweeto"] .papu-cover-photo {
-    inset: -28px 0 auto auto;
+    inset: -18px 0 auto auto;
     width: 91%;
     height: auto;
     aspect-ratio: 1;
@@ -1148,22 +1124,16 @@ body:has(.sweeto-guest[data-venue="sweeto"]) {
   .sweeto-guest[data-venue="sweeto"] {
     --home-gutter: 36px;
     --home-width: 67.5rem;
+    --home-cover-height: clamp(320px, 36vw, 380px);
   }
   .sweeto-guest[data-venue="sweeto"] .papu-header {
     min-height: 80px;
   }
   .sweeto-guest[data-venue="sweeto"] .papu-cover {
-    min-height: clamp(395px, 41vw, 475px);
     background: #1b1c13;
   }
   .sweeto-guest[data-venue="sweeto"] .papu-cover-photo {
-    inset: 50% max(0px, calc((100% - var(--home-width)) / 2)) auto auto;
-    width: min(58vw, 500px);
-    height: auto;
-    aspect-ratio: 1;
-    margin: 0;
-    object-fit: contain;
-    transform: translateY(-50%);
+    width: min(100%, 640px);
     mask-image: linear-gradient(
       90deg,
       transparent,
@@ -1175,22 +1145,11 @@ body:has(.sweeto-guest[data-venue="sweeto"]) {
   .sweeto-guest[data-venue="sweeto"] .papu-cover::before {
     background:
       linear-gradient(180deg, rgb(0 0 0 / 35%), transparent 35%),
-      linear-gradient(90deg, #15271be0, transparent 60%),
-      linear-gradient(0deg, #1a1711, transparent 29%);
+      linear-gradient(0deg, #1a1711, transparent 26%);
   }
   .sweeto-guest[data-venue="sweeto"] .papu-cover-copy {
-    padding-bottom: 46px;
-  }
-  .sweeto-guest[data-venue="sweeto"] .papu-cover h1 {
-    max-width: 52%;
-    font-size: clamp(3.6rem, 5.3vw, 5rem);
-  }
-  .sweeto-guest[data-venue="sweeto"] .papu-cover h1:is(:lang(ru), :lang(uk)) {
-    font-size: clamp(3rem, 4.2vw, 4.15rem);
-  }
-  .sweeto-guest[data-venue="sweeto"] .papu-cover-dish,
-  .sweeto-guest[data-venue="sweeto"] .papu-cover-order {
-    font-size: 0.9375rem;
+    width: min(100%, 640px);
+    padding-bottom: 20px;
   }
   .sweeto-guest[data-venue="sweeto"] .papu-home-action-group {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1201,20 +1160,6 @@ body:has(.sweeto-guest[data-venue="sweeto"]) {
   }
   .sweeto-guest[data-venue="sweeto"] .papu-home-actions .papu-home-action {
     min-height: 64px;
-  }
-}
-
-/* Scale the authored food scene, never the food proportions, on wide screens. */
-@media (min-width: 1280px) {
-  .sweeto-guest[data-venue="sweeto"] .papu-cover {
-    min-height: clamp(470px, 37.5vw, 550px);
-  }
-  .sweeto-guest[data-venue="sweeto"] .papu-cover-photo {
-    top: 0;
-    right: max(0px, calc((100% - var(--home-width)) / 2 - 80px));
-    width: min(44.5vw, 760px);
-    transform: none;
-    mask-image: linear-gradient(90deg, transparent, #000 19%, #000 94%, transparent);
   }
 }
 
@@ -1253,15 +1198,7 @@ body:has(.sweeto-guest[data-venue="sweeto"]) {
   .sweeto-guest[data-venue="sweeto"] .papu-cover-dish {
     color: var(--muted);
   }
-  .sweeto-guest[data-venue="sweeto"] .papu-cover h1,
-  .sweeto-guest[data-venue="sweeto"] .papu-cover h1:is(:lang(ru), :lang(uk)) {
-    font-family: var(--headline);
-    font-size: 1.65rem;
-    font-weight: 900;
-    line-height: 1.12;
-    overflow-wrap: break-word;
-  }
-  .sweeto-guest[data-venue="sweeto"] .sweeto-venue-mark {
+  .sweeto-guest[data-venue="sweeto"] .papu-header .sweeto-venue-mark:not([data-custom-logo]) {
     width: min(140px, 36cqw);
   }
   .sweeto-guest[data-venue="sweeto"] .papu-footer-location {

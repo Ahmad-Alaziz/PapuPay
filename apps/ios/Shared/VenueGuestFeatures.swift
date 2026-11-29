@@ -58,7 +58,9 @@ struct VenueDessertMenu: View {
       LazyVStack(alignment: .leading, spacing: 0) {
         VStack(alignment: .leading, spacing: 7) {
           Text(t("Menu deserów", "Dessert menu", "Меню десертов", "Меню десертів"))
-            .font(palette.display(.largeTitle))
+            .font(palette.display(.title))
+            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+            .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.75)
             .foregroundStyle(palette.forest)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
@@ -1903,8 +1905,6 @@ struct VenueWiFiHelp: View {
             systemImage: "wifi", palette: palette, action: connect
           )
           .disabled(busy)
-          Text(t("iPhone poprosi o zgodę na dołączenie do sieci.", "Your iPhone will ask to join the network.", "iPhone запросит разрешение на подключение к сети.", "iPhone попросить дозволу підключитися до мережі."))
-            .font(.footnote).foregroundStyle(palette.muted)
         }
       }
       .padding(20)
@@ -1928,7 +1928,7 @@ struct VenueWiFiHelp: View {
   private var ticketHeading: some View {
     HStack(alignment: .center, spacing: 12) {
       Text(t("Wi-Fi dla gości", "Guest Wi-Fi", "Гостевой Wi-Fi", "Гостьовий Wi-Fi"))
-        .font(palette.isSweeto ? palette.display(.title) : palette.poster(33))
+        .font(palette.isSweeto ? .custom("Nunito-Black", size: 26, relativeTo: .title2) : palette.poster(33))
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityAddTraits(.isHeader)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1961,7 +1961,7 @@ struct VenueWiFiHelp: View {
         Text(t("Nazwa sieci", "Network name", "Название сети", "Назва мережі"))
           .font(.system(.caption, design: .monospaced, weight: .semibold))
           .textCase(.uppercase).foregroundStyle(Color(hex: "FFBD8C"))
-        Text(details.ssid).font(.headline.weight(.bold)).textSelection(.enabled)
+        Text(details.ssid).font(.subheadline.weight(.bold)).textSelection(.enabled)
           .fixedSize(horizontal: false, vertical: true)
         if details.security == .nopass {
           Text(t("Sieć bez hasła", "No password required", "Пароль не нужен", "Пароль не потрібен"))
@@ -1991,35 +1991,38 @@ struct VenueWiFiHelp: View {
         .font(.body.monospaced().weight(.semibold)).textSelection(.enabled)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityLabel(revealed ? password : t("Hasło ukryte", "Password hidden", "Пароль скрыт", "Пароль приховано"))
-      let actions = typeSize >= .xxLarge
-        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-        : AnyLayout(HStackLayout(spacing: 10))
-      actions {
-        Button { revealed.toggle() } label: {
-          Label(revealed ? t("Ukryj", "Hide", "Скрыть", "Сховати") : t("Pokaż", "Show", "Показать", "Показати"), systemImage: revealed ? "eye.slash" : "eye")
-            .font(.footnote.weight(.semibold)).frame(minWidth: 44, minHeight: 44)
-        }
-        .accessibilityLabel(revealed ? t("Ukryj hasło", "Hide password", "Скрыть пароль", "Сховати пароль") : t("Pokaż hasło", "Show password", "Показать пароль", "Показати пароль"))
-        Button {
-          UIPasteboard.general.setItems([["public.utf8-plain-text": password]], options: [
-            .localOnly: true, .expirationDate: Date().addingTimeInterval(60)
-          ])
-          copied = true
-          copyCount += 1
-          AccessibilityNotification.Announcement(t("Hasło skopiowane.", "Password copied.", "Пароль скопирован.", "Пароль скопійовано.")).post()
-        } label: {
-          Label(copied ? t("Skopiowano", "Copied", "Скопировано", "Скопійовано") : t("Kopiuj", "Copy", "Копировать", "Копіювати"), systemImage: copied ? "checkmark" : "doc.on.doc")
-            .font(.footnote.weight(.semibold)).frame(minWidth: 44, minHeight: 44)
-            .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
-            .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: copied)
-        }
-        .accessibilityLabel(t("Kopiuj hasło", "Copy password", "Скопировать пароль", "Скопіювати пароль"))
-        .accessibilityValue(copied ? t("Skopiowano", "Copied", "Скопировано", "Скопійовано") : "")
+      ViewThatFits(in: .horizontal) {
+        HStack(spacing: 10) { passwordActions(password) }
+        VStack(alignment: .leading, spacing: 8) { passwordActions(password) }
       }
+      .font(.caption.weight(.semibold))
       .buttonStyle(.bordered)
       .buttonBorderShape(.roundedRectangle(radius: 8))
       .tint(palette.forest)
     }
     .padding(.horizontal, 20).padding(.vertical, 14)
+  }
+
+  @ViewBuilder private func passwordActions(_ password: String) -> some View {
+    Button { revealed.toggle() } label: {
+      Label(revealed ? t("Ukryj", "Hide", "Скрыть", "Сховати") : t("Pokaż", "Show", "Показать", "Показати"), systemImage: revealed ? "eye.slash" : "eye")
+        .frame(minWidth: 44, minHeight: 44)
+    }
+    .accessibilityLabel(revealed ? t("Ukryj hasło", "Hide password", "Скрыть пароль", "Сховати пароль") : t("Pokaż hasło", "Show password", "Показать пароль", "Показати пароль"))
+    Button {
+      UIPasteboard.general.setItems([["public.utf8-plain-text": password]], options: [
+        .localOnly: true, .expirationDate: Date().addingTimeInterval(60)
+      ])
+      copied = true
+      copyCount += 1
+      AccessibilityNotification.Announcement(t("Hasło skopiowane.", "Password copied.", "Пароль скопирован.", "Пароль скопійовано.")).post()
+    } label: {
+      Label(copied ? t("Skopiowano", "Copied", "Скопировано", "Скопійовано") : t("Kopiuj", "Copy", "Копировать", "Копіювати"), systemImage: copied ? "checkmark" : "doc.on.doc")
+        .frame(minWidth: 44, minHeight: 44)
+        .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
+        .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: copied)
+    }
+    .accessibilityLabel(t("Kopiuj hasło", "Copy password", "Скопировать пароль", "Скопіювати пароль"))
+    .accessibilityValue(copied ? t("Skopiowano", "Copied", "Скопировано", "Скопійовано") : "")
   }
 }

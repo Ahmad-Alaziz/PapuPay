@@ -21,9 +21,9 @@ const copy = {
     title: "Wi-Fi dla gości",
     network: "Nazwa sieci",
     password: "Hasło",
-    show: "Pokaż hasło",
-    hide: "Ukryj hasło",
-    copy: "Skopiuj hasło",
+    show: "Pokaż",
+    hide: "Ukryj",
+    copy: "Kopiuj",
     copied: "Skopiowano hasło",
     manual: "Zaznacz hasło i skopiuj je ręcznie.",
     settings: "Otwórz Ustawienia → Wi-Fi, wybierz tę sieć i wklej hasło.",
@@ -45,9 +45,9 @@ const copy = {
     title: "Guest Wi-Fi",
     network: "Network name",
     password: "Password",
-    show: "Show password",
-    hide: "Hide password",
-    copy: "Copy password",
+    show: "Show",
+    hide: "Hide",
+    copy: "Copy",
     copied: "Password copied",
     manual: "Select the password and copy it manually.",
     settings:
@@ -70,9 +70,9 @@ const copy = {
     title: "Гостевой Wi-Fi",
     network: "Название сети",
     password: "Пароль",
-    show: "Показать пароль",
-    hide: "Скрыть пароль",
-    copy: "Скопировать пароль",
+    show: "Показать",
+    hide: "Скрыть",
+    copy: "Копировать",
     copied: "Пароль скопирован",
     manual: "Выделите пароль и скопируйте его вручную.",
     settings:
@@ -95,9 +95,9 @@ const copy = {
     title: "Гостьовий Wi-Fi",
     network: "Назва мережі",
     password: "Пароль",
-    show: "Показати пароль",
-    hide: "Сховати пароль",
-    copy: "Скопіювати пароль",
+    show: "Показати",
+    hide: "Сховати",
+    copy: "Копіювати",
     copied: "Пароль скопійовано",
     manual: "Виділіть пароль і скопіюйте його вручну.",
     settings:
@@ -218,35 +218,36 @@ export default function Wifi({ language }: { language: Language }) {
                       autoComplete="off"
                       spellCheck={false}
                     />
-                    <button
-                      type="button"
-                      aria-label={revealed ? t.hide : t.show}
-                      aria-controls={passwordId}
-                      onClick={() => {
-                        setRevealed((open) => !open);
-                        setCopyStatus(undefined);
-                      }}
-                    >
-                      {revealed ? (
-                        <EyeOff aria-hidden="true" size={19} />
-                      ) : (
-                        <Eye aria-hidden="true" size={19} />
-                      )}
-                    </button>
                   </dd>
                   <dd>
-                    <button
-                      className="papu-wifi-copy"
-                      type="button"
-                      onClick={() => void copyPassword(result.password)}
-                    >
-                      {copyStatus === "copied" ? (
-                        <Check size={18} aria-hidden="true" />
-                      ) : (
-                        <Copy size={18} aria-hidden="true" />
-                      )}
-                      {copyStatus === "copied" ? t.copied : t.copy}
-                    </button>
+                    <div className="papu-wifi-password-actions">
+                      <button
+                        type="button"
+                        aria-controls={passwordId}
+                        onClick={() => {
+                          setRevealed((open) => !open);
+                          setCopyStatus(undefined);
+                        }}
+                      >
+                        {revealed ? (
+                          <EyeOff aria-hidden="true" size={18} />
+                        ) : (
+                          <Eye aria-hidden="true" size={18} />
+                        )}
+                        {revealed ? t.hide : t.show}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void copyPassword(result.password)}
+                      >
+                        {copyStatus === "copied" ? (
+                          <Check size={18} aria-hidden="true" />
+                        ) : (
+                          <Copy size={18} aria-hidden="true" />
+                        )}
+                        {t.copy}
+                      </button>
+                    </div>
                     <span
                       className={
                         copyStatus === "manual"

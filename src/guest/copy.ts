@@ -5,7 +5,6 @@ export const copy = {
     testTitle: "Test karty",
     openingVenue: "Otwieramy lokal…",
     menuTitle: "Menu",
-    dessertMenu: "Menu deserów",
     menuMood: "Na co masz dziś ochotę?",
     connectWifi: "Połącz z Wi-Fi",
     language: "Język",
@@ -39,7 +38,6 @@ export const copy = {
     reviewText: "Twoje wrażenia mają znaczenie. Opowiedz o swojej wizycie.",
     missing: "Ten link jest nieaktywny",
     missingText: "Zeskanuj aktualny kod QR lub poproś obsługę o pomoc.",
-    help: "Zamów przy ladzie",
     gallery: [
       "Matylda czekoladowa",
       "Chrupiący bowl",
@@ -74,7 +72,6 @@ export const copy = {
     testTitle: "Test loyalty card",
     openingVenue: "Opening venue…",
     menuTitle: "Menu",
-    dessertMenu: "Dessert menu",
     menuMood: "See what’s on the menu",
     connectWifi: "Connect to Wi-Fi",
     language: "Language",
@@ -108,7 +105,6 @@ export const copy = {
     reviewText: "Your experience matters. Tell us about your visit.",
     missing: "This link isn’t active",
     missingText: "Scan the current QR code or ask the team for help.",
-    help: "Order at the counter",
     gallery: [
       "Matylda chocolate cake",
       "Crunch bowl",
@@ -143,7 +139,6 @@ export const copy = {
     testTitle: "Проверка карты",
     openingVenue: "Открываем заведение…",
     menuTitle: "Меню",
-    dessertMenu: "Меню десертов",
     menuMood: "Посмотрите, что в меню",
     connectWifi: "Подключиться к Wi-Fi",
     language: "Язык",
@@ -177,7 +172,6 @@ export const copy = {
     reviewText: "Нам важны ваши впечатления. Расскажите о своём визите.",
     missing: "Эта ссылка неактивна",
     missingText: "Отсканируйте актуальный QR-код или обратитесь к сотруднику.",
-    help: "Заказ у стойки",
     gallery: [
       "Шоколадная Матильда",
       "Хрустящий боул",
@@ -212,7 +206,6 @@ export const copy = {
     testTitle: "Перевірка картки",
     openingVenue: "Відкриваємо заклад…",
     menuTitle: "Меню",
-    dessertMenu: "Меню десертів",
     menuMood: "Перегляньте меню",
     connectWifi: "Підключитися до Wi-Fi",
     language: "Мова",
@@ -246,7 +239,6 @@ export const copy = {
     reviewText: "Поділіться враженнями про ваш візит.",
     missing: "Це посилання неактивне",
     missingText: "Відскануйте актуальний QR-код або зверніться до персоналу.",
-    help: "Замовляйте біля стійки",
     gallery: [
       "Шоколадна Матильда",
       "Хрусткий боул",

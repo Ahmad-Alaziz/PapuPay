@@ -217,7 +217,6 @@ struct VenueStampObservation: Codable, Equatable {
 struct VenueGuestAPI {
   private struct CardResponse: Decodable { let card: VenueLoyaltyCard? }
   private struct WiFiResponse: Decodable { let wifi: VenueGuestWiFi? }
-  private struct VenueResponse: Decodable { let venues: [VenueGuestConfig] }
   private struct GoogleWalletResponse: Decodable { let url: URL }
   struct WalletResponse: Decodable {
     enum Status: String, Decodable { case unconfigured, requires_card, ready }
@@ -257,11 +256,6 @@ struct VenueGuestAPI {
   private var loyaltyPath: String { "\(tenantPath)/loyalty/card" }
 
   func configuration() async throws -> VenueGuestConfig { try await json(venuePath) }
-
-  func venues() async throws -> [VenueGuestConfig] {
-    let result: VenueResponse = try await json("api/venues")
-    return result.venues
-  }
 
   @MainActor func cachedCard() -> VenueLoyaltyCard? {
     let url = venue.origin.appending(path: loyaltyPath)

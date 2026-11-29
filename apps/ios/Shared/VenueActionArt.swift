@@ -66,6 +66,48 @@ struct PapuLaunchHandoff: View {
   }
 }
 
+@MainActor @Observable final class PapuGuestArrival {
+  private(set) var player: Rive?
+  private(set) var docked = false
+  @ObservationIgnored private var played = false
+
+  func play() async {
+    guard !played else { return }
+    played = true
+    defer {
+      player = nil
+      docked = false
+    }
+    do {
+      let file = try await SweetoStampMotionSource.file.value
+      let artboard = try await file.createArtboard("SweetoPass")
+      let machine = try await artboard.createStateMachine("PapuPay Welcome")
+      let welcome = try await Rive(file: file, artboard: artboard, stateMachine: machine, dataBind: .none)
+      try Task.checkCancellation()
+      player = welcome
+      try await Task.sleep(for: .milliseconds(720))
+      withAnimation(.easeInOut(duration: 0.28)) { docked = true }
+      try await Task.sleep(for: .milliseconds(300))
+    } catch {}
+  }
+}
+
+struct PapuGuestArrivalMark: View {
+  let arrival: PapuGuestArrival
+
+  var body: some View {
+    if let player = arrival.player {
+      RiveUIViewRepresentable(rive: player)
+        .frameRate(.fps(60)).paused(false)
+        .frame(width: 20, height: 20)
+        .scaleEffect(arrival.docked ? 1 : 2.45)
+        .offset(x: arrival.docked ? 0 : -5, y: arrival.docked ? 0 : -27)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+  }
+}
+
 @MainActor @Observable final class SweetoStampPlayback {
   fileprivate enum Phase {
     case waiting
