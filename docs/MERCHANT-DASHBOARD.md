@@ -41,6 +41,22 @@ Everything is a draft in `venue_settings` until the Publish step sends it to the
 - Files go from the browser straight to the public `venue-assets` bucket with a signed upload URL. The server then checks the stored size, type and file signature before attaching the file, and deletes files that fail. Images up to 5 MB, PDFs up to 15 MB.
 - Replacing or removing a file keeps the stored original, since a published release may still point at it.
 
+## Loyalty programme
+
+Each venue has one programme, set up in a five-step wizard at `/dashboard/venues/<slug>/loyalty`: reward, earning, limits, expiry and review. It follows "PapuPay — MVP Loyalty Programme Configuration and Business Rules".
+
+- **Earning methods:** one stamp per purchase (the default), one per eligible item, or one per full spending threshold such as 20 zł.
+- **Optional limits:** per transaction (always 1 for per-purchase) and per guest per day.
+- **Expiry:** stamps never expire (the default), or each stamp expires a number of months after it's earned.
+- **Receipt numbers:** optional, off by default.
+- **Languages:** Polish is required. English, Russian and Ukrainian are optional.
+
+The wizard edits a draft in `loyalty_programs`. The contractual rules are the reward, threshold, earning method, amount, limits, expiry and receipt rule. Publishing the venue calls `freezeLoyaltyVersion()`, which creates a `loyalty_program_versions` row only if those rules differ from the latest version. Renaming the programme or changing its description doesn't create a version. Cards stay on the version they joined under, and a database trigger blocks updates and deletes on versions.
+
+The rule logic lives in `src/merchant/loyalty-rules.ts` and is unit-tested in `npm run test:merchant`. That includes `stampsForPurchase()`, which the counter screen will use.
+
+To delete test data that has versions, disable the trigger inside one transaction: `ALTER TABLE loyalty_program_versions DISABLE TRIGGER loyalty_program_versions_immutable;`, delete, then enable it again before `COMMIT`.
+
 ## Sign-in
 
 - Sign-in links are single-use and expire after 15 minutes. Invitations expire after 7 days, and a new invitation to the same address replaces the old one.

@@ -18,17 +18,25 @@ const fontStacks: Record<string, string> = {
 export function PhonePreview({
   name,
   draft,
+  loyalty,
   t,
 }: {
   name: string;
   draft: VenueDraft;
+  /** The programme's goal and reward in the guest's language, once set up. */
+  loyalty: { stampsRequired: number; reward: string } | null;
   t: DashboardDictionary["venue"];
 }) {
   const theme = themePresets[draft.themePreset];
   const ready = draftChecklist(draft);
-  const actions: { key: keyof typeof t.preview; icon: LucideIcon; on: boolean }[] = [
+  const actions: { key: "menu" | "loyalty" | "reviews" | "wifi"; icon: LucideIcon; on: boolean; detail?: string }[] = [
     { key: "menu", icon: BookOpen, on: ready.menu },
-    { key: "loyalty", icon: Stamp, on: true },
+    {
+      key: "loyalty",
+      icon: Stamp,
+      on: Boolean(loyalty),
+      detail: loyalty ? `${t.preview.stamps(loyalty.stampsRequired)} → ${loyalty.reward}` : undefined,
+    },
     { key: "reviews", icon: Star, on: ready.reviews },
     { key: "wifi", icon: Wifi, on: ready.wifi },
   ];
@@ -65,7 +73,7 @@ export function PhonePreview({
               </p>
             ) : null}
             <ul className="mt-4 grid gap-2">
-              {actions.map(({ key, icon: Icon, on }) => (
+              {actions.map(({ key, icon: Icon, on, detail }) => (
                 <li
                   key={key}
                   className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold"
@@ -75,8 +83,15 @@ export function PhonePreview({
                       : { border: `1px dashed ${theme.muted}`, color: theme.muted, opacity: 0.55 }
                   }
                 >
-                  <Icon className="size-3.5" style={{ color: on ? theme.accent : undefined }} />
-                  {t.preview[key]}
+                  <Icon className="size-3.5 shrink-0" style={{ color: on ? theme.accent : undefined }} />
+                  <span className="min-w-0">
+                    {t.preview[key]}
+                    {detail ? (
+                      <span className="block truncate text-[0.65rem] font-medium" style={{ color: theme.muted }}>
+                        {detail}
+                      </span>
+                    ) : null}
+                  </span>
                 </li>
               ))}
             </ul>

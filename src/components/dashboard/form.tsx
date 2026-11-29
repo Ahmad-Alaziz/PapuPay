@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { CircleAlert, CircleCheck } from "lucide-react";
+import { CircleAlert, CircleCheck, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Text input with a visible label and an optional hint, all wired up for screen readers. */
@@ -62,14 +62,16 @@ export function SelectField({
 }
 
 /** Result of the last action, read from the URL after a redirect. */
-export function Notice({ tone, children }: { tone: "success" | "error"; children: ReactNode }) {
-  const Icon = tone === "success" ? CircleCheck : CircleAlert;
+export function Notice({ tone, children }: { tone: "success" | "error" | "warning"; children: ReactNode }) {
+  const Icon = tone === "success" ? CircleCheck : tone === "warning" ? Info : CircleAlert;
   return (
     <p
       role={tone === "error" ? "alert" : "status"}
       className={cn(
         "flex items-start gap-3 rounded-2xl px-4 py-3 text-sm leading-relaxed font-medium",
-        tone === "success" ? "bg-secondary text-leaf" : "bg-destructive/10 text-destructive",
+        tone === "success" && "bg-secondary text-leaf",
+        tone === "warning" && "bg-peach text-leaf",
+        tone === "error" && "bg-destructive/10 text-destructive",
       )}
     >
       <Icon aria-hidden="true" className="mt-0.5 size-4.5 shrink-0" />

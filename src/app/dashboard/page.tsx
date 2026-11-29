@@ -7,6 +7,7 @@ import { canEditSettings, getOrganizationContext } from "@/merchant/auth/organiz
 import { requireUser } from "@/merchant/auth/session";
 import { db } from "@/merchant/db";
 import { getDashboardDictionary } from "@/merchant/i18n";
+import { getLoyalty } from "@/merchant/loyalty";
 import { draftChecklist, getVenueDraft } from "@/merchant/venues";
 import { cn } from "@/lib/utils";
 
@@ -30,10 +31,20 @@ async function Overview() {
             select: { id: true, name: true, slug: true, status: true },
             orderBy: { createdAt: "asc" },
           })
-        ).map(async (venue) => ({ ...venue, checklist: draftChecklist(await getVenueDraft(venue.id)) })),
+        ).map(async (venue) => {
+          const [draft, loyalty] = await Promise.all([getVenueDraft(venue.id), getLoyalty(venue.id)]);
+          return { ...venue, checklist: { ...draftChecklist(draft), loyalty: Boolean(loyalty?.completed.has("expiry")) } };
+        }),
       )
     : [];
-  const checklistLinks = { banner: "branding", logo: "branding", wifi: "wifi", reviews: "reviews", menu: "menu" } as const;
+  const checklistLinks = {
+    banner: "branding",
+    logo: "branding",
+    wifi: "wifi",
+    reviews: "reviews",
+    menu: "menu",
+    loyalty: "loyalty",
+  } as const;
 
   return (
     <DashboardFrame locale={locale} t={t} user={user} context={context} current="overview">

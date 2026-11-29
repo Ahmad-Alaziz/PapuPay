@@ -10,7 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test:guest": "vitest run src/guest",
     "test:server": "node --test server/*.test.mjs",
-    "test": "npm run test:guest && npm run test:server",
+    "test": "npm run test:guest && npm run test:merchant && npm run test:server",
     "db:migrate": "node scripts/migrate-venue-db.mjs",
     "db:import-sqlite": "node scripts/import-venue-sqlite.mjs",
     "wallet:worker": "node server/wallet-worker.mjs",
@@ -21,7 +21,8 @@
     "db:generate": "prisma generate",
     "db:deploy": "prisma migrate deploy",
     "db:status": "prisma migrate status",
-    "admin:grant": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/grant-platform-admin.mjs"
+    "admin:grant": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/grant-platform-admin.mjs",
+    "test:merchant": "vitest run src/merchant"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

@@ -23,7 +23,7 @@ const sections: { key: keyof DashboardDictionary["nav"]; icon: LucideIcon; href?
   { key: "wifi", icon: Wifi, venue: true, settings: true },
   { key: "reviews", icon: Star, venue: true, settings: true },
   { key: "menu", icon: BookOpen, venue: true, settings: true },
-  { key: "loyalty", icon: Stamp, settings: true },
+  { key: "loyalty", icon: Stamp, venue: true, settings: true },
   { key: "team", icon: Users, href: "/dashboard/team", settings: true },
   { key: "publish", icon: Rocket, settings: true },
 ];

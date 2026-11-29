@@ -40,6 +40,16 @@ enum AssetKind {
   MENU_PDF
 }
 
+/// How customers earn stamps.
+enum EarnMethod {
+  /// One stamp per qualifying transaction, however many items. The default.
+  PER_PURCHASE
+  /// One stamp per eligible item; staff confirm the quantity.
+  PER_ITEM
+  /// One stamp per full spending threshold; staff enter the amount.
+  PER_AMOUNT
+}
+
 /// Languages the guest apps show menus in.
 enum MenuLanguage {
   pl
@@ -62,21 +72,23 @@ model Organization {
 }
 
 model User {
-  id              String          @id @default(uuid()) @db.Uuid
+  id              String                  @id @default(uuid()) @db.Uuid
   /// Stored lower-cased and trimmed so sign-in matches regardless of how it was typed.
-  email           String          @unique
+  email           String                  @unique
   name            String?
-  locale          Locale          @default(pl)
+  locale          Locale                  @default(pl)
   /// PapuPay team members who create organisations and send the first invite.
-  isPlatformAdmin Boolean         @default(false) @map("is_platform_admin")
-  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt       DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  isPlatformAdmin Boolean                 @default(false) @map("is_platform_admin")
+  createdAt       DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt       DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
   memberships     Membership[]
   sessions        Session[]
   settingsEdits   VenueSettings[]
   uploads         Asset[]
+  loyaltyEdits    LoyaltyProgram[]
+  loyaltyVersions LoyaltyProgramVersion[]
   loginTokens     LoginToken[]
-  invitationsSent Invitation[]    @relation("InvitedBy")
+  invitationsSent Invitation[]            @relation("InvitedBy")
   auditLogs       AuditLog[]
 
   @@map("users")
@@ -97,20 +109,21 @@ model Membership {
 }
 
 model Venue {
-  id             String         @id @default(uuid()) @db.Uuid
-  organizationId String         @map("organization_id") @db.Uuid
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @map("organization_id") @db.Uuid
   /// Public identifier in /v/<slug> and /go/<slug>/…, printed on NFC stickers and QR codes.
   /// Locked once the venue is live.
-  slug           String         @unique
+  slug           String          @unique
   name           String
   /// IANA time zone used for daily stamp limits and expiry dates.
-  timezone       String         @default("Europe/Warsaw")
-  status         VenueStatus    @default(DRAFT)
-  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
-  organization   Organization   @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  timezone       String          @default("Europe/Warsaw")
+  status         VenueStatus     @default(DRAFT)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   settings       VenueSettings?
   assets         Asset[]
+  loyalty        LoyaltyProgram?
 
   @@index([organizationId])
   @@map("venues")
@@ -237,4 +250,60 @@ model Asset {
 
   @@index([venueId, kind])
   @@map("assets")
+}
+
+/// A venue's loyalty programme: the draft the merchant edits in the wizard.
+/// Contractual rules are frozen into LoyaltyProgramVersion when the venue is
+/// published; cards stay on the version they joined under.
+model LoyaltyProgram {
+  id                  String                  @id @default(uuid()) @db.Uuid
+  venueId             String                  @unique @map("venue_id") @db.Uuid
+  /// Wording per language: { pl: { name, description, reward }, en?: …, ru?: …, uk?: … }.
+  /// Name and description can change freely; the reward text is part of the rules.
+  copy                Json
+  stampsRequired      Int                     @map("stamps_required")
+  earnMethod          EarnMethod              @default(PER_PURCHASE) @map("earn_method")
+  /// For PER_AMOUNT: spending per stamp in minor units (grosze for PLN).
+  amountPerStampMinor Int?                    @map("amount_per_stamp_minor")
+  currency            String                  @default("PLN")
+  maxPerTransaction   Int?                    @map("max_per_transaction")
+  maxPerDay           Int?                    @map("max_per_day")
+  /// Null means stamps never expire.
+  expiryMonths        Int?                    @map("expiry_months")
+  requireReceipt      Boolean                 @default(false) @map("require_receipt")
+  /// Which wizard steps the merchant has completed, for the progress indicator.
+  completedSteps      String[]                @default([]) @map("completed_steps")
+  createdAt           DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt           DateTime                @updatedAt @map("updated_at") @db.Timestamptz(3)
+  updatedById         String?                 @map("updated_by_id") @db.Uuid
+  venue               Venue                   @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  updatedBy           User?                   @relation(fields: [updatedById], references: [id], onDelete: SetNull)
+  versions            LoyaltyProgramVersion[]
+
+  @@map("loyalty_programs")
+}
+
+/// Immutable rules a customer's card is held to. A new version is created only
+/// when the contractual rules change; rows are never updated or deleted.
+model LoyaltyProgramVersion {
+  id                  String         @id @default(uuid()) @db.Uuid
+  programId           String         @map("program_id") @db.Uuid
+  version             Int
+  /// Reward text per language at the time of this version.
+  reward              Json
+  stampsRequired      Int            @map("stamps_required")
+  earnMethod          EarnMethod     @map("earn_method")
+  amountPerStampMinor Int?           @map("amount_per_stamp_minor")
+  currency            String
+  maxPerTransaction   Int?           @map("max_per_transaction")
+  maxPerDay           Int?           @map("max_per_day")
+  expiryMonths        Int?           @map("expiry_months")
+  requireReceipt      Boolean        @map("require_receipt")
+  createdAt           DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  createdById         String?        @map("created_by_id") @db.Uuid
+  program             LoyaltyProgram @relation(fields: [programId], references: [id], onDelete: Restrict)
+  createdBy           User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@unique([programId, version])
+  @@map("loyalty_program_versions")
 }

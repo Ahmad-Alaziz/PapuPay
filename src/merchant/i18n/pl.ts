@@ -1,5 +1,14 @@
 import type { DashboardDictionary } from "./en";
 
+/** "1 pieczątka", "3 pieczątki", "5 pieczątek", "22 pieczątki", "12 pieczątek". */
+function stamps(count: number) {
+  const tens = count % 100;
+  const ones = count % 10;
+  if (count === 1) return `${count} pieczątka`;
+  if (ones >= 2 && ones <= 4 && (tens < 12 || tens > 14)) return `${count} pieczątki`;
+  return `${count} pieczątek`;
+}
+
 export const pl: DashboardDictionary = {
   meta: {
     title: "PapuPay dla lokali",
@@ -87,9 +96,9 @@ export const pl: DashboardDictionary = {
     notices: { saved: "Zapisano.", cleared: "Usunięto." },
     previewTitle: "Podgląd dla gości",
     previewNote: "Przybliżony. App Clip i aplikacja webowa mogą się nieco różnić.",
-    preview: { menu: "Menu", loyalty: "Karta lojalnościowa", reviews: "Wystaw opinię", wifi: "Połącz z Wi-Fi", noBanner: "Zdjęcie banera" },
+    preview: { menu: "Menu", loyalty: "Karta lojalnościowa", reviews: "Wystaw opinię", wifi: "Połącz z Wi-Fi", noBanner: "Zdjęcie banera", stamps: (goal: number) => stamps(goal) },
     checklistTitle: "Konfiguracja",
-    checklist: { banner: "Zdjęcie banera", logo: "Logo", wifi: "Wi-Fi", reviews: "Link do opinii Google", menu: "Menu" },
+    checklist: { banner: "Zdjęcie banera", logo: "Logo", wifi: "Wi-Fi", reviews: "Link do opinii Google", menu: "Menu", loyalty: "Karta lojalnościowa" },
     edit: "Edytuj",
     branding: {
       title: "Wygląd",
@@ -180,6 +189,110 @@ export const pl: DashboardDictionary = {
         mismatch: "Zawartość pliku nie zgadza się z jego typem. Wyeksportuj go ponownie i spróbuj jeszcze raz.",
       },
     },
+  },
+  loyalty: {
+    title: "Karta lojalnościowa",
+    body: "Ustal nagrodę, sposób zbierania pieczątek i ewentualne limity. Goście widzą te zasady, zanim dołączą.",
+    steps: { reward: "Nagroda", earning: "Zbieranie", limits: "Limity", expiry: "Ważność", review: "Podsumowanie" },
+    stepOf: (current: number, total: number) => `Krok ${current} z ${total}`,
+    next: "Zapisz i dalej",
+    back: "Wstecz",
+    edit: "Edytuj",
+    reward: {
+      title: "Określ nagrodę",
+      body: "Napisz ją tak, jak goście przeczytają ją na karcie.",
+      stampsLabel: "Liczba pieczątek do nagrody",
+      stampsHint: "Od 2 do 50. Większość kawiarni wybiera 6–10.",
+      nameLabel: "Nazwa programu",
+      namePlaceholder: "Kawowe nagrody",
+      rewardLabel: "Nagroda",
+      rewardPlaceholder: "darmową kawę",
+      descriptionLabel: "Krótki opis (opcjonalnie)",
+      descriptionPlaceholder: "Pieczątka za każdą wizytę.",
+      languageNote: "Polski jest wymagany; goście z telefonem w innym języku zobaczą wersję polską, jeśli brakuje ich języka.",
+      moreLanguages: "Rosyjski i ukraiński (opcjonalnie)",
+    },
+    earning: {
+      title: "Jak goście zbierają pieczątki?",
+      body: "Obsługa stosuje tę zasadę automatycznie przy skanowaniu karty.",
+      methods: {
+        PER_PURCHASE: {
+          label: "Jedna pieczątka za zakup",
+          body: "Każdy zakup daje jedną pieczątkę, niezależnie od liczby produktów. Najprostsza opcja.",
+        },
+        PER_ITEM: {
+          label: "Jedna pieczątka za produkt",
+          body: "Trzy kawy to trzy pieczątki. Obsługa potwierdza liczbę produktów.",
+        },
+        PER_AMOUNT: {
+          label: "Pieczątki za wydaną kwotę",
+          body: "Jedna pieczątka za każdą pełną kwotę. Obsługa wpisuje kwotę; reszta nie przechodzi na kolejny zakup.",
+        },
+      },
+      amountLabel: "Kwota za pieczątkę (zł)",
+      amountHint: "Na przykład 20: zakup za 45 zł daje 2 pieczątki.",
+      receiptLabel: "Obsługa wpisuje numer paragonu przy każdej pieczątce",
+      receiptHint: "Każdy paragon można użyć tylko raz. Pomaga uniknąć powtórnych pieczątek, ale zajmuje obsłudze kilka sekund więcej.",
+      recommended: "Polecane",
+    },
+    limits: {
+      title: "Ustaw opcjonalne limity",
+      body: "Zostaw pole puste, jeśli nie chcesz limitu. Limity możesz dodać później.",
+      perTransactionLabel: "Maksymalna liczba pieczątek na transakcję",
+      perTransactionFixed: "Przy jednej pieczątce za zakup każda transakcja daje dokładnie jedną pieczątkę.",
+      perDayLabel: "Maksymalna liczba pieczątek dziennie na gościa",
+      perDayHint: "Liczona w dniu kalendarzowym według strefy czasowej lokalu.",
+      noLimit: "Bez limitu",
+    },
+    expiry: {
+      title: "Czy pieczątki wygasają?",
+      body: "Nagrody, które gość już zdobył, nie wygasają.",
+      never: "Pieczątki nigdy nie wygasają",
+      neverHint: "Polecane. Goście nie tracą postępów.",
+      after: "Każda pieczątka wygasa po określonej liczbie miesięcy",
+      afterHint: "Każda pieczątka wygasa osobno, licząc od dnia jej zdobycia. Goście widzą zbliżające się wygaśnięcie na karcie.",
+      monthsLabel: "Miesiące",
+    },
+    review: {
+      title: "Podsumowanie",
+      body: "Tak goście zobaczą program, zanim dołączą.",
+      rulesTitle: "Zasady",
+      previewTitle: "Karta gościa",
+      done: "Gotowe",
+      draftNote: "Zasady są zapisane. Goście zobaczą je po publikacji lokalu (w kolejnym etapie).",
+      changedNotice: "Te zmiany obejmą nowych członków. Obecni członkowie zachowają swój dotychczasowy program.",
+      versionsTitle: "Opublikowane wersje",
+      versionsEmpty: "Nic jeszcze nie opublikowano. Pierwsza wersja powstanie przy publikacji lokalu.",
+      version: (number: number) => `Wersja ${number}`,
+      unpublishedChanges: "Nieopublikowane zmiany",
+    },
+    summary: {
+      goal: (count: number, reward: string) => `Zbierz ${stamps(count)} → ${reward}`,
+      perPurchase: "1 pieczątka za zakup",
+      perItem: "1 pieczątka za produkt",
+      perAmount: (amount: string) => `1 pieczątka za każde ${amount} (liczą się tylko pełne kwoty)`,
+      perTransaction: (count: number) => `Maksymalnie ${stamps(count)} na transakcję`,
+      perDay: (count: number) => `Maksymalnie ${stamps(count)} dziennie`,
+      neverExpire: "Pieczątki nigdy nie wygasają",
+      expire: (months: number) => `Każda pieczątka wygasa ${months} mies. po zdobyciu`,
+      receipt: "Przy każdej pieczątce potrzebny jest numer paragonu",
+      carryOver: "Nadmiarowe pieczątki przechodzą na kolejną nagrodę",
+    },
+    card: { stamps: (count: number, goal: number) => `${count} z ${stamps(goal)}`, join: "Dołącz jednym dotknięciem" },
+    errors: {
+      name: "Podaj nazwę programu (2–60 znaków).",
+      reward: "Opisz nagrodę (2–80 znaków).",
+      description: "Opis może mieć maksymalnie 200 znaków.",
+      stamps: "Wybierz od 2 do 50 pieczątek.",
+      method: "Wybierz sposób zbierania pieczątek.",
+      amount: "Podaj kwotę od 1 do 10 000 zł, np. 20 lub 20,50.",
+      perTransaction: "Limit na transakcję musi być liczbą całkowitą od 1 do 50 albo pusty.",
+      perDay: "Limit dzienny musi być liczbą całkowitą od 1 do 100 albo pusty.",
+      conflict: "Limit dzienny nie może być niższy niż limit na transakcję.",
+      months: "Podaj liczbę miesięcy od 1 do 60.",
+      order: "Zacznij od nagrody.",
+    },
+    languages: { pl: "Polski", en: "Angielski", ru: "Rosyjski", uk: "Ukraiński" },
   },
   team: {
     title: "Zespół",
