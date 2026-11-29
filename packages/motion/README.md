@@ -4,6 +4,7 @@ Each project keeps its editable design alongside a `runtime/` directory containi
 
 | Project | Runtime URL | Rive contract |
 | --- | --- | --- |
+| PapuPay launch | `/assets/papupay-arrival.webp` (one-shot first paint); native `papupay-arrival.riv` | `PapuPay`, `Arrival`. The 53-frame timeline animates the outlined brand letters and fruit. |
 | Sweeto guest pass | `/assets/sweeto/sweeto-pass.riv` | `SweetoPass`, `State Machine 1` (ink imprint), `PapuPay Welcome` (arrival) |
 | Sweeto browser imprint | `/assets/sweeto/sweeto-imprint-web.riv` | `SweetoPass`, `State Machine 1` (browser press outside the artboard bounds) |
 | Sweeto stamp still | `/assets/sweeto/sweeto-pass.webp` | Compact derivative of the lossless settled PNG |

@@ -7,7 +7,6 @@ import {
   MoreHorizontal,
   RefreshCw,
   ScanLine,
-  BadgeCheck,
   WalletCards,
 } from "papu-guest-icons";
 import type { Language } from "./catalog";
@@ -424,7 +423,7 @@ export default function Loyalty({ language, savedDemo, savedDemoLink }: { langua
         }
       >
         {isSweeto && !error && receipt && (
-          <BadgeCheck size={16} aria-hidden="true" />
+          <GuestMotion playKey={receipt.key} />
         )}
         {error
           ? labels.stale

@@ -61,6 +61,7 @@ export function AppleWalletLink({
   }
   return (
     <a className="papu-wallet-apple-link" href={passUrl} onClick={onHandoff}>
+      {supported && <img src="/assets/wallet/apple-wallet.png" width={26} height={26} alt="" style={{ borderRadius: 6 }} />}
       <span>{supported ? labels.apple : labels.appleDownload}</span>
       <ArrowDownToLine size={17} aria-hidden="true" />
     </a>

@@ -113,30 +113,35 @@ export function SweetoCardFace({
           <span>{summary}</span>
         </div>
       </div>
-      <ol className="sweeto-card-impressions" aria-hidden="true">
-        {Array.from({ length: goal }, (_, i) => (
-          <li
-            key={i}
-            data-earned={i < stamps || undefined}
-            data-final={i === goal - 1 || undefined}
-          >
-            {i < stamps ? (
-              <GuestMotion playKey={i === stamps - 1 ? earnedKey : undefined} />
-            ) : i === goal - 1 ? (
-              <Gift strokeWidth={1.7} />
-            ) : (
-              i + 1
-            )}
-            {i === goal - 1 && stamps === goal && !stale && (
-              <span
-                key={earnedKey}
-                className="sweeto-reward-foil"
-                data-arrived={earnedKey ? true : undefined}
-              />
-            )}
-          </li>
-        ))}
-      </ol>
+      {goal === 6 && !earnedKey ? (
+        <img className="sweeto-card-stamp-row" width={750} height={144}
+          src={`/assets/sweeto/pass-strips/${Math.max(0, Math.min(6, stamps))}.png`} alt="" />
+      ) : (
+        <ol className="sweeto-card-impressions" aria-hidden="true">
+          {Array.from({ length: goal }, (_, i) => (
+            <li
+              key={i}
+              data-earned={i < stamps || undefined}
+              data-final={i === goal - 1 || undefined}
+            >
+              {i < stamps ? (
+                <GuestMotion playKey={i === stamps - 1 ? earnedKey : undefined} />
+              ) : i === goal - 1 ? (
+                <Gift strokeWidth={1.7} />
+              ) : (
+                i + 1
+              )}
+              {i === goal - 1 && stamps === goal && !stale && (
+                <span
+                  key={earnedKey}
+                  className="sweeto-reward-foil"
+                  data-arrived={earnedKey ? true : undefined}
+                />
+              )}
+            </li>
+          ))}
+        </ol>
+      )}
     </div>
   );
 }
@@ -160,6 +165,7 @@ export function SweetoMemberCard({
   const atCounter = side.checkout && side.earnedRevision === earnedRevision;
   const [hasTurned, setHasTurned] = useState(false);
   const id = useId();
+  const { venue } = useVenue();
   const t = words[face.language];
   return (
     <div className="sweeto-card-holder">
@@ -189,6 +195,7 @@ export function SweetoMemberCard({
           >
             <div className="sweeto-code-side">
               <div className="sweeto-code-identity">
+                {venue.logoWhiteUrl && <img src={venue.logoWhiteUrl} alt={venue.name} />}
                 <span>{face.demo ? t.demo : t.title}</span>
                 <strong>{t.back}</strong>
                 <span>

@@ -17,6 +17,13 @@
   font-display: swap;
 }
 @font-face {
+  font-family: "Papu Press";
+  src: url("/fonts/PapuPress-Heavy.woff2") format("woff2");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
   font-family: "Papu Editorial";
   src: url("/fonts/BricolageGrotesque.woff2") format("woff2");
   font-weight: 200 800;
@@ -58,6 +65,7 @@ body:has(.sweeto-guest) {
   --surface: #fff9ee;
   --muted: #486253;
   --line: #d8d0bc;
+  --headline: "Papu Press", "Papu Condensed", sans-serif;
   --display: "Papu Condensed", "Papu Cyrillic", sans-serif;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
   --texture: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.81' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23grain)' opacity='.34'/%3E%3C/svg%3E");
