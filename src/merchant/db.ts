@@ -12,12 +12,14 @@ function createClient() {
   // doesn't use named prepared statements, so it works with the pooler as is.
   const url = new URL(configured);
   url.search = "";
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
 
   // The pooler's certificate chains to Supabase's own root CA, which isn't in
   // the public trust store. Pin it so the connection is encrypted and verified.
+  // A local database (development, CI) has no TLS.
   const adapter = new PrismaPg({
     connectionString: url.href,
-    ssl: { ca: supabaseRootCa, rejectUnauthorized: true },
+    ssl: local ? undefined : { ca: supabaseRootCa, rejectUnauthorized: true },
     // Serverless functions are short-lived; keep each one's pool small.
     max: 3,
   });
@@ -28,7 +30,24 @@ function createClient() {
 // the PrismaClient class itself is new, so a client cached from before the
 // schema change is replaced instead of missing the new tables.
 const globalForPrisma = globalThis as unknown as { papupayDb?: PrismaClient };
-const cached = globalForPrisma.papupayDb;
 
-export const db = cached instanceof PrismaClient ? cached : createClient();
-if (process.env.NODE_ENV !== "production") globalForPrisma.papupayDb = db;
+function client() {
+  const cached = globalForPrisma.papupayDb;
+  if (cached instanceof PrismaClient) return cached;
+  const created = createClient();
+  globalForPrisma.papupayDb = created;
+  return created;
+}
+
+/**
+ * The database client, created on first use rather than on import: `next build`
+ * loads these modules to collect page data, and must work without a database
+ * or DATABASE_URL.
+ */
+export const db = new Proxy({} as PrismaClient, {
+  get(_, property) {
+    const target = client();
+    const value = Reflect.get(target, property, target);
+    return typeof value === "function" ? value.bind(target) : value;
+  },
+});
