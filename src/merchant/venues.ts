@@ -32,6 +32,7 @@ export const getVenueDraft = cache(async (venueId: string) => {
     settings?.menuPdfPlAssetId,
     settings?.menuPdfEnAssetId,
     settings?.menuPdfRuAssetId,
+    settings?.menuPdfUkAssetId,
   ].filter((id): id is string => Boolean(id));
   const rows = await db.asset.findMany({
     where: { id: { in: assetIds }, venueId },
@@ -45,7 +46,12 @@ export const getVenueDraft = cache(async (venueId: string) => {
     menuLanguages.map((language) => [
       language,
       asset(
-        { pl: settings?.menuPdfPlAssetId, en: settings?.menuPdfEnAssetId, ru: settings?.menuPdfRuAssetId }[language],
+        {
+          pl: settings?.menuPdfPlAssetId,
+          en: settings?.menuPdfEnAssetId,
+          ru: settings?.menuPdfRuAssetId,
+          uk: settings?.menuPdfUkAssetId,
+        }[language],
       ),
     ]),
   ) as Record<MenuLanguage, ReturnType<typeof asset>>;

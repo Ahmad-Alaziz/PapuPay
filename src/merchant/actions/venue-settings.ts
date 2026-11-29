@@ -165,7 +165,7 @@ const menuLanguage = z.enum(menuLanguages);
 
 function column(kind: UploadKind, language?: MenuLanguage) {
   if (kind === "MENU_PDF") {
-    return ({ pl: "menuPdfPlAssetId", en: "menuPdfEnAssetId", ru: "menuPdfRuAssetId" } as const)[language ?? "pl"];
+    return ({ pl: "menuPdfPlAssetId", en: "menuPdfEnAssetId", ru: "menuPdfRuAssetId", uk: "menuPdfUkAssetId" } as const)[language ?? "pl"];
   }
   return ({ LOGO: "logoAssetId", LOGO_WHITE: "logoWhiteAssetId", BANNER: "bannerAssetId" } as const)[kind];
 }

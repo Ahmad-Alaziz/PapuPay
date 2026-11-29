@@ -159,7 +159,7 @@ export const en = {
     menu: {
       title: "Menu",
       body: "Upload the menu as a PDF. Guests see the version in their phone's language, or Polish if there isn't one.",
-      languages: { pl: "Polish", en: "English", ru: "Russian" },
+      languages: { pl: "Polish", en: "English", ru: "Russian", uk: "Ukrainian" },
       requiredNote: "Polish is the fallback for every guest.",
     },
     upload: {

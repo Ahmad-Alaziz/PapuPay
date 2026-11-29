@@ -33,7 +33,7 @@ Owners and managers edit each venue under `/dashboard/venues/<slug>/`:
 | Branding | Name, address, Google Maps link, banner photo, logo, white logo, colour theme, font | `name`, `address`, `mapUrl`, `photoUrl`, `logoUrl`, `logoWhiteUrl`, `theme` |
 | Wi-Fi | Network name, security, password, hidden | `wifi` (the password is served separately) |
 | Google reviews | Review link | `reviewUrl` |
-| Menu | PDF per language: Polish, English, Russian | `menuPdf` |
+| Menu | PDF per language: Polish, English, Russian, Ukrainian | `menuPdf` |
 
 Everything is a draft in `venue_settings` until the Publish step sends it to the guest apps. Review, map and Wi-Fi values follow the same rules as `server/api.mjs` and `server/venues.mjs`, so the guest apps accept anything the dashboard saves.
 

@@ -45,6 +45,7 @@ enum MenuLanguage {
   pl
   en
   ru
+  uk
 }
 
 model Organization {
@@ -206,6 +207,7 @@ model VenueSettings {
   menuPdfPlAssetId      String?       @map("menu_pdf_pl_asset_id") @db.Uuid
   menuPdfEnAssetId      String?       @map("menu_pdf_en_asset_id") @db.Uuid
   menuPdfRuAssetId      String?       @map("menu_pdf_ru_asset_id") @db.Uuid
+  menuPdfUkAssetId      String?       @map("menu_pdf_uk_asset_id") @db.Uuid
   updatedAt             DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
   updatedById           String?       @map("updated_by_id") @db.Uuid
   venue                 Venue         @relation(fields: [venueId], references: [id], onDelete: Cascade)
