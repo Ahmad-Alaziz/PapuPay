@@ -64,10 +64,32 @@ export async function issueInvitation({
 }
 
 
-/** The invitation behind an emailed link, if it can still be accepted. */
-export function findUsableInvitation(token: string) {
-  return db.invitation.findFirst({
-    where: { tokenHash: hashToken(token), acceptedAt: null, revokedAt: null, expiresAt: { gt: new Date() } },
-    select: { email: true, role: true, organization: { select: { name: true } } },
+export type InvitationLinkState = "usable" | "accepted" | "withdrawn" | "expired" | "unknown";
+
+/**
+ * The invitation behind an emailed link and whether it can still be accepted,
+ * so the page can say exactly why an old link no longer works.
+ */
+export async function inspectInvitationLink(token: string) {
+  const invitation = await db.invitation.findUnique({
+    where: { tokenHash: hashToken(token) },
+    select: {
+      email: true,
+      role: true,
+      acceptedAt: true,
+      revokedAt: true,
+      expiresAt: true,
+      organization: { select: { name: true } },
+    },
   });
+  const state: InvitationLinkState = !invitation
+    ? "unknown"
+    : invitation.acceptedAt
+      ? "accepted"
+      : invitation.revokedAt
+        ? "withdrawn"
+        : invitation.expiresAt.getTime() <= Date.now()
+          ? "expired"
+          : "usable";
+  return { state, invitation };
 }

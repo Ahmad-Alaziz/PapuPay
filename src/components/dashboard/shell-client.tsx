@@ -44,9 +44,10 @@ export function CollapsibleSidebar({
       <aside
         data-collapsed={collapsed}
         className={cn(
-          "group/sidebar relative border-b border-border px-4 pt-4 pb-3 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:shrink-0 lg:flex-col lg:gap-6 lg:overflow-x-hidden lg:overflow-y-auto lg:border-r lg:border-b-0 lg:py-7 lg:transition-[width] lg:duration-200",
-          collapsed ? "lg:w-[4.75rem] lg:px-3" : cn(expandedWidth, "lg:px-5"),
+          "group/sidebar relative border-b border-border px-4 pt-4 pb-3 lg:sticky lg:top-(--strip-height) lg:flex lg:h-[calc(100dvh-var(--strip-height))] lg:shrink-0 lg:flex-col lg:gap-6 lg:overflow-x-hidden lg:overflow-y-auto lg:border-r lg:border-b-0 lg:py-7 lg:transition-[width] lg:duration-200",
           className,
+          // After className, so both sidebars share the same icon rail when collapsed.
+          collapsed ? "lg:w-[4.75rem] lg:items-center lg:px-3" : cn(expandedWidth, "lg:px-5"),
         )}
       >
         {/* Top-right corner when open; top of the icon rail when collapsed. */}
@@ -100,15 +101,21 @@ export function AdminStrip() {
   const { t } = useDictionary();
   const [dismissed, setDismissed] = useState<string[]>([]);
   if (!merchant || dismissed.includes(merchant.slug)) return null;
+  // Blue, unlike anything else in the dashboard, and pinned to the top while scrolling.
+  // Its height is --strip-height, which the sidebars use to sit below it.
   return (
-    <div role="status" className="flex items-center justify-center gap-3 bg-papaya px-4 py-1.5 text-center text-sm font-semibold text-leaf">
+    <div
+      role="status"
+      data-admin-strip=""
+      className="sticky top-0 z-40 flex h-(--strip-height) items-center justify-center gap-3 bg-[#2557d6] px-4 text-center text-sm font-semibold text-white shadow-[0_1px_0_rgb(0_0_0/0.08)]"
+    >
       <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
-      <p className="min-w-0">{t.shell.adminStrip(merchant.name)}</p>
+      <p className="min-w-0 truncate">{t.shell.adminStrip(merchant.name)}</p>
       <button
         type="button"
         onClick={() => setDismissed((current) => [...current, merchant.slug])}
         aria-label={t.shell.dismiss}
-        className="grid size-6 shrink-0 place-items-center rounded-full outline-none hover:bg-leaf/10 focus-visible:outline-2 focus-visible:outline-leaf"
+        className="grid size-6 shrink-0 place-items-center rounded-full outline-none hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
       >
         <X aria-hidden="true" className="size-3.5" />
       </button>

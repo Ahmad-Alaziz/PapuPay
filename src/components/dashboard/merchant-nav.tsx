@@ -21,7 +21,13 @@ import { SidebarLabel } from "./shell-client";
 /** A small spinner on the link being opened, until its page starts showing. */
 export function LinkPending() {
   const { pending } = useLinkStatus();
-  return pending ? <LoaderCircle aria-hidden="true" className="ml-auto size-3.5 shrink-0 animate-spin opacity-70" /> : null;
+  // In a collapsed sidebar there's no room beside the icon, so it sits in the corner.
+  return pending ? (
+    <LoaderCircle
+      aria-hidden="true"
+      className="ml-auto size-3.5 shrink-0 animate-spin opacity-70 lg:group-data-[collapsed=true]/sidebar:absolute lg:group-data-[collapsed=true]/sidebar:top-0.5 lg:group-data-[collapsed=true]/sidebar:right-0.5 lg:group-data-[collapsed=true]/sidebar:size-3"
+    />
+  ) : null;
 }
 
 export type NavMerchant = {
@@ -52,8 +58,9 @@ const sections: { key: keyof MerchantNavLabels["nav"]; icon: LucideIcon; setting
 
 const isVenueSection = (key: string): key is VenueSection => (venueSections as readonly string[]).includes(key);
 
+/** A sidebar item; in a collapsed sidebar, a centred square around its icon. */
 export const navItemClass =
-  "flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:outline-3 focus-visible:outline-leaf lg:whitespace-normal";
+  "relative flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:outline-3 focus-visible:outline-leaf lg:whitespace-normal lg:group-data-[collapsed=true]/sidebar:mx-auto lg:group-data-[collapsed=true]/sidebar:size-11 lg:group-data-[collapsed=true]/sidebar:justify-center lg:group-data-[collapsed=true]/sidebar:p-0";
 
 /**
  * A merchant's sections. Venue settings open the venue in the address, or the

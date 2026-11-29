@@ -34,7 +34,6 @@ export function wifiSchema(savedSecurity: string | null) {
       ssid: z.string(),
       security: z.enum(["WPA", "WEP", "NOPASS"], "invalid"),
       password: z.string(),
-      hidden: z.boolean(),
     })
     .superRefine((value, context) => {
       const keep = !value.password && value.security !== "NOPASS" && savedSecurity === value.security;
@@ -45,7 +44,8 @@ export function wifiSchema(savedSecurity: string | null) {
 export type WifiValues = z.infer<ReturnType<typeof wifiSchema>>;
 
 export const reviewsSchema = z.object({
-  reviewUrl: text.refine((value) => !value || Boolean(validReviewLink(value)), "link"),
+  // Required: removing the link is its own action, so an empty save is a mistake.
+  reviewUrl: text.min(1, "required").refine((value) => Boolean(validReviewLink(value)), "link"),
 });
 export type ReviewsValues = z.infer<typeof reviewsSchema>;
 

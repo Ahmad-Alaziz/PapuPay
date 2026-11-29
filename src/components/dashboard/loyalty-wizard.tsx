@@ -326,7 +326,7 @@ export function LoyaltyWizard({
                   <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{copy.review.draftNote}</p>
                 </Panel>
                 <StepButtons onBack={() => goTo("expiry")}>
-                  <Button type="button" size="lg" onClick={() => complete("review", null)}>
+                  <Button type="button" size="lg" variant="primary" onClick={() => complete("review", null)}>
                     {saving > 0 ? <LoaderCircle data-icon="inline-start" aria-hidden="true" className="animate-spin" /> : null}
                     {copy.review.done}
                   </Button>
@@ -436,7 +436,7 @@ function RewardStep({ defaults, failure, onDone }: StepProps<RewardValues>) {
         </div>
       </Panel>
       <StepButtons>
-        <Button type="submit" size="lg">
+        <Button type="submit" size="lg" variant="primary">
           {copy.next}
         </Button>
       </StepButtons>
@@ -508,7 +508,7 @@ function EarningStep({ defaults, failure, onDone, onBack }: StepProps<EarningVal
         />
       </Panel>
       <StepButtons onBack={onBack}>
-        <Button type="submit" size="lg">
+        <Button type="submit" size="lg" variant="primary">
           {copy.next}
         </Button>
       </StepButtons>
@@ -559,7 +559,7 @@ function LimitsStep({ defaults, failure, onDone, onBack, earnMethod }: StepProps
         </div>
       </Panel>
       <StepButtons onBack={onBack}>
-        <Button type="submit" size="lg">
+        <Button type="submit" size="lg" variant="primary">
           {copy.next}
         </Button>
       </StepButtons>
@@ -618,7 +618,7 @@ function ExpiryStep({ defaults, failure, onDone, onBack }: StepProps<ExpiryValue
         </AnimatePresence>
       </Panel>
       <StepButtons onBack={onBack}>
-        <Button type="submit" size="lg">
+        <Button type="submit" size="lg" variant="primary">
           {copy.next}
         </Button>
       </StepButtons>

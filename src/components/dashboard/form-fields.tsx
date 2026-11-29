@@ -151,7 +151,7 @@ export function SubmitButton({
 }: { pending: boolean; children: ReactNode } & ComponentProps<typeof Button>) {
   // Spread first: a caller's disabled={false} must not cancel "disabled while pending".
   return (
-    <Button type="submit" size="lg" {...props} disabled={pending || props.disabled} aria-busy={pending} className={className}>
+    <Button type="submit" size="lg" variant="primary" {...props} disabled={pending || props.disabled} aria-busy={pending} className={className}>
       {pending ? <LoaderCircle data-icon="inline-start" aria-hidden="true" className="animate-spin" /> : null}
       {children}
     </Button>

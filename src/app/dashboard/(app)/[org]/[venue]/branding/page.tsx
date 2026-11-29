@@ -43,7 +43,7 @@ async function Branding({ params, searchParams }: PageProps<"/dashboard/[org]/[v
           kind="BANNER"
           current={draft.banner}
           accept={imageTypes}
-          hint={t.venue.upload.imageHint}
+          hint={t.venue.upload.bannerHint}
           labels={t.venue.upload}
           title={copy.bannerTitle}
         />

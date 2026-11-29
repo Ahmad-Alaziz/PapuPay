@@ -44,7 +44,8 @@ export function AppShell({
   return (
     <DictionaryProvider locale={locale}>
       <AdminModeProvider>
-        <div lang={locale} className="flex min-h-dvh flex-col">
+        {/* --strip-height is 0 until the admin strip shows; the sidebars and preview stick below it. */}
+        <div lang={locale} className="flex min-h-dvh flex-col [--strip-height:0px] has-data-admin-strip:[--strip-height:2.25rem]">
           <a
             href="#content"
             className="sr-only z-50 rounded-full bg-leaf px-5 py-3 font-semibold text-cream focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
@@ -54,7 +55,7 @@ export function AppShell({
           <AdminStrip />
           <div className="flex-1 lg:flex">
             <CollapsibleSidebar id="primary" initiallyCollapsed={collapsed} expandedWidth="lg:w-[16.5rem]" className="bg-card/70">
-              <div className="mb-4 flex items-center justify-between gap-3 lg:mt-6 lg:mb-0 lg:group-data-[collapsed=true]/sidebar:mt-0 lg:group-data-[collapsed=true]/sidebar:flex-col lg:group-data-[collapsed=true]/sidebar:items-start">
+              <div className="mb-4 flex items-center justify-between gap-3 lg:mt-6 lg:mb-0 lg:group-data-[collapsed=true]/sidebar:mt-0 lg:group-data-[collapsed=true]/sidebar:flex-col lg:group-data-[collapsed=true]/sidebar:gap-4">
                 <Link
                   href={paths.home()}
                   aria-label="PapuPay"
@@ -78,14 +79,14 @@ export function AppShell({
                   yourMerchantsLabel={t.shell.yourMerchants}
                 />
               )}
-              <div className="mt-auto hidden border-t border-border pt-5 lg:block">
+              <div className="mt-auto hidden border-t border-border pt-5 lg:block lg:group-data-[collapsed=true]/sidebar:w-full lg:group-data-[collapsed=true]/sidebar:text-center">
                 <SidebarLabel className="block text-xs text-muted-foreground">{t.shell.signedInAs}</SidebarLabel>
                 <SidebarLabel className="block text-sm font-semibold">{user.email}</SidebarLabel>
                 <form action={signOut} className="mt-3">
                   <button
                     type="submit"
                     title={t.shell.signOut}
-                    className="inline-flex items-center gap-2 rounded-full px-1 text-sm font-semibold text-leaf/75 outline-none hover:text-leaf focus-visible:outline-3 focus-visible:outline-leaf"
+                    className="inline-flex items-center gap-2 rounded-full px-1 text-sm font-semibold text-leaf/75 outline-none hover:text-leaf focus-visible:outline-3 focus-visible:outline-leaf lg:group-data-[collapsed=true]/sidebar:size-9 lg:group-data-[collapsed=true]/sidebar:justify-center lg:group-data-[collapsed=true]/sidebar:px-0 lg:group-data-[collapsed=true]/sidebar:hover:bg-leaf/[0.07]"
                   >
                     <LogOut aria-hidden="true" className="size-4 shrink-0" />
                     <SidebarLabel>{t.shell.signOut}</SidebarLabel>

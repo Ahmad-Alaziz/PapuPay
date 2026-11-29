@@ -9,6 +9,9 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-papaya text-leaf shadow-[0_6px_0_-2px_var(--leaf)] hover:-translate-y-0.5 hover:bg-[#ff8a4d] hover:shadow-[0_8px_0_-2px_var(--leaf)]",
+        // The dashboard's main action: papaya without the landing page's hard drop shadow.
+        primary:
+          "bg-papaya text-leaf shadow-[0_1px_2px_rgb(23_61_43/0.14),inset_0_-1px_0_rgb(0_0_0/0.08)] hover:bg-[#ff8a4d] active:bg-[#f56b24]",
         leaf: "bg-leaf text-cream hover:bg-leaf-soft",
         outline:
           "border-leaf/25 bg-transparent text-leaf hover:border-leaf hover:bg-leaf/5 aria-expanded:bg-muted",

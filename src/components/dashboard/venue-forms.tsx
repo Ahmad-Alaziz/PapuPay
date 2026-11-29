@@ -6,9 +6,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Switch } from "@/components/ui/switch";
 import { Button } from "@/components/ui/button";
-import { clearWifi, saveBranding, saveReviews, saveWifi } from "@/merchant/actions/venue-settings";
+import { clearReviews, clearWifi, saveBranding, saveReviews, saveWifi } from "@/merchant/actions/venue-settings";
 import {
   brandingSchema,
   reviewsSchema,
@@ -22,16 +21,14 @@ import { fonts, themePresetNames, themePresets } from "@/merchant/venue-rules";
 import { useDictionary } from "./dictionary-context";
 import { Panel } from "./form";
 import { SelectField, SubmitButton, TextField } from "./form-fields";
-import { usePreviewPulse, type PreviewPart } from "./preview-pulse";
 
 /**
  * Runs a save without leaving the page: field errors land under their field,
- * other errors in a toast, and success pulses the parts of the phone preview
- * that changed.
+ * other errors in a toast. The phone preview swipes to whatever changed when
+ * the refreshed page arrives.
  */
-function useSave<T extends FieldValues>(form: UseFormReturn<T>, parts: PreviewPart[], messages: Record<string, string>) {
+function useSave<T extends FieldValues>(form: UseFormReturn<T>, messages: Record<string, string>) {
   const [pending, startTransition] = useTransition();
-  const pulse = usePreviewPulse();
   const { t } = useDictionary();
 
   const run = (save: () => Promise<ActionResult>, onSaved?: () => void) =>
@@ -40,7 +37,6 @@ function useSave<T extends FieldValues>(form: UseFormReturn<T>, parts: PreviewPa
       if (result.ok) {
         toast.success(t.venue.notices.saved);
         onSaved?.();
-        pulse(...parts);
         return;
       }
       const message = messages[result.error] ?? messages.invalid;
@@ -58,7 +54,7 @@ export function BrandingForm({ venueId, defaults }: { venueId: string; defaults:
   const { t } = useDictionary();
   const copy = t.venue.branding;
   const form = useForm<BrandingValues>({ resolver: zodResolver(brandingSchema), defaultValues: defaults, mode: "onTouched" });
-  const { pending, run } = useSave(form, ["identity", "theme"], copy.errors);
+  const { pending, run } = useSave(form, copy.errors);
 
   return (
     <form
@@ -97,7 +93,7 @@ export function BrandingForm({ venueId, defaults }: { venueId: string; defaults:
           render={({ field }) => (
             <Field className="gap-3">
               <FieldLabel className="text-sm font-semibold text-leaf">{copy.themeLabel}</FieldLabel>
-              <RadioGroup value={field.value} onValueChange={field.onChange} className="grid gap-3 sm:grid-cols-3">
+              <RadioGroup value={field.value} onValueChange={field.onChange} className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
                 {themePresetNames.map((preset) => {
                   const colours = themePresets[preset];
                   return (
@@ -130,7 +126,10 @@ export function BrandingForm({ venueId, defaults }: { venueId: string; defaults:
       </Panel>
 
       <div>
-        <SubmitButton pending={pending}>{t.venue.save}</SubmitButton>
+        {/* Nothing to save until something changes. */}
+        <SubmitButton pending={pending} disabled={!form.formState.isDirty}>
+          {t.venue.save}
+        </SubmitButton>
       </div>
     </form>
   );
@@ -150,9 +149,8 @@ export function WifiForm({
   const { t } = useDictionary();
   const copy = t.venue.wifi;
   const form = useForm<WifiValues>({ resolver: zodResolver(wifiSchema(savedSecurity)), defaultValues: defaults, mode: "onTouched" });
-  const { pending, run } = useSave(form, ["wifi"], copy.errors);
+  const { pending, run } = useSave(form, copy.errors);
   const [clearing, startClearing] = useTransition();
-  const pulse = usePreviewPulse();
   const security = useWatch({ control: form.control, name: "security" });
 
   return (
@@ -190,18 +188,8 @@ export function WifiForm({
             maxLength={64}
           />
         ) : null}
-        <Controller
-          control={form.control}
-          name="hidden"
-          render={({ field }) => (
-            <label className="flex items-center gap-3 text-sm leading-relaxed">
-              <Switch checked={field.value} onCheckedChange={field.onChange} />
-              {copy.hiddenLabel}
-            </label>
-          )}
-        />
         <div className="flex flex-wrap gap-3">
-          <SubmitButton pending={pending} disabled={clearing}>
+          <SubmitButton pending={pending} disabled={clearing || !form.formState.isDirty}>
             {t.venue.save}
           </SubmitButton>
           {hasWifi ? (
@@ -215,8 +203,7 @@ export function WifiForm({
                   const result = await clearWifi(venueId);
                   if (result.ok) {
                     toast.success(t.venue.notices.cleared);
-                    form.reset({ ssid: "", security: "WPA", password: "", hidden: false });
-                    pulse("wifi");
+                    form.reset({ ssid: "", security: "WPA", password: "" });
                   } else toast.error(copy.errors.invalid);
                 })
               }
@@ -234,8 +221,10 @@ export function ReviewsForm({ venueId, defaults, testLabel }: { venueId: string;
   const { t } = useDictionary();
   const copy = t.venue.reviews;
   const form = useForm<ReviewsValues>({ resolver: zodResolver(reviewsSchema), defaultValues: defaults, mode: "onTouched" });
-  const { pending, run } = useSave(form, ["reviews"], copy.errors);
-  const saved = useWatch({ control: form.control, name: "reviewUrl" });
+  const { pending, run } = useSave(form, copy.errors);
+  const [clearing, startClearing] = useTransition();
+  // The saved link: the form's defaults, which a successful save resets to.
+  const saved = form.formState.defaultValues?.reviewUrl ?? "";
 
   return (
     <Panel id="review-link-title" title={copy.formTitle}>
@@ -254,10 +243,31 @@ export function ReviewsForm({ venueId, defaults, testLabel }: { venueId: string;
           placeholder="https://g.page/r/…/review"
           spellCheck={false}
         />
-        <div className="flex flex-wrap items-center gap-4">
-          <SubmitButton pending={pending}>{t.venue.save}</SubmitButton>
+        <div className="flex flex-wrap items-center gap-3">
+          <SubmitButton pending={pending} disabled={clearing || !form.formState.isDirty}>
+            {t.venue.save}
+          </SubmitButton>
+          {saved ? (
+            <Button
+              type="button"
+              variant="outline"
+              size="lg"
+              disabled={pending || clearing}
+              onClick={() =>
+                startClearing(async () => {
+                  const result = await clearReviews(venueId).catch(() => ({ ok: false }) as const);
+                  if (result.ok) {
+                    toast.success(t.venue.notices.cleared);
+                    form.reset({ reviewUrl: "" });
+                  } else toast.error(t.venue.branding.errors.invalid);
+                })
+              }
+            >
+              {copy.clear}
+            </Button>
+          ) : null}
           {saved && !form.formState.isDirty ? (
-            <a href={saved} target="_blank" rel="noreferrer" className="text-sm font-semibold underline underline-offset-4">
+            <a href={saved} target="_blank" rel="noreferrer" className="ml-1 text-sm font-semibold underline underline-offset-4">
               {testLabel}
             </a>
           ) : null}

@@ -1,14 +1,23 @@
 "use client";
 
-import { useId, useState, useTransition } from "react";
+import { useEffect, useId, useState, useTransition } from "react";
 import { FileText, LoaderCircle, Upload } from "lucide-react";
 import { confirmUpload, prepareUpload, removeUpload } from "@/merchant/actions/venue-settings";
 import type { DashboardDictionary } from "@/merchant/i18n/en";
 import type { MenuLanguage, UploadKind } from "@/merchant/venue-rules";
+import { uploadRules } from "@/merchant/venue-rules";
 import { cn } from "@/lib/utils";
-import { usePreviewPulse, type PreviewPart } from "./preview-pulse";
+import { ImageCropDialog } from "./image-crop-dialog";
 
-const previewPart: Record<UploadKind, PreviewPart> = { BANNER: "banner", LOGO: "identity", LOGO_WHITE: "banner", MENU_PDF: "menu" };
+/**
+ * Photos that are framed before upload: the banner fills the top of the guest
+ * screen at about 5:4 (the App Clip draws it 0.8 × the screen width tall).
+ */
+const cropping: Partial<Record<UploadKind, { aspect: number; maxWidth: number }>> = {
+  BANNER: { aspect: 5 / 4, maxWidth: 1600 },
+};
+/** Originals can be large; what's uploaded is the re-encoded crop, well under the limit. */
+const maxOriginalBytes = 25 * 1024 * 1024;
 
 type Current = { url: string; contentType: string; byteSize: number } | null;
 type ErrorCode = keyof DashboardDictionary["venue"]["upload"]["errors"];
@@ -54,7 +63,21 @@ export function AssetUpload({
   const [error, setError] = useState<ErrorCode | null>(null);
   const [busy, setBusy] = useState(false);
   const [removing, startRemoving] = useTransition();
-  const pulse = usePreviewPulse();
+  const [picked, setPicked] = useState<{ file: File; url: string } | null>(null);
+  const crop = cropping[kind];
+
+  // Free the picked photo's object URL when it's replaced or the form goes away.
+  useEffect(() => () => {
+    if (picked) URL.revokeObjectURL(picked.url);
+  }, [picked]);
+
+  function pick(file: File) {
+    setError(null);
+    if (!crop) return void upload(file);
+    if (!(uploadRules[kind].types as readonly string[]).includes(file.type)) return setError("type");
+    if (file.size > maxOriginalBytes) return setError("size");
+    setPicked({ file, url: URL.createObjectURL(file) });
+  }
 
   async function upload(file: File) {
     setError(null);
@@ -71,7 +94,6 @@ export function AssetUpload({
       const dimensions = file.type.startsWith("image/") ? await imageSize(file) : {};
       const confirmed = await confirmUpload({ venueId, kind, language, path: prepared.path, ...dimensions });
       if (!confirmed.ok) setError(confirmed.error);
-      else pulse(previewPart[kind]);
     } catch {
       setError("failed");
     } finally {
@@ -106,7 +128,7 @@ export function AssetUpload({
               src={current.url}
               alt={title}
               className={cn(
-                "h-24 max-w-56 rounded-2xl border border-border object-contain p-2",
+                crop ? "aspect-[5/4] h-24 rounded-2xl border border-border object-cover" : "h-24 max-w-56 rounded-2xl border border-border object-contain p-2",
                 surface === "dark" ? "bg-leaf" : "bg-[repeating-conic-gradient(#f3e4d0_0_25%,#fffbf5_0_50%)] bg-[length:16px_16px]",
               )}
             />
@@ -138,7 +160,7 @@ export function AssetUpload({
               onChange={(event) => {
                 const file = event.target.files?.[0];
                 event.target.value = "";
-                if (file) void upload(file);
+                if (file) pick(file);
               }}
             />
           </label>
@@ -150,7 +172,6 @@ export function AssetUpload({
                 startRemoving(async () => {
                   const result = await removeUpload({ venueId, kind, language });
                   if (!result.ok) setError(result.error);
-                  else pulse(previewPart[kind]);
                 })
               }
               className="h-10 rounded-full px-3 text-sm font-semibold text-destructive outline-none hover:bg-destructive/10 focus-visible:outline-3 focus-visible:outline-leaf disabled:opacity-50"
@@ -162,6 +183,19 @@ export function AssetUpload({
         </div>
       </div>
       <p className="text-sm text-muted-foreground">{hint}</p>
+      {crop ? (
+        <ImageCropDialog
+          source={picked}
+          aspect={crop.aspect}
+          maxWidth={crop.maxWidth}
+          labels={labels}
+          onCancel={() => setPicked(null)}
+          onCropped={(file) => {
+            setPicked(null);
+            void upload(file);
+          }}
+        />
+      ) : null}
       <p aria-live="polite" className="text-sm font-medium text-destructive empty:hidden">
         {error ? labels.errors[error] : ""}
       </p>

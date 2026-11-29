@@ -38,7 +38,7 @@ function FormDrawer<T extends FieldValues>({
 }: {
   trigger: ReactNode;
   title: string;
-  description: string;
+  description?: string;
   form: UseFormReturn<T>;
   submitLabel: string;
   messages: Record<string, string>;
@@ -70,10 +70,10 @@ function FormDrawer<T extends FieldValues>({
   return (
     <Sheet open={open} onOpenChange={(next) => !pending && onOpenChange(next)}>
       <SheetTrigger asChild>{trigger}</SheetTrigger>
-      <SheetContent side="right" className="w-full gap-0 bg-cream sm:max-w-md">
+      <SheetContent side="right" className="gap-0 bg-cream data-[side=right]:w-full data-[side=right]:sm:max-w-lg">
         <SheetHeader className="border-b border-border px-6 py-5">
           <SheetTitle className="font-heading text-2xl font-bold tracking-[-0.02em] text-leaf">{title}</SheetTitle>
-          <SheetDescription className="leading-relaxed">{description}</SheetDescription>
+          {description ? <SheetDescription className="leading-relaxed">{description}</SheetDescription> : null}
         </SheetHeader>
         <form noValidate onSubmit={submit} className="flex flex-1 flex-col overflow-y-auto">
           <fieldset disabled={pending} className="grid gap-5 px-6 py-6">
@@ -112,7 +112,7 @@ export function AddMerchantDrawer() {
       successMessage={copy.notices.created}
       save={createOrganization}
       trigger={
-        <Button size="lg">
+        <Button size="lg" variant="primary">
           <Plus data-icon="inline-start" aria-hidden="true" />
           {copy.add}
         </Button>
@@ -157,7 +157,7 @@ export function InviteMemberDrawer({
       successMessage={copy.notices.invited}
       save={(values) => inviteMember(organizationId, values)}
       trigger={
-        <Button size="lg">
+        <Button size="lg" variant="primary">
           <UserPlus data-icon="inline-start" aria-hidden="true" />
           {copy.inviteTitle}
         </Button>

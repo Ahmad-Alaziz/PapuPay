@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { LoaderCircle, MoreHorizontal } from "lucide-react";
+import { LoaderCircle, MoreHorizontal, Send } from "lucide-react";
 import { toast } from "sonner";
 import {
   AlertDialog,
@@ -51,8 +51,24 @@ export function TeamRowActions(props: Props) {
     });
   }
 
+  const resend = () =>
+    props.kind === "invitation" && run(() => resendInvitation(props.organizationId, props.invitationId), copy.notices.resent);
+
   return (
-    <>
+    <div className="flex items-center justify-end gap-1">
+      {/* Resending is the usual fix for a lost or expired invitation, so it's not hidden in the menu. */}
+      {props.kind === "invitation" ? (
+        <button
+          type="button"
+          onClick={resend}
+          disabled={pending}
+          className="hidden h-8 items-center gap-1.5 rounded-full border border-leaf/20 px-3 text-xs font-semibold text-leaf outline-none hover:border-leaf hover:bg-leaf/5 focus-visible:outline-3 focus-visible:outline-leaf disabled:opacity-50 sm:inline-flex"
+        >
+          <Send aria-hidden="true" className="size-3.5" />
+          {copy.resendShort}
+          <span className="sr-only">: {props.who}</span>
+        </button>
+      ) : null}
       <DropdownMenu>
         <DropdownMenuTrigger
           aria-label={copy.actionsFor(props.who)}
@@ -93,9 +109,7 @@ export function TeamRowActions(props: Props) {
             </>
           ) : (
             <>
-              <DropdownMenuItem
-                onSelect={() => run(() => resendInvitation(props.organizationId, props.invitationId), copy.notices.resent)}
-              >
+              <DropdownMenuItem onSelect={resend}>
                 {copy.resend}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -135,6 +149,6 @@ export function TeamRowActions(props: Props) {
           </AlertDialogContent>
         </AlertDialog>
       ) : null}
-    </>
+    </div>
   );
 }

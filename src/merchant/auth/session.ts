@@ -1,6 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
+import { after } from "next/server";
 import { redirect } from "next/navigation";
 import { db } from "@/merchant/db";
 import { days, hashToken, isWellFormedToken, newToken } from "./tokens";
@@ -8,19 +9,25 @@ import { days, hashToken, isWellFormedToken, newToken } from "./tokens";
 const production = process.env.NODE_ENV === "production";
 // __Host- cookies must be Secure, path=/ and host-only, so a subdomain can't set or read them.
 const sessionCookie = production ? "__Host-papupay_session" : "papupay_session";
-const sessionLifetime = days(30);
+// A session ends after 30 days without use. Each day it's used pushes that
+// forward, so a counter phone that's opened every shift stays signed in, up to
+// a year after signing in. The cookie itself lasts the full year; the database
+// decides whether it still counts.
+const idleLifetime = days(30);
+const maxLifetime = days(365);
+const renewEvery = days(1);
 
 export async function startSession(userId: string) {
   const { token, hash } = newToken();
   const userAgent = (await headers()).get("user-agent")?.slice(0, 300) ?? null;
-  const expiresAt = new Date(Date.now() + sessionLifetime);
-  await db.session.create({ data: { userId, tokenHash: hash, expiresAt, userAgent } });
+  const now = Date.now();
+  await db.session.create({ data: { userId, tokenHash: hash, expiresAt: new Date(now + idleLifetime), userAgent } });
   (await cookies()).set(sessionCookie, token, {
     httpOnly: true,
     secure: production,
     sameSite: "lax",
     path: "/",
-    expires: expiresAt,
+    expires: new Date(now + maxLifetime),
   });
 }
 
@@ -41,7 +48,10 @@ export const getCurrentUser = cache(async () => {
   const session = await db.session.findUnique({
     where: { tokenHash: hashToken(token) },
     select: {
+      id: true,
       expiresAt: true,
+      createdAt: true,
+      renewedAt: true,
       user: {
         select: {
           id: true,
@@ -57,7 +67,16 @@ export const getCurrentUser = cache(async () => {
       },
     },
   });
-  if (!session || session.expiresAt.getTime() <= Date.now()) return null;
+  const now = Date.now();
+  if (!session || session.expiresAt.getTime() <= now || session.createdAt.getTime() + maxLifetime <= now) return null;
+  if (now - session.renewedAt.getTime() >= renewEvery) {
+    // After the response, so the page doesn't wait for it.
+    after(() =>
+      db.session
+        .update({ where: { id: session.id }, data: { renewedAt: new Date(now), expiresAt: new Date(now + idleLifetime) } })
+        .catch(() => {}),
+    );
+  }
   return session.user;
 });
 

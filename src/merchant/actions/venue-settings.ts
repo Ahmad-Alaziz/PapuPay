@@ -106,13 +106,14 @@ export async function saveWifi(venueId: string, values: WifiValues): Promise<Act
   const savedSecurity = current?.wifiPasswordEncrypted ? (current.wifiSecurity ?? null) : null;
   const parsed = wifiSchema(savedSecurity).safeParse(values);
   if (!parsed.success) return firstIssue(parsed.error);
-  const { ssid, security, password, hidden } = parsed.data;
+  const { ssid, security, password } = parsed.data;
   const keepPassword = !password && security !== "NOPASS" && savedSecurity === security;
 
   await saveDraft(venue.id, context.organization.id, context.user.id, "venue.wifi_updated", {
     wifiSsid: ssid,
     wifiSecurity: security,
-    wifiHidden: hidden,
+    // Hidden networks aren't offered: guests' phones can't see them in the list anyway.
+    wifiHidden: false,
     wifiPasswordEncrypted:
       security === "NOPASS" ? null : keepPassword ? current!.wifiPasswordEncrypted : encryptSecret(password, venue.id),
   });
@@ -140,8 +141,18 @@ export async function saveReviews(venueId: string, values: ReviewsValues): Promi
   const parsed = reviewsSchema.safeParse(values);
   if (!parsed.success) return firstIssue(parsed.error);
   const { context, venue } = access;
-  const reviewUrl = parsed.data.reviewUrl ? validReviewLink(parsed.data.reviewUrl) : null;
+  const reviewUrl = validReviewLink(parsed.data.reviewUrl);
   await saveDraft(venue.id, context.organization.id, context.user.id, "venue.reviews_updated", { reviewUrl });
+  refresh();
+  return { ok: true };
+}
+
+/** Removes the review link, which hides the review button for guests. */
+export async function clearReviews(venueId: string): Promise<ActionResult> {
+  const access = await requireVenueById(venueId);
+  if (!access) return forbidden;
+  const { context, venue } = access;
+  await saveDraft(venue.id, context.organization.id, context.user.id, "venue.reviews_updated", { reviewUrl: null });
   refresh();
   return { ok: true };
 }

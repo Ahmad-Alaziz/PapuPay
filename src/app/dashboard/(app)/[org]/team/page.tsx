@@ -108,7 +108,7 @@ async function Team({ params }: PageProps<"/dashboard/[org]/team">) {
     <ContentArea>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div className="[&>header]:mb-0">
-          <PageHeading eyebrow={context.organization.name} title={copy.title} body={copy.body} />
+          <PageHeading eyebrow={context.organization.name} title={copy.title} />
         </div>
         {rows.length > 0 ? inviteDrawer : null}
       </div>
@@ -123,7 +123,7 @@ async function Team({ params }: PageProps<"/dashboard/[org]/team">) {
                 <TableHead className="px-5 text-xs tracking-wide uppercase">{copy.columns.member}</TableHead>
                 <TableHead className="hidden text-xs tracking-wide uppercase sm:table-cell">{copy.columns.role}</TableHead>
                 <TableHead className="text-xs tracking-wide uppercase">{copy.columns.status}</TableHead>
-                <TableHead className="w-12 pr-4">
+                <TableHead className="w-12 pr-4 sm:w-40">
                   <span className="sr-only">{copy.columns.actions}</span>
                 </TableHead>
               </TableRow>

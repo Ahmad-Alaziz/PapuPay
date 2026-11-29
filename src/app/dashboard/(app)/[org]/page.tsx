@@ -109,30 +109,6 @@ async function Overview({ params }: Pick<PageProps<"/dashboard/[org]">, "params"
               ))}
             </ul>
           </Panel>
-
-          <Panel
-            id="progress-title"
-            title={home.progressTitle}
-            description={home.progressBody}
-            className="mt-6"
-          >
-            <ol className="grid gap-4 sm:grid-cols-2">
-              {home.steps.map((step, index) => (
-                <li key={step.title} className="flex gap-4 rounded-2xl bg-muted/60 p-5">
-                  <span
-                    aria-hidden="true"
-                    className="grid size-9 shrink-0 place-items-center rounded-full bg-leaf font-heading text-sm font-bold text-cream"
-                  >
-                    {index + 1}
-                  </span>
-                  <div>
-                    <h3 className="font-semibold">{step.title}</h3>
-                    <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
-          </Panel>
         </>
       )}
     </ContentArea>

@@ -162,6 +162,10 @@ model LoginToken {
   id        String    @id @default(uuid()) @db.Uuid
   userId    String    @map("user_id") @db.Uuid
   tokenHash String    @unique @map("token_hash")
+  /// HMAC of the six-digit code sent with the link, for signing in on another device or browser.
+  codeHash  String?   @map("code_hash")
+  /// Wrong codes entered; the code stops working after a few.
+  attempts  Int       @default(0)
   expiresAt DateTime  @map("expires_at") @db.Timestamptz(3)
   usedAt    DateTime? @map("used_at") @db.Timestamptz(3)
   createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
@@ -178,6 +182,8 @@ model Session {
   tokenHash String   @unique @map("token_hash")
   expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  /// Last time expiresAt was pushed forward; sessions stay alive while they're used.
+  renewedAt DateTime @default(now()) @map("renewed_at") @db.Timestamptz(3)
   userAgent String?  @map("user_agent")
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 

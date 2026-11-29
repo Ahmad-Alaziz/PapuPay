@@ -48,7 +48,7 @@ async function WifiSettings({ params, searchParams }: PageProps<"/dashboard/[org
         venueId={venue.id}
         hasWifi={Boolean(wifi)}
         savedSecurity={wifi?.hasPassword ? wifi.security : null}
-        defaults={{ ssid: wifi?.ssid ?? "", security: wifi?.security ?? "WPA", password: "", hidden: wifi?.hidden ?? false }}
+        defaults={{ ssid: wifi?.ssid ?? "", security: wifi?.security ?? "WPA", password: "" }}
       />
 
       {testCode ? (

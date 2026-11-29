@@ -4,8 +4,10 @@ import { escapeHtml, sendTransactionalEmail, transactionalEmailConfigured } from
 
 const copy = {
   en: {
-    loginSubject: "Your PapuPay sign-in link",
-    loginIntro: "Use this link to sign in to the PapuPay dashboard. It works once and expires in 15 minutes.",
+    loginSubject: (code: string) => `Your PapuPay sign-in code: ${code}`,
+    loginIntro:
+      "Enter this code on the sign-in page, or use the button to sign in on this device. Both work once and expire in 15 minutes.",
+    loginCodeLabel: "Your sign-in code",
     loginButton: "Sign in to PapuPay",
     loginIgnore: "If you didn't ask to sign in, you can ignore this email.",
     inviteSubject: (org: string) => `You're invited to manage ${org} on PapuPay`,
@@ -16,8 +18,10 @@ const copy = {
     roles: { OWNER: "an owner", MANAGER: "a manager", STAFF: "staff" },
   },
   pl: {
-    loginSubject: "Twój link do logowania w PapuPay",
-    loginIntro: "Użyj tego linku, aby zalogować się do panelu PapuPay. Działa jeden raz i wygasa po 15 minutach.",
+    loginSubject: (code: string) => `Twój kod logowania do PapuPay: ${code}`,
+    loginIntro:
+      "Wpisz ten kod na stronie logowania albo użyj przycisku, aby zalogować się na tym urządzeniu. Kod i przycisk działają jeden raz i wygasają po 15 minutach.",
+    loginCodeLabel: "Twój kod logowania",
     loginButton: "Zaloguj się do PapuPay",
     loginIgnore: "Jeśli to nie Ty prosisz o logowanie, zignoruj tę wiadomość.",
     inviteSubject: (org: string) => `Zaproszenie do zarządzania ${org} w PapuPay`,
@@ -28,8 +32,10 @@ const copy = {
     roles: { OWNER: "właściciel", MANAGER: "menedżer", STAFF: "obsługa" },
   },
   uk: {
-    loginSubject: "Ваше посилання для входу в PapuPay",
-    loginIntro: "Скористайтеся цим посиланням, щоб увійти до панелі PapuPay. Воно діє один раз і спливає через 15 хвилин.",
+    loginSubject: (code: string) => `Ваш код для входу в PapuPay: ${code}`,
+    loginIntro:
+      "Введіть цей код на сторінці входу або натисніть кнопку, щоб увійти на цьому пристрої. Код і кнопка діють один раз і спливають через 15 хвилин.",
+    loginCodeLabel: "Ваш код для входу",
     loginButton: "Увійти до PapuPay",
     loginIgnore: "Якщо ви не запитували вхід, просто проігноруйте цей лист.",
     inviteSubject: (org: string) => `Запрошення керувати ${org} у PapuPay`,
@@ -40,8 +46,10 @@ const copy = {
     roles: { OWNER: "власник", MANAGER: "менеджер", STAFF: "персонал" },
   },
   ru: {
-    loginSubject: "Ваша ссылка для входа в PapuPay",
-    loginIntro: "Используйте эту ссылку, чтобы войти в панель PapuPay. Она действует один раз и истекает через 15 минут.",
+    loginSubject: (code: string) => `Ваш код для входа в PapuPay: ${code}`,
+    loginIntro:
+      "Введите этот код на странице входа или нажмите кнопку, чтобы войти на этом устройстве. Код и кнопка действуют один раз и истекают через 15 минут.",
+    loginCodeLabel: "Ваш код для входа",
     loginButton: "Войти в PapuPay",
     loginIgnore: "Если вы не запрашивали вход, просто проигнорируйте это письмо.",
     inviteSubject: (org: string) => `Приглашение управлять ${org} в PapuPay`,
@@ -53,15 +61,19 @@ const copy = {
   },
 } as const;
 
-function layout(intro: string, button: string, url: string, footer: string) {
-  const text = `${intro}\n\n${url}\n\n${footer}\n\nPapuPay`;
+function layout(intro: string, button: string, url: string, footer: string, code?: { label: string; value: string }) {
+  const text = `${intro}\n\n${code ? `${code.label}: ${code.value}\n\n` : ""}${url}\n\n${footer}\n\nPapuPay`;
+  const codeBlock = code
+    ? `<p style="margin:0 0 6px;font-size:13px;color:#46594e">${escapeHtml(code.label)}</p>
+<p style="margin:0 0 28px;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:34px;font-weight:700;letter-spacing:8px">${escapeHtml(code.value)}</p>`
+    : "";
   const html = `<!doctype html><html><body style="margin:0;background:#fff5e7;font-family:Arial,Helvetica,sans-serif;color:#173d2b">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fffbf5;border:1px solid #efd6b8;border-radius:24px">
 <tr><td style="padding:32px">
 <p style="margin:0 0 24px;font-size:22px;font-weight:800;letter-spacing:-0.5px">papupay</p>
 <p style="margin:0 0 28px;font-size:16px;line-height:1.55">${escapeHtml(intro)}</p>
-<p style="margin:0 0 28px"><a href="${escapeHtml(url)}" style="display:inline-block;background:#ff762f;color:#173d2b;font-weight:700;text-decoration:none;padding:14px 26px;border-radius:999px">${escapeHtml(button)}</a></p>
+${codeBlock}<p style="margin:0 0 28px"><a href="${escapeHtml(url)}" style="display:inline-block;background:#ff762f;color:#173d2b;font-weight:700;text-decoration:none;padding:14px 26px;border-radius:999px">${escapeHtml(button)}</a></p>
 <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#46594e">${escapeHtml(footer)}</p>
 <p style="margin:0;font-size:12px;line-height:1.5;color:#46594e;word-break:break-all">${escapeHtml(url)}</p>
 </td></tr></table></td></tr></table></body></html>`;
@@ -78,9 +90,15 @@ async function deliver(to: string, subject: string, body: { text: string; html: 
   await sendTransactionalEmail({ to, subject, ...body, campaign });
 }
 
-export function sendLoginEmail(to: string, locale: Locale, url: string) {
+export function sendLoginEmail(to: string, locale: Locale, url: string, code: string) {
   const t = copy[locale];
-  return deliver(to, t.loginSubject, layout(t.loginIntro, t.loginButton, url, t.loginIgnore), url, "papupay_sign_in");
+  return deliver(
+    to,
+    t.loginSubject(code),
+    layout(t.loginIntro, t.loginButton, url, t.loginIgnore, { label: t.loginCodeLabel, value: code }),
+    `${url}\n(code ${code})`,
+    "papupay_sign_in",
+  );
 }
 
 export function sendInvitationEmail(

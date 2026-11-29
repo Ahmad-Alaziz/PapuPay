@@ -101,7 +101,7 @@ export async function resendInvitation(organizationId: string, invitationId: str
  */
 export async function acceptInvitation(formData: FormData) {
   const token = formData.get("token");
-  if (!isWellFormedToken(token)) redirect("/dashboard/login?error=invite");
+  if (!isWellFormedToken(token)) redirect("/dashboard/login");
 
   const result = await db.$transaction(async (tx) => {
     const invitation = await tx.invitation.findUnique({ where: { tokenHash: hashToken(token) } });
@@ -144,7 +144,8 @@ export async function acceptInvitation(formData: FormData) {
     return { userId: user.id, organizationSlug: slug };
   });
 
-  if (!result) redirect("/dashboard/login?error=invite");
+  // The invitation page explains why it can't be used (accepted, replaced, expired…).
+  if (!result) redirect(`/dashboard/invite/${token}`);
   await startSession(result.userId);
   redirect(paths.organization(result.organizationSlug));
 }

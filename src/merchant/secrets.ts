@@ -1,5 +1,5 @@
 import "server-only";
-import { createCipheriv, createDecipheriv, randomBytes } from "node:crypto";
+import { createCipheriv, createDecipheriv, createHmac, randomBytes } from "node:crypto";
 
 // AES-256-GCM for venue secrets such as Wi-Fi passwords. The venue ID is bound
 // in as associated data, so a ciphertext copied to another venue won't decrypt.
@@ -27,4 +27,12 @@ export function decryptSecret(sealed: string, venueId: string) {
   decipher.setAAD(Buffer.from(venueId));
   decipher.setAuthTag(Buffer.from(tag, "base64url"));
   return Buffer.concat([decipher.update(Buffer.from(ciphertext, "base64url")), decipher.final()]).toString("utf8");
+}
+
+/**
+ * A keyed hash for short secrets such as six-digit sign-in codes: without the
+ * key, a copy of the database isn't enough to try all million codes offline.
+ */
+export function keyedHash(purpose: string, value: string) {
+  return createHmac("sha256", key()).update(`${purpose}\0${value}`).digest("hex");
 }

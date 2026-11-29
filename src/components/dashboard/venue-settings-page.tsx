@@ -6,7 +6,6 @@ import type { VenueDraft } from "@/merchant/venues";
 import { ContentArea } from "./app-shell";
 import { Notice, PageHeading } from "./form";
 import { PhonePreview } from "./phone-preview";
-import { PreviewPulseProvider } from "./preview-pulse";
 
 /** Frame for each venue settings page: heading, result message, forms and the phone preview. */
 export async function VenueSettingsPage({
@@ -41,18 +40,16 @@ export async function VenueSettingsPage({
   return (
     <ContentArea wide>
       <PageHeading eyebrow={venue.name} title={title} body={body} />
-      <PreviewPulseProvider>
-      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_18rem]">
+      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_16.5rem]">
         <div className="grid min-w-0 content-start gap-6">
           {notice || error ? <Notice tone={error ? "error" : "success"}>{error ?? notice}</Notice> : null}
           {children}
           <p className="text-sm leading-relaxed text-muted-foreground">{t.venue.draftNote}</p>
         </div>
-        <aside className="xl:sticky xl:top-12 xl:self-start">
+        <aside className="xl:sticky xl:top-[calc(var(--strip-height)+3rem)] xl:self-start">
           <PhonePreview name={venue.name} draft={draft} loyalty={loyaltyPreview} t={t.venue} />
         </aside>
       </div>
-      </PreviewPulseProvider>
     </ContentArea>
   );
 }
