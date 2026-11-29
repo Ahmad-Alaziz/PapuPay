@@ -1,0 +1,117 @@
+"use client";
+
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { PanelLeftClose, PanelLeftOpen, ShieldCheck, X } from "lucide-react";
+import { useDictionary } from "./dictionary-context";
+import { cn } from "@/lib/utils";
+import { sidebarCookie } from "./sidebar-state";
+
+// Collapsible sidebars. The state lives in a cookie so the server renders the
+// right width on the next visit, without a flash of the wrong layout.
+
+const CollapsedContext = createContext(false);
+
+/** Whether the surrounding sidebar is collapsed to icons. */
+export function useCollapsed() {
+  return useContext(CollapsedContext);
+}
+
+export function CollapsibleSidebar({
+  id,
+  initiallyCollapsed,
+  expandedWidth,
+  className,
+  children,
+}: {
+  id: keyof typeof sidebarCookie;
+  initiallyCollapsed: boolean;
+  /** Tailwind width class when expanded, e.g. "lg:w-[16.5rem]". */
+  expandedWidth: string;
+  className?: string;
+  children: ReactNode;
+}) {
+  const [collapsed, setCollapsed] = useState(initiallyCollapsed);
+  const { t } = useDictionary();
+
+  function toggle() {
+    const next = !collapsed;
+    setCollapsed(next);
+    document.cookie = `${sidebarCookie[id]}=${next ? "collapsed" : "open"}; path=/dashboard; max-age=31536000; samesite=lax`;
+  }
+
+  return (
+    <CollapsedContext value={collapsed}>
+      <aside
+        data-collapsed={collapsed}
+        className={cn(
+          "group/sidebar relative border-b border-border px-4 pt-4 pb-3 lg:sticky lg:top-0 lg:flex lg:h-dvh lg:shrink-0 lg:flex-col lg:gap-6 lg:overflow-x-hidden lg:overflow-y-auto lg:border-r lg:border-b-0 lg:py-7 lg:transition-[width] lg:duration-200",
+          collapsed ? "lg:w-[4.75rem] lg:px-3" : cn(expandedWidth, "lg:px-5"),
+          className,
+        )}
+      >
+        {/* Top-right corner when open; top of the icon rail when collapsed. */}
+        <button
+          type="button"
+          onClick={toggle}
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? t.shell.expand : t.shell.collapse}
+          title={collapsed ? t.shell.expand : t.shell.collapse}
+          className="hidden size-8 shrink-0 place-items-center rounded-full text-leaf/60 outline-none hover:bg-leaf/[0.07] hover:text-leaf focus-visible:outline-3 focus-visible:outline-leaf lg:absolute lg:top-3 lg:right-3 lg:grid lg:group-data-[collapsed=true]/sidebar:static lg:group-data-[collapsed=true]/sidebar:mx-auto"
+        >
+          {collapsed ? <PanelLeftOpen aria-hidden="true" className="size-4" /> : <PanelLeftClose aria-hidden="true" className="size-4" />}
+        </button>
+        {children}
+      </aside>
+    </CollapsedContext>
+  );
+}
+
+/** Text in a sidebar that gives way to icons when it's collapsed (still read by screen readers). */
+export function SidebarLabel({ children, className }: { children: ReactNode; className?: string }) {
+  return <span className={cn("min-w-0 truncate group-data-[collapsed=true]/sidebar:lg:sr-only", className)}>{children}</span>;
+}
+
+// The strip across the top of the page while a platform admin works inside a
+// merchant, like Stripe's test-mode banner. The merchant layout announces the
+// merchant; the strip lives in the shell so it spans both sidebars.
+
+const AdminModeContext = createContext<{ merchant: { slug: string; name: string } | null; set: (m: { slug: string; name: string } | null) => void }>({
+  merchant: null,
+  set: () => {},
+});
+
+export function AdminModeProvider({ children }: { children: ReactNode }) {
+  const [merchant, set] = useState<{ slug: string; name: string } | null>(null);
+  return <AdminModeContext value={{ merchant, set }}>{children}</AdminModeContext>;
+}
+
+/** Rendered by a merchant's layout for platform admins: turns the strip on while it's mounted. */
+export function AdminModeAnnouncer({ slug, name }: { slug: string; name: string }) {
+  const { set } = useContext(AdminModeContext);
+  useEffect(() => {
+    set({ slug, name });
+    return () => set(null);
+  }, [slug, name, set]);
+  return null;
+}
+
+export function AdminStrip() {
+  const { merchant } = useContext(AdminModeContext);
+  const { t } = useDictionary();
+  const [dismissed, setDismissed] = useState<string[]>([]);
+  if (!merchant || dismissed.includes(merchant.slug)) return null;
+  return (
+    <div role="status" className="flex items-center justify-center gap-3 bg-papaya px-4 py-1.5 text-center text-sm font-semibold text-leaf">
+      <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
+      <p className="min-w-0">{t.shell.adminStrip(merchant.name)}</p>
+      <button
+        type="button"
+        onClick={() => setDismissed((current) => [...current, merchant.slug])}
+        aria-label={t.shell.dismiss}
+        className="grid size-6 shrink-0 place-items-center rounded-full outline-none hover:bg-leaf/10 focus-visible:outline-2 focus-visible:outline-leaf"
+      >
+        <X aria-hidden="true" className="size-3.5" />
+      </button>
+    </div>
+  );
+}

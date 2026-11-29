@@ -1,12 +1,12 @@
 import { Suspense } from "react";
 import { AssetUpload } from "@/components/dashboard/asset-upload";
 import { ContentSkeleton } from "@/components/dashboard/app-shell";
-import { Field, Panel, SelectField, pickMessage } from "@/components/dashboard/form";
+import { Panel, pickMessage } from "@/components/dashboard/form";
 import { VenueSettingsPage } from "@/components/dashboard/venue-settings-page";
-import { Button } from "@/components/ui/button";
-import { saveBranding } from "@/merchant/actions/venue-settings";
+import { BrandingForm } from "@/components/dashboard/venue-forms";
+import type { BrandingValues } from "@/merchant/forms";
 import { getDashboardDictionary } from "@/merchant/i18n";
-import { fonts, themePresetNames, themePresets, uploadRules } from "@/merchant/venue-rules";
+import { uploadRules } from "@/merchant/venue-rules";
 import { getVenueDraft, requireVenue } from "@/merchant/venues";
 
 export default function BrandingPage(props: PageProps<"/dashboard/[org]/[venue]/branding">) {
@@ -75,55 +75,16 @@ async function Branding({ params, searchParams }: PageProps<"/dashboard/[org]/[v
         </div>
       </Panel>
 
-      <form action={saveBranding} className="grid gap-6">
-        <input type="hidden" name="venueId" value={venue.id} />
-        <Panel id="details-title" title={copy.detailsTitle}>
-          <div className="grid gap-5">
-            <Field id="venue-name" name="venueName" label={copy.nameLabel} defaultValue={venue.name} required minLength={2} maxLength={80} />
-            <Field id="venue-address" name="address" label={copy.addressLabel} hint={copy.addressHint} defaultValue={draft.address} maxLength={160} autoComplete="street-address" />
-            <Field id="venue-map" name="mapUrl" type="url" label={copy.mapLabel} hint={copy.mapHint} defaultValue={draft.mapUrl} placeholder="https://maps.app.goo.gl/…" />
-          </div>
-        </Panel>
-
-        <Panel id="theme-title" title={copy.themeTitle} description={copy.themeBody}>
-          <fieldset>
-            <legend className="text-sm font-semibold">{copy.themeLabel}</legend>
-            <div className="mt-3 grid gap-3 sm:grid-cols-3">
-              {themePresetNames.map((preset) => {
-                const colours = themePresets[preset];
-                return (
-                  <label
-                    key={preset}
-                    className="flex cursor-pointer items-center gap-3 rounded-2xl border border-border bg-white/60 p-4 has-[:checked]:border-leaf has-[:checked]:ring-3 has-[:checked]:ring-leaf/15 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-leaf"
-                  >
-                    <input type="radio" name="themePreset" value={preset} defaultChecked={draft.themePreset === preset} className="sr-only" />
-                    <span aria-hidden="true" className="flex -space-x-1.5">
-                      {[colours.background, colours.surface, colours.accent, colours.ink].map((colour) => (
-                        <span key={colour} className="size-6 rounded-full border-2 border-white shadow-sm" style={{ background: colour }} />
-                      ))}
-                    </span>
-                    <span className="text-sm font-semibold">{copy.presets[preset]}</span>
-                  </label>
-                );
-              })}
-            </div>
-          </fieldset>
-          <SelectField
-            id="venue-font"
-            name="font"
-            label={copy.fontLabel}
-            defaultValue={draft.font ?? ""}
-            className="mt-6 max-w-sm"
-            options={[{ value: "", label: copy.fontDefault }, ...fonts.map((font) => ({ value: font, label: copy.fonts[font] }))]}
-          />
-        </Panel>
-
-        <div>
-          <Button type="submit" size="lg">
-            {t.venue.save}
-          </Button>
-        </div>
-      </form>
+      <BrandingForm
+        venueId={venue.id}
+        defaults={{
+          venueName: venue.name,
+          address: draft.address,
+          mapUrl: draft.mapUrl,
+          themePreset: draft.themePreset,
+          font: (draft.font ?? "theme") as BrandingValues["font"],
+        }}
+      />
     </VenueSettingsPage>
   );
 }

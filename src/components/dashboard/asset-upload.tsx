@@ -6,6 +6,9 @@ import { confirmUpload, prepareUpload, removeUpload } from "@/merchant/actions/v
 import type { DashboardDictionary } from "@/merchant/i18n/en";
 import type { MenuLanguage, UploadKind } from "@/merchant/venue-rules";
 import { cn } from "@/lib/utils";
+import { usePreviewPulse, type PreviewPart } from "./preview-pulse";
+
+const previewPart: Record<UploadKind, PreviewPart> = { BANNER: "banner", LOGO: "identity", LOGO_WHITE: "banner", MENU_PDF: "menu" };
 
 type Current = { url: string; contentType: string; byteSize: number } | null;
 type ErrorCode = keyof DashboardDictionary["venue"]["upload"]["errors"];
@@ -51,6 +54,7 @@ export function AssetUpload({
   const [error, setError] = useState<ErrorCode | null>(null);
   const [busy, setBusy] = useState(false);
   const [removing, startRemoving] = useTransition();
+  const pulse = usePreviewPulse();
 
   async function upload(file: File) {
     setError(null);
@@ -67,6 +71,7 @@ export function AssetUpload({
       const dimensions = file.type.startsWith("image/") ? await imageSize(file) : {};
       const confirmed = await confirmUpload({ venueId, kind, language, path: prepared.path, ...dimensions });
       if (!confirmed.ok) setError(confirmed.error);
+      else pulse(previewPart[kind]);
     } catch {
       setError("failed");
     } finally {
@@ -145,6 +150,7 @@ export function AssetUpload({
                 startRemoving(async () => {
                   const result = await removeUpload({ venueId, kind, language });
                   if (!result.ok) setError(result.error);
+                  else pulse(previewPart[kind]);
                 })
               }
               className="h-10 rounded-full px-3 text-sm font-semibold text-destructive outline-none hover:bg-destructive/10 focus-visible:outline-3 focus-visible:outline-leaf disabled:opacity-50"

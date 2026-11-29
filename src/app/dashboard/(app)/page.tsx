@@ -1,17 +1,18 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, Store } from "lucide-react";
 import { ContentArea, ContentSkeleton } from "@/components/dashboard/app-shell";
-import { Field, Notice, PageHeading, Panel, SelectField, pickMessage } from "@/components/dashboard/form";
+import { EmptyState } from "@/components/dashboard/empty-state";
+import { Notice, PageHeading, pickMessage } from "@/components/dashboard/form";
+import { AddMerchantDrawer } from "@/components/dashboard/form-drawers";
 import { MerchantSearch } from "@/components/dashboard/merchant-search";
 import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { createOrganization } from "@/merchant/actions/admin";
 import { requireUser } from "@/merchant/auth/session";
 import { db } from "@/merchant/db";
 import { getDashboardDictionary, type DashboardDictionary, type DashboardLocale } from "@/merchant/i18n";
-import { dashboardLocaleNames, dashboardLocales, intlLocale } from "@/merchant/i18n/config";
+import { intlLocale } from "@/merchant/i18n/config";
 import { paths, withQuery } from "@/merchant/paths";
 
 const pageSize = 20;
@@ -114,19 +115,15 @@ async function Merchants({
         <div className="min-w-60 flex-1">
           <MerchantSearch initial={search} label={copy.searchLabel} placeholder={copy.searchPlaceholder} />
         </div>
-        <Button asChild size="lg">
-          <a href="#new-merchant">
-            <Plus data-icon="inline-start" aria-hidden="true" />
-            {copy.add}
-          </a>
-        </Button>
+        <AddMerchantDrawer />
       </div>
 
+      {total === 0 && !search ? (
+        <EmptyState icon={Store} title={copy.emptyTitle} body={copy.listEmpty} />
+      ) : (
       <div className="overflow-hidden rounded-[1.5rem] border border-border bg-card">
         {merchants.length === 0 ? (
-          <p className="px-5 py-10 text-center text-muted-foreground">
-            {search ? copy.noResults(search) : copy.listEmpty}
-          </p>
+          <p className="px-5 py-10 text-center text-muted-foreground">{copy.noResults(search)}</p>
         ) : (
           <Table>
             <TableHeader>
@@ -173,6 +170,7 @@ async function Merchants({
           </Table>
         )}
       </div>
+      )}
 
       {total > pageSize ? (
         <nav aria-label={copy.showing(from, to, total)} className="mt-4 flex items-center justify-between gap-3 text-sm">
@@ -192,33 +190,6 @@ async function Merchants({
         </nav>
       ) : null}
 
-      <Panel id="new-merchant" title={copy.createTitle} description={copy.createBody} className="mt-10 scroll-mt-8">
-        <form action={createOrganization} className="grid gap-5 sm:grid-cols-2">
-          <Field
-            id="merchant-name"
-            name="organizationName"
-            label={copy.merchantName}
-            hint={copy.merchantHint}
-            required
-            minLength={2}
-            maxLength={80}
-            className="sm:col-span-2"
-          />
-          <Field id="owner-email" name="ownerEmail" type="email" label={copy.ownerEmail} autoComplete="off" required />
-          <SelectField
-            id="owner-locale"
-            name="locale"
-            label={copy.ownerLanguage}
-            defaultValue="pl"
-            options={dashboardLocales.map((code) => ({ value: code, label: dashboardLocaleNames[code] }))}
-          />
-          <div className="sm:col-span-2">
-            <Button type="submit" size="lg">
-              {copy.submit}
-            </Button>
-          </div>
-        </form>
-      </Panel>
     </ContentArea>
   );
 }

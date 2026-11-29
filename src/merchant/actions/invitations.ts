@@ -1,5 +1,6 @@
 "use server";
 
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { audit } from "@/merchant/audit";
 import {
@@ -11,58 +12,65 @@ import {
 import { startSession } from "@/merchant/auth/session";
 import { hashToken, isWellFormedToken } from "@/merchant/auth/tokens";
 import { db } from "@/merchant/db";
+import { firstIssue, invitationFormSchema, type ActionResult, type InvitationValues } from "@/merchant/forms";
 import { issueInvitation } from "@/merchant/invitations";
-import { paths, withQuery } from "@/merchant/paths";
-import { idSchema, invitationSchema } from "@/merchant/validation";
+import { paths } from "@/merchant/paths";
+import { idSchema } from "@/merchant/validation";
 
-export async function inviteMember(formData: FormData) {
-  const context = await requireOrganizationById(formData.get("organizationId"), canEditSettings);
-  const page = paths.team(context.organization.slug);
-  const parsed = invitationSchema.safeParse({
-    email: formData.get("email"),
-    role: formData.get("role"),
-    locale: formData.get("locale"),
-  });
-  if (!parsed.success) redirect(withQuery(page, { error: "invalid" }));
-  const { email, role, locale } = parsed.data;
-  if (!invitableRoles(context.role).includes(role)) redirect(withQuery(page, { error: "forbidden" }));
+// Team actions answer with a result and refresh the team table in place; the
+// drawer and row menus show the outcome without leaving the page.
 
-  const existing = await db.membership.findFirst({
-    where: { organizationId: context.organization.id, user: { email } },
-    select: { id: true },
-  });
-  if (existing) redirect(withQuery(page, { error: "already-member" }));
-
-  let failed = false;
+async function sendInvitation(context: Awaited<ReturnType<typeof requireOrganizationById>>, invitation: InvitationValues): Promise<ActionResult> {
   try {
     await issueInvitation({
       organizationId: context.organization.id,
       organizationName: context.organization.name,
-      email,
-      role,
-      locale,
+      email: invitation.email,
+      role: invitation.role,
+      locale: invitation.locale,
       invitedById: context.user.id,
     });
   } catch (error) {
     console.error("Invitation email failed", error instanceof Error ? error.message : error);
-    failed = true;
+    refresh();
+    return { ok: false, error: "send" };
   }
-  redirect(withQuery(page, failed ? { error: "send" } : { notice: "invited" }));
+  refresh();
+  return { ok: true };
 }
 
-export async function revokeInvitation(formData: FormData) {
-  const context = await requireOrganizationById(formData.get("organizationId"), canEditSettings);
-  const page = paths.team(context.organization.slug);
-  const id = idSchema.safeParse(formData.get("invitationId"));
-  if (!id.success) redirect(withQuery(page, { error: "invalid" }));
+export async function inviteMember(organizationId: string, values: InvitationValues): Promise<ActionResult> {
+  const context = await requireOrganizationById(organizationId, canEditSettings);
+  const parsed = invitationFormSchema.safeParse(values);
+  if (!parsed.success) return firstIssue(parsed.error);
+  if (!invitableRoles(context.role).includes(parsed.data.role)) return { ok: false, error: "forbidden", field: "role" };
 
+  const existing = await db.membership.findFirst({
+    where: { organizationId: context.organization.id, user: { email: parsed.data.email } },
+    select: { id: true },
+  });
+  if (existing) return { ok: false, error: "already-member", field: "email" };
+  return sendInvitation(context, parsed.data);
+}
+
+/** Pending invitation of this organisation that the user may act on. */
+async function manageableInvitation(organizationId: string, invitationId: string) {
+  const context = await requireOrganizationById(organizationId, canEditSettings);
+  const id = idSchema.safeParse(invitationId);
+  if (!id.success) return { context, error: "invalid" as const };
   const invitation = await db.invitation.findFirst({
     where: { id: id.data, organizationId: context.organization.id, acceptedAt: null, revokedAt: null },
-    select: { id: true, role: true, email: true },
+    select: { id: true, email: true, role: true, locale: true },
   });
-  if (!invitation) redirect(withQuery(page, { error: "invalid" }));
-  if (!canManageMember(context.role, invitation.role)) redirect(withQuery(page, { error: "forbidden" }));
+  if (!invitation) return { context, error: "invalid" as const };
+  if (!canManageMember(context.role, invitation.role)) return { context, error: "forbidden" as const };
+  return { context, invitation };
+}
 
+export async function revokeInvitation(organizationId: string, invitationId: string): Promise<ActionResult> {
+  const found = await manageableInvitation(organizationId, invitationId);
+  if (!found.invitation) return { ok: false, error: found.error };
+  const { context, invitation } = found;
   await db.$transaction([
     db.invitation.update({ where: { id: invitation.id }, data: { revokedAt: new Date() } }),
     db.auditLog.create({
@@ -76,7 +84,15 @@ export async function revokeInvitation(formData: FormData) {
       },
     }),
   ]);
-  redirect(withQuery(page, { notice: "revoked" }));
+  refresh();
+  return { ok: true };
+}
+
+/** Sends a fresh invitation (new link, new 7 days) to replace a pending or expired one. */
+export async function resendInvitation(organizationId: string, invitationId: string): Promise<ActionResult> {
+  const found = await manageableInvitation(organizationId, invitationId);
+  if (!found.invitation) return { ok: false, error: found.error };
+  return sendInvitation(found.context, found.invitation);
 }
 
 /**
@@ -133,33 +149,3 @@ export async function acceptInvitation(formData: FormData) {
   redirect(paths.organization(result.organizationSlug));
 }
 
-/** Sends a fresh invitation (new link, new 7 days) to replace a pending or expired one. */
-export async function resendInvitation(formData: FormData) {
-  const context = await requireOrganizationById(formData.get("organizationId"), canEditSettings);
-  const page = paths.team(context.organization.slug);
-  const id = idSchema.safeParse(formData.get("invitationId"));
-  if (!id.success) redirect(withQuery(page, { error: "invalid" }));
-
-  const invitation = await db.invitation.findFirst({
-    where: { id: id.data, organizationId: context.organization.id, acceptedAt: null, revokedAt: null },
-    select: { email: true, role: true, locale: true },
-  });
-  if (!invitation) redirect(withQuery(page, { error: "invalid" }));
-  if (!canManageMember(context.role, invitation.role)) redirect(withQuery(page, { error: "forbidden" }));
-
-  let failed = false;
-  try {
-    await issueInvitation({
-      organizationId: context.organization.id,
-      organizationName: context.organization.name,
-      email: invitation.email,
-      role: invitation.role,
-      locale: invitation.locale,
-      invitedById: context.user.id,
-    });
-  } catch (error) {
-    console.error("Invitation email failed", error instanceof Error ? error.message : error);
-    failed = true;
-  }
-  redirect(withQuery(page, failed ? { error: "send" } : { notice: "resent" }));
-}

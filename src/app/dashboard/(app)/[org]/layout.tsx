@@ -1,8 +1,10 @@
 import { Suspense } from "react";
+import { cookies } from "next/headers";
 import { ContentSkeleton } from "@/components/dashboard/app-shell";
 import { MerchantPanel } from "@/components/dashboard/merchant-panel";
 import { requireOrganization } from "@/merchant/auth/organization";
 import { getDashboardDictionary } from "@/merchant/i18n";
+import { sidebarCookie } from "@/components/dashboard/sidebar-state";
 
 // Everything under /dashboard/<merchant>. Checks access once for the whole
 // merchant (pages check again for their own needs), and gives platform admins
@@ -18,11 +20,11 @@ export default function MerchantLayout({ children, params }: LayoutProps<"/dashb
 async function Merchant({ children, params }: Pick<LayoutProps<"/dashboard/[org]">, "children" | "params">) {
   const context = await requireOrganization((await params).org);
   if (!context.viaPlatformAdmin) return children;
-  const { t } = await getDashboardDictionary();
+  const [{ t }, cookieStore] = await Promise.all([getDashboardDictionary(), cookies()]);
   return (
-    <div className="lg:grid lg:grid-cols-[15rem_1fr]">
-      <MerchantPanel context={context} t={t} />
-      <div className="min-w-0">{children}</div>
+    <div className="lg:flex">
+      <MerchantPanel context={context} t={t} collapsed={cookieStore.get(sidebarCookie.merchant)?.value === "collapsed"} />
+      <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
 }

@@ -30,37 +30,6 @@ export function Field({
   );
 }
 
-export function SelectField({
-  id,
-  label,
-  options,
-  className,
-  ...select
-}: {
-  id: string;
-  label: string;
-  options: { value: string; label: string }[];
-} & ComponentProps<"select">) {
-  return (
-    <div className={cn("grid gap-2", className)}>
-      <label htmlFor={id} className="text-sm font-semibold">
-        {label}
-      </label>
-      <select
-        id={id}
-        className="h-12 w-full rounded-2xl border border-border bg-white/70 px-4 text-base outline-none focus-visible:border-leaf focus-visible:ring-3 focus-visible:ring-leaf/20"
-        {...select}
-      >
-        {options.map((option) => (
-          <option key={option.value} value={option.value}>
-            {option.label}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-}
-
 /** Result of the last action, read from the URL after a redirect. */
 export function Notice({ tone, children }: { tone: "success" | "error" | "warning"; children: ReactNode }) {
   const Icon = tone === "success" ? CircleCheck : tone === "warning" ? Info : CircleAlert;

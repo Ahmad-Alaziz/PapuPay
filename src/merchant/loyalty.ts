@@ -10,8 +10,7 @@ import {
   type ProgramCopy,
 } from "./loyalty-rules";
 
-export const wizardSteps = ["reward", "earning", "limits", "expiry", "review"] as const;
-export type WizardStep = (typeof wizardSteps)[number];
+export { wizardSteps, type WizardStep } from "./loyalty-rules";
 
 type ProgramRow = NonNullable<Awaited<ReturnType<typeof db.loyaltyProgram.findUnique>>>;
 type VersionRow = Awaited<ReturnType<typeof db.loyaltyProgramVersion.findFirst>>;

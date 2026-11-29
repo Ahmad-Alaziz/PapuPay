@@ -42,15 +42,3 @@ export const venueSlugSchema = z
   .refine((slug) => !reservedSlugs.has(slug));
 
 export const nameSchema = z.string().trim().min(2).max(80);
-
-export const createOrganizationSchema = z.object({
-  organizationName: nameSchema,
-  ownerEmail: emailSchema,
-  locale: localeSchema,
-});
-
-export const invitationSchema = z.object({
-  email: emailSchema,
-  role: roleSchema,
-  locale: localeSchema,
-});

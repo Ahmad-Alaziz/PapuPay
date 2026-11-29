@@ -1,8 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { useParams, usePathname } from "next/navigation";
 import {
+  LoaderCircle,
   BookOpen,
   LayoutDashboard,
   Palette,
@@ -15,6 +16,13 @@ import {
 } from "lucide-react";
 import { paths, venueSections, type VenueSection } from "@/merchant/paths";
 import { cn } from "@/lib/utils";
+import { SidebarLabel } from "./shell-client";
+
+/** A small spinner on the link being opened, until its page starts showing. */
+export function LinkPending() {
+  const { pending } = useLinkStatus();
+  return pending ? <LoaderCircle aria-hidden="true" className="ml-auto size-3.5 shrink-0 animate-spin opacity-70" /> : null;
+}
 
 export type NavMerchant = {
   slug: string;
@@ -68,7 +76,7 @@ export function MerchantNav({ merchant, labels }: { merchant: NavMerchant; label
     // minmax(0, 1fr): grid cells may shrink, so the nav row scrolls on phones instead of widening the page.
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       {merchant.canEdit && merchant.venues.length > 1 ? (
-        <nav aria-label={labels.venue} className="rounded-2xl bg-muted/70 p-3">
+        <nav aria-label={labels.venue} className="rounded-2xl bg-muted/70 p-3 lg:group-data-[collapsed=true]/sidebar:hidden">
           <p className="px-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">{labels.venue}</p>
           <ul className="mt-1.5 grid gap-1">
             {merchant.venues.map((option) => (
@@ -97,17 +105,19 @@ export function MerchantNav({ merchant, labels }: { merchant: NavMerchant; label
                   {href ? (
                     <Link
                       href={href}
+                      title={labels.nav[key]}
                       aria-current={active ? "page" : undefined}
                       className={cn(navItemClass, active ? "bg-leaf text-cream" : "text-leaf hover:bg-leaf/[0.07]")}
                     >
                       <Icon aria-hidden="true" className="size-4.5 shrink-0" />
-                      {labels.nav[key]}
+                      <SidebarLabel>{labels.nav[key]}</SidebarLabel>
+                      <LinkPending />
                     </Link>
                   ) : (
-                    <span aria-disabled="true" className={cn(navItemClass, "text-leaf/45")}>
+                    <span aria-disabled="true" title={labels.nav[key]} className={cn(navItemClass, "text-leaf/45")}>
                       <Icon aria-hidden="true" className="size-4.5 shrink-0" />
-                      {labels.nav[key]}
-                      <span className="ml-auto shrink-0 rounded-full bg-leaf/[0.06] px-2 py-0.5 text-[0.68rem] font-bold tracking-wide text-leaf/55 uppercase">
+                      <SidebarLabel>{labels.nav[key]}</SidebarLabel>
+                      <span className="ml-auto shrink-0 rounded-full bg-leaf/[0.06] px-2 py-0.5 text-[0.68rem] font-bold tracking-wide text-leaf/55 uppercase lg:group-data-[collapsed=true]/sidebar:hidden">
                         {labels.soon}
                       </span>
                     </span>

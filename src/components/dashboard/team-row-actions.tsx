@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { LoaderCircle, MoreHorizontal } from "lucide-react";
+import { toast } from "sonner";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -26,43 +27,35 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { resendInvitation, revokeInvitation } from "@/merchant/actions/invitations";
 import { changeMemberRole, removeMember } from "@/merchant/actions/team";
+import type { ActionResult } from "@/merchant/forms";
+import { useDictionary } from "./dictionary-context";
 
-export type TeamRowLabels = {
-  actionsFor: string;
-  changeRole: string;
-  remove: string;
-  removeTitle: string;
-  removeBody: string;
-  cancel: string;
-  resend: string;
-  revoke: string;
-};
-
-type Props = {
-  organizationId: string;
-  labels: TeamRowLabels;
-} & (
+type Props = { organizationId: string; who: string } & (
   | { kind: "member"; membershipId: string; role: string; roles: { value: string; label: string }[] }
   | { kind: "invitation"; invitationId: string }
 );
 
-/** The "…" menu on a team row. Each choice calls a server action, which redirects back with the result. */
+/** The "…" menu on a team row. The table refreshes in place; a toast says what happened. */
 export function TeamRowActions(props: Props) {
+  const { t } = useDictionary();
+  const copy = t.team;
   const [pending, startTransition] = useTransition();
   const [confirming, setConfirming] = useState(false);
 
-  function run(action: (form: FormData) => Promise<void>, fields: Record<string, string>) {
-    const form = new FormData();
-    form.set("organizationId", props.organizationId);
-    for (const [name, value] of Object.entries(fields)) form.set(name, value);
-    startTransition(() => action(form));
+  function run(action: () => Promise<ActionResult>, success: string) {
+    startTransition(async () => {
+      const result: ActionResult = await action().catch(() => ({ ok: false, error: "invalid" }));
+      if (result.ok) toast.success(success);
+      else toast.error(copy.errors[result.error as keyof typeof copy.errors] ?? copy.errors.invalid);
+      setConfirming(false);
+    });
   }
 
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
-          aria-label={props.labels.actionsFor}
+          aria-label={copy.actionsFor(props.who)}
           disabled={pending}
           className="inline-grid size-9 place-items-center rounded-full text-leaf/70 outline-none hover:bg-leaf/[0.07] hover:text-leaf focus-visible:outline-3 focus-visible:outline-leaf data-[state=open]:bg-leaf/10"
         >
@@ -76,12 +69,13 @@ export function TeamRowActions(props: Props) {
           {props.kind === "member" ? (
             <>
               <DropdownMenuSub>
-                <DropdownMenuSubTrigger>{props.labels.changeRole}</DropdownMenuSubTrigger>
+                <DropdownMenuSubTrigger>{copy.changeRole}</DropdownMenuSubTrigger>
                 <DropdownMenuSubContent>
                   <DropdownMenuRadioGroup
                     value={props.role}
                     onValueChange={(role) =>
-                      role !== props.role && run(changeMemberRole, { membershipId: props.membershipId, role })
+                      role !== props.role &&
+                      run(() => changeMemberRole(props.organizationId, props.membershipId, role), copy.notices["role-changed"])
                     }
                   >
                     {props.roles.map((role) => (
@@ -94,20 +88,22 @@ export function TeamRowActions(props: Props) {
               </DropdownMenuSub>
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={() => setConfirming(true)}>
-                {props.labels.remove}
+                {copy.remove}
               </DropdownMenuItem>
             </>
           ) : (
             <>
-              <DropdownMenuItem onSelect={() => run(resendInvitation, { invitationId: props.invitationId })}>
-                {props.labels.resend}
+              <DropdownMenuItem
+                onSelect={() => run(() => resendInvitation(props.organizationId, props.invitationId), copy.notices.resent)}
+              >
+                {copy.resend}
               </DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 variant="destructive"
-                onSelect={() => run(revokeInvitation, { invitationId: props.invitationId })}
+                onSelect={() => run(() => revokeInvitation(props.organizationId, props.invitationId), copy.notices.revoked)}
               >
-                {props.labels.revoke}
+                {copy.revoke}
               </DropdownMenuItem>
             </>
           )}
@@ -115,19 +111,25 @@ export function TeamRowActions(props: Props) {
       </DropdownMenu>
 
       {props.kind === "member" ? (
-        <AlertDialog open={confirming} onOpenChange={setConfirming}>
+        <AlertDialog open={confirming} onOpenChange={(open) => !pending && setConfirming(open)}>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>{props.labels.removeTitle}</AlertDialogTitle>
-              <AlertDialogDescription>{props.labels.removeBody}</AlertDialogDescription>
+              <AlertDialogTitle>{copy.removeTitle(props.who)}</AlertDialogTitle>
+              <AlertDialogDescription>{copy.removeBody}</AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>{props.labels.cancel}</AlertDialogCancel>
+              <AlertDialogCancel disabled={pending}>{copy.cancel}</AlertDialogCancel>
               <AlertDialogAction
                 variant="destructive"
-                onClick={() => run(removeMember, { membershipId: props.membershipId })}
+                disabled={pending}
+                onClick={(event) => {
+                  // Keep the dialog open, with a spinner, until the removal is done.
+                  event.preventDefault();
+                  run(() => removeMember(props.organizationId, props.membershipId), copy.notices.removed);
+                }}
               >
-                {props.labels.remove}
+                {pending ? <LoaderCircle data-icon="inline-start" aria-hidden="true" className="animate-spin" /> : null}
+                {copy.remove}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>

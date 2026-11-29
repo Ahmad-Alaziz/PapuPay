@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { AuthFrame, AuthFrameFallback } from "@/components/dashboard/auth-frame";
 import { Notice } from "@/components/dashboard/form";
-import { Button } from "@/components/ui/button";
+import { FormSubmit } from "@/components/dashboard/form-fields";
 import { completeSignIn } from "@/merchant/actions/auth";
 import { isWellFormedToken } from "@/merchant/auth/tokens";
 import { getDashboardDictionary } from "@/merchant/i18n";
@@ -23,16 +23,14 @@ async function Verify({ searchParams }: Pick<PageProps<"/dashboard/login/verify"
   const [{ locale, t }, { token }] = await Promise.all([getDashboardDictionary(), searchParams]);
 
   return (
-    <AuthFrame locale={locale} languageLabel={t.shell.languageLabel}>
+    <AuthFrame locale={locale} languageLabel={t.shell.languageLabel} pendingLabel={t.shell.changingLanguage}>
       <h1 className="font-heading text-3xl font-extrabold tracking-[-0.03em]">{t.login.verifyTitle}</h1>
       {isWellFormedToken(token) ? (
         <>
           <p className="mt-3 leading-relaxed text-muted-foreground">{t.login.verifyBody}</p>
           <form action={completeSignIn} className="mt-7">
             <input type="hidden" name="token" value={token} />
-            <Button type="submit" size="lg" className="w-full">
-              {t.login.verifySubmit}
-            </Button>
+            <FormSubmit className="w-full">{t.login.verifySubmit}</FormSubmit>
           </form>
         </>
       ) : (

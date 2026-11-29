@@ -2,7 +2,6 @@
 
 import { randomUUID } from "node:crypto";
 import { refresh } from "next/cache";
-import { redirect } from "next/navigation";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { audit } from "@/merchant/audit";
@@ -10,20 +9,25 @@ import { db } from "@/merchant/db";
 import { encryptSecret } from "@/merchant/secrets";
 import { createSignedUpload, deleteStoredObject, matchesSignature, readFileStart, storedObject } from "@/merchant/storage";
 import {
+  brandingSchema,
+  firstIssue,
+  reviewsSchema,
+  wifiSchema,
+  type ActionResult,
+  type BrandingValues,
+  type ReviewsValues,
+  type WifiValues,
+} from "@/merchant/forms";
+import {
   extensionFor,
-  fonts,
   menuLanguages,
-  themePresetNames,
   uploadRules,
   validMapLink,
   validReviewLink,
-  wifiProblem,
   type MenuLanguage,
   type UploadKind,
 } from "@/merchant/venue-rules";
-import { paths } from "@/merchant/paths";
 import { requireVenueById } from "@/merchant/venues";
-import { nameSchema } from "@/merchant/validation";
 
 type SettingsColumns = Omit<Prisma.VenueSettingsUncheckedCreateInput, "venueId" | "updatedAt">;
 
@@ -58,101 +62,88 @@ async function saveDraft(
   });
 }
 
-async function venueFromForm(formData: FormData) {
-  const access = await requireVenueById(formData.get("venueId"));
-  if (!access) redirect("/dashboard");
-  return access;
-}
+const forbidden = { ok: false, error: "forbidden" } as const satisfies ActionResult;
 
-const text = (formData: FormData, name: string) => {
-  const value = formData.get(name);
-  return typeof value === "string" ? value.trim() : "";
-};
+// The settings forms call these directly and stay on the page: success
+// refreshes the server-rendered parts (the phone preview, the checklist)
+// without a full reload, and errors come back to show under the right field.
 
-export async function saveBranding(formData: FormData) {
-  const { context, venue } = await venueFromForm(formData);
-  const page = paths.venue(context.organization.slug, venue.slug, "branding");
-
-  const name = nameSchema.safeParse(formData.get("venueName"));
-  const address = text(formData, "address");
-  const mapInput = text(formData, "mapUrl");
-  const mapUrl = mapInput ? validMapLink(mapInput) : null;
-  const preset = text(formData, "themePreset");
-  const font = text(formData, "font");
-
-  if (!name.success) redirect(`${page}?error=name`);
-  if (address.length > 160) redirect(`${page}?error=address`);
-  if (mapInput && !mapUrl) redirect(`${page}?error=map`);
-  if (!themePresetNames.includes(preset as never)) redirect(`${page}?error=invalid`);
-  if (font && !fonts.includes(font as never)) redirect(`${page}?error=invalid`);
+export async function saveBranding(venueId: string, values: BrandingValues): Promise<ActionResult> {
+  const access = await requireVenueById(venueId);
+  if (!access) return forbidden;
+  const parsed = brandingSchema.safeParse(values);
+  if (!parsed.success) return firstIssue(parsed.error);
+  const { venueName, address, mapUrl, themePreset, font } = parsed.data;
+  const { context, venue } = access;
 
   await saveDraft(
     venue.id,
     context.organization.id,
     context.user.id,
     "venue.branding_updated",
-    { address: address || null, mapUrl, themePreset: preset, font: font || null },
-    (tx) => tx.venue.update({ where: { id: venue.id }, data: { name: name.data } }),
+    {
+      address: address || null,
+      mapUrl: mapUrl ? validMapLink(mapUrl) : null,
+      themePreset,
+      font: font && font !== "theme" ? font : null,
+    },
+    (tx) => tx.venue.update({ where: { id: venue.id }, data: { name: venueName } }),
   );
-  redirect(`${page}?notice=saved`);
+  refresh();
+  return { ok: true };
 }
 
-export async function saveWifi(formData: FormData) {
-  const { context, venue } = await venueFromForm(formData);
-  const page = paths.venue(context.organization.slug, venue.slug, "wifi");
+export async function saveWifi(venueId: string, values: WifiValues): Promise<ActionResult> {
+  const access = await requireVenueById(venueId);
+  if (!access) return forbidden;
+  const { context, venue } = access;
 
-  if (formData.get("intent") === "clear") {
-    await saveDraft(venue.id, context.organization.id, context.user.id, "venue.wifi_updated", {
-      wifiSsid: null,
-      wifiSecurity: null,
-      wifiPasswordEncrypted: null,
-      wifiHidden: false,
-    });
-    redirect(`${page}?notice=cleared`);
-  }
-
-  const ssid = String(formData.get("ssid") ?? "");
-  const security = z.enum(["WPA", "WEP", "NOPASS"]).safeParse(formData.get("security"));
-  if (!security.success) redirect(`${page}?error=invalid`);
-  const typed = String(formData.get("password") ?? "");
-  const hidden = formData.get("hidden") === "on";
-
-  // An empty password field keeps the saved one, so managers don't have to retype it.
+  // An empty password keeps the saved one, so managers don't have to retype it.
   const current = await db.venueSettings.findUnique({
     where: { venueId: venue.id },
     select: { wifiPasswordEncrypted: true, wifiSecurity: true },
   });
-  const keepPassword =
-    !typed &&
-    security.data !== "NOPASS" &&
-    current?.wifiSecurity === security.data &&
-    Boolean(current.wifiPasswordEncrypted);
-  const problem = wifiProblem(ssid, security.data, keepPassword ? "unchanged-placeholder" : typed);
-  if (problem) redirect(`${page}?error=${problem}`);
+  const savedSecurity = current?.wifiPasswordEncrypted ? (current.wifiSecurity ?? null) : null;
+  const parsed = wifiSchema(savedSecurity).safeParse(values);
+  if (!parsed.success) return firstIssue(parsed.error);
+  const { ssid, security, password, hidden } = parsed.data;
+  const keepPassword = !password && security !== "NOPASS" && savedSecurity === security;
 
   await saveDraft(venue.id, context.organization.id, context.user.id, "venue.wifi_updated", {
     wifiSsid: ssid,
-    wifiSecurity: security.data,
+    wifiSecurity: security,
     wifiHidden: hidden,
     wifiPasswordEncrypted:
-      security.data === "NOPASS"
-        ? null
-        : keepPassword
-          ? current!.wifiPasswordEncrypted
-          : encryptSecret(typed, venue.id),
+      security === "NOPASS" ? null : keepPassword ? current!.wifiPasswordEncrypted : encryptSecret(password, venue.id),
   });
-  redirect(`${page}?notice=saved`);
+  refresh();
+  return { ok: true };
 }
 
-export async function saveReviews(formData: FormData) {
-  const { context, venue } = await venueFromForm(formData);
-  const page = paths.venue(context.organization.slug, venue.slug, "reviews");
-  const input = text(formData, "reviewUrl");
-  const reviewUrl = input ? validReviewLink(input) : null;
-  if (input && !reviewUrl) redirect(`${page}?error=link`);
+export async function clearWifi(venueId: string): Promise<ActionResult> {
+  const access = await requireVenueById(venueId);
+  if (!access) return forbidden;
+  const { context, venue } = access;
+  await saveDraft(venue.id, context.organization.id, context.user.id, "venue.wifi_updated", {
+    wifiSsid: null,
+    wifiSecurity: null,
+    wifiPasswordEncrypted: null,
+    wifiHidden: false,
+  });
+  refresh();
+  return { ok: true };
+}
 
+export async function saveReviews(venueId: string, values: ReviewsValues): Promise<ActionResult> {
+  const access = await requireVenueById(venueId);
+  if (!access) return forbidden;
+  const parsed = reviewsSchema.safeParse(values);
+  if (!parsed.success) return firstIssue(parsed.error);
+  const { context, venue } = access;
+  const reviewUrl = parsed.data.reviewUrl ? validReviewLink(parsed.data.reviewUrl) : null;
   await saveDraft(venue.id, context.organization.id, context.user.id, "venue.reviews_updated", { reviewUrl });
-  redirect(`${page}?notice=${reviewUrl ? "saved" : "cleared"}`);
+  refresh();
+  return { ok: true };
 }
 
 // File uploads. The browser asks for a signed URL, uploads the file straight

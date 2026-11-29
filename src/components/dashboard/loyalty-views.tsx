@@ -1,11 +1,8 @@
-import Link from "next/link";
-import { Check } from "lucide-react";
 import { intlLocale, type DashboardLocale as Locale } from "@/merchant/i18n/config";
 import type { DashboardDictionary } from "@/merchant/i18n";
-import { wizardSteps, type WizardStep } from "@/merchant/loyalty";
+import type { WizardStep } from "@/merchant/loyalty-rules";
 import type { LoyaltyRules, ProgramCopy } from "@/merchant/loyalty-rules";
 import { themePresets, type ThemePreset } from "@/merchant/venue-rules";
-import { cn } from "@/lib/utils";
 
 type Copy = DashboardDictionary["loyalty"];
 
@@ -44,63 +41,6 @@ export function describeRuleItems(rules: LoyaltyRules, copy: ProgramCopy, locale
 
 export function describeRules(rules: LoyaltyRules, copy: ProgramCopy, locale: Locale, t: Copy) {
   return describeRuleItems(rules, copy, locale, t).map((item) => item.text);
-}
-
-/** Step indicator. Steps already saved, and the next one, are links. */
-export function WizardProgress({
-  current,
-  completed,
-  base,
-  t,
-}: {
-  current: WizardStep;
-  completed: Set<string>;
-  /** The venue's loyalty page address. */
-  base: string;
-  t: Copy;
-}) {
-  return (
-    <nav aria-label={t.stepOf(wizardSteps.indexOf(current) + 1, wizardSteps.length)}>
-      <ol className="flex flex-wrap gap-2">
-        {wizardSteps.map((step, index) => {
-          const done = completed.has(step);
-          const reachable = index === 0 || completed.has(wizardSteps[index - 1]) || done;
-          const active = step === current;
-          const content = (
-            <>
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "grid size-6 place-items-center rounded-full text-xs font-bold",
-                  active ? "bg-cream text-leaf" : done ? "bg-leaf text-cream" : "bg-leaf/10 text-leaf/60",
-                )}
-              >
-                {done && !active ? <Check className="size-3.5" /> : index + 1}
-              </span>
-              {t.steps[step]}
-            </>
-          );
-          const className = cn(
-            "inline-flex items-center gap-2 rounded-full py-1.5 pr-4 pl-1.5 text-sm font-semibold",
-            active ? "bg-leaf text-cream" : reachable ? "bg-white/70 text-leaf hover:bg-white" : "bg-white/40 text-leaf/45",
-          );
-          return (
-            <li key={step}>
-              {reachable && !active ? (
-                <Link href={`${base}?step=${step}`} className={className}>
-                  {content}
-                </Link>
-              ) : (
-                <span className={className} aria-current={active ? "step" : undefined}>
-                  {content}
-                </span>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
-  );
 }
 
 /** What a guest sees before joining: the programme, an empty card and the rules. */

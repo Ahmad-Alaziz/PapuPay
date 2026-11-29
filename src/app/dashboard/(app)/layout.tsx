@@ -1,5 +1,7 @@
 import { Suspense, type ReactNode } from "react";
+import { cookies } from "next/headers";
 import { AppShell, AppShellSkeleton } from "@/components/dashboard/app-shell";
+import { sidebarCookie } from "@/components/dashboard/sidebar-state";
 import { requireUser } from "@/merchant/auth/session";
 import { db } from "@/merchant/db";
 import { getDashboardDictionary } from "@/merchant/i18n";
@@ -16,7 +18,8 @@ export default function SignedInLayout({ children }: { children: ReactNode }) {
 
 async function Shell({ children }: { children: ReactNode }) {
   const user = await requireUser();
-  const { locale, t } = await getDashboardDictionary();
+  const [{ locale, t }, cookieStore] = await Promise.all([getDashboardDictionary(), cookies()]);
+  const collapsed = cookieStore.get(sidebarCookie.primary)?.value === "collapsed";
   // Café members navigate their own merchants from the main sidebar; the PapuPay
   // team gets a second panel per merchant instead (see [org]/layout.tsx).
   const venues = user.isPlatformAdmin
@@ -34,7 +37,7 @@ async function Shell({ children }: { children: ReactNode }) {
   }));
 
   return (
-    <AppShell user={user} merchants={merchants} locale={locale} t={t}>
+    <AppShell user={user} merchants={merchants} locale={locale} t={t} collapsed={collapsed}>
       {children}
     </AppShell>
   );

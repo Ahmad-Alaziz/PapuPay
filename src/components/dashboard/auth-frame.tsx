@@ -7,17 +7,19 @@ import { LanguageMenu } from "./language-menu";
 export function AuthFrame({
   locale,
   languageLabel,
+  pendingLabel,
   children,
 }: {
   locale: DashboardLocale;
   languageLabel: string;
+  pendingLabel: string;
   children: ReactNode;
 }) {
   return (
     <div lang={locale} className="flex min-h-dvh flex-col px-4 py-6 sm:px-8">
       <div className="mx-auto flex w-full max-w-md items-center justify-between">
         <Logo className="[&_svg]:size-8 [&>span]:text-[1.45rem]" />
-        <LanguageMenu locale={locale} label={languageLabel} />
+        <LanguageMenu locale={locale} label={languageLabel} pendingLabel={pendingLabel} />
       </div>
       <main id="content" className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12">
         <div className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_24px_60px_-40px_rgb(23_61_43/0.45)] sm:p-9">

@@ -4,12 +4,7 @@ import { cookies, headers } from "next/headers";
 import { localeCookie } from "@/i18n/config";
 import { preferredLanguages } from "@/i18n/negotiate";
 import { isDashboardLocale, type DashboardLocale } from "./config";
-import { en, type DashboardDictionary } from "./en";
-import { pl } from "./pl";
-import { ru } from "./ru";
-import { uk } from "./uk";
-
-const dictionaries: Record<DashboardLocale, DashboardDictionary> = { pl, en, uk, ru };
+import { dictionaries, type DashboardDictionary } from "./dictionaries";
 
 export function dictionaryFor(locale: DashboardLocale) {
   return dictionaries[locale];

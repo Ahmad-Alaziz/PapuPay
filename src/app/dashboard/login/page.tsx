@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { MailCheck } from "lucide-react";
 import { AuthFrame, AuthFrameFallback } from "@/components/dashboard/auth-frame";
 import { Field, Notice, pickMessage } from "@/components/dashboard/form";
-import { Button } from "@/components/ui/button";
+import { FormSubmit } from "@/components/dashboard/form-fields";
 import { requestSignInLink } from "@/merchant/actions/auth";
 import { getCurrentUser } from "@/merchant/auth/session";
 import { getDashboardDictionary } from "@/merchant/i18n";
@@ -23,7 +23,7 @@ async function Login({ searchParams }: Pick<PageProps<"/dashboard/login">, "sear
   const error = pickMessage(t.login.errors, query.error);
 
   return (
-    <AuthFrame locale={locale} languageLabel={t.shell.languageLabel}>
+    <AuthFrame locale={locale} languageLabel={t.shell.languageLabel} pendingLabel={t.shell.changingLanguage}>
       {query.sent ? (
         <div role="status">
           <MailCheck aria-hidden="true" className="size-10 text-papaya-ink" />
@@ -56,9 +56,7 @@ async function Login({ searchParams }: Pick<PageProps<"/dashboard/login">, "sear
               required
               autoFocus
             />
-            <Button type="submit" size="lg" className="w-full">
-              {t.login.submit}
-            </Button>
+            <FormSubmit className="w-full">{t.login.submit}</FormSubmit>
           </form>
         </>
       )}

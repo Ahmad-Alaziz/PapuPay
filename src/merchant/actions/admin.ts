@@ -1,11 +1,12 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { refresh } from "next/cache";
 import { audit } from "@/merchant/audit";
 import { requirePlatformAdmin } from "@/merchant/auth/organization";
 import { db } from "@/merchant/db";
 import { issueInvitation } from "@/merchant/invitations";
-import { createOrganizationSchema, slugify, venueSlugSchema } from "@/merchant/validation";
+import { firstIssue, merchantFormSchema, type ActionResult, type MerchantValues } from "@/merchant/forms";
+import { slugify, venueSlugSchema } from "@/merchant/validation";
 
 /** A web name made from the merchant's name, with -2, -3… when it's taken or reserved (e.g. "team"). */
 async function freeSlug(name: string, taken: (slug: string) => Promise<boolean>) {
@@ -22,14 +23,10 @@ async function freeSlug(name: string, taken: (slug: string) => Promise<boolean>)
  * and both web names; then the owner gets an invitation. The venue can be
  * renamed later in Branding.
  */
-export async function createOrganization(formData: FormData) {
+export async function createOrganization(values: MerchantValues): Promise<ActionResult> {
   const admin = await requirePlatformAdmin();
-  const parsed = createOrganizationSchema.safeParse({
-    organizationName: formData.get("organizationName"),
-    ownerEmail: formData.get("ownerEmail"),
-    locale: formData.get("locale"),
-  });
-  if (!parsed.success) redirect("/dashboard?error=invalid");
+  const parsed = merchantFormSchema.safeParse(values);
+  if (!parsed.success) return firstIssue(parsed.error);
   const { organizationName: name, ownerEmail, locale } = parsed.data;
 
   const organizationSlug = await freeSlug(name, async (slug) => (await db.organization.count({ where: { slug } })) > 0);
@@ -56,7 +53,6 @@ export async function createOrganization(formData: FormData) {
     return created;
   });
 
-  let failed = false;
   try {
     await issueInvitation({
       organizationId: organization.id,
@@ -68,7 +64,9 @@ export async function createOrganization(formData: FormData) {
     });
   } catch (error) {
     console.error("Owner invitation failed", error instanceof Error ? error.message : error);
-    failed = true;
+    refresh();
+    return { ok: false, error: "send" };
   }
-  redirect(failed ? "/dashboard?error=send" : "/dashboard?notice=created");
+  refresh();
+  return { ok: true };
 }

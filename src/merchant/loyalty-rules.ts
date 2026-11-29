@@ -2,6 +2,9 @@
 // and Business Rules": validation for the setup wizard, and the comparison that
 // decides when published rules need a new version. No database access here.
 
+export const wizardSteps = ["reward", "earning", "limits", "expiry", "review"] as const;
+export type WizardStep = (typeof wizardSteps)[number];
+
 export const earnMethods = ["PER_PURCHASE", "PER_ITEM", "PER_AMOUNT"] as const;
 export type EarnMethod = (typeof earnMethods)[number];
 

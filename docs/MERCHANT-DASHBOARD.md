@@ -32,6 +32,15 @@ Signed-in pages live in the `(app)` route group. Its layout draws the main sideb
 
 Adding a merchant takes its name, the owner's email and the invitation language. The merchant's web name, its first venue and the venue's web name all come from the name (`Żółta Łódź` → `zolta-lodz`, then `-2` if taken or reserved). The venue can be renamed in Branding.
 
+## Forms and feedback
+
+- Forms use react-hook-form with the zod schemas in `src/merchant/forms.ts`. The same schema validates in the browser, so errors appear under each field before anything is sent, and again in the server action. Error messages are short codes mapped to the dashboard's language.
+- Settings, team and merchant actions return `{ ok }` or `{ ok: false, error, field }` instead of redirecting. They call `refresh()`, so the server-rendered parts update in place without a page reload. Buttons show a spinner and are disabled while saving, and a toast (sonner) confirms the result.
+- After a settings save, the part of the phone preview that changed (Wi-Fi row, banner, name, menu…) glows and hops (`preview-pulse.tsx`).
+- The loyalty wizard is a client-side stepper: steps slide in immediately and save in the background, one after another, so a step is never checked against stale data. If a save fails, the wizard goes back to that step with the error on its field.
+- Adding a merchant and inviting a team member happen in drawers from the right (shadcn Sheet).
+- Both sidebars collapse to icon rails; the state is kept in a cookie so the server renders the right width. Inside a merchant, platform admins see a dismissible orange strip across the top instead of a badge.
+
 ## Languages
 
 The dashboard and its emails are in Polish, English, Ukrainian and Russian (`src/merchant/i18n/`). The language comes from the `NEXT_LOCALE` cookie (shared with the landing page, which only has Polish and English), then the browser, then Polish. The picker lists each language in its own script, without flags. Sign-in emails use the language of the page they were requested from; invitations use the language chosen when sending.

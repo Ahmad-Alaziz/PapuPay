@@ -1,6 +1,6 @@
 "use server";
 
-import { redirect } from "next/navigation";
+import { refresh } from "next/cache";
 import { audit } from "@/merchant/audit";
 import {
   canEditSettings,
@@ -9,23 +9,22 @@ import {
   requireOrganizationById,
 } from "@/merchant/auth/organization";
 import { db } from "@/merchant/db";
-import { paths, withQuery } from "@/merchant/paths";
+import type { ActionResult } from "@/merchant/forms";
 import { idSchema, roleSchema } from "@/merchant/validation";
 
-/** Loads a member of the organisation that the signed-in user may manage. */
-async function manageableMember(formData: FormData) {
-  const context = await requireOrganizationById(formData.get("organizationId"), canEditSettings);
-  const page = paths.team(context.organization.slug);
-  const id = idSchema.safeParse(formData.get("membershipId"));
-  if (!id.success) redirect(withQuery(page, { error: "invalid" }));
+/** A member of the organisation that the signed-in user may manage. */
+async function manageableMember(organizationId: string, membershipId: string) {
+  const context = await requireOrganizationById(organizationId, canEditSettings);
+  const id = idSchema.safeParse(membershipId);
+  if (!id.success) return { context, error: "invalid" as const };
   const member = await db.membership.findFirst({
     where: { id: id.data, organizationId: context.organization.id },
     select: { id: true, role: true, userId: true, user: { select: { email: true } } },
   });
-  if (!member) redirect(withQuery(page, { error: "invalid" }));
-  if (member.userId === context.user.id) redirect(withQuery(page, { error: "self" }));
-  if (!canManageMember(context.role, member.role)) redirect(withQuery(page, { error: "forbidden" }));
-  return { context, member, page };
+  if (!member) return { context, error: "invalid" as const };
+  if (member.userId === context.user.id) return { context, error: "self" as const };
+  if (!canManageMember(context.role, member.role)) return { context, error: "forbidden" as const };
+  return { context, member };
 }
 
 /** An organisation always keeps at least one owner. */
@@ -34,17 +33,17 @@ async function isLastOwner(organizationId: string, role: string) {
   return (await db.membership.count({ where: { organizationId, role: "OWNER" } })) <= 1;
 }
 
-export async function changeMemberRole(formData: FormData) {
-  const { context, member, page } = await manageableMember(formData);
-  const role = roleSchema.safeParse(formData.get("role"));
-  if (!role.success || !invitableRoles(context.role).includes(role.data)) {
-    redirect(withQuery(page, { error: "forbidden" }));
-  }
-  if (role.data === member.role) redirect(page);
-  if (await isLastOwner(context.organization.id, member.role)) redirect(withQuery(page, { error: "last-owner" }));
+export async function changeMemberRole(organizationId: string, membershipId: string, role: string): Promise<ActionResult> {
+  const found = await manageableMember(organizationId, membershipId);
+  if (!found.member) return { ok: false, error: found.error };
+  const { context, member } = found;
+  const next = roleSchema.safeParse(role);
+  if (!next.success || !invitableRoles(context.role).includes(next.data)) return { ok: false, error: "forbidden" };
+  if (next.data === member.role) return { ok: true };
+  if (await isLastOwner(context.organization.id, member.role)) return { ok: false, error: "last-owner" };
 
   await db.$transaction(async (tx) => {
-    await tx.membership.update({ where: { id: member.id }, data: { role: role.data } });
+    await tx.membership.update({ where: { id: member.id }, data: { role: next.data } });
     await audit(
       {
         action: "member.role_changed",
@@ -52,17 +51,20 @@ export async function changeMemberRole(formData: FormData) {
         organizationId: context.organization.id,
         targetType: "membership",
         targetId: member.id,
-        metadata: { email: member.user.email, from: member.role, to: role.data },
+        metadata: { email: member.user.email, from: member.role, to: next.data },
       },
       tx,
     );
   });
-  redirect(withQuery(page, { notice: "role-changed" }));
+  refresh();
+  return { ok: true };
 }
 
-export async function removeMember(formData: FormData) {
-  const { context, member, page } = await manageableMember(formData);
-  if (await isLastOwner(context.organization.id, member.role)) redirect(withQuery(page, { error: "last-owner" }));
+export async function removeMember(organizationId: string, membershipId: string): Promise<ActionResult> {
+  const found = await manageableMember(organizationId, membershipId);
+  if (!found.member) return { ok: false, error: found.error };
+  const { context, member } = found;
+  if (await isLastOwner(context.organization.id, member.role)) return { ok: false, error: "last-owner" };
 
   await db.$transaction(async (tx) => {
     await tx.membership.delete({ where: { id: member.id } });
@@ -78,5 +80,6 @@ export async function removeMember(formData: FormData) {
       tx,
     );
   });
-  redirect(withQuery(page, { notice: "removed" }));
+  refresh();
+  return { ok: true };
 }
