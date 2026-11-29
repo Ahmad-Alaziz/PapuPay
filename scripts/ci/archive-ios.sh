@@ -12,12 +12,9 @@ fi
 build_number="${GITHUB_RUN_NUMBER:-1}.${GITHUB_RUN_ATTEMPT:-1}"
 mkdir -p build/reports
 xcodebuild -version
-signing=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO)
-if [[ "$mode" == signed ]]; then
-  signing=(CODE_SIGN_STYLE=Automatic -allowProvisioningUpdates
-    -authenticationKeyPath "${PAPUPAY_SIGNING_KEY_PATH:?missing signing key path}"
-    -authenticationKeyID "${APP_STORE_CONNECT_KEY_IDENTIFIER:?}"
-    -authenticationKeyIssuerID "${APP_STORE_CONNECT_ISSUER_ID:?}")
+signing=(CODE_SIGN_STYLE=Manual)
+if [[ "$mode" == unsigned ]]; then
+  signing=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO)
 fi
 xcodebuild -project apps/ios/PapuPay.xcodeproj -scheme PapuPay \
   -configuration Release -destination 'generic/platform=iOS' \
