@@ -1,268 +1,182 @@
 .papu-wifi {
-  padding: clamp(24px, 6vw, 36px);
+  width: min(100%, 520px);
+  margin-inline: auto;
+  padding: 22px clamp(16px, 5vw, 24px) 32px;
   color: var(--ink);
 }
 
-.papu-wifi-heading {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  padding-inline-end: 45px;
-  margin-block: 4px 24px;
-}
-.papu-wifi-heading > div {
-  flex: 1 1 9rem;
-  min-width: 0;
-}
-
-.papu-wifi-mark {
-  display: grid;
-  place-items: center;
-  flex: none;
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  background: #ffb789;
-}
-
-.papu-wifi-heading p,
-.papu-wifi-ticket dt {
-  margin: 0 0 6px;
-  font-size: 0.6875rem;
-  font-weight: 750;
-  letter-spacing: 0.09em;
-  line-height: 1.35;
-  text-transform: uppercase;
-}
-
-.papu-wifi-heading p {
-  color: var(--muted);
-}
-
-.papu-wifi-heading h2 {
-  margin: 0;
-  font-family: "Papu Editorial", "Papu Cyrillic", sans-serif;
-  font-size: clamp(1.36rem, 6vw, 2.45rem);
-  font-weight: 800;
-  line-height: 1.06;
-  letter-spacing: -0.035em;
-  overflow-wrap: anywhere;
-}
-
-.papu-wifi-heading h2:lang(ru) {
-  font-weight: 800;
-}
-
 .papu-wifi-ticket {
-  --notch: 7px;
-  margin: 0;
-  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--ink);
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 3px 4px 0 var(--ink);
+}
+
+.papu-wifi-heading,
+.papu-wifi-network {
+  padding-inline: 20px;
   background: var(--ink);
   color: var(--surface);
 }
 
-.papu-wifi-ticket dd {
+.papu-wifi-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 18px 14px;
+}
+
+.papu-wifi-heading h2 {
+  max-width: 12ch;
+  margin: 0;
+  font: 800 clamp(2rem, 8.8vw, 3rem) / 0.99 var(--headline);
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.papu-wifi-mark {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: 3px solid var(--ink);
+  outline: 1px dashed #ffbf91;
+  background: #ff9858;
+  color: var(--ink);
+  transform: rotate(9deg);
+}
+
+.papu-wifi-credentials,
+.papu-wifi-credentials dd {
   margin: 0;
   overflow-wrap: anywhere;
 }
 
+.papu-wifi-credentials dt {
+  margin-bottom: 5px;
+  font: 650 0.72rem/1.4 ui-monospace, monospace;
+  letter-spacing: 0.075em;
+  text-transform: uppercase;
+}
+
 .papu-wifi-network {
-  padding: 18px 20px;
+  padding-block: 16px 20px;
+  border-top: 1px dashed #fff6e64d;
 }
 
-.papu-wifi-network dt {
-  color: #e0dfba;
-}
-
+.papu-wifi-network dt { color: #ffbd8c; }
 .papu-wifi-network dd {
-  font-size: clamp(1.125rem, 5vw, 1.55rem);
   font-weight: 750;
+  font-size: 1.2rem;
+  line-height: 1.3;
 }
 
 .papu-wifi-password {
   position: relative;
-  margin-inline: var(--notch);
-  padding: 14px calc(20px - var(--notch));
-  border-top: 1px dashed #fff9ee66;
+  padding: 16px 20px 19px;
 }
 
 .papu-wifi-password::before,
 .papu-wifi-password::after {
-  content: "";
   position: absolute;
-  top: calc(-1 * var(--notch));
-  width: calc(2 * var(--notch));
-  height: calc(2 * var(--notch));
+  top: -7px;
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid var(--ink);
   border-radius: 50%;
-  background: var(--surface);
+  background: var(--paper);
+  content: "";
 }
+.papu-wifi-password::before { left: -8px; }
+.papu-wifi-password::after { right: -8px; }
+.papu-wifi-password dt { color: var(--muted); }
 
-.papu-wifi-password::before {
-  left: calc(-2 * var(--notch));
-}
-
-.papu-wifi-password::after {
-  right: calc(-2 * var(--notch));
-}
-
-.papu-wifi-password dt {
-  color: #e0dfba;
-}
-
-.papu-wifi-password .papu-wifi-password-row {
+.papu-wifi-password-row {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-block-start: -8px;
 }
-
 .papu-wifi .papu-wifi-password-row input {
   width: 100%;
   min-width: 0;
-  padding: 8px 0;
+  padding: 6px 0;
   border: 0;
-  border-radius: 4px;
+  color: var(--ink);
   background: transparent;
-  color: var(--surface);
-  font:
-    600 1rem/1.3 ui-monospace,
-    monospace;
+  font: 600 1.05rem/1.4 ui-monospace, monospace;
 }
 
-.papu-wifi-password-row button,
-.papu-wifi-secondary {
-  display: inline-flex;
+.papu-wifi .papu-wifi-password-row button,
+.papu-wifi .papu-wifi-copy,
+.papu-wifi .papu-wifi-secondary {
+  display: flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  background: transparent;
+  min-height: 44px;
+  border: 1.5px solid var(--ink);
   color: var(--ink);
-}
-
-.papu-wifi-password-row button {
-  width: 44px;
-  height: 44px;
-  flex: none;
-  border-color: #fff9ee55;
-  color: var(--surface);
-}
-
-.papu-wifi-password-row button:hover {
-  background: #fff9ee20;
-}
-
-.papu-wifi-password-row :is(input, button):focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.papu-wifi-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-block: 12px;
-}
-
-.papu-wifi .papu-wifi-actions > button {
-  flex: 1 1 130px;
-  justify-content: center;
-  min-height: 48px;
-  font-size: 0.8125rem;
-  text-align: center;
-}
-
-.papu-wifi .papu-wifi-secondary {
-  padding: 8px 10px;
+  font-size: 0.9rem;
   font-weight: 750;
 }
 
-.papu-wifi-actions svg {
+.papu-wifi .papu-wifi-password-row button {
+  width: 44px;
   flex: none;
-}
-
-.papu-wifi-secondary:hover,
-.papu-wifi-secondary[aria-expanded="true"] {
-  border-color: var(--ink);
   background: var(--surface);
+  border-radius: 50%;
 }
-
+.papu-wifi .papu-wifi-copy {
+  width: 100%;
+  margin-top: 10px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: var(--accent);
+  box-shadow: 0 2px 0 var(--ink);
+}
+.papu-wifi .papu-wifi-secondary {
+  padding: 7px 14px;
+  border-radius: 8px;
+  background: transparent;
+}
+.papu-wifi button:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
 .papu-wifi-instructions,
 .papu-wifi-empty,
 .papu-wifi-copy-status,
 .papu-wifi-qr figcaption {
   color: var(--muted);
-  font-size: 0.8125rem;
-  line-height: 1.6;
+  font-size: 0.875rem;
+  line-height: 1.45;
 }
-
-.papu-wifi-empty {
-  margin: 0;
-  padding: 18px;
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  background: var(--surface);
-  color: var(--ink);
-  font-size: 0.9375rem;
-}
-
-.papu-wifi-empty p {
-  margin-block: 0 12px;
-}
-
-.papu-wifi-copy-status {
-  display: block;
-  margin-block: 10px;
-}
+.papu-wifi-instructions { margin: 18px 0 12px; }
+.papu-wifi-empty { margin: 0; padding: 20px; }
+.papu-wifi-empty p { margin: 0 0 10px; }
+.papu-wifi-copy-status { display: block; margin-block: 10px; }
 
 .papu-wifi-qr {
   display: grid;
   justify-items: center;
   gap: 12px;
-  margin: 0 0 14px;
-  padding: 18px 14px;
+  margin: 12px 0 0;
+  padding: 18px;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
   text-align: center;
 }
-
 .papu-wifi-qr-frame {
   display: grid;
   place-items: center;
   width: min(100%, 210px);
   aspect-ratio: 1;
 }
-
-.papu-wifi-qr-frame .papu-qr-reveal {
-  width: 100%;
-}
-
-.papu-wifi-qr-frame p {
-  padding-inline: 8px;
-  color: var(--muted);
-  font-size: 0.8125rem;
-}
-
-.papu-wifi-qr figcaption {
-  max-width: 30ch;
-}
-
-.papu-wifi-instructions {
-  margin: 14px 0 0;
-}
-
-.sweeto-guest[data-venue="sweeto"] .papu-wifi-heading h2 {
-  font-size: clamp(1.25rem, 0.9375rem + 1.65vw, 1.875rem);
-  line-height: 1.12;
-}
-
-.sweeto-guest[data-venue="sweeto"] .papu-wifi-network dd {
-  font-size: clamp(1.0625rem, 0.8125rem + 1.35vw, 1.25rem);
-}
-
-.sweeto-guest[data-venue="sweeto"] .papu-wifi-empty {
-  font-size: 0.875rem;
-}
+.papu-wifi-qr-frame .papu-qr-reveal { width: 100%; }
+.papu-wifi-qr figcaption { max-width: 30ch; }

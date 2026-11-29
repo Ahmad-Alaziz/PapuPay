@@ -128,8 +128,9 @@ test("venue configuration returns HTTPS menus and allowlisted Google review dest
   const reviewUrl = "https://search.google.com/local/writereview?placeid=test";
   const englishMenu = "https://example.com/menu.pdf";
   const russianMenu = "https://example.com/меню.pdf";
-  const request = await start(t, { demo: true, reviewLink: reviewUrl, englishMenu, polishMenu: "javascript:alert(1)", russianMenu });
-  assert.deepEqual((await request("/api/venue")).data, { reviewUrl, menuPdf: { en: englishMenu, pl: null, ru: new URL(russianMenu).href } });
+  const ukrainianMenu = "https://example.com/меню-десертів.pdf";
+  const request = await start(t, { demo: true, reviewLink: reviewUrl, englishMenu, polishMenu: "javascript:alert(1)", russianMenu, ukrainianMenu });
+  assert.deepEqual((await request("/api/venue")).data, { reviewUrl, menuPdf: { en: englishMenu, pl: null, ru: new URL(russianMenu).href, uk: new URL(ukrainianMenu).href } });
   assert.equal((await request("/api/venue/review-click", { method: "POST" })).status, 204);
 });
 

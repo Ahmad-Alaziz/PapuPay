@@ -91,10 +91,35 @@ const copy = {
     failed: "Не удалось загрузить данные сети.",
     retry: "Попробовать снова",
   },
+  uk: {
+    title: "Гостьовий Wi-Fi",
+    network: "Назва мережі",
+    password: "Пароль",
+    show: "Показати пароль",
+    hide: "Сховати пароль",
+    copy: "Скопіювати пароль",
+    copied: "Пароль скопійовано",
+    manual: "Виділіть пароль і скопіюйте його вручну.",
+    settings:
+      "Відкрийте «Параметри» → Wi-Fi, виберіть цю мережу й вставте пароль.",
+    settingsOpen: "Відкрийте «Параметри» → Wi-Fi і виберіть цю мережу.",
+    settingsHidden:
+      "Відкрийте «Параметри» → Wi-Fi, виберіть додавання мережі й введіть її назву та інші дані.",
+    open: "Пароль не потрібен",
+    showQr: "Показати QR-код",
+    hideQr: "Сховати QR-код",
+    qrLabel: "QR-код гостьової мережі Wi-Fi",
+    scan: "Відскануйте код камерою іншого пристрою, щоб підключити його до мережі.",
+    loading: "Завантажуємо дані мережі…",
+    loadingQr: "Завантажуємо QR-код…",
+    unavailable: "Запитайте в персоналу назву й пароль гостьової мережі.",
+    failed: "Не вдалося завантажити дані мережі.",
+    retry: "Спробувати ще раз",
+  },
 } satisfies Record<Language, object>;
 
 export default function Wifi({ language }: { language: Language }) {
-  const { apiBase, venue } = useVenue();
+  const { apiBase } = useVenue();
   const t = copy[language];
   const headingId = useId();
   const passwordId = useId();
@@ -141,38 +166,35 @@ export default function Wifi({ language }: { language: Language }) {
   const secured = result && result.security !== "nopass";
   return (
     <section className="papu-wifi" aria-labelledby={headingId}>
-      <header className="papu-wifi-heading">
-        <span className="papu-wifi-mark" aria-hidden="true">
-          <WifiIcon size={28} strokeWidth={1.75} />
-        </span>
-        <div>
-          <p>{venue.name}</p>
+      <div className="papu-wifi-ticket">
+        <header className="papu-wifi-heading">
           <h2 id={headingId}>{t.title}</h2>
-        </div>
-      </header>
-      {error ? (
-        <div className="papu-wifi-empty">
-          <p role="alert">{t.failed}</p>
-          <button
-            className="sweeto-button"
-            type="button"
-            onClick={() => {
-              setError(false);
-              setAttempt((previous) => previous + 1);
-            }}
-          >
-            {t.retry}
-          </button>
-        </div>
-      ) : result === undefined ? (
-        <p className="papu-wifi-empty" role="status">
-          {t.loading}
-        </p>
-      ) : result === null ? (
-        <p className="papu-wifi-empty">{t.unavailable}</p>
-      ) : (
-        <>
-          <dl className="papu-wifi-ticket">
+          <span className="papu-wifi-mark" aria-hidden="true">
+            <WifiIcon size={32} strokeWidth={3} />
+          </span>
+        </header>
+        {error ? (
+          <div className="papu-wifi-empty">
+            <p role="alert">{t.failed}</p>
+            <button
+              className="sweeto-button"
+              type="button"
+              onClick={() => {
+                setError(false);
+                setAttempt((previous) => previous + 1);
+              }}
+            >
+              {t.retry}
+            </button>
+          </div>
+        ) : result === undefined ? (
+          <p className="papu-wifi-empty" role="status">
+            {t.loading}
+          </p>
+        ) : result === null ? (
+          <p className="papu-wifi-empty">{t.unavailable}</p>
+        ) : (
+          <dl className="papu-wifi-credentials">
             <div className="papu-wifi-network">
               <dt>{t.network}</dt>
               <dd>
@@ -212,6 +234,34 @@ export default function Wifi({ language }: { language: Language }) {
                       )}
                     </button>
                   </dd>
+                  <dd>
+                    <button
+                      className="papu-wifi-copy"
+                      type="button"
+                      onClick={() => void copyPassword(result.password)}
+                    >
+                      {copyStatus === "copied" ? (
+                        <Check size={18} aria-hidden="true" />
+                      ) : (
+                        <Copy size={18} aria-hidden="true" />
+                      )}
+                      {copyStatus === "copied" ? t.copied : t.copy}
+                    </button>
+                    <span
+                      className={
+                        copyStatus === "manual"
+                          ? "papu-wifi-copy-status"
+                          : "sweeto-sr-only"
+                      }
+                      role="status"
+                    >
+                      {copyStatus === "copied"
+                        ? t.copied
+                        : copyStatus === "manual"
+                          ? t.manual
+                          : ""}
+                    </span>
+                  </dd>
                 </>
               ) : (
                 <>
@@ -221,21 +271,18 @@ export default function Wifi({ language }: { language: Language }) {
               )}
             </div>
           </dl>
+        )}
+      </div>
+      {!error && result && (
+        <>
+          <p className="papu-wifi-instructions">
+            {result.hidden
+              ? t.settingsHidden
+              : secured
+                ? t.settings
+                : t.settingsOpen}
+          </p>
           <div className="papu-wifi-actions">
-            {secured && (
-              <button
-                className="sweeto-button"
-                type="button"
-                onClick={() => void copyPassword(result.password)}
-              >
-                {copyStatus === "copied" ? (
-                  <Check size={18} aria-hidden="true" />
-                ) : (
-                  <Copy size={18} aria-hidden="true" />
-                )}
-                {copyStatus === "copied" ? t.copied : t.copy}
-              </button>
-            )}
             <button
               className="papu-wifi-secondary"
               type="button"
@@ -247,20 +294,6 @@ export default function Wifi({ language }: { language: Language }) {
               {showQr ? t.hideQr : t.showQr}
             </button>
           </div>
-          <span
-            className={
-              copyStatus === "manual"
-                ? "papu-wifi-copy-status"
-                : "sweeto-sr-only"
-            }
-            role="status"
-          >
-            {copyStatus === "copied"
-              ? t.copied
-              : copyStatus === "manual"
-                ? t.manual
-                : ""}
-          </span>
           <div id={qrId} hidden={!showQr}>
             {showQr && (
               <figure className="papu-wifi-qr">
@@ -277,13 +310,6 @@ export default function Wifi({ language }: { language: Language }) {
               </figure>
             )}
           </div>
-          <p className="papu-wifi-instructions">
-            {result.hidden
-              ? t.settingsHidden
-              : secured
-                ? t.settings
-                : t.settingsOpen}
-          </p>
         </>
       )}
     </section>

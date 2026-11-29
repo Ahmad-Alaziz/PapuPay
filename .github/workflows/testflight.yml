@@ -27,7 +27,7 @@ jobs:
     environment: apple-signing
     timeout-minutes: 65
     steps:
-      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
           persist-credentials: false
       - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
@@ -36,7 +36,7 @@ jobs:
       - name: Set up Node for the signed demo pass template
         uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:
-          node-version: '22.21.1'
+          node-version-file: .nvmrc
           package-manager-cache: false
       - name: Install pinned signing tools
         run: |
@@ -74,7 +74,7 @@ jobs:
         run: python3 scripts/ci/distribute-testflight.py "${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
       - name: Keep non-secret packaging reports
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
           name: testflight-packaging-${{ github.run_id }}
           path: build/reports/

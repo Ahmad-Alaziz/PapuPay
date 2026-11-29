@@ -7,16 +7,17 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import { deflateRawSync } from "node:zlib";
 import { createApnsSender } from "./wallet-apns.mjs";
-import { inkSweetoStrip, renderStampSheet } from "./wallet.stamp-sheet.mjs";
+import { renderStampSheet, sweetoCheckoutStock, sweetoPassStock } from "./wallet.stamp-sheet.mjs";
 
 const run = promisify(execFile);
 const artworkFiles = ["icon", "logo", "strip"].flatMap((slot) => (
   ["", "@2x", "@3x"].map((scale) => `${slot}${scale}.png`)
 ));
 const demoArtworkFiles = artworkFiles.filter((name) => !name.endsWith("@3x.png"));
+const posterFiles = ["artwork", "primaryLogo"].flatMap(slot => ["", "@2x", "@3x"].map(scale => `${slot}${scale}.png`));
 const walletPalettes = {
   classic: { paper: "#fff9ee", body: "#102e24", label: "#ff9b66" },
-  sweeto: { paper: "#fff6e6", body: "#102e24", label: "#ff7a38" },
+  sweeto: { paper: "#fff6e6", body: sweetoPassStock, label: "#ffd3a4" },
 };
 const supportUrl = "https://papupay.com/#contact";
 // Apple publishes WWDR G4 as the Wallet Pass Type ID issuing CA.
@@ -41,7 +42,7 @@ function zipFiles(files, compress) {
     const name = Buffer.from(path);
     const checksum = crc32(content);
     // Let the enclosing demo gzip find the shared certificate and strip data across states.
-    const deflated = compress && !["signature", "pass.json"].includes(path) && !path.startsWith("strip") && !path.endsWith(".strings")
+    const deflated = compress && !["signature", "pass.json"].includes(path) && !path.startsWith("strip") && !path.startsWith("artwork") && !path.endsWith(".strings")
       ? deflateRawSync(content) : content;
     const compression = deflated.length < content.length ? 8 : 0;
     const packed = compression ? deflated : content;
@@ -144,16 +145,21 @@ export function storePassDocument(brand, card, { passTypeId, teamId, origin }, p
   };
   const stampBalance = { key: "stamps", label: "Stamp balance", value: `${card.stamps} / ${card.goal}` };
   const notifyBalance = isSweeto && liveUpdates;
-  const firstField = isSweeto
+  const compactSeed = demo && profile.compactSeed;
+  const usePoster = isSweeto && card.goal === 6 && !compactSeed;
+  const firstField = usePoster
+    ? { key: "cardCode", label: "Card code", value: card.code }
+    : isSweeto
     ? { key: "checkout", label: "At checkout", value: "Show QR code" }
     : { key: "venue", label: "Collect at", value: brand.name };
-  return {
+  const pass = {
     formatVersion: 1,
     passTypeIdentifier: passTypeId,
     teamIdentifier: teamId,
     serialNumber: (demo && profile.serialNumber) || walletSerial(brand, card),
     organizationName: isSweeto ? brand.name : "Papupay",
     description: passTitle(brand, demo),
+    ...(isSweeto ? { userInfo: { artworkRevision: 10, stamps: card.stamps } } : {}),
     foregroundColor: rgb(palette.paper),
     backgroundColor: rgb(palette.body),
     labelColor: rgb(palette.label),
@@ -167,9 +173,11 @@ export function storePassDocument(brand, card, { passTypeId, teamId, origin }, p
     ...(liveUpdates ? {
       webServiceURL: profile.webServiceURL, authenticationToken: profile.authenticationToken,
     } : {}),
-    barcodes: [{ format: "PKBarcodeFormatQR", message: card.checkout, messageEncoding: "iso-8859-1", altText: card.code }],
+    barcodes: [{ format: "PKBarcodeFormatQR", message: card.checkout, messageEncoding: "iso-8859-1",
+      ...(usePoster ? {} : { altText: card.code }) }],
     storeCard: {
-      ...(isSweeto ? { headerFields: [notifyBalance ? { ...stampBalance, changeMessage: "Stamp balance: %@." } : stampBalance] } : {}),
+      ...(isSweeto ? { headerFields: [{ key: "kind", label: "", value: demo ? "Demo card" : "Loyalty card" }] } : {}),
+      ...(compactSeed ? { primaryFields: [{ ...stampBalance, key: "printedBalance" }] } : {}),
       secondaryFields: [firstField, next],
       backFields: [
         openCard,
@@ -179,7 +187,7 @@ export function storePassDocument(brand, card, { passTypeId, teamId, origin }, p
         ...(brand.address ? [{ key: "address", label: "Visit us", value: brand.address,
           ...(brand.mapUrl ? { attributedValue: passLink(brand.mapUrl, brand.address) } : {}),
         }] : []),
-        ...(isSweeto ? [] : [stampBalance]),
+        notifyBalance ? { ...stampBalance, changeMessage: "Stamp balance: %@." } : stampBalance,
         {
           key: "balanceSource",
           label: liveUpdates ? "Live balance" : "Balance when saved",
@@ -194,6 +202,17 @@ export function storePassDocument(brand, card, { passTypeId, teamId, origin }, p
       ],
     },
   };
+  if (usePoster) {
+    // iOS 27 selects the full-face poster. Earlier Wallet versions use storeCard.
+    pass.footerBackgroundColor = rgb(sweetoCheckoutStock);
+    pass.suppressHeaderDarkening = true;
+    pass.posterGeneric = {
+      headerFields: pass.storeCard.headerFields,
+      primaryFields: [firstField, next],
+      backFields: pass.storeCard.backFields,
+    };
+  }
+  return pass;
 }
 
 const translations = {
@@ -270,12 +289,49 @@ const translations = {
     "Card code": "Код карты",
     "Papupay support": "Поддержка Papupay",
   },
+  uk: {
+    "Open my card": "Відкрити мою картку",
+    "Your loyalty card": "Ваша картка лояльності",
+    "About this demo": "Про демонстрацію",
+    "Test visits and rewards are saved in the app on this device.": "Тестові відвідування й винагороди зберігаються в застосунку на цьому пристрої.",
+    "How stamps work": "Як збирати штампи",
+    "Staff add stamps at checkout. When your card is full, you can redeem a reward at the counter.": "Під час оплати працівник додасть штамп. Заповніть картку й заберіть винагороду на касі.",
+    "Visit us": "Адреса закладу",
+    "Venue page": "Сторінка закладу",
+    "You can collect stamps here.": "Тут можна отримати штамп.",
+    "Loyalty card": "Картка лояльності",
+    "Demo card": "Демокартка",
+    "Papupay loyalty card": "Картка лояльності Papupay",
+    "Papupay demo card": "Демокартка Papupay",
+    "TestFlight demo": "Демо TestFlight",
+    "Use this card to try the checkout flow.": "Скористайтеся цією карткою, щоб перевірити обслуговування на касі.",
+    "Collect at": "Де збирати",
+    "Reward in": "До винагороди",
+    "Reward": "Винагорода",
+    "Ready": "Готова",
+    "Stamp balance": "Кількість штампів",
+    "Stamp balance: %@.": "Штампи: %@.",
+    "Live balance": "Поточна кількість штампів",
+    "Balance when saved": "Штампи на час збереження",
+    "Stamp progress updates automatically in Wallet.": "Кількість штампів у Wallet оновлюється автоматично.",
+    "Add this pass again after collecting a stamp or claiming a reward to update it.": "Додайте картку знову після отримання штампа або винагороди, щоб оновити її.",
+    "Open your browser card for the latest progress or download an updated pass.": "Перевірте кількість штампів у браузері або завантажте оновлену картку.",
+    "At checkout": "На касі",
+    "Show QR code": "Покажіть QR-код",
+    "Show this QR code to collect stamps or redeem your reward.": "Покажіть цей QR-код, щоб отримати штамп або забрати винагороду.",
+    "Browser card": "Картка в браузері",
+    "Restore your card": "Відновити картку",
+    "Open loyalty card": "Відкрити картку лояльності",
+    "Card code": "Код картки",
+    "Papupay support": "Підтримка Papupay",
+  },
 };
 
 const stampWords = {
   en: { one: "stamp", other: "stamps" },
   pl: { one: "pieczątka", few: "pieczątki", other: "pieczątek" },
   ru: { one: "отметка", few: "отметки", other: "отметок" },
+  uk: { one: "штамп", few: "штампи", other: "штампів" },
 };
 
 function stampCount(count, language = "en") {
@@ -287,12 +343,19 @@ function stampCount(count, language = "en") {
 export async function buildStorePassFiles(brand, card, config, profile = {}) {
   const pass = storePassDocument(brand, card, config, profile);
   const isSweeto = brand.id === "sweeto";
-  const images = await Promise.all((profile.offlineDemo ? demoArtworkFiles : artworkFiles).map(async (name) => {
+  // Only the protected CI seed needs to travel through an encrypted secret.
+  // Installed demo passes and downloaded passes get the same Retina artwork.
+  const compactSeed = profile.offlineDemo && profile.compactSeed;
+  let filenames = artworkFiles;
+  if (compactSeed) filenames = demoArtworkFiles.filter(name => !name.startsWith("strip"));
+  else if (pass.posterGeneric) filenames = [...artworkFiles, ...posterFiles];
+  const images = await Promise.all(filenames.map(async (name) => {
+    if (pass.posterGeneric && (name.startsWith("artwork") || name.startsWith("strip"))) {
+      const stamps = Math.max(0, Math.min(6, Math.trunc(card.stamps)));
+      const variant = stamps ? name.replace(/^(artwork|strip)/, `$1-${stamps}`) : name;
+      return [name, await readFile(new URL(`./wallet-assets/sweeto-${variant}`, import.meta.url))];
+    }
     if (name.startsWith("strip")) {
-      if (isSweeto && card.goal === 6) {
-        const template = await readFile(new URL(`./wallet-assets/sweeto-${name}`, import.meta.url));
-        return [name, inkSweetoStrip(template, card.stamps)];
-      }
       const scale = Number(name.match(/@(\d)x/)?.[1] ?? 1);
       return [name, renderStampSheet(card, scale, isSweeto ? "sweeto" : "classic")];
     }
@@ -301,7 +364,7 @@ export async function buildStorePassFiles(brand, card, config, profile = {}) {
   }));
   const files = new Map([["pass.json", Buffer.from(JSON.stringify(pass))], ...images]);
   const remaining = Math.max(0, card.goal - card.stamps);
-  const fields = [...(pass.storeCard.headerFields ?? []), ...pass.storeCard.secondaryFields, ...pass.storeCard.backFields];
+  const fields = [...(pass.storeCard.headerFields ?? []), ...(pass.storeCard.primaryFields ?? []), ...pass.storeCard.secondaryFields, ...pass.storeCard.backFields];
   for (const [language, values] of Object.entries(translations)) {
     const localized = { [pass.description]: passTitle(brand, profile.offlineDemo === true, values) };
     for (const { relevantText } of pass.locations ?? []) localized[relevantText] = values[relevantText] ?? relevantText;

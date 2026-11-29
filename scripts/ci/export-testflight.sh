@@ -90,6 +90,7 @@ xcodebuild -exportArchive -archivePath "$PWD/build/PapuPay.xcarchive" \
   -exportOptionsPlist "$signing_dir/export-options.plist" \
   -exportPath "$PWD/build/export" > build/reports/export.log 2>&1 || {
     tail -n 100 build/reports/export.log
+    awk '/^error: / {print "::error title=Xcode export::" $0}' build/reports/export.log
     exit 1
   }
 if [[ ! -s build/export/PapuPay.ipa ]]; then

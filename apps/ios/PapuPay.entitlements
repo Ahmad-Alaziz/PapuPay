@@ -11,6 +11,10 @@
 		<string>appclips:papupay.com</string>
 		<string>applinks:papupay.com</string>
 	</array>
+	<key>com.apple.developer.pass-type-identifiers</key>
+	<array>
+		<string>$(TeamIdentifierPrefix)pass.com.papupay.loyalty</string>
+	</array>
 	<key>com.apple.developer.networking.HotspotConfiguration</key>
 	<true/>
 </dict>

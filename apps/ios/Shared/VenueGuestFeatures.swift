@@ -23,12 +23,14 @@ struct VenueDessertMenu: View {
     let pl: Copy
     let en: Copy
     let ru: Copy
+    let uk: Copy
 
     func text(for language: SweetoLanguage) -> Copy {
       switch language {
       case .pl: pl
       case .en: en
       case .ru: ru
+      case .uk: uk
       }
     }
   }
@@ -50,17 +52,17 @@ struct VenueDessertMenu: View {
     return (try? JSONDecoder().decode([Dessert].self, from: data)) ?? []
   }()
 
-  private func t(_ pl: String, _ en: String, _ ru: String) -> String { language.text(pl, en, ru) }
+  private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String) -> String { language.text(pl, en, ru, uk) }
   var body: some View {
     ScrollView {
       LazyVStack(alignment: .leading, spacing: 0) {
         VStack(alignment: .leading, spacing: 7) {
-          Text(t("Menu deserów", "Dessert menu", "Меню десертов"))
+          Text(t("Menu deserów", "Dessert menu", "Меню десертов", "Меню десертів"))
             .font(palette.display(.largeTitle))
             .foregroundStyle(palette.forest)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
-          Text(t("Zamów przy ladzie", "Order at the counter", "Закажите у стойки"))
+          Text(t("Zamów przy ladzie", "Order at the counter", "Закажите у стойки", "Замовляйте біля стійки"))
             .font(.footnote)
             .foregroundStyle(palette.muted)
             .fixedSize(horizontal: false, vertical: true)
@@ -74,7 +76,7 @@ struct VenueDessertMenu: View {
         VStack(alignment: .leading, spacing: 9) {
           if original != nil {
             Button { presentation = .original } label: {
-              Label(t("Oryginalne menu (PDF)", "Original Polish menu (PDF)", "Оригинальное меню по-польски (PDF)"), systemImage: "doc.text")
+              Label(t("Oryginalne menu (PDF)", "Original Polish menu (PDF)", "Оригинальное меню по-польски (PDF)", "Оригінальне меню польською (PDF)"), systemImage: "doc.text")
                 .font(.footnote.weight(.semibold))
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, 12)
@@ -103,7 +105,7 @@ struct VenueDessertMenu: View {
           VenuePDFMenu(url: nil, fallback: original, language: language, isPolish: true, palette: palette)
             .toolbar {
               ToolbarItem(placement: .topBarTrailing) {
-                Button(t("Zamknij", "Close", "Закрыть")) { presentation = nil }
+                Button(t("Zamknij", "Close", "Закрыть", "Закрити")) { presentation = nil }
               }
             }
             .toolbarBackground(palette.paper, for: .navigationBar)
@@ -144,56 +146,52 @@ struct VenueDessertMenu: View {
     .buttonStyle(.plain)
     .accessibilityLabel(words.name)
     .accessibilityValue(words.summary)
-    .accessibilityHint(t("Otwiera szczegóły deseru", "Opens dessert details", "Открывает описание десерта"))
+    .accessibilityHint(t("Otwiera szczegóły deseru", "Opens dessert details", "Открывает описание десерта", "Відкриває опис десерту"))
   }
 
   private func dessertDetail(_ dessert: Dessert) -> some View {
     let words = dessert.text(for: language)
-    return NavigationStack {
-      ScrollView {
-        VStack(alignment: .leading, spacing: 14) {
-          Color.clear
-            .aspectRatio(1.56, contentMode: .fit)
-            .overlay {
-              Image(dessert.id).resizable().scaledToFill()
+    let hasFacts = language != .pl || kcalPerServing[dessert.id] != nil
+    return ScrollView {
+      VStack(alignment: .leading, spacing: 10) {
+        Color(hex: "F5F4F9")
+          .frame(height: 175)
+          .overlay { Image(dessert.id).resizable().scaledToFill() }
+          .clipShape(.rect(cornerRadius: 12))
+          .accessibilityHidden(true)
+          .overlay(alignment: .topTrailing) {
+            Button { presentation = nil } label: {
+              Image(systemName: "xmark")
+                .font(.system(size: 15, weight: .bold))
+                .frame(width: 44, height: 44)
+                .background(palette.surface, in: .circle)
+                .overlay { Circle().strokeBorder(palette.ink, lineWidth: 1) }
             }
-            .clipShape(.rect(cornerRadius: palette.actionCorner))
-            .accessibilityHidden(true)
-          VStack(alignment: .leading, spacing: 7) {
-            Text(words.name)
-              .font(typeSize.isAccessibilitySize ? .headline.weight(.bold) : palette.display(.title))
-              .accessibilityAddTraits(.isHeader)
-            Text(words.description).font(.subheadline).foregroundStyle(palette.muted)
+            .buttonStyle(.plain)
+            .accessibilityLabel(t("Zamknij", "Close", "Закрыть", "Закрити"))
           }
-          .fixedSize(horizontal: false, vertical: true)
-          if language != .pl {
-            menuFact(t("W polskim menu", "On the Polish menu", "В польском меню"), value: dessert.pl.name)
-          }
-          if let kcal = kcalPerServing[dessert.id] {
-            menuFact(t("Wartość energetyczna porcji", "Energy per serving", "Энергетическая ценность порции"),
-                     value: "\(kcal) " + t("kcal", "kcal", "ккал"))
-          }
+        Text(words.name)
+          .font(palette.display(.title))
+          .accessibilityAddTraits(.isHeader)
+        Text(words.description).font(.subheadline).foregroundStyle(palette.muted)
+        if language != .pl {
+          menuFact(t("W polskim menu", "On the Polish menu", "В польском меню", "У польському меню"), value: dessert.pl.name)
         }
-        .padding(.horizontal, 20)
-        .padding(.top, 2)
-        .padding(.bottom, 16)
-        .frame(maxWidth: 540, alignment: .leading)
-        .frame(maxWidth: .infinity)
-      }
-      .scrollBounceBehavior(.basedOnSize)
-      .background(palette.paper.ignoresSafeArea())
-      .foregroundStyle(palette.ink)
-      .toolbar {
-        ToolbarItem(placement: .topBarTrailing) {
-          Button(t("Gotowe", "Done", "Готово")) { presentation = nil }
+        if let kcal = kcalPerServing[dessert.id] {
+          menuFact(t("Wartość energetyczna porcji", "Energy per serving", "Энергетическая ценность порции", "Енергетична цінність порції"),
+                   value: "\(kcal) " + t("kcal", "kcal", "ккал", "ккал"))
         }
       }
-      .toolbarBackground(palette.paper, for: .navigationBar)
-      .toolbarBackground(.visible, for: .navigationBar)
-      .tint(palette.ink)
+      .fixedSize(horizontal: false, vertical: true)
+      .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 12)
+      .frame(maxWidth: 420, alignment: .leading)
+      .frame(maxWidth: .infinity)
     }
+    .scrollBounceBehavior(.basedOnSize)
+    .foregroundStyle(palette.ink)
+    .presentationBackground(palette.surface)
     .presentationDragIndicator(.visible)
-    .presentationDetents(typeSize >= .xxLarge ? [.large] : [.height(500), .large])
+    .presentationDetents(typeSize.isAccessibilitySize ? [.medium, .large] : [.height(hasFacts ? 365 : 305), .large])
   }
 
   private func menuFact(_ label: String, value: String) -> some View {
@@ -214,22 +212,22 @@ struct VenueImageMenu: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 15) {
-        Text(language.text("Menu", "Menu", "Меню"))
+        Text(language.text("Menu", "Menu", "Меню", "Меню"))
           .font(palette.display(.title))
           .accessibilityAddTraits(.isHeader)
         AsyncImage(url: image) { phase in
           if let picture = phase.image {
             picture.resizable().scaledToFit()
-              .accessibilityLabel(language.text("Zdjęcie menu", "Menu photograph", "Фотография меню"))
+              .accessibilityLabel(language.text("Zdjęcie menu", "Menu photograph", "Фотография меню", "Фото меню"))
           } else if phase.error != nil {
-            Text(language.text("Podgląd jest niedostępny.", "Menu preview unavailable.", "Предпросмотр недоступен."))
+            Text(language.text("Podgląd jest niedostępny.", "Menu preview unavailable.", "Предпросмотр недоступен.", "Попередній перегляд недоступний."))
               .foregroundStyle(palette.muted)
           } else {
-            ProgressView(language.text("Wczytywanie menu…", "Loading menu…", "Загрузка меню…"))
+            ProgressView(language.text("Wczytywanie menu…", "Loading menu…", "Загрузка меню…", "Завантажуємо меню…"))
           }
         }
         Link(destination: image) {
-          Label(language.text("Otwórz oryginał", "Open original", "Открыть оригинал"), systemImage: "arrow.up.right")
+          Label(language.text("Otwórz oryginał", "Open original", "Открыть оригинал", "Відкрити оригінал"), systemImage: "arrow.up.right")
             .font(.footnote.weight(.semibold))
             .frame(minHeight: 44)
         }
@@ -257,7 +255,7 @@ struct VenuePDFMenu: View {
     VStack(spacing: 0) {
       if let document {
         HStack {
-          Text(language.text("Menu", "Menu", "Меню"))
+          Text(language.text("Menu", "Menu", "Меню", "Меню"))
             .font(palette.display(.title))
             .accessibilityAddTraits(.isHeader)
           Spacer(minLength: 0)
@@ -267,7 +265,7 @@ struct VenuePDFMenu: View {
         if shownInPolish && language != .pl {
           HStack(spacing: 7) {
             Image(systemName: "doc.text").accessibilityHidden(true)
-            Text(language.text("Menu po polsku", "Menu in Polish", "Меню на польском языке"))
+            Text(language.text("Menu po polsku", "Menu in Polish", "Меню на польском языке", "Меню польською"))
               .font(.footnote)
           }
           .accessibilityElement(children: .combine)
@@ -276,12 +274,12 @@ struct VenuePDFMenu: View {
         VenuePDFPresentation(document: document)
       } else if failed {
         ContentUnavailableView(
-          language.text("Menu jest niedostępne", "Menu unavailable", "Меню недоступно"),
+          language.text("Menu jest niedostępne", "Menu unavailable", "Меню недоступно", "Меню недоступне"),
           systemImage: "doc",
-          description: Text(language.text("Zapytaj obsługę o menu.", "Ask staff for the menu.", "Попросите меню у сотрудников."))
+          description: Text(language.text("Zapytaj obsługę o menu.", "Ask staff for the menu.", "Попросите меню у сотрудников.", "Попросіть меню в персоналу."))
         )
       } else {
-        ProgressView(language.text("Wczytywanie menu…", "Loading menu…", "Загрузка меню…"))
+        ProgressView(language.text("Wczytywanie menu…", "Loading menu…", "Загрузка меню…", "Завантажуємо меню…"))
           .frame(maxWidth: .infinity, maxHeight: .infinity)
       }
     }
@@ -415,7 +413,7 @@ struct VenueLoyaltyView: View {
   private var receiptSeam: some View {
     GuestPerforation(color: receiptInk.opacity(0.35), cutout: palette.paper)
   }
-  private func t(_ pl: String, _ en: String, _ ru: String) -> String { language.text(pl, en, ru) }
+  private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String) -> String { language.text(pl, en, ru, uk) }
 
   var body: some View {
     ScrollView {
@@ -431,11 +429,11 @@ struct VenueLoyaltyView: View {
           if demo != nil { demoEntry }
         } else if ready {
           if failed {
-            Text(t("Twoja karta", "Your card", "Ваша карта"))
+            Text(t("Twoja karta", "Your card", "Ваша карта", "Ваша картка"))
               .font(palette.display(.title)).accessibilityAddTraits(.isHeader)
-            Text(t("Nie udało się pobrać karty. Sprawdź połączenie i spróbuj ponownie.", "We couldn’t load your card. Check the connection and try again.", "Не удалось загрузить карту. Проверьте соединение и повторите попытку."))
+            Text(t("Nie udało się pobrać karty. Sprawdź połączenie i spróbuj ponownie.", "We couldn’t load your card. Check the connection and try again.", "Не удалось загрузить карту. Проверьте соединение и повторите попытку.", "Не вдалося завантажити картку. Перевірте з’єднання та спробуйте ще раз."))
               .font(.subheadline).foregroundStyle(palette.muted)
-            VenueNativeButton(title: t("Spróbuj ponownie", "Try again", "Повторить"), systemImage: "arrow.clockwise", palette: palette) {
+            VenueNativeButton(title: t("Spróbuj ponownie", "Try again", "Повторить", "Спробувати ще раз"), systemImage: "arrow.clockwise", palette: palette) {
               Task { await refresh() }
             }
           } else {
@@ -445,12 +443,12 @@ struct VenueLoyaltyView: View {
             }
               .transition(reduceMotion ? .identity : .opacity)
             if issuanceFailed {
-              Label(t("Nie udało się utworzyć karty. Spróbuj ponownie.", "Couldn’t create your card. Please try again.", "Не удалось создать карту. Попробуйте ещё раз."), systemImage: "exclamationmark.circle")
+              Label(t("Nie udało się utworzyć karty. Spróbuj ponownie.", "Couldn’t create your card. Please try again.", "Не удалось создать карту. Попробуйте ещё раз.", "Не вдалося створити картку. Спробуйте ще раз."), systemImage: "exclamationmark.circle")
                 .font(.footnote).foregroundStyle(palette.ink)
             }
           }
         } else {
-          ProgressView(t("Wczytywanie karty…", "Loading your card…", "Загрузка карты…"))
+          ProgressView(t("Wczytywanie karty…", "Loading your card…", "Загрузка карты…", "Завантажуємо картку…"))
         }
       }
       .padding(.horizontal, 20)
@@ -535,7 +533,7 @@ struct VenueLoyaltyView: View {
           if let card { previouslyInstalled = card.fingerprint(in: api.venue) }
           if !review.wasInstalled && scenePhase == .active {
             walletSaveMotion += 1
-            AccessibilityNotification.Announcement(t("Karta dodana do Wallet.", "Pass added to Wallet.", "Карта добавлена в Wallet.")).post()
+            AccessibilityNotification.Announcement(t("Karta dodana do Wallet.", "Pass added to Wallet.", "Карта добавлена в Wallet.", "Картку додано до Wallet.")).post()
           }
           break
         }
@@ -558,13 +556,13 @@ struct VenueLoyaltyView: View {
     .sheet(isPresented: $demoPresented, onDismiss: cancelDemoScan) { demoScanner }
     .alert(
       walletFailure == .addGoogle
-        ? t("Nie udało się otworzyć Portfela Google", "Couldn’t open Google Wallet", "Не удалось открыть Google Кошелек")
-        : t("Nie udało się otworzyć Apple Wallet", "Couldn’t open Apple Wallet", "Не удалось открыть Apple Wallet"),
+        ? t("Nie udało się otworzyć Portfela Google", "Couldn’t open Google Wallet", "Не удалось открыть Google Кошелек", "Не вдалося відкрити Google Гаманець")
+        : t("Nie udało się otworzyć Apple Wallet", "Couldn’t open Apple Wallet", "Не удалось открыть Apple Wallet", "Не вдалося відкрити Apple Wallet"),
       isPresented: Binding(get: { walletFailure != nil }, set: { if !$0 { walletFailure = nil } })
     ) {
       Button("OK", role: .cancel) { walletFailure = nil }
     } message: {
-      Text(t("Spróbuj ponownie. Nadal możesz pokazać kod QR przy kasie.", "Try again. You can still show your QR code at the counter.", "Попробуйте ещё раз. Вы по-прежнему можете показать QR-код на кассе."))
+      Text(t("Spróbuj ponownie. Nadal możesz pokazać kod QR przy kasie.", "Try again. You can still show your QR code at the counter.", "Попробуйте ещё раз. Вы по-прежнему можете показать QR-код на кассе.", "Спробуйте ще раз. Ви й далі можете показати QR-код на касі."))
     }
   }
 
@@ -581,7 +579,7 @@ struct VenueLoyaltyView: View {
           .allowsHitTesting(!backVisible)
         if let card {
           checkoutFace(card)
-            .background(.white)
+            .background(receiptInk)
             .clipShape(.rect(cornerRadius: radius))
             .modifier(PocketCardSide(degrees: backVisible ? 0 : -180))
             .accessibilityHidden(!backVisible)
@@ -590,7 +588,7 @@ struct VenueLoyaltyView: View {
       }
       .frame(maxWidth: .infinity)
       .shadow(color: receiptInk.opacity(0.17), radius: 8, x: 0, y: 5)
-      .animation(reduceMotion ? nil : .timingCurve(0.42, 0, 0.25, 1, duration: 0.42), value: backVisible)
+      .sensoryFeedback(.selection, trigger: backVisible)
       .task(id: card?.checkout) {
         guard card != nil, focusCheckoutOnCreate else { return }
         await Task.yield()
@@ -600,30 +598,35 @@ struct VenueLoyaltyView: View {
       }
       if let card {
         cardEntryButton(
-          title: backVisible ? t("Pokaż pieczątki", "Show stamps", "Показать отметки")
-            : t("Pokaż przy kasie", "Show at checkout", "Показать на кассе"),
+          title: backVisible ? t("Pokaż pieczątki", "Show stamps", "Показать отметки", "Показати штампи")
+            : t("Pokaż przy kasie", "Show at checkout", "Показать на кассе", "Показати на касі"),
           systemImage: backVisible ? "rectangle.2.swap" : "qrcode"
         ) {
-          showingCheckout.toggle()
+          withAnimation(reduceMotion ? nil : .timingCurve(0.32, 0.02, 0.18, 1, duration: 0.62)) {
+            showingCheckout.toggle()
+          }
         }
         .accessibilityIdentifier("sweeto-membership-turn")
         if showingSavedBalance { savedBalanceStatus }
         if receivedStamps > 0 && !showingSavedBalance {
-          Label(stampReceipt(receivedStamps), systemImage: "checkmark.seal.fill")
-            .font(.footnote.weight(.semibold))
+          HStack(spacing: 8) {
+            printedSeal(playback: stampPlayback, isReward: rewardArrival)
+              .frame(width: 32, height: 32)
+            Text(stampReceipt(receivedStamps)).font(.footnote.weight(.semibold))
+          }
         }
         if snapshotOnly == nil && card.rewardAvailable && !showingSavedBalance && demo == nil {
-          Text(t("Pokaż kod obsłudze, aby odebrać nagrodę.", "Show your code to staff to claim your reward.", "Покажите код сотрудникам, чтобы получить награду."))
+          Text(t("Pokaż kod obsłudze, aby odebrać nagrodę.", "Show your code to staff to claim your reward.", "Покажите код сотрудникам, чтобы получить награду.", "Покажіть код на касі, щоб отримати винагороду."))
             .font(.subheadline)
         }
         if snapshotOnly == nil { walletSection }
       } else {
-        Text(t("Pokaż kod przy kasie, żeby zebrać pieczątkę. Pełna karta to nagroda.", "Show your code at checkout to collect a stamp. Fill the card to claim your reward.", "Показывайте код на кассе и собирайте отметки. Заполните карту, чтобы получить награду."))
+        Text(t("Pokaż kod przy kasie, żeby zebrać pieczątkę. Pełna karta to nagroda.", "Show your code at checkout to collect a stamp. Fill the card to claim your reward.", "Показывайте код на кассе и собирайте отметки. Заполните карту, чтобы получить награду.", "Показуйте код на касі, щоб збирати штампи. Заповніть картку й отримайте винагороду."))
           .font(.subheadline).fixedSize(horizontal: false, vertical: true)
         cardEntryButton(
-          title: creating ? t("Tworzenie karty…", "Creating your card…", "Создаём карту…")
-            : demo != nil ? t("Utwórz kartę demo", "Create a demo card", "Создать демо-карту")
-            : t("Utwórz kartę", "Create my card", "Создать карту"),
+          title: creating ? t("Tworzenie karty…", "Creating your card…", "Создаём карту…", "Створюємо картку…")
+            : demo != nil ? t("Utwórz kartę demo", "Create a demo card", "Создать демо-карту", "Створити демокартку")
+            : t("Utwórz kartę", "Create my card", "Создать карту", "Створити картку"),
           systemImage: "arrow.right"
         ) { Task { await createCard() } }
           .disabled(creating)
@@ -634,14 +637,14 @@ struct VenueLoyaltyView: View {
   private func stampFace(_ card: VenueLoyaltyCard?) -> some View {
     let balance = card?.stamps ?? 0
     let goal = card?.goal ?? VenueDemoLoyalty.goal
-    let kind = demo == nil && snapshotOnly == nil ? t("Karta na pieczątki", "Stamp card", "Карта отметок")
-      : t("Karta demo", "Demo card", "Демо-карта")
+    let kind = demo == nil && snapshotOnly == nil ? t("Karta na pieczątki", "Stamp card", "Карта отметок", "Картка зі штампами")
+      : t("Karta demo", "Demo card", "Демо-карта", "Демокартка")
     let summary = if let card {
-      showingSavedBalance ? t("Zapisane pieczątki", "Last saved stamps", "Сохранённые отметки")
-        : card.rewardAvailable ? t("Nagroda do odbioru", "Reward ready to claim", "Награда готова")
-        : t("\(remainingStamps(card)) do nagrody", "\(remainingStamps(card)) to your reward", "\(remainingStamps(card)) до награды")
+      showingSavedBalance ? t("Zapisane pieczątki", "Last saved stamps", "Сохранённые отметки", "Збережені штампи")
+        : card.rewardAvailable ? t("Nagroda do odbioru", "Reward ready to claim", "Награда готова", "Винагорода готова")
+        : t("\(remainingStamps(card)) do nagrody", "\(remainingStamps(card)) to your reward", "\(remainingStamps(card)) до награды", "До винагороди ще \(remainingStamps(card))")
     } else {
-      t("Zbierz komplet pieczątek", "Collect your stamps", "Соберите все отметки")
+      t("Zbierz komplet pieczątek", "Collect your stamps", "Соберите все отметки", "Зберіть усі штампи")
     }
     return VStack(alignment: .leading, spacing: 0) {
       VStack(alignment: .leading, spacing: 6) {
@@ -656,19 +659,19 @@ struct VenueLoyaltyView: View {
             Text(kind)
           }
         }
-        .font(.caption.weight(.semibold))
+        .font(.custom("Manrope-SemiBold", size: 13, relativeTo: .caption))
         Spacer(minLength: 8)
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-          Text(String(balance)).font(palette.poster(54))
-          Text("/ " + String(goal)).font(palette.poster(31)).foregroundStyle(Color(hex: "F8AE73"))
+          Text(String(balance)).font(.custom("PapuPoster-Regular", size: 54, relativeTo: .largeTitle))
+          Text("/ " + String(goal)).font(.custom("PapuPoster-Regular", size: 31, relativeTo: .title)).foregroundStyle(Color(hex: "F8AE73"))
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(t("Pieczątki", "Stamps", "Отметки"))
-        .accessibilityValue(t("\(balance) z \(goal)", "\(balance) of \(goal)", "\(balance) из \(goal)"))
+        .accessibilityLabel(t("Pieczątki", "Stamps", "Отметки", "Штампи"))
+        .accessibilityValue(t("\(balance) z \(goal)", "\(balance) of \(goal)", "\(balance) из \(goal)", "\(balance) із \(goal)"))
         .accessibilityFocused($focusedHeading, equals: .stamps)
         .contentTransition(reduceMotion ? .identity : .numericText())
         .animation(reduceMotion ? nil : .easeOut(duration: 0.20), value: balance)
-        Text(summary).font(.footnote.weight(.semibold))
+        Text(summary).font(.custom("Manrope-SemiBold", size: 14, relativeTo: .footnote))
           .fixedSize(horizontal: false, vertical: true)
       }
       .padding(.horizontal, 18).padding(.vertical, 13)
@@ -685,10 +688,15 @@ struct VenueLoyaltyView: View {
         .mask(LinearGradient(stops: [.init(color: .clear, location: 0.42), .init(color: .white.opacity(0.44), location: 0.72), .init(color: .white, location: 1)], startPoint: .leading, endPoint: .trailing))
         .clipped().allowsHitTesting(false)
       }
-      stampRow(count: balance, goal: goal, animateNewest: demo == nil && receivedStamps > 0, diameter: 38)
-        .accessibilityHidden(true)
-        .padding(.horizontal, 14).padding(.vertical, 11)
-        .background(Color(hex: "FFD3A4"))
+      if goal == 6, receivedStamps == 0, let row = UIImage(named: "pass-strips/\(balance).png") {
+        Image(uiImage: row).resizable().aspectRatio(contentMode: .fit)
+          .accessibilityHidden(true)
+      } else {
+        stampRow(count: balance, goal: goal, animateNewest: demo == nil && receivedStamps > 0, diameter: 38)
+          .accessibilityHidden(true)
+          .padding(.horizontal, 14).padding(.vertical, 11)
+          .background(Color(hex: "FFD3A4"))
+      }
     }
   }
 
@@ -698,35 +706,36 @@ struct VenueLoyaltyView: View {
       : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
     return arrangement {
       VStack(alignment: .leading, spacing: 8) {
-        VenueIdentityMark(name: venueName, isSweeto: true, logo: nil, ink: receiptInk, width: 78)
-        Text(t("Kod przy kasie", "Checkout code", "Код на кассе"))
-          .font(palette.display(.title3)).fixedSize(horizontal: false, vertical: true)
+        VenueIdentityMark(name: venueName, isSweeto: true, logo: logo, ink: cream, width: 78)
+        Text(t("Kod przy kasie", "Checkout code", "Код на кассе", "Код для каси"))
+          .font(.custom(language.usesCyrillic ? "Manrope-Bold" : "ZalandoSansExpanded-Bold", size: 17, relativeTo: .headline))
+          .fixedSize(horizontal: false, vertical: true)
           .accessibilityAddTraits(.isHeader)
           .accessibilityFocused($focusedHeading, equals: .checkout)
         Text(card.code).font(.system(.footnote, design: .monospaced, weight: .semibold))
           .textSelection(.enabled)
-          .accessibilityLabel(t("Numer karty \(card.code)", "Card number \(card.code)", "Номер карты \(card.code)"))
+          .accessibilityLabel(t("Numer karty \(card.code)", "Card number \(card.code)", "Номер карты \(card.code)", "Номер картки \(card.code)"))
       }
       .frame(maxWidth: .infinity, alignment: .leading)
-      GuestCheckoutCode(value: card.checkout, unavailable: t("Użyj numeru karty", "Use the card number", "Используйте номер карты"), side: 160)
-        .accessibilityLabel(t("Kod QR karty", "Card QR code", "QR-код карты"))
+      GuestCheckoutCode(value: card.checkout, unavailable: t("Użyj numeru karty", "Use the card number", "Используйте номер карты", "Скористайтеся номером картки"), side: 160)
+        .accessibilityLabel(t("Kod QR karty", "Card QR code", "QR-код карты", "QR-код картки"))
         .frame(maxWidth: typeSize >= .xxLarge ? .infinity : 160)
-        .offset(y: typeSize >= .xxLarge ? 0 : -6)
+
     }
-    .foregroundStyle(receiptInk)
+    .foregroundStyle(cream)
     .padding(15)
-    .frame(maxHeight: .infinity, alignment: .center)
+    .frame(maxHeight: .infinity, alignment: .topLeading)
   }
 
   private var firstCard: some View {
     VStack(alignment: .leading, spacing: 0) {
       VStack(alignment: .leading, spacing: 8) {
-        Text(demo == nil ? venueName : t("Karta demo", "Demo card", "Демо-карта"))
+        Text(demo == nil ? venueName : t("Karta demo", "Demo card", "Демо-карта", "Демокартка"))
           .font(.system(.caption, design: .monospaced, weight: .semibold))
           .textCase(.uppercase)
           .foregroundStyle(palette.peach)
         HStack(alignment: .center, spacing: 14) {
-          Text(t("Karta na pieczątki", "Stamp card", "Карта отметок"))
+          Text(t("Karta na pieczątki", "Stamp card", "Карта отметок", "Картка зі штампами"))
             .font(palette.display(.largeTitle))
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -742,12 +751,12 @@ struct VenueLoyaltyView: View {
       .overlay { GuestPaperGrain(ink: cream).opacity(0.45) }
       receiptSeam
       VStack(alignment: .leading, spacing: 15) {
-        Text(t("Pokaż kod przy kasie, żeby zebrać pieczątkę. Pełna karta to nagroda.", "Show your code at the counter to collect a stamp. Fill the card to claim your reward.", "Показывайте код на кассе и собирайте отметки. Заполните карту, чтобы получить награду."))
+        Text(t("Pokaż kod przy kasie, żeby zebrać pieczątkę. Pełna karta to nagroda.", "Show your code at the counter to collect a stamp. Fill the card to claim your reward.", "Показывайте код на кассе и собирайте отметки. Заполните карту, чтобы получить награду.", "Показуйте код на касі, щоб збирати штампи. Заповніть картку й отримайте винагороду."))
           .font(.subheadline).fixedSize(horizontal: false, vertical: true)
         cardEntryButton(
-          title: creating ? t("Tworzenie karty…", "Creating your card…", "Создаём карту…")
-            : demo != nil ? t("Utwórz kartę demo", "Create a demo card", "Создать демо-карту")
-            : t("Utwórz kartę", "Create my card", "Создать карту"),
+          title: creating ? t("Tworzenie karty…", "Creating your card…", "Создаём карту…", "Створюємо картку…")
+            : demo != nil ? t("Utwórz kartę demo", "Create a demo card", "Создать демо-карту", "Створити демокартку")
+            : t("Utwórz kartę", "Create my card", "Создать карту", "Створити картку"),
           systemImage: "arrow.right"
         ) { Task { await createCard() } }
           .disabled(creating)
@@ -771,7 +780,8 @@ struct VenueLoyaltyView: View {
     let few = (2...4).contains(last) && !teen
     let pl = n == 1 ? "pieczątka" : few ? "pieczątki" : "pieczątek"
     let ru = last == 1 && !teen ? "отметка" : few ? "отметки" : "отметок"
-    return "\(n) " + t(pl, n == 1 ? "stamp" : "stamps", ru)
+    let uk = last == 1 && !teen ? "штамп" : few ? "штампи" : "штампів"
+    return "\(n) " + t(pl, n == 1 ? "stamp" : "stamps", ru, uk)
   }
 
   private func checkout(_ card: VenueLoyaltyCard) -> some View {
@@ -779,11 +789,11 @@ struct VenueLoyaltyView: View {
     return VStack(alignment: .leading, spacing: 0) {
       VStack(alignment: .leading, spacing: 6) {
         Text(demo == nil
-          ? t("Karta na pieczątki", "Stamp card", "Карта отметок")
-          : t("Karta demo", "Demo card", "Демо-карта"))
+          ? t("Karta na pieczątki", "Stamp card", "Карта отметок", "Картка зі штампами")
+          : t("Karta demo", "Demo card", "Демо-карта", "Демокартка"))
           .font(.system(.caption, design: .monospaced, weight: .semibold)).textCase(.uppercase)
           .foregroundStyle(palette.peach)
-        Text(t("Pokaż przy kasie", "Show at the counter", "Покажите на кассе"))
+        Text(t("Pokaż przy kasie", "Show at the counter", "Покажите на кассе", "Покажіть на касі"))
           .font(palette.display(.largeTitle))
           .fixedSize(horizontal: false, vertical: true)
           .accessibilityAddTraits(.isHeader)
@@ -802,8 +812,8 @@ struct VenueLoyaltyView: View {
       .overlay { GuestPaperGrain(ink: cream).opacity(0.45) }
       VStack(spacing: 2) {
         ZStack {
-          GuestCheckoutCode(value: card.checkout, unavailable: t("Użyj kodu poniżej", "Use the code below", "Используйте код ниже"), side: 174)
-            .accessibilityLabel(t("Kod QR karty", "Card QR code", "QR-код карты"))
+          GuestCheckoutCode(value: card.checkout, unavailable: t("Użyj kodu poniżej", "Use the code below", "Используйте код ниже", "Скористайтеся кодом нижче"), side: 174)
+            .accessibilityLabel(t("Kod QR karty", "Card QR code", "QR-код карты", "QR-код картки"))
           GuestScanCorners(color: receiptInk.opacity(0.56))
             .frame(width: 177, height: 177)
         }
@@ -811,7 +821,7 @@ struct VenueLoyaltyView: View {
         Text(card.code)
           .font(.system(.footnote, design: .monospaced, weight: .semibold))
           .tracking(1.2).foregroundStyle(palette.ink).textSelection(.enabled)
-          .accessibilityLabel(t("Numer karty \(card.code)", "Card number \(card.code)", "Номер карты \(card.code)"))
+          .accessibilityLabel(t("Numer karty \(card.code)", "Card number \(card.code)", "Номер карты \(card.code)", "Номер картки \(card.code)"))
       }
       .padding(.horizontal, 16).padding(.top, 10).padding(.bottom, 4)
       .frame(maxWidth: .infinity)
@@ -831,12 +841,15 @@ struct VenueLoyaltyView: View {
         }
         stampRow(count: card.stamps, goal: card.goal, animateNewest: demo == nil && (!isSweeto || receivedStamps > 0))
         if receivedStamps > 0 && !showingSavedBalance {
-          Label(stampReceipt(receivedStamps), systemImage: "checkmark.seal.fill")
-            .font(.footnote.weight(.semibold))
+          HStack(spacing: 8) {
+            printedSeal(playback: stampPlayback, isReward: rewardArrival)
+              .frame(width: 32, height: 32)
+            Text(stampReceipt(receivedStamps)).font(.footnote.weight(.semibold))
+          }
             .accessibilityElement(children: .combine)
         }
         if card.rewardAvailable && demo == nil && !showingSavedBalance {
-          Text(t("Pokaż ten kod obsłudze, aby odebrać nagrodę.", "Show this code to staff to claim your reward.", "Покажите этот код сотрудникам, чтобы получить награду."))
+          Text(t("Pokaż ten kod obsłudze, aby odebrać nagrodę.", "Show this code to staff to claim your reward.", "Покажите этот код сотрудникам, чтобы получить награду.", "Покажіть цей код на касі, щоб отримати винагороду."))
             .font(.footnote)
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -854,10 +867,10 @@ struct VenueLoyaltyView: View {
 
   private func progressTitle(_ card: VenueLoyaltyCard, remainder: String) -> some View {
     Text(showingSavedBalance
-      ? t("Zapisane pieczątki", "Last saved stamps", "Последние сохранённые отметки")
+      ? t("Zapisane pieczątki", "Last saved stamps", "Последние сохранённые отметки", "Останні збережені штампи")
       : card.rewardAvailable
-      ? t("Nagroda do odbioru", "Reward ready to claim", "Награда готова")
-      : t("\(remainder) do nagrody", "\(remainder) to your reward", "\(remainder) до награды"))
+      ? t("Nagroda do odbioru", "Reward ready to claim", "Награда готова", "Винагорода готова")
+      : t("\(remainder) do nagrody", "\(remainder) to your reward", "\(remainder) до награды", "До винагороди ще \(remainder)"))
       .font(palette.display(.headline))
       .fixedSize(horizontal: false, vertical: true)
       .accessibilityAddTraits(.isHeader)
@@ -866,7 +879,7 @@ struct VenueLoyaltyView: View {
   private var savedBalanceStatus: some View {
     VStack(alignment: .leading, spacing: 6) {
       Label {
-        Text(t("Możesz pokazać zapisany kod przy kasie. Liczba pieczątek może się różnić.", "You can show your saved code at the counter. Your stamp count may have changed.", "Покажите сохранённый код на кассе. Количество отметок могло измениться."))
+        Text(t("Możesz pokazać zapisany kod przy kasie. Liczba pieczątek może się różnić.", "You can show your saved code at the counter. Your stamp count may have changed.", "Покажите сохранённый код на кассе. Количество отметок могло измениться.", "Покажіть збережений код на касі. Кількість штампів могла змінитися."))
           .fixedSize(horizontal: false, vertical: true)
       } icon: {
         Image(systemName: "checkmark.shield").accessibilityHidden(true)
@@ -876,7 +889,7 @@ struct VenueLoyaltyView: View {
         Button {
           Task { await refresh() }
         } label: {
-          Label(t("Sprawdź pieczątki", "Check stamp balance", "Проверить отметки"), systemImage: "arrow.clockwise")
+          Label(t("Sprawdź pieczątki", "Check stamp balance", "Проверить отметки", "Перевірити кількість штампів"), systemImage: "arrow.clockwise")
             .font(.footnote.weight(.semibold))
             .frame(minHeight: 44, alignment: .leading)
         }
@@ -961,13 +974,13 @@ struct VenueLoyaltyView: View {
       }
     }
     .accessibilityElement(children: .ignore)
-    .accessibilityLabel(t("Pieczątki", "Stamps", "Отметки"))
-    .accessibilityValue(t("\(count) z \(goal)", "\(count) of \(goal)", "\(count) из \(goal)"))
+    .accessibilityLabel(t("Pieczątki", "Stamps", "Отметки", "Штампи"))
+    .accessibilityValue(t("\(count) z \(goal)", "\(count) of \(goal)", "\(count) из \(goal)", "\(count) із \(goal)"))
     .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: count)
   }
 
   private var demoNotice: some View {
-    Text(t("Karta demonstracyjna · nagrody testowe", "Demo card · test rewards", "Демокарта · тестовые награды"))
+    Text(t("Karta demonstracyjna · nagrody testowe", "Demo card · test rewards", "Демокарта · тестовые награды", "Демокартка · тестові винагороди"))
       .font(.caption)
       .foregroundStyle(palette.muted)
       .fixedSize(horizontal: false, vertical: true)
@@ -981,7 +994,7 @@ struct VenueLoyaltyView: View {
     } label: {
       HStack(spacing: 12) {
         Image(systemName: "viewfinder").frame(width: 20)
-        Text(t("Wypróbuj symulację kasy", "Try the counter simulation", "Попробовать симуляцию кассы"))
+        Text(t("Wypróbuj symulację kasy", "Try the counter simulation", "Попробовать симуляцию кассы", "Спробувати тестове сканування"))
           .font(.footnote.weight(.medium))
         Spacer(minLength: 4)
         Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
@@ -1000,7 +1013,7 @@ struct VenueLoyaltyView: View {
       VStack(spacing: 11) {
         if walletLookupFailed, walletLookup != nil {
           cardEntryButton(
-            title: t("Sprawdź Wallet ponownie", "Retry Wallet setup", "Проверить Wallet ещё раз"),
+            title: t("Sprawdź Wallet ponownie", "Retry Wallet setup", "Проверить Wallet ещё раз", "Ще раз перевірити Wallet"),
             systemImage: "arrow.clockwise"
           ) { walletLookupAttempt += 1 }
         } else if installedPass != nil || canAddApplePass {
@@ -1009,19 +1022,19 @@ struct VenueLoyaltyView: View {
             if walletLookup != nil && (googleWalletAvailable || canRefreshPass) {
               Menu {
                 if canRefreshPass {
-                  Button(t("Uaktualnij kartę w Wallet", "Update Wallet pass", "Обновить карту в Wallet"), systemImage: "arrow.clockwise") {
+                  Button(t("Uaktualnij kartę w Wallet", "Update Wallet pass", "Обновить карту в Wallet", "Оновити картку у Wallet"), systemImage: "arrow.clockwise") {
                     walletRequest = .refreshApple
                   }
                 }
                 if googleWalletAvailable {
-                  Button(t("Dodaj do Portfela Google", "Add to Google Wallet", "Добавить в Google Кошелек"), systemImage: "wallet.pass") {
+                  Button(t("Dodaj do Portfela Google", "Add to Google Wallet", "Добавить в Google Кошелек", "Додати в Google Гаманець"), systemImage: "wallet.pass") {
                     walletRequest = .addGoogle
                   }
                 }
               } label: {
                 Image(systemName: "ellipsis.circle").font(.title3).frame(width: 44, height: 44)
               }
-              .accessibilityLabel(t("Opcje portfela", "Wallet options", "Параметры кошелька"))
+              .accessibilityLabel(t("Opcje portfela", "Wallet options", "Параметры кошелька", "Налаштування гаманця"))
               .disabled(walletRequest != nil)
             }
           }
@@ -1030,13 +1043,13 @@ struct VenueLoyaltyView: View {
         } else if showPreview || demo != nil {
           cardEntryButton(
             title: demo != nil
-              ? t("Podgląd karty demo", "Preview demo card", "Предпросмотр демо-карты")
-              : t("Podgląd karty", "Preview card", "Предпросмотр карты"),
+              ? t("Podgląd karty demo", "Preview demo card", "Предпросмотр демо-карты", "Попередній перегляд демокартки")
+              : t("Podgląd karty", "Preview card", "Предпросмотр карты", "Попередній перегляд картки"),
             systemImage: "wallet.pass"
           ) { preview = true }
         }
         if walletRequest != nil {
-          ProgressView().accessibilityLabel(t("Przygotowujemy kartę…", "Preparing your pass…", "Подготавливаем карту…"))
+          ProgressView().accessibilityLabel(t("Przygotowujemy kartę…", "Preparing your pass…", "Подготавливаем карту…", "Готуємо картку…"))
         }
       }
       .padding(.horizontal, 19).padding(.vertical, 12)
@@ -1049,18 +1062,28 @@ struct VenueLoyaltyView: View {
   }
 
   private var canRefreshPass: Bool {
-    installedPass != nil && canAddApplePass && !walletUpdates
+    !isSweeto && installedPass != nil && canAddApplePass && !walletUpdates
   }
 
   @ViewBuilder private var appleWalletAction: some View {
     if let installedPass {
       if let url = installedPass.passURL {
-        Link(destination: url) {
-          Label(t("Otwórz w Apple Wallet", "Open in Apple Wallet", "Открыть в Apple Wallet"), systemImage: "wallet.pass.fill")
-            .font(.footnote.weight(.semibold)).frame(minHeight: 44)
+        Button {
+          if isSweeto && walletLookup != nil { walletRequest = .addApple }
+          else { openURL(url) }
+        } label: {
+          HStack(spacing: 9) {
+            Image("AppleWalletIcon").resizable().frame(width: 26, height: 26)
+              .clipShape(.rect(cornerRadius: 6)).accessibilityHidden(true)
+            Text(t("Otwórz w Apple Wallet", "Open in Apple Wallet", "Открыть в Apple Wallet", "Відкрити в Apple Wallet"))
+            Image(systemName: "arrow.up.right").font(.caption.weight(.semibold)).accessibilityHidden(true)
+          }
+          .font(.subheadline.weight(.semibold)).frame(minHeight: 44).contentShape(.rect)
         }
+        .buttonStyle(.plain)
+        .disabled(walletRequest != nil)
       } else {
-        Label(t("Karta w Apple Wallet", "Pass in Apple Wallet", "Карта в Apple Wallet"), systemImage: "checkmark.circle.fill")
+        Label(t("Karta w Apple Wallet", "Pass in Apple Wallet", "Карта в Apple Wallet", "Картка в Apple Wallet"), systemImage: "checkmark.circle.fill")
           .font(.subheadline.weight(.semibold))
       }
     } else {
@@ -1072,14 +1095,14 @@ struct VenueLoyaltyView: View {
 
   private var googleWalletAction: some View {
     Button { walletRequest = .addGoogle } label: {
-      Image(t("GoogleWalletBadgePL", "GoogleWalletBadgeEN", "GoogleWalletBadgeRU"))
+      Image(t("GoogleWalletBadgePL", "GoogleWalletBadgeEN", "GoogleWalletBadgeRU", "GoogleWalletBadgeUK"))
         .resizable().scaledToFit()
         .frame(height: 55)
         .accessibilityHidden(true)
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(t("Dodaj do Portfela Google", "Add to Google Wallet", "Добавить в Google Кошелек"))
-    .accessibilityHint(t("Otwiera stronę Portfela Google.", "Opens the Google Wallet website.", "Открывает сайт Google Кошелек."))
+    .accessibilityLabel(t("Dodaj do Portfela Google", "Add to Google Wallet", "Добавить в Google Кошелек", "Додати в Google Гаманець"))
+    .accessibilityHint(t("Otwiera stronę Portfela Google.", "Opens the Google Wallet website.", "Открывает сайт Google Кошелек.", "Відкриває сайт Google Гаманця."))
     .disabled(walletLookup == nil || walletRequest != nil)
   }
 
@@ -1133,32 +1156,33 @@ struct VenueLoyaltyView: View {
       ScrollView {
         if let card {
           VStack(alignment: .leading, spacing: 16) {
-            Text(isSweeto ? t("Podgląd karty", "Card preview", "Предпросмотр карты") : t("Podgląd w Wallet", "Wallet preview", "Предпросмотр Wallet"))
+            Text(isSweeto ? t("Podgląd karty", "Card preview", "Предпросмотр карты", "Попередній перегляд картки") : t("Podgląd w Wallet", "Wallet preview", "Предпросмотр Wallet", "Попередній перегляд у Wallet"))
               .font(palette.display(.title))
               .foregroundStyle(receiptInk)
               .accessibilityAddTraits(.isHeader)
             if isSweeto {
-              PocketCardLayout { stampFace(card) }
-                .background(receiptInk)
-                .clipShape(.rect(cornerRadius: 20))
-              checkoutFace(card)
-                .background(.white, in: .rect(cornerRadius: 20))
+              VStack(spacing: 0) {
+                stampFace(card)
+                checkoutFace(card)
+              }
+              .background(Color(hex: "102E24"))
+              .clipShape(.rect(cornerRadius: 20))
             } else {
               VStack(alignment: .leading, spacing: 0) {
                 walletIdentity
                 previewStampBand(card)
                 previewField(
-                  t("Przy kasie", "At checkout", "На кассе"),
-                  value: t("Pokaż ten kod", "Show this code", "Покажите код")
+                  t("Przy kasie", "At checkout", "На кассе", "На касі"),
+                  value: t("Pokaż ten kod", "Show this code", "Покажите код", "Покажіть код")
                 )
                 .padding(.horizontal, 18).padding(.top, 15)
                 VStack(spacing: 5) {
-                  GuestCheckoutCode(value: card.checkout, unavailable: t("Kod QR niedostępny", "QR code unavailable", "QR-код недоступен"))
-                    .accessibilityLabel(t("Kod QR karty", "Card QR code", "QR-код карты"))
+                  GuestCheckoutCode(value: card.checkout, unavailable: t("Kod QR niedostępny", "QR code unavailable", "QR-код недоступен", "QR-код недоступний"))
+                    .accessibilityLabel(t("Kod QR karty", "Card QR code", "QR-код карты", "QR-код картки"))
                   Text(card.code)
                     .font(.system(.caption, design: .monospaced, weight: .semibold))
                     .tracking(1.5).foregroundStyle(palette.ink).textSelection(.enabled)
-                    .accessibilityLabel(t("Numer karty \(card.code)", "Card number \(card.code)", "Номер карты \(card.code)"))
+                    .accessibilityLabel(t("Numer karty \(card.code)", "Card number \(card.code)", "Номер карты \(card.code)", "Номер картки \(card.code)"))
                 }
                 .padding(8)
                 .background(.white, in: .rect(cornerRadius: 8))
@@ -1170,8 +1194,8 @@ struct VenueLoyaltyView: View {
               .shadow(color: receiptInk.opacity(0.14), radius: 12, x: 0, y: 6)
             }
             Text(demo != nil
-              ? t("Karta demonstracyjna. Kod działa tylko w symulacji kasy.", "Demo pass. This code works in the counter simulation.", "Демо-карта. Код предназначен для симуляции кассы.")
-              : t("To podgląd karty. Przy kasie pokaż ten kod QR.", "This is a pass preview. You can show this QR code at the counter.", "Это предварительный просмотр. Покажите этот QR-код на кассе."))
+              ? t("Karta demonstracyjna. Kod działa tylko w symulacji kasy.", "Demo pass. This code works in the counter simulation.", "Демо-карта. Код предназначен для симуляции кассы.", "Демокартка. Цей код призначений для тестового сканування на касі.")
+              : t("To podgląd karty. Przy kasie pokaż ten kod QR.", "This is a pass preview. You can show this QR code at the counter.", "Это предварительный просмотр. Покажите этот QR-код на кассе.", "Це попередній перегляд. Покажіть цей QR-код на касі."))
               .font(.footnote).foregroundStyle(palette.muted)
               .fixedSize(horizontal: false, vertical: true)
           }
@@ -1182,7 +1206,7 @@ struct VenueLoyaltyView: View {
       }
       .foregroundStyle(palette.ink)
       .background(palette.paper.ignoresSafeArea())
-      .toolbar { Button(t("Gotowe", "Done", "Готово")) { preview = false } }
+      .toolbar { Button(t("Gotowe", "Done", "Готово", "Готово")) { preview = false } }
       .tint(receiptInk)
     }
     .presentationDragIndicator(.visible)
@@ -1192,7 +1216,7 @@ struct VenueLoyaltyView: View {
     NavigationStack {
       ScrollView {
         VStack(alignment: .leading, spacing: 16) {
-          Text(t("Symulacja kasy", "Counter simulation", "Симуляция кассы"))
+          Text(t("Symulacja kasy", "Counter simulation", "Симуляция кассы", "Тестова каса"))
             .font(palette.display(.largeTitle))
             .foregroundStyle(receiptInk)
             .fixedSize(horizontal: false, vertical: true)
@@ -1213,7 +1237,7 @@ struct VenueLoyaltyView: View {
               .fixedSize(horizontal: false, vertical: true)
           }
           demoAction
-          Text(t("To demonstracja. Żadna prawdziwa nagroda nie zostanie wydana.", "This is a demo. No real reward will be issued.", "Это демонстрация. Настоящая награда не выдаётся."))
+          Text(t("To demonstracja. Żadna prawdziwa nagroda nie zostanie wydana.", "This is a demo. No real reward will be issued.", "Это демонстрация. Настоящая награда не выдаётся.", "Це демонстрація. Справжню винагороду отримати неможливо."))
             .font(.caption).foregroundStyle(palette.muted)
         }
         .padding(24)
@@ -1225,23 +1249,23 @@ struct VenueLoyaltyView: View {
       .tint(receiptInk)
       .toolbar {
         ToolbarItem(placement: .topBarLeading) {
-          Button(t("Gotowe", "Done", "Готово")) { cancelDemoScan(); demoPresented = false }
+          Button(t("Gotowe", "Done", "Готово", "Готово")) { cancelDemoScan(); demoPresented = false }
         }
         ToolbarItem(placement: .topBarTrailing) {
           Menu {
-            Button(t("Zacznij demo od nowa", "Start demo again", "Начать демо заново"), systemImage: "arrow.counterclockwise") { confirmReset = true }
+            Button(t("Zacznij demo od nowa", "Start demo again", "Начать демо заново", "Почати демонстрацію спочатку"), systemImage: "arrow.counterclockwise") { confirmReset = true }
           } label: {
             Image(systemName: "ellipsis").frame(minWidth: 44, minHeight: 44)
-          }.accessibilityLabel(t("Opcje demonstracji", "Demo options", "Настройки демо"))
+          }.accessibilityLabel(t("Opcje demonstracji", "Demo options", "Настройки демо", "Налаштування демонстрації"))
         }
       }
-      .confirmationDialog(t("Odebrać nagrodę testową?", "Redeem the test reward?", "Получить тестовую награду?"), isPresented: $confirmRedeem, titleVisibility: .visible) {
-        Button(t("Potwierdź odbiór", "Confirm redemption", "Подтвердить получение")) { redeemDemo() }
-        Button(t("Anuluj", "Cancel", "Отмена"), role: .cancel) {}
+      .confirmationDialog(t("Odebrać nagrodę testową?", "Redeem the test reward?", "Получить тестовую награду?", "Отримати тестову винагороду?"), isPresented: $confirmRedeem, titleVisibility: .visible) {
+        Button(t("Potwierdź odbiór", "Confirm redemption", "Подтвердить получение", "Підтвердити отримання")) { redeemDemo() }
+        Button(t("Anuluj", "Cancel", "Отмена", "Скасувати"), role: .cancel) {}
       }
-      .confirmationDialog(t("Wyzerować demonstrację?", "Reset the demo?", "Сбросить демо?"), isPresented: $confirmReset, titleVisibility: .visible) {
-        Button(t("Zacznij od nowa", "Start again", "Начать заново"), role: .destructive) { resetDemo() }
-        Button(t("Anuluj", "Cancel", "Отмена"), role: .cancel) {}
+      .confirmationDialog(t("Wyzerować demonstrację?", "Reset the demo?", "Сбросить демо?", "Скинути демонстрацію?"), isPresented: $confirmReset, titleVisibility: .visible) {
+        Button(t("Zacznij od nowa", "Start again", "Начать заново", "Почати спочатку"), role: .destructive) { resetDemo() }
+        Button(t("Anuluj", "Cancel", "Отмена", "Скасувати"), role: .cancel) {}
       }
     }
     .presentationDragIndicator(.visible)
@@ -1249,23 +1273,23 @@ struct VenueLoyaltyView: View {
 
   private var demoTitle: String {
     switch demoStage {
-    case .scanning: t("Odczytujemy kartę…", "Reading your card…", "Считываем карту…")
-    case .redeemed: t("Nagroda odebrana", "Reward redeemed", "Награда получена")
-    case .stamped where stampConfirmed && card?.rewardAvailable != true: t("Pieczątka dodana", "Stamp collected", "Отметка получена")
+    case .scanning: t("Odczytujemy kartę…", "Reading your card…", "Считываем карту…", "Зчитуємо картку…")
+    case .redeemed: t("Nagroda odebrana", "Reward redeemed", "Награда получена", "Винагороду отримано")
+    case .stamped where stampConfirmed && card?.rewardAvailable != true: t("Pieczątka dodana", "Stamp collected", "Отметка получена", "Штамп отримано")
     default: card?.rewardAvailable == true
-      ? t("Nagroda czeka", "Your reward is ready", "Ваша награда готова")
-      : t("Zeskanuj kartę", "Scan the card", "Отсканируйте карту")
+      ? t("Nagroda czeka", "Your reward is ready", "Ваша награда готова", "Ваша винагорода готова")
+      : t("Zeskanuj kartę", "Scan the card", "Отсканируйте карту", "Відскануйте картку")
     }
   }
 
   private var demoDescription: String {
     switch demoStage {
-    case .scanning: t("Chwila na potwierdzenie wizyty", "Confirming your visit", "Подтверждаем ваш визит")
-    case .redeemed: t("Nowa runda, ta sama karta. Zbieraj kolejne pieczątki.", "A new round, the same card. Collect your next stamps.", "Новый круг, та же карта. Собирайте следующие отметки.")
-    case .stamped where stampConfirmed && card?.rewardAvailable != true: t("Pieczątka jest już na Twojej karcie.", "The stamp is now on your card.", "Отметка уже на вашей карте.")
+    case .scanning: t("Chwila na potwierdzenie wizyty", "Confirming your visit", "Подтверждаем ваш визит", "Підтверджуємо ваш візит")
+    case .redeemed: t("Nowa runda, ta sama karta. Zbieraj kolejne pieczątki.", "A new round, the same card. Collect your next stamps.", "Новый круг, та же карта. Собирайте следующие отметки.", "Нове коло з тією самою карткою. Збирайте штампи далі.")
+    case .stamped where stampConfirmed && card?.rewardAvailable != true: t("Pieczątka jest już na Twojej karcie.", "The stamp is now on your card.", "Отметка уже на вашей карте.", "Штамп уже на вашій картці.")
     default: card?.rewardAvailable == true
-      ? t("Obsługa potwierdza odbiór, a karta zaczyna kolejną rundę.", "Staff confirm redemption, then your card starts a new round.", "Сотрудник подтверждает получение, и карта начинает новый круг.")
-      : t("Każdy testowy skan dodaje jedną pieczątkę.", "Each test scan adds one stamp.", "Каждое тестовое сканирование добавляет одну отметку.")
+      ? t("Obsługa potwierdza odbiór, a karta zaczyna kolejną rundę.", "Staff confirm redemption, then your card starts a new round.", "Сотрудник подтверждает получение, и карта начинает новый круг.", "Працівник підтвердить видачу винагороди, і ви зможете знову збирати штампи.")
+      : t("Każdy testowy skan dodaje jedną pieczątkę.", "Each test scan adds one stamp.", "Каждое тестовое сканирование добавляет одну отметку.", "Кожне тестове сканування додає один штамп.")
     }
   }
 
@@ -1273,7 +1297,7 @@ struct VenueLoyaltyView: View {
     VStack(alignment: .leading, spacing: 0) {
       HStack(spacing: 9) {
         GuestPapayaMark(palette: palette).frame(width: 22, height: 24)
-        Text(t("Karta demo", "Demo card", "Демо-карта"))
+        Text(t("Karta demo", "Demo card", "Демо-карта", "Демокартка"))
           .font(.system(.subheadline, design: .monospaced, weight: .semibold))
           .fixedSize(horizontal: false, vertical: true)
       }
@@ -1282,8 +1306,8 @@ struct VenueLoyaltyView: View {
       .foregroundStyle(cream).background(receiptInk)
       VStack(spacing: 3) {
         ZStack {
-          GuestCheckoutCode(value: card.checkout, unavailable: t("Kod QR niedostępny", "QR code unavailable", "QR-код недоступен"), side: 122)
-            .accessibilityLabel(t("Kod QR karty demo", "Demo card QR code", "QR-код демо-карты"))
+          GuestCheckoutCode(value: card.checkout, unavailable: t("Kod QR niedostępny", "QR code unavailable", "QR-код недоступен", "QR-код недоступний"), side: 122)
+            .accessibilityLabel(t("Kod QR karty demo", "Demo card QR code", "QR-код демо-карты", "QR-код демокартки"))
           GuestScanCorners(color: receiptInk.opacity(0.58)).frame(width: 132, height: 132)
           if demoStage == .scanning && !reduceMotion {
             GuestScanSweep(color: palette.primary).frame(width: 116, height: 116)
@@ -1293,7 +1317,7 @@ struct VenueLoyaltyView: View {
         Text(card.code)
           .font(.system(.caption, design: .monospaced, weight: .semibold))
           .tracking(0.9)
-          .accessibilityLabel(t("Numer karty \(card.code)", "Card number \(card.code)", "Номер карты \(card.code)"))
+          .accessibilityLabel(t("Numer karty \(card.code)", "Card number \(card.code)", "Номер карты \(card.code)", "Номер картки \(card.code)"))
       }
       .padding(.vertical, 8)
       .frame(maxWidth: .infinity)
@@ -1302,12 +1326,12 @@ struct VenueLoyaltyView: View {
       VStack(alignment: .leading, spacing: 8) {
         ViewThatFits(in: .horizontal) {
           HStack(spacing: 8) {
-            Text(t("Pieczątki", "Stamps", "Отметки")).fixedSize()
+            Text(t("Pieczątki", "Stamps", "Отметки", "Штампи")).fixedSize()
             Spacer(minLength: 0)
             progressFraction(card)
           }
           VStack(alignment: .leading, spacing: 4) {
-            Text(t("Pieczątki", "Stamps", "Отметки"))
+            Text(t("Pieczątki", "Stamps", "Отметки", "Штампи"))
             progressFraction(card)
           }
         }
@@ -1325,14 +1349,14 @@ struct VenueLoyaltyView: View {
 
   @ViewBuilder private var demoAction: some View {
     if demoStage == .redeemed {
-      cardEntryButton(title: t("Wróć do karty", "Back to my card", "Вернуться к карте"), systemImage: "arrow.right") {
+      cardEntryButton(title: t("Wróć do karty", "Back to my card", "Вернуться к карте", "Повернутися до картки"), systemImage: "arrow.right") {
         demoPresented = false
       }
     } else if card?.rewardAvailable == true {
-      cardEntryButton(title: t("Odbierz nagrodę", "Redeem reward", "Получить награду"), systemImage: "gift") { confirmRedeem = true }
+      cardEntryButton(title: t("Odbierz nagrodę", "Redeem reward", "Получить награду", "Отримати винагороду"), systemImage: "gift") { confirmRedeem = true }
     } else {
       cardEntryButton(
-        title: demoStage == .scanning ? t("Skanowanie…", "Scanning…", "Сканирование…") : stampConfirmed ? t("Zasymuluj kolejny skan", "Simulate another scan", "Повторить сканирование") : t("Zasymuluj skan", "Simulate a scan", "Имитировать сканирование"),
+        title: demoStage == .scanning ? t("Skanowanie…", "Scanning…", "Сканирование…", "Скануємо…") : stampConfirmed ? t("Zasymuluj kolejny skan", "Simulate another scan", "Повторить сканирование", "Повторити сканування") : t("Zasymuluj skan", "Simulate a scan", "Имитировать сканирование", "Виконати тестове сканування"),
         systemImage: "viewfinder", action: scanDemo
       ).disabled(demoStage == .scanning)
     }
@@ -1373,7 +1397,7 @@ struct VenueLoyaltyView: View {
           rewardArrival = found.rewardAvailable
           showingCheckout = false
           confirmStampMotion()
-          let reward = t("Nagroda do odbioru.", "Your reward is ready.", "Награда готова.")
+          let reward = t("Nagroda do odbioru.", "Your reward is ready.", "Награда готова.", "Винагорода готова.")
           AccessibilityNotification.Announcement(stampReceipt(count) + (rewardArrival ? " " + reward : "")).post()
         } else if card?.checkout != found?.checkout || card?.stamps != found?.stamps {
           receivedStamps = 0
@@ -1458,14 +1482,14 @@ struct VenueLoyaltyView: View {
   }
 
   private func stampReceipt(_ count: Int) -> String {
-    if count == 1 { return t("Pieczątka dodana.", "Stamp collected.", "Отметка получена.") }
-    return t("Nowe pieczątki: \(count).", "\(count) stamps collected.", "Новых отметок: \(count).")
+    if count == 1 { return t("Pieczątka dodana.", "Stamp collected.", "Отметка получена.", "Ви отримали штамп.") }
+    return t("Nowe pieczątki: \(count).", "\(count) stamps collected.", "Новых отметок: \(count).", "Нових штампів: \(count).")
   }
 
   private func announceStamp(rewardAvailable: Bool) {
     let message = rewardAvailable
-      ? t("Pieczątka dodana. Nagroda do odbioru.", "Stamp collected. Your reward is ready.", "Отметка получена. Награда готова.")
-      : t("Pieczątka dodana.", "Stamp collected.", "Отметка получена.")
+      ? t("Pieczątka dodana. Nagroda do odbioru.", "Stamp collected. Your reward is ready.", "Отметка получена. Награда готова.", "Ви отримали штамп. Винагорода готова.")
+      : t("Pieczątka dodana.", "Stamp collected.", "Отметка получена.", "Ви отримали штамп.")
     AccessibilityNotification.Announcement(message).post()
   }
 
@@ -1475,7 +1499,7 @@ struct VenueLoyaltyView: View {
     saveDemoCard()
     demoStage = .redeemed
     cardMotion += 1
-    AccessibilityNotification.Announcement(t("Nagroda odebrana.", "Reward redeemed.", "Награда получена.")).post()
+    AccessibilityNotification.Announcement(t("Nagroda odebrana.", "Reward redeemed.", "Награда получена.", "Винагороду отримано.")).post()
   }
 
   @MainActor private func resetDemo() {
@@ -1533,7 +1557,17 @@ struct VenueLoyaltyView: View {
       if alreadyInstalled {
         installedPass = pass
         previouslyInstalled = membership.fingerprint(in: api.venue)
-        if request == .addApple, let url = pass.passURL {
+        var openInstalledPass = !isSweeto
+        #if !PAPUPAY_APP_CLIP
+        if request == .addApple && isSweeto {
+          let library = PKPassLibrary()
+          let saved = library.pass(withPassTypeIdentifier: pass.passTypeIdentifier, serialNumber: pass.serialNumber)
+          let matches = saved?.userInfo?["artworkRevision"] as? Int == pass.userInfo?["artworkRevision"] as? Int
+            && saved?.userInfo?["stamps"] as? Int == membership.stamps
+          openInstalledPass = matches || library.replacePass(with: pass)
+        }
+        #endif
+        if request == .addApple, openInstalledPass, let url = pass.passURL {
           openURL(url) { opened in
             if !opened && card?.checkout == membership.checkout { walletFailure = request }
           }
@@ -1543,6 +1577,7 @@ struct VenueLoyaltyView: View {
         installedPass = nil
         if previouslyInstalled == membership.fingerprint(in: api.venue) { previouslyInstalled = Data() }
       }
+      // Wallet reviews the new version under the existing pass type and serial number.
       guard let controller = PKAddPassesViewController(pass: pass) else { throw URLError(.cannotDecodeContentData) }
       let review = NativeWalletPass(controller: controller, pass: pass, membership: membership.checkout, wasInstalled: alreadyInstalled)
       pendingWalletCheck = review
@@ -1550,7 +1585,10 @@ struct VenueLoyaltyView: View {
     } catch is CancellationError {
       return
     } catch {
-      if !Task.isCancelled && card?.checkout == membership.checkout { walletFailure = request }
+      if !Task.isCancelled && card?.checkout == membership.checkout {
+        if request == .addApple, let url = installedPass?.passURL { openURL(url) }
+        else { walletFailure = request }
+      }
     }
   }
 }
@@ -1674,11 +1712,14 @@ private struct PocketCardSide: ViewModifier, Animatable {
   func body(content: Content) -> some View {
     let tilt = abs(sin(degrees * .pi / 180))
     content
+      .compositingGroup()
       .overlay {
         RoundedRectangle(cornerRadius: 20)
           .fill(.black.opacity(0.13 * tilt)).allowsHitTesting(false)
       }
       .rotation3DEffect(.degrees(degrees), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
+      .scaleEffect(1 - 0.055 * tilt)
+      .offset(y: -7 * tilt)
       .opacity(abs(degrees) < 90 ? 1 : 0)
   }
 }
@@ -1829,49 +1870,40 @@ struct VenueWiFiHelp: View {
   @State private var copied = false
   @State private var copyCount = 0
 
-  private func t(_ pl: String, _ en: String, _ ru: String) -> String { language.text(pl, en, ru) }
+  private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String) -> String { language.text(pl, en, ru, uk) }
 
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
-        let heading = typeSize.isAccessibilitySize
-          ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
-          : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-        heading {
-          Image(systemName: "wifi")
-            .font(.system(size: 21, weight: .semibold))
-            .foregroundStyle(palette.forest)
-            .frame(width: 44, height: 44)
-            .background(palette.peach, in: .rect(cornerRadius: 9))
-            .accessibilityHidden(true)
-          Text(t("Wi-Fi dla gości", "Guest Wi-Fi", "Гостевой Wi-Fi"))
-            .font(palette.display(.title))
-            .foregroundStyle(palette.forest)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-        }
-        if let details {
-          networkTicket(details)
-          if failed {
-            Text(t("Wybierz tę sieć w ustawieniach Wi-Fi.", "Choose this network in Wi-Fi settings.", "Выберите эту сеть в настройках Wi-Fi."))
-              .font(.footnote).foregroundStyle(palette.muted)
+        VStack(alignment: .leading, spacing: 0) {
+          ticketHeading
+          if let details {
+            networkTicket(details)
+          } else {
+            Text(t("Poproś obsługę o nazwę sieci dla gości i hasło.", "Ask staff for the guest network name and password.", "Узнайте у сотрудников название гостевой сети и пароль.", "Запитайте в персоналу назву й пароль гостьової мережі."))
+              .font(.subheadline)
+              .fixedSize(horizontal: false, vertical: true)
+              .padding(20)
           }
-        } else {
-          Text(t("Poproś obsługę o nazwę sieci dla gości i hasło.", "Ask staff for the guest network name and password.", "Узнайте у сотрудников название гостевой сети и пароль."))
-            .font(.subheadline)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(20)
-            .background(palette.surface, in: .rect(cornerRadius: palette.actionCorner))
-            .overlay { RoundedRectangle(cornerRadius: palette.actionCorner).strokeBorder(palette.line).allowsHitTesting(false) }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(palette.surface)
+        .clipShape(.rect(cornerRadius: 16))
+        .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(palette.ink, lineWidth: 1.5) }
+        .background {
+          RoundedRectangle(cornerRadius: 16).fill(palette.ink).offset(x: 3, y: 4)
+        }
+        if failed && details != nil {
+          Text(t("Wybierz tę sieć w ustawieniach Wi-Fi.", "Choose this network in Wi-Fi settings.", "Выберите эту сеть в настройках Wi-Fi.", "Виберіть цю мережу в параметрах Wi-Fi."))
+            .font(.footnote).foregroundStyle(palette.muted)
         }
         if failed || details != nil {
           VenueNativeButton(
-            title: busy ? t("Łączenie…", "Connecting…", "Подключение…") : t("Połącz z Wi-Fi", "Connect to Wi-Fi", "Подключиться к Wi-Fi"),
+            title: busy ? t("Łączenie…", "Connecting…", "Подключение…", "Підключаємося…") : t("Połącz z Wi-Fi", "Connect to Wi-Fi", "Подключиться к Wi-Fi", "Підключитися до Wi-Fi"),
             systemImage: "wifi", palette: palette, action: connect
           )
           .disabled(busy)
-          Text(t("iPhone poprosi o zgodę na dołączenie do sieci.", "Your iPhone will ask to join the network.", "iPhone запросит разрешение на подключение к сети."))
+          Text(t("iPhone poprosi o zgodę na dołączenie do sieci.", "Your iPhone will ask to join the network.", "iPhone запросит разрешение на подключение к сети.", "iPhone попросить дозволу підключитися до мережі."))
             .font(.footnote).foregroundStyle(palette.muted)
         }
       }
@@ -1893,24 +1925,54 @@ struct VenueWiFiHelp: View {
     }
   }
 
+  private var ticketHeading: some View {
+    HStack(alignment: .center, spacing: 12) {
+      Text(t("Wi-Fi dla gości", "Guest Wi-Fi", "Гостевой Wi-Fi", "Гостьовий Wi-Fi"))
+        .font(palette.isSweeto ? palette.display(.title) : palette.poster(33))
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityAddTraits(.isHeader)
+        .frame(maxWidth: .infinity, alignment: .leading)
+      if !typeSize.isAccessibilitySize {
+        Image(systemName: "wifi")
+          .font(.system(size: 28, weight: .heavy))
+          .foregroundStyle(palette.ink)
+          .frame(width: 52, height: 52)
+          .background(Color(hex: "FF9858"), in: .circle)
+          .padding(4)
+          .overlay { Circle().strokeBorder(Color(hex: "FFBF91"), style: StrokeStyle(lineWidth: 1, dash: [2, 3])) }
+          .rotationEffect(.degrees(9))
+          .accessibilityHidden(true)
+      }
+    }
+    .padding(.horizontal, 20).padding(.vertical, 17)
+    .foregroundStyle(palette.surface)
+    .background(palette.forest)
+  }
+
   private func networkTicket(_ details: VenueGuestWiFi) -> some View {
     VStack(alignment: .leading, spacing: 0) {
+      Rectangle().fill(palette.forest).frame(height: 1).overlay {
+        Path { path in
+          path.move(to: .zero)
+          path.addLine(to: CGPoint(x: 600, y: 0))
+        }.stroke(palette.surface.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
+      }.clipped().accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 6) {
-        Text(t("Nazwa sieci", "Network name", "Название сети"))
+        Text(t("Nazwa sieci", "Network name", "Название сети", "Назва мережі"))
           .font(.system(.caption, design: .monospaced, weight: .semibold))
-          .textCase(.uppercase).foregroundStyle(Color.white.opacity(0.80))
-        Text(details.ssid).font(palette.display(.title3)).textSelection(.enabled)
+          .textCase(.uppercase).foregroundStyle(Color(hex: "FFBD8C"))
+        Text(details.ssid).font(.headline.weight(.bold)).textSelection(.enabled)
           .fixedSize(horizontal: false, vertical: true)
         if details.security == .nopass {
-          Text(t("Sieć bez hasła", "No password required", "Пароль не нужен"))
+          Text(t("Sieć bez hasła", "No password required", "Пароль не нужен", "Пароль не потрібен"))
             .font(.footnote)
         }
         if isDemo {
-          Text(t("Sieć testowa do demonstracji", "Test network for this demo", "Тестовая сеть для демонстрации"))
+          Text(t("Sieć testowa do demonstracji", "Test network for this demo", "Тестовая сеть для демонстрации", "Тестова мережа для демонстрації"))
             .font(.caption).foregroundStyle(Color.white.opacity(0.84))
         }
       }
-      .padding(.horizontal, 17).padding(.vertical, 13)
+      .padding(.horizontal, 20).padding(.vertical, 16)
       .frame(maxWidth: .infinity, alignment: .leading)
       .foregroundStyle(.white).background(palette.forest)
       if let password = details.password, details.security != .nopass {
@@ -1918,48 +1980,46 @@ struct VenueWiFiHelp: View {
         passwordSection(password)
       }
     }
-    .background(palette.surface, in: .rect(cornerRadius: palette.actionCorner))
-    .clipShape(.rect(cornerRadius: palette.actionCorner))
-    .shadow(color: palette.ink.opacity(0.09), radius: 11, x: 0, y: 4)
   }
 
   private func passwordSection(_ password: String) -> some View {
     VStack(alignment: .leading, spacing: 7) {
-      Text(t("Hasło", "Password", "Пароль"))
+      Text(t("Hasło", "Password", "Пароль", "Пароль"))
         .font(.system(.caption, design: .monospaced, weight: .semibold))
         .textCase(.uppercase).foregroundStyle(palette.muted)
       Text(revealed ? password : "••••••••••••")
-        .font(.subheadline.monospaced()).textSelection(.enabled)
+        .font(.body.monospaced().weight(.semibold)).textSelection(.enabled)
         .fixedSize(horizontal: false, vertical: true)
-        .accessibilityLabel(revealed ? password : t("Hasło ukryte", "Password hidden", "Пароль скрыт"))
+        .accessibilityLabel(revealed ? password : t("Hasło ukryte", "Password hidden", "Пароль скрыт", "Пароль приховано"))
       let actions = typeSize >= .xxLarge
-        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-        : AnyLayout(HStackLayout(spacing: 21))
+        ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+        : AnyLayout(HStackLayout(spacing: 10))
       actions {
         Button { revealed.toggle() } label: {
-          Label(revealed ? t("Ukryj", "Hide", "Скрыть") : t("Pokaż", "Show", "Показать"), systemImage: revealed ? "eye.slash" : "eye")
+          Label(revealed ? t("Ukryj", "Hide", "Скрыть", "Сховати") : t("Pokaż", "Show", "Показать", "Показати"), systemImage: revealed ? "eye.slash" : "eye")
             .font(.footnote.weight(.semibold)).frame(minWidth: 44, minHeight: 44)
         }
-        .accessibilityLabel(revealed ? t("Ukryj hasło", "Hide password", "Скрыть пароль") : t("Pokaż hasło", "Show password", "Показать пароль"))
+        .accessibilityLabel(revealed ? t("Ukryj hasło", "Hide password", "Скрыть пароль", "Сховати пароль") : t("Pokaż hasło", "Show password", "Показать пароль", "Показати пароль"))
         Button {
           UIPasteboard.general.setItems([["public.utf8-plain-text": password]], options: [
             .localOnly: true, .expirationDate: Date().addingTimeInterval(60)
           ])
           copied = true
           copyCount += 1
-          AccessibilityNotification.Announcement(t("Hasło skopiowane.", "Password copied.", "Пароль скопирован.")).post()
+          AccessibilityNotification.Announcement(t("Hasło skopiowane.", "Password copied.", "Пароль скопирован.", "Пароль скопійовано.")).post()
         } label: {
-          Label(copied ? t("Skopiowano", "Copied", "Скопировано") : t("Kopiuj", "Copy", "Копировать"), systemImage: copied ? "checkmark" : "doc.on.doc")
+          Label(copied ? t("Skopiowano", "Copied", "Скопировано", "Скопійовано") : t("Kopiuj", "Copy", "Копировать", "Копіювати"), systemImage: copied ? "checkmark" : "doc.on.doc")
             .font(.footnote.weight(.semibold)).frame(minWidth: 44, minHeight: 44)
             .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
             .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: copied)
         }
-        .accessibilityLabel(t("Kopiuj hasło", "Copy password", "Скопировать пароль"))
-        .accessibilityValue(copied ? t("Skopiowano", "Copied", "Скопировано") : "")
+        .accessibilityLabel(t("Kopiuj hasło", "Copy password", "Скопировать пароль", "Скопіювати пароль"))
+        .accessibilityValue(copied ? t("Skopiowano", "Copied", "Скопировано", "Скопійовано") : "")
       }
-      .buttonStyle(.plain)
-      .foregroundStyle(palette.forest)
+      .buttonStyle(.bordered)
+      .buttonBorderShape(.roundedRectangle(radius: 8))
+      .tint(palette.forest)
     }
-    .padding(.horizontal, 17).padding(.vertical, 7)
+    .padding(.horizontal, 20).padding(.vertical, 14)
   }
 }

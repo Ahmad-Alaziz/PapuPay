@@ -1,4 +1,4 @@
-import { ChevronRight, FileText } from "papu-guest-icons";
+import { ChevronRight, FileText, X } from "papu-guest-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import desserts from "../../public/assets/sweeto/desserts.json";
 import type { Language } from "./catalog";
@@ -31,6 +31,15 @@ const copy = {
     done: "Закрыть",
     polish: "В польском меню",
     energy: "Энергетическая ценность порции",
+    kcal: "ккал",
+  },
+  uk: {
+    title: "Меню десертів",
+    intro: "Замовляйте біля стійки",
+    original: "Оригінальне меню польською (PDF)",
+    done: "Закрити",
+    polish: "У польському меню",
+    energy: "Енергетична цінність порції",
     kcal: "ккал",
   },
 };
@@ -122,7 +131,9 @@ function DessertDetail({
   const host = useRef<HTMLDialogElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const focus = useRef(returnFocus);
-  focus.current = returnFocus;
+  useLayoutEffect(() => {
+    focus.current = returnFocus;
+  }, [returnFocus]);
   useLayoutEffect(() => {
     const dialog = host.current;
     if (!dialog) return;
@@ -166,9 +177,10 @@ function DessertDetail({
             type="button"
             ref={close}
             className="papu-menu-overlay-close"
+            aria-label={t.done}
             onClick={onClose}
           >
-            {t.done}
+            <X size={20} aria-hidden="true" />
           </button>
         </div>
         <img

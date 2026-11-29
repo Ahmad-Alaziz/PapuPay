@@ -1,3 +1,5 @@
+import type { Language } from "./catalog";
+
 export interface LoyaltyCard {
   code: string;
   checkout: string;
@@ -32,7 +34,7 @@ export interface VenueStatus {
   };
   wifi?: { ssid: string; security: "WPA" | "WEP" | "nopass"; hidden: boolean };
   reviewUrl: string | null;
-  menuPdf?: Partial<Record<"en" | "pl" | "ru", string | null>>;
+  menuPdf?: Partial<Record<Language, string | null>>;
 }
 
 class GuestRequestError extends Error {

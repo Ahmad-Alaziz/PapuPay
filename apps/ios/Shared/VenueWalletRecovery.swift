@@ -44,35 +44,35 @@ struct VenueWalletRecoveryView: View {
   @State private var attempt = 0
   @State private var approved: String?
   private var api: VenueGuestAPI { VenueGuestAPI(venue: link.venue) }
-  private func t(_ pl: String, _ en: String, _ ru: String) -> String { palette.language.text(pl, en, ru) }
+  private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String) -> String { palette.language.text(pl, en, ru, uk) }
 
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
         switch phase {
         case .loading:
-          ProgressView(t("Otwieramy kartę…", "Opening your card…", "Открываем карту…"))
+          ProgressView(t("Otwieramy kartę…", "Opening your card…", "Открываем карту…", "Відкриваємо картку…"))
         case .invalid:
-          Text(t("Ten link jest nieaktualny", "This link has expired", "Эта ссылка больше не действует"))
+          Text(t("Ten link jest nieaktualny", "This link has expired", "Эта ссылка больше не действует", "Термін дії посилання минув"))
             .font(palette.display(.title)).accessibilityAddTraits(.isHeader)
           Text(t("Otwórz najnowszą kartę w Wallet lub poproś o pomoc w lokalu.",
                  "Open your latest Wallet pass or ask the venue for help.",
-                 "Откройте последнюю карту в Wallet или обратитесь в заведение."))
+                 "Откройте последнюю карту в Wallet или обратитесь в заведение.", "Відкрийте останню версію картки у Wallet або зверніться до персоналу закладу."))
         case .unavailable:
-          Text(t("Nie udało się połączyć.", "Couldn’t connect.", "Не удалось подключиться."))
-          Button(t("Spróbuj ponownie", "Try again", "Повторить")) { approved = nil; attempt += 1 }
+          Text(t("Nie udało się połączyć.", "Couldn’t connect.", "Не удалось подключиться.", "Не вдалося підключитися."))
+          Button(t("Spróbuj ponownie", "Try again", "Повторить", "Спробувати ще раз")) { approved = nil; attempt += 1 }
             .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
         case let .switchCard(target, current):
-          Text(t("Otworzyć inną kartę?", "Switch cards?", "Открыть другую карту?"))
+          Text(t("Otworzyć inną kartę?", "Switch cards?", "Открыть другую карту?", "Відкрити іншу картку?"))
             .font(palette.display(.title)).accessibilityAddTraits(.isHeader)
           Text(t("Na tym urządzeniu masz inną kartę. Karta z Wallet ma numer \(target.code) i saldo \(target.stamps)/\(target.goal).",
                  "This device has a different card. The Wallet card is \(target.code) with \(target.stamps)/\(target.goal) stamps.",
-                 "На устройстве другая карта. Карта из Wallet: \(target.code), отметок: \(target.stamps)/\(target.goal)."))
-          VenueNativeButton(title: t("Otwórz kartę z Wallet", "Open Wallet card", "Открыть карту из Wallet"),
+                 "На устройстве другая карта. Карта из Wallet: \(target.code), отметок: \(target.stamps)/\(target.goal).", "На пристрої є інша картка. Номер картки з Wallet: \(target.code). Штампи: \(target.stamps)/\(target.goal)."))
+          VenueNativeButton(title: t("Otwórz kartę z Wallet", "Open Wallet card", "Открыть карту из Wallet", "Відкрити картку з Wallet"),
                             systemImage: "arrow.right", palette: palette) {
             approved = current; attempt += 1
           }
-          Button(t("Zachowaj obecną kartę", "Keep current card", "Оставить текущую карту"), action: onOpen)
+          Button(t("Zachowaj obecną kartę", "Keep current card", "Оставить текущую карту", "Залишити поточну картку"), action: onOpen)
             .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
         }
       }

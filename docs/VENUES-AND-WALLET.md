@@ -17,7 +17,7 @@ Sweeto is the built-in venue. Define other venues in `PAPUPAY_VENUES_JSON` or po
 ]
 ```
 
-Use the `PAPUPAY_VENUE_COUNTER_A_` prefix for `STAFF_PIN`, `MANAGER_PIN`, `GOOGLE_REVIEW_URL`, `MENU_PDF_PL_URL`, `MENU_PDF_EN_URL`, `MENU_PDF_RU_URL`, `WIFI_SSID`, `WIFI_PASSWORD`, `WIFI_SECURITY` and `WIFI_HIDDEN`. Sweeto also accepts the existing `PAPUPAY_` prefix. Optional public values include `mapUrl`, `menuImageUrl`, and palette overrides for `background`, `surface`, `ink`, `accent` and `muted`. The motion presets are `sweeto`, `berry` and `forest`. `GET /api/venues` lists venue brands, and `GET /api/v/<id>/venue` returns the configuration for one venue.
+Use the `PAPUPAY_VENUE_COUNTER_A_` prefix for `STAFF_PIN`, `MANAGER_PIN`, `GOOGLE_REVIEW_URL`, `MENU_PDF_PL_URL`, `MENU_PDF_EN_URL`, `MENU_PDF_RU_URL`, `MENU_PDF_UK_URL`, `WIFI_SSID`, `WIFI_PASSWORD`, `WIFI_SECURITY` and `WIFI_HIDDEN`. Sweeto also accepts the existing `PAPUPAY_` prefix. Optional public values include `mapUrl`, `menuImageUrl`, and palette overrides for `background`, `surface`, `ink`, `accent` and `muted`. The motion presets are `sweeto`, `berry` and `forest`. `GET /api/venues` lists venue brands, and `GET /api/v/<id>/venue` returns the configuration for one venue.
 
 Sweeto’s bundled dessert menu reads optional `dessertKcalPerServing` values from its venue definition. Key each value by the product ID in `public/assets/sweeto/desserts.json` and provide a venue-confirmed whole number of kilocalories for one serving. Missing values stay hidden in both apps. Venues with their own menu PDF continue to display that document.
 

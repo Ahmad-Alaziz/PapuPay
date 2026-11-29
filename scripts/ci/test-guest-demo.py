@@ -77,6 +77,16 @@ class DemoResourceTests(unittest.TestCase):
         for key in from_seed:
             with self.assertRaisesRegex(ValueError, "identities differ"):
                 pass_identity(document, {**from_seed, key: "another-card"})
+        del document["barcodes"][0]["altText"]
+        with self.assertRaisesRegex(ValueError, "identities differ"):
+            pass_identity(document, from_seed)
+        code = {"key": "cardCode", "value": "example"}
+        document["storeCard"] = {"secondaryFields": [code]}
+        document["posterGeneric"] = {"primaryFields": [code.copy()]}
+        self.assertEqual(pass_identity(document, from_seed)["serialNumber"], "serial")
+        document["posterGeneric"]["primaryFields"][0]["value"] = "another-card"
+        with self.assertRaisesRegex(ValueError, "identities differ"):
+            pass_identity(document, from_seed)
 
     def test_refresh_rejects_tampering_with_manifest_or_artwork(self):
         with TemporaryDirectory(prefix="papupay-wallet-proof-test-") as temporary:

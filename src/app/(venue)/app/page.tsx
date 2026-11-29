@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 
 export default function FullAppPage() {
   return (
-    <VenueEntry>
+    <VenueEntry arrival>
       <VenueBootstrap screen="home" />
     </VenueEntry>
   );

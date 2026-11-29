@@ -12,7 +12,8 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 SIGNATURES = HERE / "guest-wallet-signatures"
-MAX_PASS_BYTES = 50 * 1024
+MAX_SEED_PASS_BYTES = 50 * 1024
+MAX_RENDERED_PASS_BYTES = 224 * 1024
 
 
 def read_signed_pass(data, directory):
@@ -46,7 +47,11 @@ def read_signed_pass(data, directory):
 def pass_identity(document, payload):
     qr = next((barcode for barcode in document["barcodes"]
                if barcode.get("format") == "PKBarcodeFormatQR"), {})
-    if qr.get("message") != payload["checkout"] or qr.get("altText") != payload["cardCode"]:
+    codes = [qr["altText"]] if "altText" in qr else []
+    for style, section in (("posterGeneric", "primaryFields"), ("storeCard", "secondaryFields")):
+        codes.extend(field.get("value") for field in document.get(style, {}).get(section, [])
+                     if field.get("key") == "cardCode")
+    if qr.get("message") != payload["checkout"] or not codes or any(code != payload["cardCode"] for code in codes):
         raise ValueError("The protected demo card and Wallet QR identities differ.")
     return {key: document[key] for key in ("serialNumber", "passTypeIdentifier", "teamIdentifier")}
 
@@ -74,7 +79,7 @@ def refresh_passes(payload, signatures=SIGNATURES, *, issue=False):
                        "cardCode": payload["cardCode"]}), text=True, check=True, timeout=120, env=env)
         for n in range(7):
             data = (directory / f"{n}.pkpass").read_bytes()
-            if not 0 < len(data) <= MAX_PASS_BYTES:
+            if not 0 < len(data) <= MAX_RENDERED_PASS_BYTES:
                 raise ValueError("Rebuilt demo pass exceeds its bundle budget.")
             document, cert, proof = read_signed_pass(data, directory)
             if cert != signer or pass_identity(document, payload) != identity:
@@ -87,8 +92,8 @@ def refresh_passes(payload, signatures=SIGNATURES, *, issue=False):
             if document.get("appLaunchURL") != link or link not in action_urls or not details_link:
                 raise ValueError("Rebuilt demo pass is missing its stamp-specific recovery link.")
             if not any(field.get("key") == "stamps" and field.get("value") == f"{n} / 6"
-                       for field in store.get("headerFields", [])):
-                raise ValueError("Rebuilt demo pass has an incorrect visible stamp balance.")
+                       for field in store.get("backFields", [])):
+                raise ValueError("Rebuilt demo pass has an incorrect stamp balance.")
             result.append(data)
             proofs.append(proof)
     return result, proofs

@@ -60,7 +60,7 @@
   text-wrap: balance;
 }
 
-.sweeto-menu-reader .sweeto-reader-heading h2:lang(ru) {
+.sweeto-menu-reader .sweeto-reader-heading h2:is(:lang(ru), :lang(uk)) {
   font-weight: 800;
 }
 
@@ -351,8 +351,7 @@
 .papu-dessert-heading > h2 {
   margin: 0;
   color: var(--ink);
-  font-size: clamp(1.875rem, 6vw, 2.5rem);
-  font-weight: 800;
+  font: 800 clamp(2.125rem, 8vw, 2.8rem) / 1.08 var(--headline);
   letter-spacing: -0.035em;
   line-height: 1.12;
   overflow-wrap: anywhere;
@@ -472,74 +471,67 @@
 
 .papu-menu-overlay {
   position: fixed;
-  width: min(calc(100% - 16px), 540px);
+  width: min(calc(100% - 16px), 440px);
   max-width: none;
-  max-height: min(calc(100svh - 24px), 780px);
+  max-height: 76dvh;
   padding: 0;
   overflow: visible;
-  border: 0;
-  border-radius: 24px;
+  border: 1px solid var(--ink);
+  border-radius: 20px;
   color: var(--ink);
-  background: var(--paper);
-  box-shadow: 0 15px 48px #172b213b;
+  background: var(--surface);
+  box-shadow: 0 4px 0 var(--ink), 0 12px 32px #102e2426;
 }
 
 .papu-menu-overlay::backdrop {
-  background: #172b2140;
+  background: #102e244d;
 }
 
 .papu-menu-overlay-body {
-  max-height: min(calc(100svh - 24px), 780px);
-  padding: 12px 18px 22px;
+  position: relative;
+  max-height: inherit;
+  padding: 8px 16px 18px;
   border-radius: inherit;
   overflow: auto;
   overscroll-behavior: contain;
-  container: menu-overlay / inline-size;
 }
 
 .papu-menu-overlay-controls {
   position: sticky;
   top: 0;
+  height: 0;
   z-index: 2;
   display: flex;
   justify-content: flex-end;
-  margin: 0 0 12px;
-  padding-block: 3px;
-  background: var(--paper);
 }
 
 .sweeto-guest .papu-menu-overlay-close {
+  display: grid;
+  place-items: center;
   min-height: 44px;
   min-width: 44px;
-  padding: 8px 14px;
-  border: 1px solid var(--line);
-  border-radius: 24px;
+  padding: 0;
+  border: 1px solid var(--ink);
+  border-radius: 50%;
   background: var(--surface);
   color: var(--ink);
-  font-size: 0.875rem;
-  font-weight: 650;
-  overflow-wrap: anywhere;
+  box-shadow: 0 2px 0 var(--ink);
 }
 
 .papu-menu-detail-title {
-  margin: 0 0 12px;
-  font-size: min(1.55rem, max(1.06rem, 5.5vw));
-  font-weight: 800;
-  line-height: 1.18;
+  margin: 12px 0 0;
+  font: 800 clamp(1.5rem, 6.5vw, 2.1rem) / 1.08 var(--headline);
+  letter-spacing: -0.035em;
   overflow-wrap: anywhere;
-}
-
-.papu-menu-detail-title {
-  margin: 14px 0 0;
 }
 
 .papu-menu-detail-photo {
   display: block;
   width: 100%;
-  height: auto;
-  aspect-ratio: 1.56;
+  height: clamp(96px, 20dvh, 180px);
   object-fit: cover;
-  border-radius: 20px;
+  border-radius: 12px;
+  background: #f5f4f9;
 }
 
 .papu-menu-detail-description {

@@ -14,7 +14,7 @@ The repository is connected to the `papupay` project in the existing `ahmadalazi
 | Install command | `npm ci` |
 | Build command | `node scripts/prepare-vercel-assets.mjs && npm run build` |
 | Output directory | `.next` |
-| Node | 22.x |
+| Node | 24.x |
 | Environment variables | `DATABASE_URL`, `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `MAILJET_SENDER_EMAIL`, `CONTACT_RECIPIENTS` |
 
 Pushes to `main` deploy production at https://papupay.com/. Other branches get preview deployments.

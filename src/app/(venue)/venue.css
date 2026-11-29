@@ -155,3 +155,27 @@ body {
   background: transparent;
   font-size: 0.875rem;
 }
+
+.papu-launch-film { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .papu-launch-film {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    background: #faf6ed;
+    pointer-events: none;
+    animation: papu-launch-depart 1.1s linear both;
+  }
+  .papu-launch-film img {
+    display: block;
+    width: min(80vw, 306px);
+    height: auto;
+  }
+  .venue-entry:focus-within .papu-launch-film { visibility: hidden; }
+  @keyframes papu-launch-depart {
+    0%, 84% { opacity: 1; }
+    100% { opacity: 0; visibility: hidden; }
+  }
+}

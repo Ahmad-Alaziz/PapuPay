@@ -26,7 +26,7 @@ async function main() {
     for (let stamps = 0; stamps <= 6; stamps += 1) {
       const card = { code: cardCode, checkout, stamps, goal: 6 };
       const profile = {
-        offlineDemo: true, serialNumber,
+        offlineDemo: true, compactSeed: process.argv[3] === "--compact-seed", serialNumber,
         recoveryUrl: `${origin}/v/sweeto/restore#demo=sweeto-testflight-v1.${stamps}`,
       };
       let pass;

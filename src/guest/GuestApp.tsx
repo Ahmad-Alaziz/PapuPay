@@ -28,7 +28,7 @@ import {
   Wifi as WifiIcon,
   X,
 } from "papu-guest-icons";
-import type { Language } from "./catalog";
+import { guestLanguages, isGuestLanguage, type Language } from "./catalog";
 import { copy } from "./copy";
 import { guestRequest, type LoyaltyCard, type VenueStatus } from "./api";
 import Loyalty from "./Loyalty";
@@ -49,11 +49,10 @@ import "./destination-nav.css";
 const ease = [0.22, 1, 0.36, 1] as const;
 function initialLanguage(): Language {
   const requested = new URLSearchParams(location.search).get("lang");
-  if (requested === "pl" || requested === "en" || requested === "ru")
-    return requested;
+  if (isGuestLanguage(requested)) return requested;
   try {
     const saved = localStorage.getItem("sweeto-language");
-    if (saved === "pl" || saved === "en" || saved === "ru") return saved;
+    if (isGuestLanguage(saved)) return saved;
   } catch {
     /* Optional storage. */
   }
@@ -82,15 +81,9 @@ function VenueLanguage({
         value={language}
         onChange={(event) => onChange(event.target.value as Language)}
       >
-        <option value="pl" lang="pl">
-          Polski
-        </option>
-        <option value="en" lang="en">
-          English
-        </option>
-        <option value="ru" lang="ru">
-          Русский
-        </option>
+        {Object.entries(guestLanguages).map(([code, name]) => (
+          <option key={code} value={code} lang={code}>{name}</option>
+        ))}
       </select>
     </label>
   );
@@ -342,13 +335,8 @@ export default function GuestApp() {
     reviews: t.review,
     missing: t.missing,
     restore: t.card,
-    wallet: language === "pl" ? "Portfel" : language === "ru" ? "Кошелёк" : "Wallet",
-    test:
-      language === "pl"
-        ? "Test karty"
-        : language === "ru"
-          ? "Проверка карты"
-          : "Test loyalty card",
+    wallet: t.walletTitle,
+    test: t.testTitle,
   };
   const screenTitle = titles[view];
   const reviewUrl = venue.reviewUrl;
@@ -479,13 +467,7 @@ export default function GuestApp() {
     return (
       <main className="sweeto-venue-status">
         <h1>
-          {venueError
-            ? t.missing
-            : language === "pl"
-              ? "Otwieramy lokal…"
-              : language === "ru"
-                ? "Открываем заведение…"
-                : "Opening venue…"}
+          {venueError ? t.missing : t.openingVenue}
         </h1>
         <p>{venueError ? t.missingText : ""}</p>
         {venueError && (
