@@ -22,9 +22,12 @@ enum VenueStatus {
   LIVE
 }
 
+/// Dashboard and email languages.
 enum Locale {
   pl
   en
+  uk
+  ru
 }
 
 enum WifiSecurity {

@@ -132,3 +132,34 @@ export async function acceptInvitation(formData: FormData) {
   await startSession(result.userId);
   redirect(paths.organization(result.organizationSlug));
 }
+
+/** Sends a fresh invitation (new link, new 7 days) to replace a pending or expired one. */
+export async function resendInvitation(formData: FormData) {
+  const context = await requireOrganizationById(formData.get("organizationId"), canEditSettings);
+  const page = paths.team(context.organization.slug);
+  const id = idSchema.safeParse(formData.get("invitationId"));
+  if (!id.success) redirect(withQuery(page, { error: "invalid" }));
+
+  const invitation = await db.invitation.findFirst({
+    where: { id: id.data, organizationId: context.organization.id, acceptedAt: null, revokedAt: null },
+    select: { email: true, role: true, locale: true },
+  });
+  if (!invitation) redirect(withQuery(page, { error: "invalid" }));
+  if (!canManageMember(context.role, invitation.role)) redirect(withQuery(page, { error: "forbidden" }));
+
+  let failed = false;
+  try {
+    await issueInvitation({
+      organizationId: context.organization.id,
+      organizationName: context.organization.name,
+      email: invitation.email,
+      role: invitation.role,
+      locale: invitation.locale,
+      invitedById: context.user.id,
+    });
+  } catch (error) {
+    console.error("Invitation email failed", error instanceof Error ? error.message : error);
+    failed = true;
+  }
+  redirect(withQuery(page, failed ? { error: "send" } : { notice: "resent" }));
+}

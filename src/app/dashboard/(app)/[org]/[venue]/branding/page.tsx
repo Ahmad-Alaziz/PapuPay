@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { AssetUpload } from "@/components/dashboard/asset-upload";
-import { DashboardFrameFallback } from "@/components/dashboard/dashboard-frame";
+import { ContentSkeleton } from "@/components/dashboard/app-shell";
 import { Field, Panel, SelectField, pickMessage } from "@/components/dashboard/form";
 import { VenueSettingsPage } from "@/components/dashboard/venue-settings-page";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { getVenueDraft, requireVenue } from "@/merchant/venues";
 
 export default function BrandingPage(props: PageProps<"/dashboard/[org]/[venue]/branding">) {
   return (
-    <Suspense fallback={<DashboardFrameFallback />}>
+    <Suspense fallback={<ContentSkeleton wide />}>
       <Branding {...props} />
     </Suspense>
   );

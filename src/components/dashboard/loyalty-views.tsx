@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
-import type { Locale } from "@/i18n/config";
+import { intlLocale, type DashboardLocale as Locale } from "@/merchant/i18n/config";
 import type { DashboardDictionary } from "@/merchant/i18n";
 import { wizardSteps, type WizardStep } from "@/merchant/loyalty";
 import type { LoyaltyRules, ProgramCopy } from "@/merchant/loyalty-rules";
@@ -11,7 +11,7 @@ type Copy = DashboardDictionary["loyalty"];
 
 /** "20 zł" / "20,50 zł" in Polish, "20.50 zł" in English: guests see złoty the local way. */
 export function formatMoney(minor: number, currency: string, locale: Locale) {
-  const tag = locale === "pl" ? "pl-PL" : "en-GB";
+  const tag = intlLocale[locale];
   const fractionDigits = minor % 100 === 0 ? 0 : 2;
   if (currency === "PLN") {
     const amount = new Intl.NumberFormat(tag, { minimumFractionDigits: fractionDigits, maximumFractionDigits: 2 }).format(minor / 100);

@@ -1,6 +1,6 @@
 # Merchant dashboard
 
-`/dashboard` is where venue owners and managers configure what their guests see in the App Clip and the Android web app. PapuPay onboards each client by hand, so there's no public sign-up.
+`/dashboard` is where merchants (the cafés and restaurants using PapuPay) configure what their guests see in the App Clip and the Android web app. PapuPay onboards each merchant by hand, so there's no public sign-up. The code calls a merchant an *organization*; the interface says *merchant*.
 
 ## Setup
 
@@ -15,23 +15,33 @@ Prisma manages only the `public` schema. The venue API keeps its own per-venue s
 
 ## Addresses
 
-The organisation, and the venue where relevant, are always in the address, so a page never depends on hidden state, links can be shared, and several cafés can be open in different tabs.
+The merchant, and the venue where relevant, are always in the address, so a page never depends on hidden state, links can be shared, and several cafés can be open in different tabs.
 
 | Address | Page |
 | --- | --- |
-| `/dashboard` | Home. For platform admins: all merchants and "create organisation". For café members: their café, or a list if they belong to several. |
-| `/dashboard/<organisation>` | The café's overview: venues and setup checklist. |
-| `/dashboard/<organisation>/team` | Members and invitations. |
-| `/dashboard/<organisation>/<venue>/<section>` | Venue settings: `branding`, `wifi`, `reviews`, `menu`, `loyalty`. |
+| `/dashboard` | Home. For platform admins: the merchant list (search by name, 20 per page) and "Add merchant". For café members: their merchant, or a list if they belong to several. |
+| `/dashboard/<merchant>` | The merchant's overview: venues and setup checklist. |
+| `/dashboard/<merchant>/team` | One table of members and invitations, with Active / Invited / Expired pills and a "…" menu per row (change role, remove, send a new invitation, withdraw). |
+| `/dashboard/<merchant>/<venue>/<section>` | Venue settings: `branding`, `wifi`, `reviews`, `menu`, `loyalty`. |
 
-Every page and action checks access against the organisation in the address (or, for actions, the ID in the form): members get their role, platform admins act as owner with a banner saying so, and anyone else gets a 404. Organisation and venue web names follow the same rules (3–32 lower-case letters, digits and hyphens) and can't be words the dashboard uses, such as `team` or `login`.
+Every page and action checks access against the merchant in the address (or, for actions, the ID in the form): members get their role, platform admins act as owner with their second panel saying so, and anyone else gets a 404. Merchant and venue web names follow the same rules (3–32 lower-case letters, digits and hyphens) and can't be words the dashboard uses, such as `team` or `login`.
+
+## Layout
+
+Signed-in pages live in the `(app)` route group. Its layout draws the main sidebar and stays mounted while people move between pages; each page streams only its content, with a skeleton while it loads. Café members get one sidebar with their merchant's sections. Platform admins keep their own sidebar (Merchants), and `[org]/layout.tsx` adds the merchant's sections as a second panel beside it, marked "Viewing as PapuPay admin".
+
+Adding a merchant takes its name, the owner's email and the invitation language. The merchant's web name, its first venue and the venue's web name all come from the name (`Żółta Łódź` → `zolta-lodz`, then `-2` if taken or reserved). The venue can be renamed in Branding.
+
+## Languages
+
+The dashboard and its emails are in Polish, English, Ukrainian and Russian (`src/merchant/i18n/`). The language comes from the `NEXT_LOCALE` cookie (shared with the landing page, which only has Polish and English), then the browser, then Polish. The picker lists each language in its own script, without flags. Sign-in emails use the language of the page they were requested from; invitations use the language chosen when sending.
 
 ## Roles
 
 | Role | Can do |
 | --- | --- |
-| Platform admin | PapuPay team. Creates organisations and their first venue, invites the owner, and can open any organisation as an owner. |
-| Owner | Everything in their organisation, including adding and removing owners. An organisation always keeps at least one owner. |
+| Platform admin | PapuPay team. Adds merchants (with their first venue), invites the owner, and can open any merchant as an owner. |
+| Owner | Everything in their merchant, including adding and removing owners. A merchant always keeps at least one owner. |
 | Manager | All venue settings and publishing. Invites and removes staff. |
 | Staff | No dashboard settings. Signs in for the counter screen (not built yet). |
 
@@ -39,7 +49,7 @@ Nobody can change their own role or remove themselves.
 
 ## Venue settings
 
-Owners and managers edit each venue under `/dashboard/<organisation>/<venue>/`:
+Owners and managers edit each venue under `/dashboard/<merchant>/<venue>/`:
 
 | Page | Draft fields | Guest app field |
 | --- | --- | --- |
@@ -56,7 +66,7 @@ Everything is a draft in `venue_settings` until the Publish step sends it to the
 
 ## Loyalty programme
 
-Each venue has one programme, set up in a five-step wizard at `/dashboard/<organisation>/<venue>/loyalty`: reward, earning, limits, expiry and review. It follows "PapuPay — MVP Loyalty Programme Configuration and Business Rules".
+Each venue has one programme, set up in a five-step wizard at `/dashboard/<merchant>/<venue>/loyalty`: reward, earning, limits, expiry and review. It follows "PapuPay — MVP Loyalty Programme Configuration and Business Rules".
 
 - **Earning methods:** one stamp per purchase (the default), one per eligible item, or one per full spending threshold such as 20 zł.
 - **Optional limits:** per transaction (always 1 for per-purchase) and per guest per day.

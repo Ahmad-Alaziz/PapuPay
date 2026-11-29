@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { DashboardFrameFallback } from "@/components/dashboard/dashboard-frame";
+import { ContentSkeleton } from "@/components/dashboard/app-shell";
 import { Field, Notice, Panel, pickMessage } from "@/components/dashboard/form";
 import { GuestCardPreview, WizardProgress, describeRuleItems, formatMoney } from "@/components/dashboard/loyalty-views";
 import { VenueSettingsPage } from "@/components/dashboard/venue-settings-page";
 import { Button } from "@/components/ui/button";
-import type { Locale } from "@/i18n/config";
+import type { DashboardLocale as Locale } from "@/merchant/i18n/config";
 import { saveLoyaltyStep } from "@/merchant/actions/loyalty";
 import type { DashboardDictionary } from "@/merchant/i18n";
 import { getDashboardDictionary } from "@/merchant/i18n";
@@ -16,7 +16,7 @@ import { getVenueDraft, requireVenue } from "@/merchant/venues";
 
 export default function LoyaltyPage(props: PageProps<"/dashboard/[org]/[venue]/loyalty">) {
   return (
-    <Suspense fallback={<DashboardFrameFallback />}>
+    <Suspense fallback={<ContentSkeleton wide />}>
       <Loyalty {...props} />
     </Suspense>
   );

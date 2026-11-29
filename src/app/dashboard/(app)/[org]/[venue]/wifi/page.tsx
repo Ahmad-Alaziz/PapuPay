@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import QRCode from "qrcode";
-import { DashboardFrameFallback } from "@/components/dashboard/dashboard-frame";
+import { ContentSkeleton } from "@/components/dashboard/app-shell";
 import { Field, Panel, SelectField, pickMessage } from "@/components/dashboard/form";
 import { VenueSettingsPage } from "@/components/dashboard/venue-settings-page";
 import { Button } from "@/components/ui/button";
@@ -11,7 +11,7 @@ import { getVenueDraft, getWifiPassword, requireVenue } from "@/merchant/venues"
 
 export default function WifiPage(props: PageProps<"/dashboard/[org]/[venue]/wifi">) {
   return (
-    <Suspense fallback={<DashboardFrameFallback />}>
+    <Suspense fallback={<ContentSkeleton wide />}>
       <WifiSettings {...props} />
     </Suspense>
   );

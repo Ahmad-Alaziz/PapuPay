@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { ExternalLink } from "lucide-react";
-import { DashboardFrameFallback } from "@/components/dashboard/dashboard-frame";
+import { ContentSkeleton } from "@/components/dashboard/app-shell";
 import { Field, Panel, pickMessage } from "@/components/dashboard/form";
 import { VenueSettingsPage } from "@/components/dashboard/venue-settings-page";
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { getVenueDraft, requireVenue } from "@/merchant/venues";
 
 export default function ReviewsPage(props: PageProps<"/dashboard/[org]/[venue]/reviews">) {
   return (
-    <Suspense fallback={<DashboardFrameFallback />}>
+    <Suspense fallback={<ContentSkeleton wide />}>
       <Reviews {...props} />
     </Suspense>
   );

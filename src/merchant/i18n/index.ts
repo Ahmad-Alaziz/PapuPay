@@ -1,20 +1,29 @@
 import "server-only";
 import { cache } from "react";
 import { cookies, headers } from "next/headers";
-import { localeCookie, type Locale } from "@/i18n/config";
-import { negotiateLocale } from "@/i18n/negotiate";
+import { localeCookie } from "@/i18n/config";
+import { preferredLanguages } from "@/i18n/negotiate";
+import { isDashboardLocale, type DashboardLocale } from "./config";
 import { en, type DashboardDictionary } from "./en";
 import { pl } from "./pl";
+import { ru } from "./ru";
+import { uk } from "./uk";
 
-const dictionaries: Record<Locale, DashboardDictionary> = { en, pl };
+const dictionaries: Record<DashboardLocale, DashboardDictionary> = { pl, en, uk, ru };
+
+export function dictionaryFor(locale: DashboardLocale) {
+  return dictionaries[locale];
+}
 
 /**
- * The dashboard shares the landing page's language cookie, falling back to the
- * browser's languages. Reads request data, so call it inside a Suspense boundary.
+ * The saved language (cookie shared with the landing page), then the browser's
+ * languages, then Polish. Reads request data, so call it inside a Suspense boundary.
  */
-export const getDashboardLocale = cache(async (): Promise<Locale> => {
+export const getDashboardLocale = cache(async (): Promise<DashboardLocale> => {
   const [cookieStore, headerList] = await Promise.all([cookies(), headers()]);
-  return negotiateLocale(cookieStore.get(localeCookie)?.value, headerList.get("accept-language"));
+  const saved = cookieStore.get(localeCookie)?.value;
+  if (isDashboardLocale(saved)) return saved;
+  return preferredLanguages(headerList.get("accept-language")).find(isDashboardLocale) ?? "pl";
 });
 
 export async function getDashboardDictionary() {
@@ -22,4 +31,4 @@ export async function getDashboardDictionary() {
   return { locale, t: dictionaries[locale] };
 }
 
-export type { DashboardDictionary };
+export type { DashboardDictionary, DashboardLocale };

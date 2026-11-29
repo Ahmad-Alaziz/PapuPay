@@ -7,7 +7,7 @@ export const emailSchema = z
   .max(254)
   .pipe(z.email());
 
-export const localeSchema = z.enum(["pl", "en"]);
+export const localeSchema = z.enum(["pl", "en", "uk", "ru"]);
 export const roleSchema = z.enum(["OWNER", "MANAGER", "STAFF"]);
 export const idSchema = z.uuid();
 
@@ -43,13 +43,8 @@ export const venueSlugSchema = z
 
 export const nameSchema = z.string().trim().min(2).max(80);
 
-export const organizationSlugSchema = venueSlugSchema;
-
 export const createOrganizationSchema = z.object({
   organizationName: nameSchema,
-  organizationSlug: organizationSlugSchema.optional(),
-  venueName: nameSchema,
-  venueSlug: venueSlugSchema,
   ownerEmail: emailSchema,
   locale: localeSchema,
 });

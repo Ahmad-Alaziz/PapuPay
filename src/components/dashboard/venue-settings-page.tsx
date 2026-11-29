@@ -1,11 +1,9 @@
 import type { ReactNode } from "react";
-import type { Locale } from "@/i18n/config";
 import type { OrganizationContext } from "@/merchant/auth/organization";
-import type { DashboardDictionary } from "@/merchant/i18n";
+import type { DashboardDictionary, DashboardLocale } from "@/merchant/i18n";
 import { getLoyalty } from "@/merchant/loyalty";
 import type { VenueDraft } from "@/merchant/venues";
-import { DashboardFrame } from "./dashboard-frame";
-import type { DashboardSection } from "./dashboard-nav";
+import { ContentArea } from "./app-shell";
 import { Notice, PageHeading } from "./form";
 import { PhonePreview } from "./phone-preview";
 
@@ -13,9 +11,7 @@ import { PhonePreview } from "./phone-preview";
 export async function VenueSettingsPage({
   locale,
   t,
-  context,
   venue,
-  section,
   title,
   body,
   notice,
@@ -23,11 +19,12 @@ export async function VenueSettingsPage({
   draft,
   children,
 }: {
-  locale: Locale;
+  locale: DashboardLocale;
   t: DashboardDictionary;
-  context: OrganizationContext;
+  /** Accepted for the callers' convenience; the layout already frames the page. */
+  context?: OrganizationContext;
   venue: { id: string; slug: string; name: string };
-  section: DashboardSection;
+  section?: string;
   title: string;
   body: string;
   notice?: string;
@@ -41,7 +38,7 @@ export async function VenueSettingsPage({
       ? { stampsRequired: loyalty.rules.stampsRequired, reward: loyalty.copy[locale]?.reward ?? loyalty.copy.pl.reward }
       : null;
   return (
-    <DashboardFrame locale={locale} t={t} user={context.user} context={context} current={section} venueSlug={venue.slug} wide>
+    <ContentArea wide>
       <PageHeading eyebrow={venue.name} title={title} body={body} />
       <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="grid min-w-0 content-start gap-6">
@@ -53,6 +50,6 @@ export async function VenueSettingsPage({
           <PhonePreview name={venue.name} draft={draft} loyalty={loyaltyPreview} t={t.venue} />
         </aside>
       </div>
-    </DashboardFrame>
+    </ContentArea>
   );
 }

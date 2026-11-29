@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand/logo";
-import type { Locale } from "@/i18n/config";
-import { LanguageForm } from "./language-form";
+import type { DashboardLocale } from "@/merchant/i18n/config";
+import { LanguageMenu } from "./language-menu";
 
 /** Centered card for signed-out pages: sign-in, link confirmation, invitations. */
 export function AuthFrame({
@@ -9,7 +9,7 @@ export function AuthFrame({
   languageLabel,
   children,
 }: {
-  locale: Locale;
+  locale: DashboardLocale;
   languageLabel: string;
   children: ReactNode;
 }) {
@@ -17,7 +17,7 @@ export function AuthFrame({
     <div lang={locale} className="flex min-h-dvh flex-col px-4 py-6 sm:px-8">
       <div className="mx-auto flex w-full max-w-md items-center justify-between">
         <Logo className="[&_svg]:size-8 [&>span]:text-[1.45rem]" />
-        <LanguageForm locale={locale} label={languageLabel} />
+        <LanguageMenu locale={locale} label={languageLabel} />
       </div>
       <main id="content" className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12">
         <div className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_24px_60px_-40px_rgb(23_61_43/0.45)] sm:p-9">

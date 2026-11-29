@@ -1,5 +1,5 @@
 import "server-only";
-import type { Locale } from "@/i18n/config";
+import type { DashboardLocale as Locale } from "@/merchant/i18n/config";
 import { escapeHtml, sendTransactionalEmail, transactionalEmailConfigured } from "@/lib/mailjet";
 
 const copy = {
@@ -26,6 +26,30 @@ const copy = {
     inviteButton: "Przyjmij zaproszenie",
     inviteExpiry: "Zaproszenie wygasa po 7 dniach.",
     roles: { OWNER: "właściciel", MANAGER: "menedżer", STAFF: "obsługa" },
+  },
+  uk: {
+    loginSubject: "Ваше посилання для входу в PapuPay",
+    loginIntro: "Скористайтеся цим посиланням, щоб увійти до панелі PapuPay. Воно діє один раз і спливає через 15 хвилин.",
+    loginButton: "Увійти до PapuPay",
+    loginIgnore: "Якщо ви не запитували вхід, просто проігноруйте цей лист.",
+    inviteSubject: (org: string) => `Запрошення керувати ${org} у PapuPay`,
+    inviteIntro: (org: string, role: string) =>
+      `Вас запрошено приєднатися до ${org} у PapuPay як ${role}. У PapuPay ви налаштовуєте меню, Wi-Fi, відгуки Google і картку лояльності, які гості відкривають одним дотиком телефону.`,
+    inviteButton: "Прийняти запрошення",
+    inviteExpiry: "Запрошення діє 7 днів.",
+    roles: { OWNER: "власник", MANAGER: "менеджер", STAFF: "персонал" },
+  },
+  ru: {
+    loginSubject: "Ваша ссылка для входа в PapuPay",
+    loginIntro: "Используйте эту ссылку, чтобы войти в панель PapuPay. Она действует один раз и истекает через 15 минут.",
+    loginButton: "Войти в PapuPay",
+    loginIgnore: "Если вы не запрашивали вход, просто проигнорируйте это письмо.",
+    inviteSubject: (org: string) => `Приглашение управлять ${org} в PapuPay`,
+    inviteIntro: (org: string, role: string) =>
+      `Вас пригласили присоединиться к ${org} в PapuPay в роли «${role}». В PapuPay вы настраиваете меню, Wi-Fi, отзывы Google и карту лояльности, которые гости открывают одним касанием телефона.`,
+    inviteButton: "Принять приглашение",
+    inviteExpiry: "Приглашение действует 7 дней.",
+    roles: { OWNER: "владелец", MANAGER: "менеджер", STAFF: "персонал" },
   },
 } as const;
 

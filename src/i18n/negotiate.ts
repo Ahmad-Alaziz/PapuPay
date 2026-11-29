@@ -1,13 +1,8 @@
 import { defaultLocale, hasLocale, type Locale } from "./config";
 
-/** Picks the saved language cookie first, then the best Accept-Language match. */
-export function negotiateLocale(
-  saved: string | undefined | null,
-  acceptLanguage: string | undefined | null,
-): Locale {
-  if (hasLocale(saved)) return saved;
-
-  const ranked = (acceptLanguage ?? "")
+/** Language codes from an Accept-Language header, most preferred first ("pl-PL;q=0.9" → "pl"). */
+export function preferredLanguages(acceptLanguage: string | undefined | null) {
+  return (acceptLanguage ?? "")
     .split(",")
     .map((part) => {
       const [tag, ...params] = part.trim().split(";");
@@ -18,7 +13,15 @@ export function negotiateLocale(
       };
     })
     .filter((entry) => entry.lang && entry.q > 0)
-    .sort((a, b) => b.q - a.q);
+    .sort((a, b) => b.q - a.q)
+    .map((entry) => entry.lang);
+}
 
-  return ranked.map((entry) => entry.lang).find(hasLocale) ?? defaultLocale;
+/** Landing page: the saved language cookie first, then the best Accept-Language match. */
+export function negotiateLocale(
+  saved: string | undefined | null,
+  acceptLanguage: string | undefined | null,
+): Locale {
+  if (hasLocale(saved)) return saved;
+  return preferredLanguages(acceptLanguage).find(hasLocale) ?? defaultLocale;
 }

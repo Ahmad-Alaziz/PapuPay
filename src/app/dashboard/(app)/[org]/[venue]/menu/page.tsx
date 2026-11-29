@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { AssetUpload } from "@/components/dashboard/asset-upload";
-import { DashboardFrameFallback } from "@/components/dashboard/dashboard-frame";
+import { ContentSkeleton } from "@/components/dashboard/app-shell";
 import { Panel, pickMessage } from "@/components/dashboard/form";
 import { VenueSettingsPage } from "@/components/dashboard/venue-settings-page";
 import { getDashboardDictionary } from "@/merchant/i18n";
@@ -9,7 +9,7 @@ import { getVenueDraft, requireVenue } from "@/merchant/venues";
 
 export default function MenuPage(props: PageProps<"/dashboard/[org]/[venue]/menu">) {
   return (
-    <Suspense fallback={<DashboardFrameFallback />}>
+    <Suspense fallback={<ContentSkeleton wide />}>
       <Menu {...props} />
     </Suspense>
   );

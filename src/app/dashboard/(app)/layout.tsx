@@ -1,0 +1,41 @@
+import { Suspense, type ReactNode } from "react";
+import { AppShell, AppShellSkeleton } from "@/components/dashboard/app-shell";
+import { requireUser } from "@/merchant/auth/session";
+import { db } from "@/merchant/db";
+import { getDashboardDictionary } from "@/merchant/i18n";
+
+// Signed-in pages share this shell. Layouts stay mounted between pages, so the
+// sidebar doesn't reload; each page streams its own content with a skeleton.
+export default function SignedInLayout({ children }: { children: ReactNode }) {
+  return (
+    <Suspense fallback={<AppShellSkeleton />}>
+      <Shell>{children}</Shell>
+    </Suspense>
+  );
+}
+
+async function Shell({ children }: { children: ReactNode }) {
+  const user = await requireUser();
+  const { locale, t } = await getDashboardDictionary();
+  // Café members navigate their own merchants from the main sidebar; the PapuPay
+  // team gets a second panel per merchant instead (see [org]/layout.tsx).
+  const venues = user.isPlatformAdmin
+    ? []
+    : await db.venue.findMany({
+        where: { organizationId: { in: user.memberships.map((m) => m.organization.id) } },
+        select: { organizationId: true, slug: true, name: true },
+        orderBy: { createdAt: "asc" },
+      });
+  const merchants = user.memberships.map((m) => ({
+    slug: m.organization.slug,
+    name: m.organization.name,
+    role: m.role,
+    venues: venues.filter((v) => v.organizationId === m.organization.id).map(({ slug, name }) => ({ slug, name })),
+  }));
+
+  return (
+    <AppShell user={user} merchants={merchants} locale={locale} t={t}>
+      {children}
+    </AppShell>
+  );
+}

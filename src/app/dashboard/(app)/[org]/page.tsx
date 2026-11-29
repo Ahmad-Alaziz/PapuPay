@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { CircleCheck, CircleDashed, ExternalLink } from "lucide-react";
-import { DashboardFrame, DashboardFrameFallback } from "@/components/dashboard/dashboard-frame";
+import { ContentArea, ContentSkeleton } from "@/components/dashboard/app-shell";
 import { PageHeading, Panel } from "@/components/dashboard/form";
 import { canEditSettings, requireOrganization } from "@/merchant/auth/organization";
 import { db } from "@/merchant/db";
@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 
 export default function OrganizationOverviewPage({ params }: PageProps<"/dashboard/[org]">) {
   return (
-    <Suspense fallback={<DashboardFrameFallback />}>
+    <Suspense fallback={<ContentSkeleton />}>
       <Overview params={params} />
     </Suspense>
   );
@@ -21,8 +21,7 @@ export default function OrganizationOverviewPage({ params }: PageProps<"/dashboa
 
 async function Overview({ params }: Pick<PageProps<"/dashboard/[org]">, "params">) {
   const context = await requireOrganization((await params).org);
-  const { user } = context;
-  const { locale, t } = await getDashboardDictionary();
+  const { t } = await getDashboardDictionary();
   const { home } = t;
   const venues = canEditSettings(context.role)
     ? await Promise.all(
@@ -48,7 +47,7 @@ async function Overview({ params }: Pick<PageProps<"/dashboard/[org]">, "params"
   } as const;
 
   return (
-    <DashboardFrame locale={locale} t={t} user={user} context={context} current="overview">
+    <ContentArea>
       {!canEditSettings(context.role) ? (
         <PageHeading eyebrow={context.organization.name} title={home.staffTitle} body={home.staffBody} />
       ) : (
@@ -136,6 +135,6 @@ async function Overview({ params }: Pick<PageProps<"/dashboard/[org]">, "params"
           </Panel>
         </>
       )}
-    </DashboardFrame>
+    </ContentArea>
   );
 }
