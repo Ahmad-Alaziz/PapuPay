@@ -50,7 +50,7 @@ export const getCurrentUser = cache(async () => {
           locale: true,
           isPlatformAdmin: true,
           memberships: {
-            select: { role: true, organization: { select: { id: true, name: true } } },
+            select: { role: true, organization: { select: { id: true, name: true, slug: true } } },
             orderBy: { createdAt: "asc" },
           },
         },

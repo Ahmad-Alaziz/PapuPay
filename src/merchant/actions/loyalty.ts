@@ -15,6 +15,7 @@ import {
   parseCount,
   type EarnMethod,
 } from "@/merchant/loyalty-rules";
+import { paths } from "@/merchant/paths";
 import { requireVenueById } from "@/merchant/venues";
 
 const text = (formData: FormData, name: string) => {
@@ -30,7 +31,7 @@ export async function saveLoyaltyStep(formData: FormData) {
   const step = text(formData, "step") as WizardStep;
   if (!wizardSteps.includes(step)) redirect("/dashboard");
 
-  const page = `/dashboard/venues/${venue.slug}/loyalty`;
+  const page = paths.venue(context.organization.slug, venue.slug, "loyalty");
   function fail(error: string): never {
     redirect(`${page}?step=${step}&error=${error}`);
   }

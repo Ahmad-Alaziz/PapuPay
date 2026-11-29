@@ -14,16 +14,16 @@ import {
 import { db } from "@/merchant/db";
 import { getDashboardDictionary } from "@/merchant/i18n";
 
-export default function TeamPage({ searchParams }: PageProps<"/dashboard/team">) {
+export default function TeamPage(props: PageProps<"/dashboard/[org]/team">) {
   return (
     <Suspense fallback={<DashboardFrameFallback />}>
-      <Team searchParams={searchParams} />
+      <Team {...props} />
     </Suspense>
   );
 }
 
-async function Team({ searchParams }: Pick<PageProps<"/dashboard/team">, "searchParams">) {
-  const context = await requireOrganization(canEditSettings);
+async function Team({ params, searchParams }: PageProps<"/dashboard/[org]/team">) {
+  const context = await requireOrganization((await params).org, canEditSettings);
   const [{ locale, t }, query, members, invitations] = await Promise.all([
     getDashboardDictionary(),
     searchParams,
@@ -77,6 +77,7 @@ async function Team({ searchParams }: Pick<PageProps<"/dashboard/team">, "search
                 {manageable ? (
                   <div className="flex flex-wrap items-center gap-2">
                     <form action={changeMemberRole} className="flex items-center gap-2">
+                      <input type="hidden" name="organizationId" value={context.organization.id} />
                       <input type="hidden" name="membershipId" value={member.id} />
                       <label htmlFor={`role-${member.id}`} className="sr-only">
                         {t.team.roleLabel}: {member.user.email}
@@ -105,6 +106,7 @@ async function Team({ searchParams }: Pick<PageProps<"/dashboard/team">, "search
                         action={removeMember}
                         className="absolute right-0 z-10 mt-2 w-64 rounded-2xl border border-border bg-card p-4 shadow-lg"
                       >
+                        <input type="hidden" name="organizationId" value={context.organization.id} />
                         <input type="hidden" name="membershipId" value={member.id} />
                         <p className="text-sm leading-relaxed">{t.team.removeConfirm(member.user.email)}</p>
                         <Button type="submit" variant="destructive" size="sm" className="mt-3 h-9 px-3">
@@ -140,6 +142,7 @@ async function Team({ searchParams }: Pick<PageProps<"/dashboard/team">, "search
                 </div>
                 {canManageMember(context.role, invitation.role) ? (
                   <form action={revokeInvitation}>
+                      <input type="hidden" name="organizationId" value={context.organization.id} />
                     <input type="hidden" name="invitationId" value={invitation.id} />
                     <Button type="submit" variant="outline" size="sm" className="h-9 px-3">
                       {t.team.revoke}
@@ -154,6 +157,7 @@ async function Team({ searchParams }: Pick<PageProps<"/dashboard/team">, "search
 
       <Panel id="invite-title" title={t.team.inviteTitle} description={t.team.inviteBody} className="mt-6">
         <form action={inviteMember} className="grid gap-5 sm:grid-cols-2">
+                      <input type="hidden" name="organizationId" value={context.organization.id} />
           <Field
             id="invite-email"
             name="email"

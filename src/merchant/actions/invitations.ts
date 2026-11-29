@@ -5,32 +5,33 @@ import { audit } from "@/merchant/audit";
 import {
   canEditSettings,
   canManageMember,
-  chooseOrganization,
   invitableRoles,
-  requireOrganization,
+  requireOrganizationById,
 } from "@/merchant/auth/organization";
 import { startSession } from "@/merchant/auth/session";
 import { hashToken, isWellFormedToken } from "@/merchant/auth/tokens";
 import { db } from "@/merchant/db";
 import { issueInvitation } from "@/merchant/invitations";
+import { paths, withQuery } from "@/merchant/paths";
 import { idSchema, invitationSchema } from "@/merchant/validation";
 
 export async function inviteMember(formData: FormData) {
-  const context = await requireOrganization(canEditSettings);
+  const context = await requireOrganizationById(formData.get("organizationId"), canEditSettings);
+  const page = paths.team(context.organization.slug);
   const parsed = invitationSchema.safeParse({
     email: formData.get("email"),
     role: formData.get("role"),
     locale: formData.get("locale"),
   });
-  if (!parsed.success) redirect("/dashboard/team?error=invalid");
+  if (!parsed.success) redirect(withQuery(page, { error: "invalid" }));
   const { email, role, locale } = parsed.data;
-  if (!invitableRoles(context.role).includes(role)) redirect("/dashboard/team?error=forbidden");
+  if (!invitableRoles(context.role).includes(role)) redirect(withQuery(page, { error: "forbidden" }));
 
   const existing = await db.membership.findFirst({
     where: { organizationId: context.organization.id, user: { email } },
     select: { id: true },
   });
-  if (existing) redirect("/dashboard/team?error=already-member");
+  if (existing) redirect(withQuery(page, { error: "already-member" }));
 
   let failed = false;
   try {
@@ -46,20 +47,21 @@ export async function inviteMember(formData: FormData) {
     console.error("Invitation email failed", error instanceof Error ? error.message : error);
     failed = true;
   }
-  redirect(failed ? "/dashboard/team?error=send" : "/dashboard/team?notice=invited");
+  redirect(withQuery(page, failed ? { error: "send" } : { notice: "invited" }));
 }
 
 export async function revokeInvitation(formData: FormData) {
-  const context = await requireOrganization(canEditSettings);
+  const context = await requireOrganizationById(formData.get("organizationId"), canEditSettings);
+  const page = paths.team(context.organization.slug);
   const id = idSchema.safeParse(formData.get("invitationId"));
-  if (!id.success) redirect("/dashboard/team?error=invalid");
+  if (!id.success) redirect(withQuery(page, { error: "invalid" }));
 
   const invitation = await db.invitation.findFirst({
     where: { id: id.data, organizationId: context.organization.id, acceptedAt: null, revokedAt: null },
     select: { id: true, role: true, email: true },
   });
-  if (!invitation) redirect("/dashboard/team?error=invalid");
-  if (!canManageMember(context.role, invitation.role)) redirect("/dashboard/team?error=forbidden");
+  if (!invitation) redirect(withQuery(page, { error: "invalid" }));
+  if (!canManageMember(context.role, invitation.role)) redirect(withQuery(page, { error: "forbidden" }));
 
   await db.$transaction([
     db.invitation.update({ where: { id: invitation.id }, data: { revokedAt: new Date() } }),
@@ -74,7 +76,7 @@ export async function revokeInvitation(formData: FormData) {
       },
     }),
   ]);
-  redirect("/dashboard/team?notice=revoked");
+  redirect(withQuery(page, { notice: "revoked" }));
 }
 
 /**
@@ -119,11 +121,14 @@ export async function acceptInvitation(formData: FormData) {
       },
       tx,
     );
-    return { userId: user.id, organizationId: invitation.organizationId };
+    const { slug } = await tx.organization.findUniqueOrThrow({
+      where: { id: invitation.organizationId },
+      select: { slug: true },
+    });
+    return { userId: user.id, organizationSlug: slug };
   });
 
   if (!result) redirect("/dashboard/login?error=invite");
   await startSession(result.userId);
-  await chooseOrganization(result.organizationId);
-  redirect("/dashboard");
+  redirect(paths.organization(result.organizationSlug));
 }

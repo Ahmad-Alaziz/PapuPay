@@ -24,12 +24,8 @@ const nextConfig: NextConfig = {
           permanent: true,
         }),
       ),
-      // A venue's settings start on its Branding page.
-      {
-        source: "/dashboard/venues/:slug",
-        destination: "/dashboard/venues/:slug/branding",
-        permanent: false,
-      },
+      // The merchant list moved to the dashboard's home.
+      { source: "/dashboard/admin", destination: "/dashboard", permanent: false },
     ];
   },
   async rewrites() {

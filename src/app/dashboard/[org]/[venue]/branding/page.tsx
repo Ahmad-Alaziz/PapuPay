@@ -9,7 +9,7 @@ import { getDashboardDictionary } from "@/merchant/i18n";
 import { fonts, themePresetNames, themePresets, uploadRules } from "@/merchant/venue-rules";
 import { getVenueDraft, requireVenue } from "@/merchant/venues";
 
-export default function BrandingPage(props: PageProps<"/dashboard/venues/[slug]/branding">) {
+export default function BrandingPage(props: PageProps<"/dashboard/[org]/[venue]/branding">) {
   return (
     <Suspense fallback={<DashboardFrameFallback />}>
       <Branding {...props} />
@@ -17,8 +17,9 @@ export default function BrandingPage(props: PageProps<"/dashboard/venues/[slug]/
   );
 }
 
-async function Branding({ params, searchParams }: PageProps<"/dashboard/venues/[slug]/branding">) {
-  const { context, venue } = await requireVenue((await params).slug);
+async function Branding({ params, searchParams }: PageProps<"/dashboard/[org]/[venue]/branding">) {
+  const { org, venue: venueSlug } = await params;
+  const { context, venue } = await requireVenue(org, venueSlug);
   const [{ locale, t }, query, draft] = await Promise.all([getDashboardDictionary(), searchParams, getVenueDraft(venue.id)]);
   const copy = t.venue.branding;
   const imageTypes = uploadRules.BANNER.types.join(",");

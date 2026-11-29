@@ -1,23 +1,26 @@
 import "server-only";
 import { cache } from "react";
 import { notFound } from "next/navigation";
-import { canEditSettings, requireOrganization } from "./auth/organization";
+import { canEditSettings, requireOrganization, requireOrganizationById } from "./auth/organization";
 import { db } from "./db";
 import { decryptSecret } from "./secrets";
 import { publicUrl } from "./storage";
 import { menuLanguages, themePresets, type MenuLanguage, type ThemePreset } from "./venue-rules";
 
-/** A venue of the current organisation that the user may configure, or a 404. */
-export async function requireVenue(slug: string) {
-  const context = await requireOrganization(canEditSettings);
-  const venue = context.organization.venues.find((v) => v.slug === slug);
+/** A venue in the organisation named in the URL that the user may configure, or a 404. */
+export async function requireVenue(organizationSlug: string, venueSlug: string) {
+  const context = await requireOrganization(organizationSlug, canEditSettings);
+  const venue = context.organization.venues.find((v) => v.slug === venueSlug);
   if (!venue) notFound();
   return { context, venue };
 }
 
 /** Same check for actions, which receive the venue's ID. */
 export async function requireVenueById(venueId: unknown) {
-  const context = await requireOrganization(canEditSettings);
+  if (typeof venueId !== "string" || !/^[0-9a-f-]{36}$/.test(venueId)) return null;
+  const owner = await db.venue.findUnique({ where: { id: venueId }, select: { organizationId: true } });
+  if (!owner) return null;
+  const context = await requireOrganizationById(owner.organizationId, canEditSettings);
   const venue = context.organization.venues.find((v) => v.id === venueId);
   return venue ? { context, venue } : null;
 }

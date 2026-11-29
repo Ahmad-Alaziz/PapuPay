@@ -50,12 +50,13 @@ export function describeRules(rules: LoyaltyRules, copy: ProgramCopy, locale: Lo
 export function WizardProgress({
   current,
   completed,
-  slug,
+  base,
   t,
 }: {
   current: WizardStep;
   completed: Set<string>;
-  slug: string;
+  /** The venue's loyalty page address. */
+  base: string;
   t: Copy;
 }) {
   return (
@@ -86,7 +87,7 @@ export function WizardProgress({
           return (
             <li key={step}>
               {reachable && !active ? (
-                <Link href={`/dashboard/venues/${slug}/loyalty?step=${step}`} className={className}>
+                <Link href={`${base}?step=${step}`} className={className}>
                   {content}
                 </Link>
               ) : (

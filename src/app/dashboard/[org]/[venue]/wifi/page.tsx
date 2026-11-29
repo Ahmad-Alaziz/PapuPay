@@ -9,7 +9,7 @@ import { getDashboardDictionary } from "@/merchant/i18n";
 import { wifiQrPayload } from "@/merchant/venue-rules";
 import { getVenueDraft, getWifiPassword, requireVenue } from "@/merchant/venues";
 
-export default function WifiPage(props: PageProps<"/dashboard/venues/[slug]/wifi">) {
+export default function WifiPage(props: PageProps<"/dashboard/[org]/[venue]/wifi">) {
   return (
     <Suspense fallback={<DashboardFrameFallback />}>
       <WifiSettings {...props} />
@@ -17,8 +17,9 @@ export default function WifiPage(props: PageProps<"/dashboard/venues/[slug]/wifi
   );
 }
 
-async function WifiSettings({ params, searchParams }: PageProps<"/dashboard/venues/[slug]/wifi">) {
-  const { context, venue } = await requireVenue((await params).slug);
+async function WifiSettings({ params, searchParams }: PageProps<"/dashboard/[org]/[venue]/wifi">) {
+  const { org, venue: venueSlug } = await params;
+  const { context, venue } = await requireVenue(org, venueSlug);
   const [{ locale, t }, query, draft] = await Promise.all([getDashboardDictionary(), searchParams, getVenueDraft(venue.id)]);
   const copy = t.venue.wifi;
   const wifi = draft.wifi;

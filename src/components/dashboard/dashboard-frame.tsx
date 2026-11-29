@@ -4,8 +4,8 @@ import { LogOut } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import type { Locale } from "@/i18n/config";
 import { signOut } from "@/merchant/actions/auth";
-import { switchOrganization } from "@/merchant/actions/team";
 import { canEditSettings, type OrganizationContext } from "@/merchant/auth/organization";
+import { paths } from "@/merchant/paths";
 import type { CurrentUser } from "@/merchant/auth/session";
 import type { DashboardDictionary } from "@/merchant/i18n";
 import { DashboardNav, type DashboardSection } from "./dashboard-nav";
@@ -37,7 +37,7 @@ function OrganizationCard({
             {venues.map((venue) => (
               <li key={venue.id}>
                 <Link
-                  href={`/dashboard/venues/${venue.slug}/branding`}
+                  href={paths.venue(context.organization.slug, venue.slug)}
                   aria-current={venue.slug === venueSlug ? "page" : undefined}
                   className="block truncate rounded-lg px-2 py-1 text-sm font-semibold hover:bg-leaf/[0.07] aria-[current=page]:bg-leaf aria-[current=page]:text-cream"
                 >
@@ -48,30 +48,22 @@ function OrganizationCard({
           </ul>
         </nav>
       ) : null}
-      {others.length > 0 ? (
-        <form action={switchOrganization} className="mt-3 flex gap-2">
-          <label htmlFor="organization-switch" className="sr-only">
-            {t.shell.organization}
-          </label>
-          <select
-            id="organization-switch"
-            name="organizationId"
-            defaultValue={context.organization.id}
-            className="h-9 min-w-0 flex-1 rounded-xl border border-border bg-white/70 px-2 text-sm"
-          >
-            {context.user.memberships.map((m) => (
-              <option key={m.organization.id} value={m.organization.id}>
-                {m.organization.name}
-              </option>
+      {others.length > 0 && !context.viaPlatformAdmin ? (
+        <nav aria-label={t.shell.otherOrganizations} className="mt-3 border-t border-border pt-3">
+          <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">{t.shell.otherOrganizations}</p>
+          <ul className="mt-1.5 grid gap-1">
+            {others.map((m) => (
+              <li key={m.organization.id}>
+                <Link
+                  href={paths.organization(m.organization.slug)}
+                  className="block truncate rounded-lg px-2 py-1 text-sm font-semibold hover:bg-leaf/[0.07]"
+                >
+                  {m.organization.name}
+                </Link>
+              </li>
             ))}
-          </select>
-          <button
-            type="submit"
-            className="h-9 rounded-xl bg-leaf px-3 text-sm font-semibold text-cream outline-none hover:bg-leaf-soft focus-visible:outline-3 focus-visible:outline-leaf"
-          >
-            {t.shell.switchOrganization}
-          </button>
-        </form>
+          </ul>
+        </nav>
       ) : null}
     </div>
   );
@@ -93,7 +85,7 @@ export function DashboardFrame({
   user: CurrentUser;
   context: OrganizationContext | null;
   current: DashboardSection;
-  /** The venue being edited; settings links default to the organisation's first venue. */
+  /** The venue in the address; café settings links fall back to the organisation's first venue. */
   venueSlug?: string;
   /** Room for the phone preview beside the forms. */
   wide?: boolean;
@@ -129,6 +121,7 @@ export function DashboardFrame({
           current={current}
           showSettings={Boolean(context && canEditSettings(context.role))}
           showAdmin={user.isPlatformAdmin}
+          organizationSlug={context?.organization.slug}
           venueSlug={navVenue}
         />
         <div className="mt-auto hidden border-t border-border pt-5 lg:block">
@@ -148,6 +141,19 @@ export function DashboardFrame({
         </div>
       </aside>
       <main id="content" tabIndex={-1} className="px-4 py-8 outline-none sm:px-8 lg:px-12 lg:py-12">
+        {context?.viaPlatformAdmin ? (
+          <div
+            className={`mx-auto mb-8 flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-leaf px-5 py-3.5 text-cream ${wide ? "max-w-6xl" : "max-w-4xl"}`}
+          >
+            <p className="text-sm leading-relaxed">{t.shell.adminViewing(context.organization.name)}</p>
+            <Link
+              href={paths.home()}
+              className="rounded-full bg-cream px-4 py-1.5 text-sm font-semibold text-leaf outline-none hover:bg-white focus-visible:outline-3 focus-visible:outline-cream"
+            >
+              {t.shell.backToAdmin}
+            </Link>
+          </div>
+        ) : null}
         <div className={wide ? "mx-auto max-w-6xl" : "mx-auto max-w-4xl"}>
           {context ? (
             <div className="mb-8 lg:hidden">

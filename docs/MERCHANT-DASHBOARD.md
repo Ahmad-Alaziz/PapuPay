@@ -13,6 +13,19 @@ Without Mailjet keys, `npm run dev` prints sign-in and invitation links to the s
 
 Prisma manages only the `public` schema. The venue API keeps its own per-venue schemas in the same database, migrated by `npm run db:migrate`.
 
+## Addresses
+
+The organisation, and the venue where relevant, are always in the address, so a page never depends on hidden state, links can be shared, and several cafés can be open in different tabs.
+
+| Address | Page |
+| --- | --- |
+| `/dashboard` | Home. For platform admins: all merchants and "create organisation". For café members: their café, or a list if they belong to several. |
+| `/dashboard/<organisation>` | The café's overview: venues and setup checklist. |
+| `/dashboard/<organisation>/team` | Members and invitations. |
+| `/dashboard/<organisation>/<venue>/<section>` | Venue settings: `branding`, `wifi`, `reviews`, `menu`, `loyalty`. |
+
+Every page and action checks access against the organisation in the address (or, for actions, the ID in the form): members get their role, platform admins act as owner with a banner saying so, and anyone else gets a 404. Organisation and venue web names follow the same rules (3–32 lower-case letters, digits and hyphens) and can't be words the dashboard uses, such as `team` or `login`.
+
 ## Roles
 
 | Role | Can do |
@@ -26,7 +39,7 @@ Nobody can change their own role or remove themselves.
 
 ## Venue settings
 
-Owners and managers edit each venue under `/dashboard/venues/<slug>/`:
+Owners and managers edit each venue under `/dashboard/<organisation>/<venue>/`:
 
 | Page | Draft fields | Guest app field |
 | --- | --- | --- |
@@ -43,7 +56,7 @@ Everything is a draft in `venue_settings` until the Publish step sends it to the
 
 ## Loyalty programme
 
-Each venue has one programme, set up in a five-step wizard at `/dashboard/venues/<slug>/loyalty`: reward, earning, limits, expiry and review. It follows "PapuPay — MVP Loyalty Programme Configuration and Business Rules".
+Each venue has one programme, set up in a five-step wizard at `/dashboard/<organisation>/<venue>/loyalty`: reward, earning, limits, expiry and review. It follows "PapuPay — MVP Loyalty Programme Configuration and Business Rules".
 
 - **Earning methods:** one stamp per purchase (the default), one per eligible item, or one per full spending threshold such as 20 zł.
 - **Optional limits:** per transaction (always 1 for per-purchase) and per guest per day.

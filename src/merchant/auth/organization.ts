@@ -1,12 +1,9 @@
 import "server-only";
 import { cache } from "react";
-import { cookies } from "next/headers";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Role } from "@/generated/prisma/enums";
 import { db } from "@/merchant/db";
 import { requireUser, type CurrentUser } from "./session";
-
-const activeOrgCookie = "papupay_org";
 
 /**
  * Roles, from most to least access:
@@ -32,68 +29,51 @@ export function canManageMember(actor: Role, target: Role) {
 
 export type OrganizationContext = {
   user: CurrentUser;
-  organization: { id: string; name: string; venues: { id: string; slug: string; name: string }[] };
+  organization: { id: string; name: string; slug: string; venues: { id: string; slug: string; name: string }[] };
   role: Role;
   /** True when a platform admin is working in an organisation they don't belong to. */
   viaPlatformAdmin: boolean;
 };
 
+const organizationSelect = {
+  id: true,
+  name: true,
+  slug: true,
+  venues: { select: { id: true, slug: true, name: true }, orderBy: { createdAt: "asc" } },
+} as const;
+
 /**
- * The organisation the dashboard is showing: the one chosen in the switcher if
- * the user still has access to it, otherwise their first membership.
+ * The organisation named in the address, with the user's role in it. Members
+ * get their own role; platform admins act as owner. Everyone else gets null,
+ * so a page can't even confirm the organisation exists.
  */
-export const getOrganizationContext = cache(async (): Promise<OrganizationContext | null> => {
-  const base = await resolveOrganization();
-  if (!base) return null;
-  const venues = await db.venue.findMany({
-    where: { organizationId: base.organization.id },
-    select: { id: true, slug: true, name: true },
-    orderBy: { createdAt: "asc" },
+const loadOrganization = cache(async (by: "slug" | "id", value: string): Promise<OrganizationContext | null> => {
+  const user = await requireUser();
+  const organization = await db.organization.findUnique({
+    where: by === "slug" ? { slug: value } : { id: value },
+    select: organizationSelect,
   });
-  return { ...base, organization: { ...base.organization, venues } };
+  if (!organization) return null;
+  const membership = user.memberships.find((m) => m.organization.id === organization.id);
+  if (membership) return { user, organization, role: membership.role, viaPlatformAdmin: false };
+  if (user.isPlatformAdmin) return { user, organization, role: "OWNER", viaPlatformAdmin: true };
+  return null;
 });
 
-type ResolvedOrganization = Omit<OrganizationContext, "organization"> & { organization: { id: string; name: string } };
-
-async function resolveOrganization(): Promise<ResolvedOrganization | null> {
-  const user = await requireUser();
-  const chosen = (await cookies()).get(activeOrgCookie)?.value;
-
-  const fromMembership = (m: CurrentUser["memberships"][number]): ResolvedOrganization => ({
-    user,
-    organization: m.organization,
-    role: m.role,
-    viaPlatformAdmin: false,
-  });
-
-  const chosenMembership = user.memberships.find((m) => m.organization.id === chosen);
-  if (chosenMembership) return fromMembership(chosenMembership);
-
-  if (user.isPlatformAdmin && chosen && /^[0-9a-f-]{36}$/.test(chosen)) {
-    const organization = await db.organization.findUnique({ where: { id: chosen }, select: { id: true, name: true } });
-    if (organization) return { user, organization, role: "OWNER", viaPlatformAdmin: true };
-  }
-
-  const first = user.memberships[0];
-  return first ? fromMembership(first) : null;
-}
-
-/** For pages and actions that need an organisation and a minimum role. */
-export async function requireOrganization(check: (role: Role) => boolean = () => true) {
-  const context = await getOrganizationContext();
-  if (!context) redirect("/dashboard");
-  if (!check(context.role)) redirect("/dashboard");
+/** For pages: the organisation in the URL, or a 404 if it doesn't exist or isn't the user's. */
+export async function requireOrganization(slug: string, check: (role: Role) => boolean = () => true) {
+  const context = await loadOrganization("slug", slug);
+  if (!context) notFound();
+  if (!check(context.role)) redirect(`/dashboard/${context.organization.slug}`);
   return context;
 }
 
-export async function chooseOrganization(organizationId: string) {
-  (await cookies()).set(activeOrgCookie, organizationId, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 365,
-  });
+/** For actions, which receive the organisation's ID in a hidden field. */
+export async function requireOrganizationById(id: unknown, check: (role: Role) => boolean = () => true) {
+  if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) redirect("/dashboard");
+  const context = await loadOrganization("id", id);
+  if (!context || !check(context.role)) redirect("/dashboard");
+  return context;
 }
 
 export async function requirePlatformAdmin() {

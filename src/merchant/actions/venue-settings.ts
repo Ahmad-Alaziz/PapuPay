@@ -21,6 +21,7 @@ import {
   type MenuLanguage,
   type UploadKind,
 } from "@/merchant/venue-rules";
+import { paths } from "@/merchant/paths";
 import { requireVenueById } from "@/merchant/venues";
 import { nameSchema } from "@/merchant/validation";
 
@@ -70,7 +71,7 @@ const text = (formData: FormData, name: string) => {
 
 export async function saveBranding(formData: FormData) {
   const { context, venue } = await venueFromForm(formData);
-  const page = `/dashboard/venues/${venue.slug}/branding`;
+  const page = paths.venue(context.organization.slug, venue.slug, "branding");
 
   const name = nameSchema.safeParse(formData.get("venueName"));
   const address = text(formData, "address");
@@ -98,7 +99,7 @@ export async function saveBranding(formData: FormData) {
 
 export async function saveWifi(formData: FormData) {
   const { context, venue } = await venueFromForm(formData);
-  const page = `/dashboard/venues/${venue.slug}/wifi`;
+  const page = paths.venue(context.organization.slug, venue.slug, "wifi");
 
   if (formData.get("intent") === "clear") {
     await saveDraft(venue.id, context.organization.id, context.user.id, "venue.wifi_updated", {
@@ -145,7 +146,7 @@ export async function saveWifi(formData: FormData) {
 
 export async function saveReviews(formData: FormData) {
   const { context, venue } = await venueFromForm(formData);
-  const page = `/dashboard/venues/${venue.slug}/reviews`;
+  const page = paths.venue(context.organization.slug, venue.slug, "reviews");
   const input = text(formData, "reviewUrl");
   const reviewUrl = input ? validReviewLink(input) : null;
   if (input && !reviewUrl) redirect(`${page}?error=link`);

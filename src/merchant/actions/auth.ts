@@ -9,6 +9,7 @@ import { endSession, getCurrentUser, startSession } from "@/merchant/auth/sessio
 import { hashToken, isWellFormedToken, minutes, newToken } from "@/merchant/auth/tokens";
 import { db } from "@/merchant/db";
 import { sendLoginEmail } from "@/merchant/email";
+import { getDashboardLocale } from "@/merchant/i18n";
 import { emailSchema } from "@/merchant/validation";
 
 const linkLifetime = minutes(15);
@@ -40,13 +41,16 @@ export async function requestSignInLink(formData: FormData) {
       where: { userId: user.id, createdAt: { gt: new Date(Date.now() - perAddress.windowMs) } },
     });
     if (recent < perAddress.limit) {
+      // Write in the language of the page the link was requested from, and remember it.
+      const locale = await getDashboardLocale();
+      if (locale !== user.locale) await db.user.update({ where: { id: user.id }, data: { locale } });
       const { token, hash } = newToken();
       await db.loginToken.create({
         data: { userId: user.id, tokenHash: hash, expiresAt: new Date(Date.now() + linkLifetime) },
       });
       let failed = false;
       try {
-        await sendLoginEmail(parsed.data, user.locale, `${appOrigin()}/dashboard/login/verify?token=${token}`);
+        await sendLoginEmail(parsed.data, locale, `${appOrigin()}/dashboard/login/verify?token=${token}`);
       } catch (error) {
         console.error("Sign-in email failed", error instanceof Error ? error.message : error);
         failed = true;

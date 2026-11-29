@@ -11,9 +11,10 @@ import type { DashboardDictionary } from "@/merchant/i18n";
 import { getDashboardDictionary } from "@/merchant/i18n";
 import { getLoyalty, wizardSteps, type LoyaltyDraft, type WizardStep } from "@/merchant/loyalty";
 import { defaultRules, earnMethods, limits, type ProgramLanguage } from "@/merchant/loyalty-rules";
+import { paths } from "@/merchant/paths";
 import { getVenueDraft, requireVenue } from "@/merchant/venues";
 
-export default function LoyaltyPage(props: PageProps<"/dashboard/venues/[slug]/loyalty">) {
+export default function LoyaltyPage(props: PageProps<"/dashboard/[org]/[venue]/loyalty">) {
   return (
     <Suspense fallback={<DashboardFrameFallback />}>
       <Loyalty {...props} />
@@ -23,13 +24,16 @@ export default function LoyaltyPage(props: PageProps<"/dashboard/venues/[slug]/l
 
 type StepProps = {
   venue: { id: string; slug: string; name: string };
+  /** This venue's loyalty page address. */
+  base: string;
   loyalty: LoyaltyDraft | null;
   t: DashboardDictionary;
   locale: Locale;
 };
 
-async function Loyalty({ params, searchParams }: PageProps<"/dashboard/venues/[slug]/loyalty">) {
-  const { context, venue } = await requireVenue((await params).slug);
+async function Loyalty({ params, searchParams }: PageProps<"/dashboard/[org]/[venue]/loyalty">) {
+  const { org, venue: venueSlug } = await params;
+  const { context, venue } = await requireVenue(org, venueSlug);
   const [{ locale, t }, query, draft, loyalty] = await Promise.all([
     getDashboardDictionary(),
     searchParams,
@@ -43,7 +47,8 @@ async function Loyalty({ params, searchParams }: PageProps<"/dashboard/venues/[s
       : loyalty?.completed.has("expiry")
         ? "review"
         : "reward";
-  const props: StepProps = { venue, loyalty, t, locale };
+  const base = paths.venue(context.organization.slug, venue.slug, "loyalty");
+  const props: StepProps = { venue, base, loyalty, t, locale };
 
   return (
     <VenueSettingsPage
@@ -58,7 +63,7 @@ async function Loyalty({ params, searchParams }: PageProps<"/dashboard/venues/[s
       error={pickMessage(t.loyalty.errors, query.error)}
       draft={draft}
     >
-      <WizardProgress current={step} completed={loyalty?.completed ?? new Set()} slug={venue.slug} t={t.loyalty} />
+      <WizardProgress current={step} completed={loyalty?.completed ?? new Set()} base={base} t={t.loyalty} />
       {step === "reward" ? <RewardStep {...props} /> : null}
       {step === "earning" && loyalty ? <EarningStep {...props} loyalty={loyalty} /> : null}
       {step === "limits" && loyalty ? <LimitsStep {...props} loyalty={loyalty} /> : null}
@@ -73,14 +78,14 @@ async function Loyalty({ params, searchParams }: PageProps<"/dashboard/venues/[s
 function StepForm({
   venueId,
   step,
-  slug,
+  base,
   t,
   children,
   submit,
 }: {
   venueId: string;
   step: WizardStep;
-  slug: string;
+  base: string;
   t: DashboardDictionary["loyalty"];
   children: React.ReactNode;
   submit?: string;
@@ -97,7 +102,7 @@ function StepForm({
         </Button>
         {previous ? (
           <Link
-            href={`/dashboard/venues/${slug}/loyalty?step=${previous}`}
+            href={`${base}?step=${previous}`}
             className="text-sm font-semibold underline-offset-4 hover:underline"
           >
             {t.back}
@@ -150,10 +155,10 @@ function LanguageFields({ language, loyalty, t }: { language: ProgramLanguage; l
   );
 }
 
-function RewardStep({ venue, loyalty, t }: StepProps) {
+function RewardStep({ venue, base, loyalty, t }: StepProps) {
   const copy = t.loyalty.reward;
   return (
-    <StepForm venueId={venue.id} step="reward" slug={venue.slug} t={t.loyalty}>
+    <StepForm venueId={venue.id} step="reward" base={base} t={t.loyalty}>
       <Panel id="reward-title" title={copy.title} description={copy.body}>
         <div className="grid gap-5">
           <Field
@@ -189,11 +194,11 @@ function RewardStep({ venue, loyalty, t }: StepProps) {
   );
 }
 
-function EarningStep({ venue, loyalty, t }: StepProps & { loyalty: LoyaltyDraft }) {
+function EarningStep({ venue, base, loyalty, t }: StepProps & { loyalty: LoyaltyDraft }) {
   const copy = t.loyalty.earning;
   const { rules } = loyalty;
   return (
-    <StepForm venueId={venue.id} step="earning" slug={venue.slug} t={t.loyalty}>
+    <StepForm venueId={venue.id} step="earning" base={base} t={t.loyalty}>
       <Panel id="earning-title" title={copy.title} description={copy.body}>
         <fieldset className="grid gap-3">
           <legend className="sr-only">{copy.title}</legend>
@@ -237,11 +242,11 @@ function EarningStep({ venue, loyalty, t }: StepProps & { loyalty: LoyaltyDraft 
   );
 }
 
-function LimitsStep({ venue, loyalty, t }: StepProps & { loyalty: LoyaltyDraft }) {
+function LimitsStep({ venue, base, loyalty, t }: StepProps & { loyalty: LoyaltyDraft }) {
   const copy = t.loyalty.limits;
   const { rules } = loyalty;
   return (
-    <StepForm venueId={venue.id} step="limits" slug={venue.slug} t={t.loyalty}>
+    <StepForm venueId={venue.id} step="limits" base={base} t={t.loyalty}>
       <Panel id="limits-title" title={copy.title} description={copy.body}>
         <div className="grid gap-6 sm:grid-cols-2">
           {rules.earnMethod === "PER_PURCHASE" ? (
@@ -280,13 +285,13 @@ function LimitsStep({ venue, loyalty, t }: StepProps & { loyalty: LoyaltyDraft }
   );
 }
 
-function ExpiryStep({ venue, loyalty, t }: StepProps & { loyalty: LoyaltyDraft }) {
+function ExpiryStep({ venue, base, loyalty, t }: StepProps & { loyalty: LoyaltyDraft }) {
   const copy = t.loyalty.expiry;
   const { rules } = loyalty;
   const option =
     "grid cursor-pointer gap-1 rounded-2xl border border-border bg-white/60 p-5 has-[:checked]:border-leaf has-[:checked]:ring-3 has-[:checked]:ring-leaf/15 has-[:focus-visible]:outline-3 has-[:focus-visible]:outline-leaf";
   return (
-    <StepForm venueId={venue.id} step="expiry" slug={venue.slug} t={t.loyalty}>
+    <StepForm venueId={venue.id} step="expiry" base={base} t={t.loyalty}>
       <Panel id="expiry-title" title={copy.title} description={copy.body}>
         <fieldset className="grid gap-3">
           <legend className="sr-only">{copy.title}</legend>
@@ -321,12 +326,12 @@ function ExpiryStep({ venue, loyalty, t }: StepProps & { loyalty: LoyaltyDraft }
   );
 }
 
-function ReviewStep({ venue, loyalty, t, locale, theme }: StepProps & { loyalty: LoyaltyDraft; theme: Parameters<typeof GuestCardPreview>[0]["theme"] }) {
+function ReviewStep({ venue, base, loyalty, t, locale, theme }: StepProps & { loyalty: LoyaltyDraft; theme: Parameters<typeof GuestCardPreview>[0]["theme"] }) {
   const copy = t.loyalty.review;
   const dateFormat = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" });
   const hasVersions = loyalty.versions.length > 0;
   return (
-    <StepForm venueId={venue.id} step="review" slug={venue.slug} t={t.loyalty} submit={copy.done}>
+    <StepForm venueId={venue.id} step="review" base={base} t={t.loyalty} submit={copy.done}>
       {hasVersions && loyalty.rulesChanged ? <Notice tone="warning">{copy.changedNotice}</Notice> : null}
       <Panel id="review-title" title={copy.title} description={copy.body}>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
@@ -339,7 +344,7 @@ function ReviewStep({ venue, loyalty, t, locale, theme }: StepProps & { loyalty:
                     <span>{line}</span>
                     {target ? (
                       <Link
-                        href={`/dashboard/venues/${venue.slug}/loyalty?step=${target}`}
+                        href={`${base}?step=${target}`}
                         className="shrink-0 font-semibold underline-offset-4 hover:underline"
                       >
                         {t.loyalty.edit}

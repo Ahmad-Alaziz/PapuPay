@@ -7,7 +7,7 @@ import { getDashboardDictionary } from "@/merchant/i18n";
 import { menuLanguages } from "@/merchant/venue-rules";
 import { getVenueDraft, requireVenue } from "@/merchant/venues";
 
-export default function MenuPage(props: PageProps<"/dashboard/venues/[slug]/menu">) {
+export default function MenuPage(props: PageProps<"/dashboard/[org]/[venue]/menu">) {
   return (
     <Suspense fallback={<DashboardFrameFallback />}>
       <Menu {...props} />
@@ -15,8 +15,9 @@ export default function MenuPage(props: PageProps<"/dashboard/venues/[slug]/menu
   );
 }
 
-async function Menu({ params, searchParams }: PageProps<"/dashboard/venues/[slug]/menu">) {
-  const { context, venue } = await requireVenue((await params).slug);
+async function Menu({ params, searchParams }: PageProps<"/dashboard/[org]/[venue]/menu">) {
+  const { org, venue: venueSlug } = await params;
+  const { context, venue } = await requireVenue(org, venueSlug);
   const [{ locale, t }, query, draft] = await Promise.all([getDashboardDictionary(), searchParams, getVenueDraft(venue.id)]);
   const copy = t.venue.menu;
 

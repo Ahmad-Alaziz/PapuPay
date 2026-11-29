@@ -12,21 +12,25 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import type { DashboardDictionary } from "@/merchant/i18n";
+import { paths, venueSections, type VenueSection } from "@/merchant/paths";
 import { cn } from "@/lib/utils";
 
 export type DashboardSection = keyof DashboardDictionary["nav"] | "admin";
 
-// `venue` sections live under /dashboard/venues/<slug>/<key>.
-const sections: { key: keyof DashboardDictionary["nav"]; icon: LucideIcon; href?: string; venue?: boolean; settings?: boolean }[] = [
-  { key: "overview", icon: LayoutDashboard, href: "/dashboard" },
-  { key: "branding", icon: Palette, venue: true, settings: true },
-  { key: "wifi", icon: Wifi, venue: true, settings: true },
-  { key: "reviews", icon: Star, venue: true, settings: true },
-  { key: "menu", icon: BookOpen, venue: true, settings: true },
-  { key: "loyalty", icon: Stamp, venue: true, settings: true },
-  { key: "team", icon: Users, href: "/dashboard/team", settings: true },
+type Item = { key: keyof DashboardDictionary["nav"]; icon: LucideIcon; settings?: boolean };
+
+const sections: Item[] = [
+  { key: "overview", icon: LayoutDashboard },
+  { key: "branding", icon: Palette, settings: true },
+  { key: "wifi", icon: Wifi, settings: true },
+  { key: "reviews", icon: Star, settings: true },
+  { key: "menu", icon: BookOpen, settings: true },
+  { key: "loyalty", icon: Stamp, settings: true },
+  { key: "team", icon: Users, settings: true },
   { key: "publish", icon: Rocket, settings: true },
 ];
+
+const isVenueSection = (key: string): key is VenueSection => (venueSections as readonly string[]).includes(key);
 
 const itemClass =
   "flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap lg:whitespace-normal";
@@ -49,52 +53,63 @@ function NavLink({ href, active, icon: Icon, children }: { href: string; active:
 }
 
 /**
- * Sections without an href aren't built yet and render as disabled items.
- * Settings sections are hidden from roles that can't edit them.
- * Vertical list on large screens, a horizontal scroller on phones.
+ * Café sections link inside the café in the address (and its venue). Sections
+ * not built yet render as disabled items. Without a café (the PapuPay team's
+ * home) only the merchant list is shown.
  */
 export function DashboardNav({
   t,
   current,
+  organizationSlug,
+  venueSlug,
   showSettings,
   showAdmin,
-  venueSlug,
 }: {
   t: DashboardDictionary;
   current: DashboardSection;
+  organizationSlug?: string;
+  venueSlug?: string;
   showSettings: boolean;
   showAdmin: boolean;
-  /** The venue the settings links open; without one they render as unavailable. */
-  venueSlug?: string;
 }) {
+  const hrefFor = (key: Item["key"]) => {
+    if (!organizationSlug) return undefined;
+    if (key === "overview") return paths.organization(organizationSlug);
+    if (key === "team") return paths.team(organizationSlug);
+    if (isVenueSection(key) && venueSlug) return paths.venue(organizationSlug, venueSlug, key);
+    return undefined;
+  };
+
   return (
     <nav aria-label={t.shell.navLabel}>
       <ul className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
-        {sections
-          .filter((section) => showSettings || !section.settings)
-          .map(({ key, icon: Icon, href: fixed, venue }) => {
-            const href = venue && venueSlug ? `/dashboard/venues/${venueSlug}/${key}` : fixed;
-            return (
-            <li key={key}>
-              {href ? (
-                <NavLink href={href} active={key === current} icon={Icon}>
-                  {t.nav[key]}
-                </NavLink>
-              ) : (
-                <span aria-disabled="true" className={cn(itemClass, "text-leaf/45")}>
-                  <Icon aria-hidden="true" className="size-4.5 shrink-0" />
-                  {t.nav[key]}
-                  <span className="ml-auto shrink-0 rounded-full bg-leaf/[0.06] px-2 py-0.5 text-[0.68rem] font-bold tracking-wide text-leaf/55 uppercase">
-                    {t.shell.soon}
-                  </span>
-                </span>
-              )}
-            </li>
-            );
-          })}
+        {organizationSlug
+          ? sections
+              .filter((section) => showSettings || !section.settings)
+              .map(({ key, icon: Icon }) => {
+                const href = hrefFor(key);
+                return (
+                  <li key={key}>
+                    {href ? (
+                      <NavLink href={href} active={key === current} icon={Icon}>
+                        {t.nav[key]}
+                      </NavLink>
+                    ) : (
+                      <span aria-disabled="true" className={cn(itemClass, "text-leaf/45")}>
+                        <Icon aria-hidden="true" className="size-4.5 shrink-0" />
+                        {t.nav[key]}
+                        <span className="ml-auto shrink-0 rounded-full bg-leaf/[0.06] px-2 py-0.5 text-[0.68rem] font-bold tracking-wide text-leaf/55 uppercase">
+                          {t.shell.soon}
+                        </span>
+                      </span>
+                    )}
+                  </li>
+                );
+              })
+          : null}
         {showAdmin ? (
-          <li className="lg:mt-4 lg:border-t lg:border-border lg:pt-4">
-            <NavLink href="/dashboard/admin" active={current === "admin"} icon={ShieldCheck}>
+          <li className={organizationSlug ? "lg:mt-4 lg:border-t lg:border-border lg:pt-4" : undefined}>
+            <NavLink href={paths.home()} active={current === "admin"} icon={ShieldCheck}>
               {t.shell.admin}
             </NavLink>
           </li>

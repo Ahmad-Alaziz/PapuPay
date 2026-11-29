@@ -61,6 +61,8 @@ enum MenuLanguage {
 model Organization {
   id          String       @id @default(uuid()) @db.Uuid
   name        String
+  /// Web name in dashboard addresses: /dashboard/<slug>/…
+  slug        String       @unique
   createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(3)
   memberships Membership[]
