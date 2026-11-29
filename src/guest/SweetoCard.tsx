@@ -46,6 +46,19 @@ const words = {
     remaining: (n: number, unit: string) => `Ещё ${n} ${unit} до награды`,
     units: ["отметка", "отметки", "отметок"],
   },
+  uk: {
+    title: "Картка зі штампами",
+    demo: "Демокартка",
+    stamps: "Штампи",
+    ready: "Винагорода готова",
+    empty: "Зберіть усі штампи",
+    saved: "Збережені штампи",
+    back: "Показати на касі",
+    front: "Показати штампи",
+    code: "Номер картки",
+    remaining: (n: number, unit: string) => `До винагороди ще ${n} ${unit}`,
+    units: ["штамп", "штампи", "штампів"],
+  },
 };
 
 type FaceProps = {

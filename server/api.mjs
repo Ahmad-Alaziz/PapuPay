@@ -140,7 +140,7 @@ function pinMatches(input, configured) {
 
 function createVenueApi({
   brand, store, testEnabled, secureCookies,
-  staffPin, managerPin, reviewLink, englishMenu, polishMenu, russianMenu,
+  staffPin, managerPin, reviewLink, englishMenu, polishMenu, russianMenu, ukrainianMenu,
   wifiSsid, wifiPassword, wifiSecurity, wifiHidden, wallet, googleWallet, googleClassId, env, recoveryClock,
 }) {
   const guestCookie = `papupay_${brand.id}_card`;
@@ -151,6 +151,7 @@ function createVenueApi({
   const walletProtocol = store && createWalletProtocol({ brand, store: store.wallet, wallet, recovery, readBody, respond });
   const reviewUrl = configuredReviewLink(reviewLink);
   const menuPdf = { en: configuredMenuPdf(englishMenu), pl: configuredMenuPdf(polishMenu), ru: configuredMenuPdf(russianMenu) };
+  if (ukrainianMenu) menuPdf.uk = configuredMenuPdf(ukrainianMenu);
   const wifi = configuredWifi(wifiSsid, wifiPassword, wifiSecurity, wifiHidden);
   const demoStaff = testEnabled && !staffPin && !managerPin;
   const staffKey = staffPin || (demoStaff ? "2468" : undefined);
@@ -348,6 +349,7 @@ export function createPapupayApi(options = {}) {
       reviewLink: value("reviewLink", "GOOGLE_REVIEW_URL") ?? settings.reviewUrl,
       englishMenu: value("englishMenu", "MENU_PDF_EN_URL") ?? settings.menuPdf?.en,
       polishMenu: value("polishMenu", "MENU_PDF_PL_URL") ?? settings.menuPdf?.pl,
+      ukrainianMenu: value("ukrainianMenu", "MENU_PDF_UK_URL") ?? settings.menuPdf?.uk,
       russianMenu: value("russianMenu", "MENU_PDF_RU_URL") ?? settings.menuPdf?.ru,
       wifiSsid: value("wifiSsid", "WIFI_SSID"), wifiPassword: value("wifiPassword", "WIFI_PASSWORD"),
       wifiSecurity: value("wifiSecurity", "WIFI_SECURITY"), wifiHidden: value("wifiHidden", "WIFI_HIDDEN"),

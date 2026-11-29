@@ -50,7 +50,7 @@
   overflow-wrap: anywhere;
 }
 
-.papu-wifi-heading h2:lang(ru) {
+.papu-wifi-heading h2:is(:lang(ru), :lang(uk)) {
   font-weight: 800;
 }
 
@@ -255,6 +255,7 @@
 }
 
 .sweeto-guest[data-venue="sweeto"] .papu-wifi-heading h2 {
+  font-family: var(--headline);
   font-size: clamp(1.25rem, 0.9375rem + 1.65vw, 1.875rem);
   line-height: 1.12;
 }

@@ -116,6 +116,29 @@ const cardLinks = {
     untilReward: (n: number, noun: string) => `Ещё ${n} ${noun} до награды`,
     unavailable: "Карты лояльности временно недоступны в этом заведении.",
   },
+  uk: {
+    walletOptions: "Варіанти збереження",
+    test: "Спробувати тестове сканування",
+    title: "Картка гостя",
+    paperTitle: "Картка зі штампами",
+    demoCard: "Демокартка",
+    demoJoin: "Створити демокартку",
+    venueJoin: "Створити картку закладу",
+    demoNotice: "Демокартка · тестові винагороди",
+    checkout: "Покажіть на касі",
+    firstStamp: "Покажіть код, щоб отримати перший штамп",
+    claimReward: "Покажіть код, щоб забрати винагороду",
+    cardNumber: "Номер картки",
+    useNumber: "Назвіть номер картки на касі",
+    rewardReady: "Винагорода готова",
+    receipt: (n: number) =>
+      n === 1 ? "Ви отримали штамп." : `Нових штампів: ${n}.`,
+    lastBalance: "Баланс на час останнього оновлення",
+    stale: "Не вдалося оновити штампи. Код і далі доступний.",
+    nouns: { one: "штамп", few: "штампи", other: "штампів" },
+    untilReward: (n: number, noun: string) => `До винагороди ще ${n} ${noun}`,
+    unavailable: "Картки лояльності тимчасово недоступні в цьому закладі.",
+  },
 };
 
 function rewardProgress(card: LoyaltyCard, language: Language) {

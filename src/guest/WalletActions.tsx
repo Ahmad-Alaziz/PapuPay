@@ -28,6 +28,13 @@ const copy = {
     preparing: "Открываем Google Кошелек…",
     failed: "Не удалось открыть Google Кошелек. Попробуйте ещё раз.",
   },
+  uk: {
+    apple: "Додати до Apple Wallet",
+    appleDownload: "Завантажити картку для Apple Wallet",
+    google: "Додати в Google Гаманець",
+    preparing: "Відкриваємо Google Гаманець…",
+    failed: "Не вдалося відкрити Google Гаманець. Спробуйте ще раз.",
+  },
 } satisfies Record<Language, object>;
 
 export function AppleWalletLink({

@@ -30,7 +30,7 @@ motion_refs.each { |path| resource_refs << resources.new_file("../../../packages
 strips = resources.new_file('../../../public/assets/sweeto/pass-strips')
 strips.last_known_file_type = 'folder'
 resource_refs << strips
-%w[Manrope.ttf BricolageGrotesque.ttf Manrope-OFL.txt BricolageGrotesque-OFL.txt ClimateCrisis-1990.ttf ClimateCrisis-OFL.txt Nunito.ttf Nunito-OFL.txt ZalandoSansExpanded.ttf ZalandoSansExpanded-OFL.txt].each do |name|
+%w[Manrope.ttf Manrope-OFL.txt ClimateCrisis-1990.ttf ClimateCrisis-OFL.txt Nunito.ttf Nunito-OFL.txt Shrikhand-Regular.ttf Shrikhand-OFL.txt ZalandoSansExpanded.ttf ZalandoSansExpanded-OFL.txt].each do |name|
   resource_refs << resources.new_file("../../../packages/brand/fonts/#{name}")
 end
 app = project.new_target(:application, 'PapuPay', :ios, '17.0')
@@ -65,7 +65,7 @@ ids.each do |target,bundle|
     'UIApplicationSceneManifest'=>{'UIApplicationSupportsMultipleScenes'=>false},
     'UISupportedInterfaceOrientations'=>['UIInterfaceOrientationPortrait'],
     'UIRequiredDeviceCapabilities'=>['arm64'],
-    'UIAppFonts'=>['PapuDisplay-Bold.ttf','PapuDisplay-ExtraBold.ttf','PapuPoster.ttf','Manrope.ttf','BricolageGrotesque.ttf','ClimateCrisis-1990.ttf','Nunito.ttf','ZalandoSansExpanded.ttf'],
+    'UIAppFonts'=>['PapuDisplay-Bold.ttf','PapuDisplay-ExtraBold.ttf','PapuPoster.ttf','Manrope.ttf','ClimateCrisis-1990.ttf','Nunito.ttf','Shrikhand-Regular.ttf','ZalandoSansExpanded.ttf'],
     'ITSAppUsesNonExemptEncryption'=>false,
     'PapuPayWebOrigin'=>'$(PAPUPAY_WEB_ORIGIN)'
   }

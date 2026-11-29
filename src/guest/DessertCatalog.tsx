@@ -33,6 +33,15 @@ const copy = {
     energy: "Энергетическая ценность порции",
     kcal: "ккал",
   },
+  uk: {
+    title: "Меню десертів",
+    intro: "Замовляйте біля стійки",
+    original: "Оригінальне меню польською (PDF)",
+    done: "Закрити",
+    polish: "У польському меню",
+    energy: "Енергетична цінність порції",
+    kcal: "ккал",
+  },
 };
 
 const motionPreference = "(prefers-reduced-motion: reduce)";

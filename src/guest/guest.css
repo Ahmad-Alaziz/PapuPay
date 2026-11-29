@@ -1,4 +1,22 @@
 @font-face {
+  font-family: "Shrikhand";
+  src: url("/fonts/Shrikhand-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Climate Crisis";
+  src: url("/fonts/ClimateCrisis-1990.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Nunito";
+  src: url("/fonts/Nunito.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-display: swap;
+}
+@font-face {
   font-family: "Papu Editorial";
   src: url("/fonts/BricolageGrotesque.woff2") format("woff2");
   font-weight: 200 800;
@@ -221,7 +239,7 @@ body:has(.sweeto-guest) {
     serif;
   letter-spacing: -0.046em;
 }
-[lang="ru"] .papu-cover h1 {
+:is([lang="ru"], [lang="uk"]) .papu-cover h1 {
   font-size: clamp(4.5rem, 7.7vw, 8rem);
   letter-spacing: -0.055em;
 }
@@ -627,13 +645,13 @@ body:has(.sweeto-guest) {
     padding-bottom: clamp(21px, 4vw, 36px);
   }
   .papu-cover h1,
-  [lang="ru"] .papu-cover h1 {
+  :is([lang="ru"], [lang="uk"]) .papu-cover h1 {
     max-width: none;
     margin-bottom: 6px;
     font: 400 clamp(2.35rem, 10.1vw, 4.7rem) / 1.1 var(--display);
     letter-spacing: -0.025em;
   }
-  [lang="ru"] .papu-cover h1 {
+  :is([lang="ru"], [lang="uk"]) .papu-cover h1 {
     font-size: clamp(1.95rem, 8.3vw, 4.7rem);
     font-weight: 850;
     letter-spacing: -0.048em;
@@ -744,6 +762,7 @@ body:has(.sweeto-guest[data-venue="sweeto"]) {
 }
 
 .sweeto-guest[data-venue="sweeto"] {
+  --headline: "Nunito", "Papu Sans", "Papu Cyrillic", sans-serif;
   --ink: #123c2d;
   --blue: var(--ink);
   --pine: #123c2d;
@@ -761,6 +780,10 @@ body:has(.sweeto-guest[data-venue="sweeto"]) {
   --home-row-height: clamp(52px, calc((100svh - var(--home-cover-height) - 110px) / 4), 64px);
   --paper-edge: rgb(18 60 45 / 16%);
   container: sweeto-home / inline-size;
+}
+
+.sweeto-guest[data-venue="sweeto"] .papu-home {
+  font-family: var(--headline);
 }
 
 .sweeto-guest[data-venue="sweeto"] .papu-header {
@@ -859,16 +882,17 @@ body:has(.sweeto-guest[data-venue="sweeto"]) {
 .sweeto-guest[data-venue="sweeto"] .papu-cover h1 {
   max-width: none;
   margin: 0 0 6px;
-  font: 400 clamp(2.35rem, 11.7vw, 3.4rem) / 1.04 var(--display);
-  letter-spacing: -0.01em;
-  text-transform: uppercase;
+  font: 400 clamp(1.85rem, 11.28vw, 3.85rem) / 1.08 "Shrikhand", var(--headline);
+  letter-spacing: -0.018em;
+  text-wrap: balance;
   overflow-wrap: anywhere;
 }
 
-.sweeto-guest[data-venue="sweeto"] .papu-cover h1:lang(ru) {
-  font-size: clamp(1.85rem, 9.25vw, 2.7rem);
-  font-weight: 800;
-  letter-spacing: -0.04em;
+.sweeto-guest[data-venue="sweeto"] .papu-cover h1:is(:lang(ru), :lang(uk)) {
+  font-family: "Climate Crisis", var(--headline);
+  font-size: clamp(1.55rem, 7.6vw, 2.7rem);
+  line-height: 1.06;
+  letter-spacing: -0.012em;
 }
 
 .sweeto-guest[data-venue="sweeto"] .papu-cover-order {
@@ -924,8 +948,8 @@ body:has(.sweeto-guest[data-venue="sweeto"]) {
 }
 
 .sweeto-guest[data-venue="sweeto"] .papu-action-label {
-  font-size: 0.9375rem;
-  font-weight: 670;
+  font-size: 1.0625rem;
+  font-weight: 850;
   line-height: 1.2;
 }
 
@@ -1152,9 +1176,8 @@ body:has(.sweeto-guest[data-venue="sweeto"]) {
   .sweeto-guest[data-venue="sweeto"] .papu-cover h1 {
     max-width: 52%;
     font-size: clamp(3.6rem, 5.3vw, 5rem);
-    text-wrap: balance;
   }
-  .sweeto-guest[data-venue="sweeto"] .papu-cover h1:lang(ru) {
+  .sweeto-guest[data-venue="sweeto"] .papu-cover h1:is(:lang(ru), :lang(uk)) {
     font-size: clamp(3rem, 4.2vw, 4.15rem);
   }
   .sweeto-guest[data-venue="sweeto"] .papu-cover-dish,
@@ -1223,9 +1246,10 @@ body:has(.sweeto-guest[data-venue="sweeto"]) {
     color: var(--muted);
   }
   .sweeto-guest[data-venue="sweeto"] .papu-cover h1,
-  .sweeto-guest[data-venue="sweeto"] .papu-cover h1:lang(ru) {
+  .sweeto-guest[data-venue="sweeto"] .papu-cover h1:is(:lang(ru), :lang(uk)) {
+    font-family: var(--headline);
     font-size: 1.65rem;
-    text-transform: none;
+    font-weight: 900;
     line-height: 1.12;
     overflow-wrap: break-word;
   }

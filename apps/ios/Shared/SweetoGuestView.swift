@@ -3,21 +3,25 @@ import UIKit
 import NetworkExtension
 
 enum SweetoLanguage: String, CaseIterable {
-  case pl, en, ru
+  case pl, en, ru, uk
+
+  var usesCyrillic: Bool { self == .ru || self == .uk }
 
   var label: String {
     switch self {
     case .pl: "Polski"
     case .en: "English"
     case .ru: "Русский"
+    case .uk: "Українська"
     }
   }
 
-  func text(_ polish: String, _ english: String, _ russian: String) -> String {
+  func text(_ polish: String, _ english: String, _ russian: String, _ ukrainian: String) -> String {
     switch self {
     case .pl: polish
     case .en: english
     case .ru: russian
+    case .uk: ukrainian
     }
   }
 }
@@ -48,16 +52,16 @@ struct VenueGuestPalette {
     if isSweeto {
       return .custom("Nunito-Black", size: size, relativeTo: style)
     }
-    return language == .ru
+    return language.usesCyrillic
       ? .system(style, weight: .heavy)
       : .custom("PapuDisplay-ExtraBold", size: size, relativeTo: style)
   }
 
   func poster(_ size: CGFloat) -> Font {
     if isSweeto {
-      return .custom("ClimateCrisis-1990", size: size, relativeTo: .largeTitle)
+      return .custom(language.usesCyrillic ? "ClimateCrisis-1990" : "Shrikhand-Regular", size: size, relativeTo: .largeTitle)
     }
-    if language == .ru {
+    if language.usesCyrillic {
       return .system(.largeTitle, weight: .black).width(.condensed)
     }
     return .custom("PapuPoster-Regular", size: size, relativeTo: .largeTitle)
@@ -128,7 +132,7 @@ struct PapupayGuestView: View {
   private var wifiAvailabilityHint: String? {
     guard guestWiFiDetails == nil,
           config != nil || configFailed || VenueGuestDemo.configuration(for: link) != nil else { return nil }
-    return t("Zapytaj obsługę", "Ask staff for access", "Уточните у сотрудников")
+    return t("Zapytaj obsługę", "Ask staff for access", "Уточните у сотрудников", "Запитайте в персоналу")
   }
   private var standardSweetoMenu: Bool {
     let fallback = config?.menuFallback
@@ -144,7 +148,7 @@ struct PapupayGuestView: View {
     return standardSweetoMenu && venueMenuPDF == nil && (image == nil || image == "/assets/sweeto/menu-original.jpg")
   }
 
-  private func t(_ pl: String, _ en: String, _ ru: String) -> String { language.text(pl, en, ru) }
+  private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String) -> String { language.text(pl, en, ru, uk) }
 
   var body: some View {
     NavigationStack(path: $path) {
@@ -186,12 +190,12 @@ struct PapupayGuestView: View {
       }
     }
     .task(id: path.isEmpty && scenePhase == .active ? link : nil) { await refreshHomeStamps() }
-    .alert(t("Sprawdź kod", "Check your QR code", "Проверьте QR-код"), isPresented: $badLink) {
+    .alert(t("Sprawdź kod", "Check your QR code", "Проверьте QR-код", "Перевірте QR-код"), isPresented: $badLink) {
       Button("OK", role: .cancel) {}
     } message: {
-      Text(t("Zeskanuj ponownie kod lokalu.", "Scan the venue’s QR code again.", "Отсканируйте QR-код заведения ещё раз."))
+      Text(t("Zeskanuj ponownie kod lokalu.", "Scan the venue’s QR code again.", "Отсканируйте QR-код заведения ещё раз.", "Відскануйте QR-код закладу ще раз."))
     }
-    .alert(t("Ustawienia Wi-Fi zapisane", "Wi-Fi settings added", "Настройки Wi-Fi добавлены"), isPresented: $wifiAccepted) {
+    .alert(t("Ustawienia Wi-Fi zapisane", "Wi-Fi settings added", "Настройки Wi-Fi добавлены", "Параметри Wi-Fi додано"), isPresented: $wifiAccepted) {
       Button("OK", role: .cancel) {}
     } message: {
       Text(wifiDetails?.ssid ?? config?.wifi?.ssid ?? "")
@@ -289,14 +293,14 @@ struct PapupayGuestView: View {
         .contentShape(.circle)
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(t("Wstecz", "Back", "Назад"))
+    .accessibilityLabel(t("Wstecz", "Back", "Назад", "Назад"))
     .accessibilitySortPriority(1)
   }
 #endif
 
   private func languagePicker(ink: Color, onPhoto: Bool = false, outlined: Bool = false) -> some View {
     Menu {
-      Picker(t("Język", "Language", "Язык"), selection: $language) {
+      Picker(t("Język", "Language", "Язык", "Мова"), selection: $language) {
         ForEach(SweetoLanguage.allCases, id: \.self) { value in Text(value.label).tag(value) }
       }
     } label: {
@@ -318,7 +322,7 @@ struct PapupayGuestView: View {
       }
       .contentShape(.capsule)
     }
-    .accessibilityLabel(t("Język", "Language", "Язык"))
+    .accessibilityLabel(t("Język", "Language", "Язык", "Мова"))
     .accessibilityValue(language.label)
   }
 
@@ -436,7 +440,7 @@ struct PapupayGuestView: View {
     if dynamicTypeSize.isAccessibilitySize {
       return isSweeto ? palette.display(.title) : .title.weight(.bold)
     }
-    let sweetoTitleSize: CGFloat = language == .ru ? 29 : 33
+    let sweetoTitleSize: CGFloat = language.usesCyrillic ? 29 : 44
     return palette.poster(isSweeto ? sweetoTitleSize : 47)
   }
 
@@ -446,19 +450,19 @@ struct PapupayGuestView: View {
         HStack(spacing: 8) {
           Rectangle().fill(palette.primary).frame(width: 17, height: 2)
             .accessibilityHidden(true)
-          Text(t("Matylda czekoladowa", "Matylda chocolate cake", "Шоколадная Матильда"))
+          Text(t("Matylda czekoladowa", "Matylda chocolate cake", "Шоколадная Матильда", "Шоколадна Матильда"))
             .font(.custom("Nunito-Bold", size: 13, relativeTo: .footnote))
             .foregroundStyle(onPhoto ? palette.peach : palette.muted)
             .fixedSize(horizontal: false, vertical: true)
         }
       }
-      Text(isSweeto ? t("Menu deserów", "Dessert menu", "Меню десертов") : t("Menu", "Menu", "Меню"))
+      Text(isSweeto ? t("Menu deserów", "Dessert menu", "Меню десертов", "Меню десертів") : t("Menu", "Menu", "Меню", "Меню"))
         .font(homeTitleFont)
-        .tracking(-0.4)
+        .tracking(isSweeto && !language.usesCyrillic ? -0.75 : -0.4)
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityAddTraits(.isHeader)
       if isSweeto {
-        Text(t("Zamów przy ladzie", "Order at the counter", "Заказ у стойки"))
+        Text(t("Zamów przy ladzie", "Order at the counter", "Заказ у стойки", "Замовляйте біля стійки"))
           .font(.custom("Nunito-Regular", size: 13, relativeTo: .footnote))
           .fixedSize(horizontal: false, vertical: true)
       }
@@ -533,14 +537,14 @@ struct PapupayGuestView: View {
       .background(palette.forest)
       if configFailed {
         ContentUnavailableView(
-          t("Nie znaleziono lokalu", "Venue unavailable", "Заведение недоступно"),
+          t("Nie znaleziono lokalu", "Venue unavailable", "Заведение недоступно", "Заклад недоступний"),
           systemImage: "mappin.slash",
-          description: Text(t("Sprawdź adres lub kod QR.", "Check the link or QR code.", "Проверьте ссылку или QR-код."))
+          description: Text(t("Sprawdź adres lub kod QR.", "Check the link or QR code.", "Проверьте ссылку или QR-код.", "Перевірте посилання або QR-код."))
         )
-        Button(t("Spróbuj ponownie", "Try again", "Повторить")) { Task { await load() } }
+        Button(t("Spróbuj ponownie", "Try again", "Повторить", "Спробувати ще раз")) { Task { await load() } }
           .font(.subheadline.weight(.semibold)).frame(maxWidth: .infinity, minHeight: 44)
       } else {
-        ProgressView(t("Wczytywanie lokalu…", "Loading venue…", "Загрузка заведения…"))
+        ProgressView(t("Wczytywanie lokalu…", "Loading venue…", "Загрузка заведения…", "Завантажуємо заклад…"))
           .tint(palette.ink)
           .frame(maxWidth: .infinity, minHeight: 240)
       }
@@ -550,15 +554,15 @@ struct PapupayGuestView: View {
   @ViewBuilder private func guestActions(rowHeight: CGFloat) -> some View {
     let actions = VStack(spacing: isSweeto ? 9 : 0) {
       NavigationLink(value: VenueGuestScreen.menu) {
-        guestAction(t("Zobacz menu", "View menu", "Открыть меню"), symbol: "book", rowHeight: rowHeight)
+        guestAction(t("Zobacz menu", "View menu", "Открыть меню", "Переглянути меню"), symbol: "book", rowHeight: rowHeight)
       }
       .modifier(GuestPaperNavigation(screen: .menu, namespace: paperTransition, reduceMotion: reduceMotion || isSweeto))
 
       venueActionDivider
       Button { openTicket() } label: {
         guestAction(
-          isSweeto && homeStamps == nil ? t("Otwórz kartę", "Open your card", "Открыть карту")
-            : t("Twoja karta", "Your stamp card", "Ваша карта"),
+          isSweeto && homeStamps == nil ? t("Otwórz kartę", "Open your card", "Открыть карту", "Відкрити картку")
+            : t("Twoja karta", "Your stamp card", "Ваша карта", "Ваша картка"),
           symbol: isSweeto ? "list.clipboard" : "wallet.pass", detail: isSweeto ? ticketCaption : compactTicketProgress,
           pull: ticketPull, ticket: isSweeto, rowHeight: rowHeight
         )
@@ -574,7 +578,7 @@ struct PapupayGuestView: View {
 
       venueActionDivider
       NavigationLink(value: VenueGuestScreen.wifi) {
-        guestAction(t("Wi-Fi dla gości", "Guest Wi-Fi", "Гостевой Wi-Fi"),
+        guestAction(t("Wi-Fi dla gości", "Guest Wi-Fi", "Гостевой Wi-Fi", "Гостьовий Wi-Fi"),
                     symbol: "wifi", detail: isSweeto ? wifiAvailabilityHint : nil, rowHeight: rowHeight)
       }
       .accessibilityHint(wifiAvailabilityHint ?? "")
@@ -582,12 +586,12 @@ struct PapupayGuestView: View {
       venueActionDivider
       if let reviewURL {
         Button { review(reviewURL) } label: {
-          guestAction(t("Oceń w Google", "Review on Google", "Оценить в Google"), symbol: "star", outbound: true, rowHeight: rowHeight)
+          guestAction(t("Oceń w Google", "Review on Google", "Оценить в Google", "Оцінити в Google"), symbol: "star", outbound: true, rowHeight: rowHeight)
         }
-        .accessibilityHint(isSweeto ? t("Otwiera Google", "Opens Google", "Открывает Google") : "")
+        .accessibilityHint(isSweeto ? t("Otwiera Google", "Opens Google", "Открывает Google", "Відкриває Google") : "")
       } else {
         NavigationLink(value: VenueGuestScreen.reviews) {
-          guestAction(t("Opinie Google", "Google reviews", "Отзывы Google"), symbol: "star", rowHeight: rowHeight)
+          guestAction(t("Opinie Google", "Google reviews", "Отзывы Google", "Відгуки в Google"), symbol: "star", rowHeight: rowHeight)
         }
       }
     }
@@ -722,24 +726,25 @@ struct PapupayGuestView: View {
 
   private var compactTicketProgress: String? {
     guard let card = homeStamps else { return nil }
-    if homeStampsAreSaved { return t("Zapisana karta", "Saved card", "Сохранённая карта") }
-    if card.rewardAvailable { return t("Nagroda", "Reward ready", "Есть награда") }
+    if homeStampsAreSaved { return t("Zapisana karta", "Saved card", "Сохранённая карта", "Збережена картка") }
+    if card.rewardAvailable { return t("Nagroda", "Reward ready", "Есть награда", "Є винагорода") }
     let count = min(max(0, card.stamps), card.goal)
-    return t("\(count) z \(card.goal)", "\(count) of \(card.goal)", "\(count) из \(card.goal)")
+    return t("\(count) z \(card.goal)", "\(count) of \(card.goal)", "\(count) из \(card.goal)", "\(count) із \(card.goal)")
   }
 
   private var ticketCaption: String {
     guard let card = homeStamps else {
-      return t("Zbieraj pieczątki za wizyty", "Collect stamps when you visit", "Собирайте отметки за визиты")
+      return t("Zbieraj pieczątki za wizyty", "Collect stamps when you visit", "Собирайте отметки за визиты", "Збирайте штампи за відвідування")
     }
     if homeStampsAreSaved {
-      return t("Zapisana karta dostępna offline", "Saved card available offline", "Карта доступна офлайн")
+      return t("Zapisana karta dostępna offline", "Saved card available offline", "Карта доступна офлайн", "Картка доступна офлайн")
     }
-    if card.rewardAvailable { return t("Nagroda do odbioru", "Your reward is ready", "Награда доступна") }
+    if card.rewardAvailable { return t("Nagroda do odbioru", "Your reward is ready", "Награда доступна", "Можна забрати винагороду") }
     let count = min(max(0, card.stamps), card.goal)
     return t("\(count) z \(card.goal) " + (card.goal == 1 ? "pieczątki" : "pieczątek"),
              "\(count) of \(card.goal) " + (card.goal == 1 ? "stamp" : "stamps"),
-             "\(count) из \(card.goal) " + (card.goal == 1 ? "отметки" : "отметок"))
+             "\(count) из \(card.goal) " + (card.goal == 1 ? "отметки" : "отметок"),
+             "Штампи: \(count) із \(card.goal)")
   }
 
   private func openTicket() {
@@ -771,7 +776,7 @@ struct PapupayGuestView: View {
       .contentShape(.rect)
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(t("Zmień lokal", "Change venue", "Сменить заведение"))
+    .accessibilityLabel(t("Zmień lokal", "Change venue", "Сменить заведение", "Змінити заклад"))
     .accessibilityValue(venueName)
 #endif
   }
@@ -873,17 +878,17 @@ struct PapupayGuestView: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 14) {
           GuestFeatureIcon(symbol: "star", palette: palette)
-          Text(t("Opinie Google", "Google reviews", "Отзывы Google"))
+          Text(t("Opinie Google", "Google reviews", "Отзывы Google", "Відгуки в Google"))
             .font(palette.display(.largeTitle)).accessibilityAddTraits(.isHeader)
           if let reviewURL {
-            Text(t("Podziel się opinią po wizycie.", "Share how your visit went.", "Поделитесь впечатлениями."))
+            Text(t("Podziel się opinią po wizycie.", "Share how your visit went.", "Поделитесь впечатлениями.", "Поділіться враженнями."))
               .font(.subheadline).foregroundStyle(palette.muted)
             VenueNativeButton(
-              title: t("Dodaj opinię", "Leave a review", "Оставить отзыв"),
+              title: t("Dodaj opinię", "Leave a review", "Оставить отзыв", "Залишити відгук"),
               systemImage: "arrow.up.right", palette: palette
             ) { review(reviewURL) }
           } else {
-            Text(t("Link do opinii jest niedostępny.", "The review link is unavailable.", "Ссылка на отзывы недоступна."))
+            Text(t("Link do opinii jest niedostępny.", "The review link is unavailable.", "Ссылка на отзывы недоступна.", "Посилання на відгуки недоступне."))
               .font(.subheadline).foregroundStyle(palette.muted)
           }
         }
@@ -1548,18 +1553,18 @@ private struct VenueDirectory: View {
           .scrollContentBackground(.hidden)
         } else if failed {
           VStack(spacing: 12) {
-            Text(language.text("Nie udało się pobrać listy.", "Couldn’t load the venue list.", "Не удалось загрузить список заведений."))
-            Button(language.text("Spróbuj ponownie", "Try again", "Повторить")) { Task { await load() } }
+            Text(language.text("Nie udało się pobrać listy.", "Couldn’t load the venue list.", "Не удалось загрузить список заведений.", "Не вдалося завантажити список закладів."))
+            Button(language.text("Spróbuj ponownie", "Try again", "Повторить", "Спробувати ще раз")) { Task { await load() } }
           }.padding()
         } else {
-          ProgressView(language.text("Wczytywanie lokali…", "Loading venues…", "Загрузка заведений…"))
+          ProgressView(language.text("Wczytywanie lokali…", "Loading venues…", "Загрузка заведений…", "Завантажуємо заклади…"))
         }
       }
       .frame(maxWidth: .infinity, maxHeight: .infinity)
       .background(palette.paper.ignoresSafeArea())
       .foregroundStyle(palette.ink)
-      .navigationTitle(language.text("Lokale", "Venues", "Заведения"))
-      .toolbar { Button(language.text("Gotowe", "Done", "Готово")) { dismiss() } }
+      .navigationTitle(language.text("Lokale", "Venues", "Заведения", "Заклади"))
+      .toolbar { Button(language.text("Gotowe", "Done", "Готово", "Готово")) { dismiss() } }
       .task { await load() }
     }
   }

@@ -79,7 +79,7 @@
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-.papu-loyalty .papu-pass-heading h2:lang(ru) {
+.papu-loyalty .papu-pass-heading h2:is(:lang(ru), :lang(uk)) {
   font-weight: 850;
 }
 

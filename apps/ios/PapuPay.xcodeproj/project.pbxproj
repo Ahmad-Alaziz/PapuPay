@@ -7,14 +7,12 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		021DA4C9F20140EAFD19E2E2 /* BricolageGrotesque.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6F913D5FB5CE41B527F7C589 /* BricolageGrotesque.ttf */; };
 		0CF76156921C3CB2B6F7E09A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F85E0B25688D9B71147835B4 /* Assets.xcassets */; };
 		16098D5EABC0B049BFB247B1 /* motion-loyalty.webp in Resources */ = {isa = PBXBuildFile; fileRef = 38FFC62259B2B010A0A4C1D2 /* motion-loyalty.webp */; };
 		1A9578C0D78EBC69846AC0D5 /* motion-forest-menu.webp in Resources */ = {isa = PBXBuildFile; fileRef = 9CAE3DCE0DF2DA0E616D1A8E /* motion-forest-menu.webp */; };
 		1D697A3CF03884B291C39558 /* VenueActionArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15898865C844B62B49656720 /* VenueActionArt.swift */; };
 		20937C18FFA059425D70970A /* papupay-arrival.riv in Resources */ = {isa = PBXBuildFile; fileRef = 9B6EBB4F48E16CF26456BD27 /* papupay-arrival.riv */; };
 		25D05DDDBF3EE6654C171BD0 /* VenueGuestDemo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CC2BFFBA2012CB471E9A7C1 /* VenueGuestDemo.swift */; };
-		2D8DF91C21ADB62A3C0CDD90 /* BricolageGrotesque.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6F913D5FB5CE41B527F7C589 /* BricolageGrotesque.ttf */; };
 		2FB1CCDB9A52A752FDE9FB6E /* ClimateCrisis-1990.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 614AC7E083D8FE9B0CC3094B /* ClimateCrisis-1990.ttf */; };
 		30EC27AC44CDE0BB3C7487C6 /* VenueGuestFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22A47D44243CDD2C6F2ABEF8 /* VenueGuestFeatures.swift */; };
 		374ADB0CF0D3D4492F2100FF /* ClimateCrisis-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 513498D8F56C5D18EE7A47CD /* ClimateCrisis-OFL.txt */; };
@@ -36,10 +34,12 @@
 		576CFC1FEC921EC09A709633 /* Manrope.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7F97E0C5610ABCCE24860437 /* Manrope.ttf */; };
 		587A9185211B3D80DFD16DD7 /* motion-forest-wifi.webp in Resources */ = {isa = PBXBuildFile; fileRef = 58E5253080D590477E6782CF /* motion-forest-wifi.webp */; };
 		5BA5A24BD159054E9C2846AD /* Manrope.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 7F97E0C5610ABCCE24860437 /* Manrope.ttf */; };
+		5BC707B195C124D14ADCF62B /* Shrikhand-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 161B1A49DDEB8A85BD79A0F7 /* Shrikhand-Regular.ttf */; };
 		5CA492FFF6674979F4027A5F /* motion-menu.webp in Resources */ = {isa = PBXBuildFile; fileRef = 79607959A6CD09A4DCF35B82 /* motion-menu.webp */; };
 		5EC2B26F2415C4AD9662084D /* motion-berry-loyalty.webp in Resources */ = {isa = PBXBuildFile; fileRef = 30909D509D38B5E7732CF72D /* motion-berry-loyalty.webp */; };
 		604F38DC6D6EBB1D605BF3B7 /* sweeto-pass.riv in Resources */ = {isa = PBXBuildFile; fileRef = 37F453062DB69621D9F352B6 /* sweeto-pass.riv */; };
 		61F299DBDE853011966C0236 /* PapuPayApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = B14400E5F381C3F5F02F6B96 /* PapuPayApp.swift */; };
+		63129D6FA6EE29627B17984D /* Shrikhand-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 348E47EF4CEB2FABAAEC7957 /* Shrikhand-OFL.txt */; };
 		6535E8E3C0558106E2FF24C1 /* motion-loyalty.webp in Resources */ = {isa = PBXBuildFile; fileRef = 38FFC62259B2B010A0A4C1D2 /* motion-loyalty.webp */; };
 		68D9FE551C925B6708DCF11B /* ZalandoSansExpanded-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = B76F3F1B0F4CA9E47207E15D /* ZalandoSansExpanded-OFL.txt */; };
 		6ADB203C89C4C59DE89C78B1 /* motion-berry-wifi.webp in Resources */ = {isa = PBXBuildFile; fileRef = 75D496FBBE7576F8EA3B029E /* motion-berry-wifi.webp */; };
@@ -56,13 +56,13 @@
 		86C785B42CA509F937F2AEAF /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = F85E0B25688D9B71147835B4 /* Assets.xcassets */; };
 		89D7131EAB0FD903695E1D5D /* VenueActionArt.swift in Sources */ = {isa = PBXBuildFile; fileRef = 15898865C844B62B49656720 /* VenueActionArt.swift */; };
 		8B89238DA624686BC84EE192 /* motion-berry-loyalty.webp in Resources */ = {isa = PBXBuildFile; fileRef = 30909D509D38B5E7732CF72D /* motion-berry-loyalty.webp */; };
-		8D01F88CF791B92644AB1DDB /* BricolageGrotesque-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = D7A0C343CAC226A54D6325E5 /* BricolageGrotesque-OFL.txt */; };
 		8D0D86E72B97BDAD9CE98C91 /* Manrope-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = D2AD1C7CD81BFD69A5A27290 /* Manrope-OFL.txt */; };
 		90C6A3686DACC9893A738532 /* RiveRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = 18006F3E9F26E036F634CA6E /* RiveRuntime */; };
 		920CD5667085723784DB020F /* VenueGuestFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22A47D44243CDD2C6F2ABEF8 /* VenueGuestFeatures.swift */; };
 		9294E96F0011F9EC5A9F0565 /* PapuDisplay-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C7FEE8C288A0BB4687CF344D /* PapuDisplay-ExtraBold.ttf */; };
 		930DECAB5B938B033FC3219A /* motion-forest-review.webp in Resources */ = {isa = PBXBuildFile; fileRef = 18783523F7950118E82D8F42 /* motion-forest-review.webp */; };
 		9A5CC255B24287B659D18301 /* PapuPoster.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 616A363571BD8651B95A4F07 /* PapuPoster.ttf */; };
+		9A6BBAD6B3A52441CDED7498 /* Shrikhand-Regular.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 161B1A49DDEB8A85BD79A0F7 /* Shrikhand-Regular.ttf */; };
 		9EF8AE0CA7FFDA9513239AD4 /* Nunito.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C8C46DC115F3E75EFDED0077 /* Nunito.ttf */; };
 		A1971F76880B480CAE7BD701 /* sweeto-reward-foil-strip.png in Resources */ = {isa = PBXBuildFile; fileRef = A1971F76880B480CAE7BD705 /* sweeto-reward-foil-strip.png */; };
 		A1971F76880B480CAE7BD702 /* sweeto-reward-foil.png in Resources */ = {isa = PBXBuildFile; fileRef = A1971F76880B480CAE7BD706 /* sweeto-reward-foil.png */; };
@@ -81,8 +81,8 @@
 		BC782FA1086AFC0E3BA481A9 /* menu.pdf in Resources */ = {isa = PBXBuildFile; fileRef = B9FDDBAFC3FE3F15B4DC698A /* menu.pdf */; };
 		BCEB5EC0FE38AC34AE95D966 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DA1B43269F313126C967A802 /* Foundation.framework */; };
 		BD0CF0D12E3D8AAD567F8B2B /* PapuDisplay-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 076A356B453B63C34D23BDD6 /* PapuDisplay-Bold.ttf */; };
-		C0F940AEF391BD2E6BBDAA6D /* BricolageGrotesque-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = D7A0C343CAC226A54D6325E5 /* BricolageGrotesque-OFL.txt */; };
 		C29A22FA2A14391723E20581 /* VenueDemoLoyalty.swift in Sources */ = {isa = PBXBuildFile; fileRef = 660263C3C9580D834154D557 /* VenueDemoLoyalty.swift */; };
+		C40BF0FCE20FD9B94EDB739E /* Shrikhand-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 348E47EF4CEB2FABAAEC7957 /* Shrikhand-OFL.txt */; };
 		C805203BC4D5FBA8B4A992B9 /* motion-forest-wifi.webp in Resources */ = {isa = PBXBuildFile; fileRef = 58E5253080D590477E6782CF /* motion-forest-wifi.webp */; };
 		C858B5066FAADA1F2D7CD0D8 /* VenueDemoLoyalty.swift in Sources */ = {isa = PBXBuildFile; fileRef = 660263C3C9580D834154D557 /* VenueDemoLoyalty.swift */; };
 		CA00444EEA82EC705C276C7F /* ZalandoSansExpanded-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = B76F3F1B0F4CA9E47207E15D /* ZalandoSansExpanded-OFL.txt */; };
@@ -132,9 +132,11 @@
 		05F284A58157C3935417A585 /* VenueGuestAPI.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VenueGuestAPI.swift; sourceTree = "<group>"; };
 		076A356B453B63C34D23BDD6 /* PapuDisplay-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuDisplay-Bold.ttf"; sourceTree = "<group>"; };
 		15898865C844B62B49656720 /* VenueActionArt.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VenueActionArt.swift; sourceTree = "<group>"; };
+		161B1A49DDEB8A85BD79A0F7 /* Shrikhand-Regular.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "Shrikhand-Regular.ttf"; path = "../../../packages/brand/fonts/Shrikhand-Regular.ttf"; sourceTree = "<group>"; };
 		18783523F7950118E82D8F42 /* motion-forest-review.webp */ = {isa = PBXFileReference; includeInIndex = 1; name = "motion-forest-review.webp"; path = "../../../packages/motion/sweeto-actions/runtime/motion-forest-review.webp"; sourceTree = "<group>"; };
 		22A47D44243CDD2C6F2ABEF8 /* VenueGuestFeatures.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VenueGuestFeatures.swift; sourceTree = "<group>"; };
 		30909D509D38B5E7732CF72D /* motion-berry-loyalty.webp */ = {isa = PBXFileReference; includeInIndex = 1; name = "motion-berry-loyalty.webp"; path = "../../../packages/motion/sweeto-actions/runtime/motion-berry-loyalty.webp"; sourceTree = "<group>"; };
+		348E47EF4CEB2FABAAEC7957 /* Shrikhand-OFL.txt */ = {isa = PBXFileReference; includeInIndex = 1; name = "Shrikhand-OFL.txt"; path = "../../../packages/brand/fonts/Shrikhand-OFL.txt"; sourceTree = "<group>"; };
 		37F453062DB69621D9F352B6 /* sweeto-pass.riv */ = {isa = PBXFileReference; includeInIndex = 1; name = "sweeto-pass.riv"; path = "../../../packages/motion/sweeto-pass/runtime/sweeto-pass.riv"; sourceTree = "<group>"; };
 		38FFC62259B2B010A0A4C1D2 /* motion-loyalty.webp */ = {isa = PBXFileReference; includeInIndex = 1; name = "motion-loyalty.webp"; path = "../../../packages/motion/sweeto-actions/runtime/motion-loyalty.webp"; sourceTree = "<group>"; };
 		3E2F8274E49B16570697D55B /* PapuPayClip.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PapuPayClip.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -147,7 +149,6 @@
 		616A363571BD8651B95A4F07 /* PapuPoster.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = PapuPoster.ttf; sourceTree = "<group>"; };
 		641FD8B8F5E56D6A9B32EDC1 /* pass-strips */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder; name = "pass-strips"; path = "../../../public/assets/sweeto/pass-strips"; sourceTree = "<group>"; };
 		660263C3C9580D834154D557 /* VenueDemoLoyalty.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VenueDemoLoyalty.swift; sourceTree = "<group>"; };
-		6F913D5FB5CE41B527F7C589 /* BricolageGrotesque.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = BricolageGrotesque.ttf; path = ../../../packages/brand/fonts/BricolageGrotesque.ttf; sourceTree = "<group>"; };
 		75D496FBBE7576F8EA3B029E /* motion-berry-wifi.webp */ = {isa = PBXFileReference; includeInIndex = 1; name = "motion-berry-wifi.webp"; path = "../../../packages/motion/sweeto-actions/runtime/motion-berry-wifi.webp"; sourceTree = "<group>"; };
 		79607959A6CD09A4DCF35B82 /* motion-menu.webp */ = {isa = PBXFileReference; includeInIndex = 1; name = "motion-menu.webp"; path = "../../../packages/motion/sweeto-actions/runtime/motion-menu.webp"; sourceTree = "<group>"; };
 		7F97E0C5610ABCCE24860437 /* Manrope.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = Manrope.ttf; path = ../../../packages/brand/fonts/Manrope.ttf; sourceTree = "<group>"; };
@@ -172,7 +173,6 @@
 		CF1930A6830A1BA344ACB386 /* DesignSystem.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
 		D009CBCDD9EF5662C0378219 /* motion-berry-menu.webp */ = {isa = PBXFileReference; includeInIndex = 1; name = "motion-berry-menu.webp"; path = "../../../packages/motion/sweeto-actions/runtime/motion-berry-menu.webp"; sourceTree = "<group>"; };
 		D2AD1C7CD81BFD69A5A27290 /* Manrope-OFL.txt */ = {isa = PBXFileReference; includeInIndex = 1; name = "Manrope-OFL.txt"; path = "../../../packages/brand/fonts/Manrope-OFL.txt"; sourceTree = "<group>"; };
-		D7A0C343CAC226A54D6325E5 /* BricolageGrotesque-OFL.txt */ = {isa = PBXFileReference; includeInIndex = 1; name = "BricolageGrotesque-OFL.txt"; path = "../../../packages/brand/fonts/BricolageGrotesque-OFL.txt"; sourceTree = "<group>"; };
 		DA1B43269F313126C967A802 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
 		DE06BFF3A7758F1A4504ADCB /* GuestDemo.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = GuestDemo.plist; sourceTree = "<group>"; };
 		EDBF3574DEC6E11C6652DDA7 /* Nunito-OFL.txt */ = {isa = PBXFileReference; includeInIndex = 1; name = "Nunito-OFL.txt"; path = "../../../packages/brand/fonts/Nunito-OFL.txt"; sourceTree = "<group>"; };
@@ -246,9 +246,7 @@
 				A1971F76880B480CAE7BD705 /* sweeto-reward-foil-strip.png */,
 				A1971F76880B480CAE7BD706 /* sweeto-reward-foil.png */,
 				7F97E0C5610ABCCE24860437 /* Manrope.ttf */,
-				6F913D5FB5CE41B527F7C589 /* BricolageGrotesque.ttf */,
 				D2AD1C7CD81BFD69A5A27290 /* Manrope-OFL.txt */,
-				D7A0C343CAC226A54D6325E5 /* BricolageGrotesque-OFL.txt */,
 				641FD8B8F5E56D6A9B32EDC1 /* pass-strips */,
 				614AC7E083D8FE9B0CC3094B /* ClimateCrisis-1990.ttf */,
 				513498D8F56C5D18EE7A47CD /* ClimateCrisis-OFL.txt */,
@@ -257,6 +255,8 @@
 				B76F3F1B0F4CA9E47207E15D /* ZalandoSansExpanded-OFL.txt */,
 				C8C46DC115F3E75EFDED0077 /* Nunito.ttf */,
 				EDBF3574DEC6E11C6652DDA7 /* Nunito-OFL.txt */,
+				161B1A49DDEB8A85BD79A0F7 /* Shrikhand-Regular.ttf */,
+				348E47EF4CEB2FABAAEC7957 /* Shrikhand-OFL.txt */,
 			);
 			name = Resources;
 			path = Resources;
@@ -414,9 +414,7 @@
 				A1971F76880B480CAE7BD703 /* sweeto-reward-foil-strip.png in Resources */,
 				A1971F76880B480CAE7BD704 /* sweeto-reward-foil.png in Resources */,
 				5BA5A24BD159054E9C2846AD /* Manrope.ttf in Resources */,
-				021DA4C9F20140EAFD19E2E2 /* BricolageGrotesque.ttf in Resources */,
 				8D0D86E72B97BDAD9CE98C91 /* Manrope-OFL.txt in Resources */,
-				C0F940AEF391BD2E6BBDAA6D /* BricolageGrotesque-OFL.txt in Resources */,
 				DA7FBBC6CD30680BF459EBFC /* pass-strips in Resources */,
 				774C26D2DEF787495E3B42FC /* ClimateCrisis-1990.ttf in Resources */,
 				F15E1280C34B8DAB0D5547ED /* ClimateCrisis-OFL.txt in Resources */,
@@ -425,6 +423,8 @@
 				68D9FE551C925B6708DCF11B /* ZalandoSansExpanded-OFL.txt in Resources */,
 				9EF8AE0CA7FFDA9513239AD4 /* Nunito.ttf in Resources */,
 				F1CB40B32C04876D9D34A153 /* Nunito-OFL.txt in Resources */,
+				9A6BBAD6B3A52441CDED7498 /* Shrikhand-Regular.ttf in Resources */,
+				C40BF0FCE20FD9B94EDB739E /* Shrikhand-OFL.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -457,9 +457,7 @@
 				A1971F76880B480CAE7BD701 /* sweeto-reward-foil-strip.png in Resources */,
 				A1971F76880B480CAE7BD702 /* sweeto-reward-foil.png in Resources */,
 				576CFC1FEC921EC09A709633 /* Manrope.ttf in Resources */,
-				2D8DF91C21ADB62A3C0CDD90 /* BricolageGrotesque.ttf in Resources */,
 				F05AA2FC442B9C1C20C6907C /* Manrope-OFL.txt in Resources */,
-				8D01F88CF791B92644AB1DDB /* BricolageGrotesque-OFL.txt in Resources */,
 				CE935FAC5B6F32C520FD27F4 /* pass-strips in Resources */,
 				2FB1CCDB9A52A752FDE9FB6E /* ClimateCrisis-1990.ttf in Resources */,
 				374ADB0CF0D3D4492F2100FF /* ClimateCrisis-OFL.txt in Resources */,
@@ -468,6 +466,8 @@
 				CA00444EEA82EC705C276C7F /* ZalandoSansExpanded-OFL.txt in Resources */,
 				B6AE39180A41EE5312F10522 /* Nunito.ttf in Resources */,
 				D1D3ECBFBD4F31C85D573F75 /* Nunito-OFL.txt in Resources */,
+				5BC707B195C124D14ADCF62B /* Shrikhand-Regular.ttf in Resources */,
+				63129D6FA6EE29627B17984D /* Shrikhand-OFL.txt in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -60,7 +60,7 @@
   text-wrap: balance;
 }
 
-.sweeto-menu-reader .sweeto-reader-heading h2:lang(ru) {
+.sweeto-menu-reader .sweeto-reader-heading h2:is(:lang(ru), :lang(uk)) {
   font-weight: 800;
 }
 
@@ -349,6 +349,7 @@
 }
 
 .papu-dessert-heading > h2 {
+  font-family: var(--headline, inherit);
   margin: 0;
   color: var(--ink);
   font-size: clamp(1.875rem, 6vw, 2.5rem);
@@ -522,6 +523,7 @@
 }
 
 .papu-menu-detail-title {
+  font-family: var(--headline, inherit);
   margin: 0 0 12px;
   font-size: min(1.55rem, max(1.06rem, 5.5vw));
   font-weight: 800;

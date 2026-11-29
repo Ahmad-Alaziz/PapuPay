@@ -95,6 +95,9 @@ test("Wallet bundles native-size artwork and localized terms and recovery links"
   assert.ok(polish.includes(JSON.stringify(`<a href="${recoveryUrl}">Otwórz moją kartę</a>`)));
   assert.ok(files.get("en.lproj/pass.strings"));
   assert.match(files.get("ru.lproj/pass.strings").toString("utf16le"), /"Reward in" = "До награды"/);
+  const ukrainian = files.get("uk.lproj/pass.strings").toString("utf16le");
+  assert.match(ukrainian, /"4 stamps" = "4 штампи"/);
+  assert.match(ukrainian, /"Reward in" = "До винагороди"/);
 });
 
 test("only updatable Sweeto passes announce their actual stamp balance", async () => {
