@@ -1554,14 +1554,17 @@ struct VenueLoyaltyView: View {
       if alreadyInstalled {
         installedPass = pass
         previouslyInstalled = membership.fingerprint(in: api.venue)
-        let library = PKPassLibrary()
-        let saved = library.pass(withPassTypeIdentifier: pass.passTypeIdentifier, serialNumber: pass.serialNumber)
-        let matches = saved?.userInfo?["artworkRevision"] as? Int == pass.userInfo?["artworkRevision"] as? Int
-          && saved?.userInfo?["stamps"] as? Int == membership.stamps
-        // Older passes keep their serial and barcode. If Wallet declines an in-place
-        // replacement, present its normal update sheet for this same membership.
-        if request == .addApple, let url = pass.passURL,
-           !isSweeto || matches || library.replacePass(with: pass) {
+        var openInstalledPass = !isSweeto
+        #if !PAPUPAY_APP_CLIP
+        if request == .addApple && isSweeto {
+          let library = PKPassLibrary()
+          let saved = library.pass(withPassTypeIdentifier: pass.passTypeIdentifier, serialNumber: pass.serialNumber)
+          let matches = saved?.userInfo?["artworkRevision"] as? Int == pass.userInfo?["artworkRevision"] as? Int
+            && saved?.userInfo?["stamps"] as? Int == membership.stamps
+          openInstalledPass = matches || library.replacePass(with: pass)
+        }
+        #endif
+        if request == .addApple, openInstalledPass, let url = pass.passURL {
           openURL(url) { opened in
             if !opened && card?.checkout == membership.checkout { walletFailure = request }
           }
@@ -1571,6 +1574,7 @@ struct VenueLoyaltyView: View {
         installedPass = nil
         if previouslyInstalled == membership.fingerprint(in: api.venue) { previouslyInstalled = Data() }
       }
+      // Wallet reviews the new version under the existing pass type and serial number.
       guard let controller = PKAddPassesViewController(pass: pass) else { throw URLError(.cannotDecodeContentData) }
       let review = NativeWalletPass(controller: controller, pass: pass, membership: membership.checkout, wasInstalled: alreadyInstalled)
       pendingWalletCheck = review

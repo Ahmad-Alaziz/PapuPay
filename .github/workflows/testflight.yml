@@ -26,8 +26,8 @@ jobs:
       github.repository == 'Ahmad-Alaziz/PapuPay' && github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'push' && github.actor == github.repository_owner &&
-      github.event.before == '827fb0a5d7444e67faa2e4f076aba136b4f6e555' &&
-      github.event.head_commit.message == 'Retry TestFlight with Xcode signing and switch deployments to Node 24'))
+      github.event.before == 'af918d0008631183486c27d41e73a65438900de1' &&
+      github.event.head_commit.message == 'Use Wallet’s confirmation sheet for App Clip pass updates'))
     runs-on: xcode-27
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
