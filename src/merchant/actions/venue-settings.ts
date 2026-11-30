@@ -1,7 +1,6 @@
 "use server";
 
 import { randomUUID } from "node:crypto";
-import { refresh } from "next/cache";
 import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { audit } from "@/merchant/audit";
@@ -28,6 +27,7 @@ import {
   type UploadKind,
 } from "@/merchant/venue-rules";
 import { requireVenueById } from "@/merchant/venues";
+import { refreshDashboard } from "@/merchant/refresh";
 
 type SettingsColumns = Omit<Prisma.VenueSettingsUncheckedCreateInput, "venueId" | "updatedAt">;
 
@@ -89,7 +89,7 @@ export async function saveBranding(venueId: string, values: BrandingValues): Pro
     },
     (tx) => tx.venue.update({ where: { id: venue.id }, data: { name: venueName } }),
   );
-  refresh();
+  refreshDashboard();
   return { ok: true };
 }
 
@@ -117,7 +117,7 @@ export async function saveWifi(venueId: string, values: WifiValues): Promise<Act
     wifiPasswordEncrypted:
       security === "NOPASS" ? null : keepPassword ? current!.wifiPasswordEncrypted : encryptSecret(password, venue.id),
   });
-  refresh();
+  refreshDashboard();
   return { ok: true };
 }
 
@@ -131,7 +131,7 @@ export async function clearWifi(venueId: string): Promise<ActionResult> {
     wifiPasswordEncrypted: null,
     wifiHidden: false,
   });
-  refresh();
+  refreshDashboard();
   return { ok: true };
 }
 
@@ -143,7 +143,7 @@ export async function saveReviews(venueId: string, values: ReviewsValues): Promi
   const { context, venue } = access;
   const reviewUrl = validReviewLink(parsed.data.reviewUrl);
   await saveDraft(venue.id, context.organization.id, context.user.id, "venue.reviews_updated", { reviewUrl });
-  refresh();
+  refreshDashboard();
   return { ok: true };
 }
 
@@ -153,7 +153,7 @@ export async function clearReviews(venueId: string): Promise<ActionResult> {
   if (!access) return forbidden;
   const { context, venue } = access;
   await saveDraft(venue.id, context.organization.id, context.user.id, "venue.reviews_updated", { reviewUrl: null });
-  refresh();
+  refreshDashboard();
   return { ok: true };
 }
 
@@ -270,7 +270,7 @@ export async function confirmUpload(input: {
       tx,
     );
   });
-  refresh();
+  refreshDashboard();
   return { ok: true };
 }
 
@@ -285,6 +285,6 @@ export async function removeUpload(input: { venueId: string; kind: UploadKind; l
   await saveDraft(venue.id, context.organization.id, context.user.id, "venue.file_removed", {
     [column(kind.data, language?.data)]: null,
   });
-  refresh();
+  refreshDashboard();
   return { ok: true };
 }

@@ -1,12 +1,12 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { audit } from "@/merchant/audit";
 import { requirePlatformAdmin } from "@/merchant/auth/organization";
 import { db } from "@/merchant/db";
 import { issueInvitation } from "@/merchant/invitations";
 import { firstIssue, merchantFormSchema, type ActionResult, type MerchantValues } from "@/merchant/forms";
 import { slugify, venueSlugSchema } from "@/merchant/validation";
+import { refreshDashboard } from "@/merchant/refresh";
 
 /** A web name made from the merchant's name, with -2, -3… when it's taken or reserved (e.g. "team"). */
 async function freeSlug(name: string, taken: (slug: string) => Promise<boolean>) {
@@ -64,9 +64,9 @@ export async function createOrganization(values: MerchantValues): Promise<Action
     });
   } catch (error) {
     console.error("Owner invitation failed", error instanceof Error ? error.message : error);
-    refresh();
+    refreshDashboard();
     return { ok: false, error: "send" };
   }
-  refresh();
+  refreshDashboard();
   return { ok: true };
 }

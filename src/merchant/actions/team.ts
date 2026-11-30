@@ -1,6 +1,5 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { audit } from "@/merchant/audit";
 import {
   canEditSettings,
@@ -11,6 +10,7 @@ import {
 import { db } from "@/merchant/db";
 import type { ActionResult } from "@/merchant/forms";
 import { idSchema, roleSchema } from "@/merchant/validation";
+import { refreshDashboard } from "@/merchant/refresh";
 
 /** A member of the organisation that the signed-in user may manage. */
 async function manageableMember(organizationId: string, membershipId: string) {
@@ -56,7 +56,7 @@ export async function changeMemberRole(organizationId: string, membershipId: str
       tx,
     );
   });
-  refresh();
+  refreshDashboard();
   return { ok: true };
 }
 
@@ -80,6 +80,6 @@ export async function removeMember(organizationId: string, membershipId: string)
       tx,
     );
   });
-  refresh();
+  refreshDashboard();
   return { ok: true };
 }

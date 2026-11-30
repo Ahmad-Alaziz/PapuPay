@@ -4,6 +4,12 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
+  experimental: {
+    // Keep visited pages in the browser for a minute, so going back to a
+    // dashboard section is instant instead of rendering it again. Dashboard
+    // actions drop these copies whenever they change data (src/merchant/refresh.ts).
+    staleTimes: { dynamic: 60 },
+  },
   outputFileTracingIncludes: {
     "/api/\\[...venue\\]": ["./server/wallet-assets/*.png"],
   },

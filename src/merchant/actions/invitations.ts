@@ -1,6 +1,5 @@
 "use server";
 
-import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { audit } from "@/merchant/audit";
 import {
@@ -16,6 +15,7 @@ import { firstIssue, invitationFormSchema, type ActionResult, type InvitationVal
 import { issueInvitation } from "@/merchant/invitations";
 import { paths } from "@/merchant/paths";
 import { idSchema } from "@/merchant/validation";
+import { refreshDashboard } from "@/merchant/refresh";
 
 // Team actions answer with a result and refresh the team table in place; the
 // drawer and row menus show the outcome without leaving the page.
@@ -32,10 +32,10 @@ async function sendInvitation(context: Awaited<ReturnType<typeof requireOrganiza
     });
   } catch (error) {
     console.error("Invitation email failed", error instanceof Error ? error.message : error);
-    refresh();
+    refreshDashboard();
     return { ok: false, error: "send" };
   }
-  refresh();
+  refreshDashboard();
   return { ok: true };
 }
 
@@ -84,7 +84,7 @@ export async function revokeInvitation(organizationId: string, invitationId: str
       },
     }),
   ]);
-  refresh();
+  refreshDashboard();
   return { ok: true };
 }
 
@@ -147,6 +147,7 @@ export async function acceptInvitation(formData: FormData) {
   // The invitation page explains why it can't be used (accepted, replaced, expired…).
   if (!result) redirect(`/dashboard/invite/${token}`);
   await startSession(result.userId);
+  refreshDashboard();
   redirect(paths.organization(result.organizationSlug));
 }
 

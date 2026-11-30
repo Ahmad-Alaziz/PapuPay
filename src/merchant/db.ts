@@ -26,17 +26,23 @@ function createClient() {
   return new PrismaClient({ adapter });
 }
 
-// Reuse one client across hot reloads in development. After `prisma generate`
-// the PrismaClient class itself is new, so a client cached from before the
-// schema change is replaced instead of missing the new tables.
-const globalForPrisma = globalThis as unknown as { papupayDb?: PrismaClient };
+// One client per copy of the PrismaClient class, kept across requests and hot
+// reloads. Next.js can load this module more than once (one copy per bundle
+// layer), each with its own PrismaClient class. Keying by the class keeps a
+// client per copy instead of the copies replacing each other's client, which
+// opened a new database connection (~250 ms with TLS) for most queries. After
+// `prisma generate` the class is new, so the client is too and never misses
+// new tables.
+const globalForPrisma = globalThis as unknown as { papupayDbs?: WeakMap<object, PrismaClient> };
 
 function client() {
-  const cached = globalForPrisma.papupayDb;
-  if (cached instanceof PrismaClient) return cached;
-  const created = createClient();
-  globalForPrisma.papupayDb = created;
-  return created;
+  const clients = (globalForPrisma.papupayDbs ??= new WeakMap());
+  let existing = clients.get(PrismaClient);
+  if (!existing) {
+    existing = createClient();
+    clients.set(PrismaClient, existing);
+  }
+  return existing;
 }
 
 /**

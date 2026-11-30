@@ -21,6 +21,7 @@ import { db } from "@/merchant/db";
 import { sendLoginEmail } from "@/merchant/email";
 import { getDashboardLocale } from "@/merchant/i18n";
 import { emailSchema } from "@/merchant/validation";
+import { refreshDashboard } from "@/merchant/refresh";
 
 const linkLifetime = minutes(15);
 const maxCodeAttempts = 5;
@@ -108,6 +109,7 @@ export async function verifySignInCode(formData: FormData) {
   await forgetPendingEmail();
   await startSession(match.userId);
   await audit({ action: "session.started", actorId: match.userId, targetType: "user", targetId: match.userId, metadata: { method: "code" } });
+  refreshDashboard();
   redirect("/dashboard");
 }
 
@@ -129,6 +131,7 @@ export async function completeSignIn(formData: FormData) {
   const { userId } = await db.loginToken.findUniqueOrThrow({ where: { tokenHash }, select: { userId: true } });
   await startSession(userId);
   await audit({ action: "session.started", actorId: userId, targetType: "user", targetId: userId, metadata: { method: "link" } });
+  refreshDashboard();
   redirect("/dashboard");
 }
 
@@ -136,5 +139,6 @@ export async function signOut() {
   const user = await getCurrentUser();
   await endSession();
   if (user) await audit({ action: "session.ended", actorId: user.id, targetType: "user", targetId: user.id });
+  refreshDashboard();
   redirect("/dashboard/login");
 }

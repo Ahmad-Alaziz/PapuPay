@@ -1,7 +1,6 @@
 "use client";
 
 import { useTransition } from "react";
-import { useRouter } from "next/navigation";
 import { Check, ChevronDown, Languages, LoaderCircle } from "lucide-react";
 import {
   DropdownMenu,
@@ -28,15 +27,14 @@ export function LanguageMenu({
   pendingLabel: string;
 }) {
   const [pending, startTransition] = useTransition();
-  const router = useRouter();
 
   function choose(next: DashboardLocale) {
     if (next === locale) return;
     const form = new FormData();
     form.set("locale", next);
     startTransition(async () => {
+      // The action redraws the page in the new language; the overlay stays until it arrives.
       await setDashboardLocale(form);
-      router.refresh();
     });
   }
 

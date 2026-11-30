@@ -1,6 +1,5 @@
 "use server";
 
-import { refresh } from "next/cache";
 import type { Prisma } from "@/generated/prisma/client";
 import { audit } from "@/merchant/audit";
 import { db } from "@/merchant/db";
@@ -24,6 +23,7 @@ import {
   type WizardStep,
 } from "@/merchant/loyalty-rules";
 import { requireVenueById } from "@/merchant/venues";
+import { refreshDashboard } from "@/merchant/refresh";
 
 /**
  * Saves one step of a venue's loyalty draft. The wizard moves on as soon as a
@@ -116,6 +116,6 @@ export async function saveLoyaltyStep(venueId: string, step: WizardStep, values:
       tx,
     );
   });
-  refresh();
+  refreshDashboard();
   return { ok: true };
 }
