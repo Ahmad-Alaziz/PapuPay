@@ -5,7 +5,7 @@ import {
   readWalletAvailability,
 } from "./walletAvailability";
 
-const base = "/api/v/sweeto";
+const base = "/api/v/cafe-lumi";
 const applePass = `${base}/loyalty/apple-wallet.pkpass`;
 const googleSave =
   "https://pay.google.com/gp/v/save/eyJhbGciOiJSUzI1NiJ9.eyJhdWQiOiJnb29nbGUifQ.fixture";

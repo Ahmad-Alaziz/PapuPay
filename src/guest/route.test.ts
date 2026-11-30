@@ -3,24 +3,24 @@ import { guestPath, guestRoute, venueId } from "./route";
 
 describe("Venue signage", () => {
   it("opens the right guest surface for every printed placement", () => {
-    expect(guestRoute("/go/sweeto/table")).toEqual({
+    expect(guestRoute("/go/cafe-lumi/table")).toEqual({
       view: "home",
       placement: "table",
     });
-    expect(guestRoute("/go/sweeto/counter")).toEqual({
+    expect(guestRoute("/go/cafe-lumi/counter")).toEqual({
       view: "card",
       placement: "counter",
     });
-    expect(guestRoute("/go/sweeto/menu")).toEqual({ view: "menu" });
+    expect(guestRoute("/go/cafe-lumi/menu")).toEqual({ view: "menu" });
   });
 
   it("keeps direct guest links stable and rejects unknown signs", () => {
     for (const view of ["home", "menu", "card", "reviews", "wifi"] as const) {
-      expect(guestRoute(guestPath(view, "sweeto"))).toEqual({ view });
+      expect(guestRoute(guestPath(view, "cafe-lumi"))).toEqual({ view });
     }
     expect(venueId("/")).toBeNull();
     expect(guestRoute("/")).toEqual({ view: "missing" });
-    expect(guestRoute("/go/sweeto/typo")).toEqual({ view: "missing" });
+    expect(guestRoute("/go/cafe-lumi/typo")).toEqual({ view: "missing" });
     expect(guestRoute("/go/koszyki/24")).toEqual({ view: "missing" });
   });
 

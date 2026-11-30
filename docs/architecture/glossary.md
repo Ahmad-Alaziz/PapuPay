@@ -23,6 +23,6 @@ This glossary uses the same plain-language terms throughout the architecture gui
 | Serial | Stable identifier for an Apple pass, used by PassKit to request updates. | [Wallet issuer](../../src/guest-api/wallet.ts) |
 | Revision | Monotonic version marker used to tell Apple Wallet that a pass changed. | [Wallet protocol](../../src/guest-api/wallet-protocol.ts), [migration](../../prisma/migrations/20261130200000_guest_activity/migration.sql) |
 | Recovery token | Signed, time-limited bearer link used to restore a card session on another device. | [Recovery implementation](../../src/guest-api/wallet-recovery.ts) |
-| App Clip invocation | URL-based entry that launches the small iOS App Clip for a venue/task. | [Association file](../../public/.well-known/apple-app-site-association), [URL handler](../../apps/ios/Shared/SweetoGuestView.swift) |
+| App Clip invocation | URL-based entry that launches the small iOS App Clip for a venue/task. | [Association file](../../public/.well-known/apple-app-site-association), [URL handler](../../apps/ios/Shared/VenueGuestAPI.swift) |
 | Cache Components | Next.js app caching model enabled in this project's configuration. | [Next config](../../next.config.ts) |
 | APNs | Apple's push-notification service used to prompt Wallet pass refresh. | [APNs sender](../../src/guest-api/wallet-apns.ts) |

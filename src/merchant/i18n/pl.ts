@@ -452,7 +452,7 @@ export const pl: DashboardDictionary = {
     createTitle: "Nowa firma",
     createBody: "Na podstawie nazwy tworzymy firmę, jej pierwszy lokal i ich adresy, a potem wysyłamy zaproszenie do właściciela.",
     merchantName: "Nazwa firmy",
-    merchantHint: "Tak, jak znają ją goście, np. Sweeto. Nazwę lokalu możesz później zmienić.",
+    merchantHint: "Tak, jak znają ją goście, np. Café Lumi. Nazwę lokalu możesz później zmienić.",
     ownerEmail: "E-mail właściciela",
     ownerLanguage: "Język zaproszenia",
     submit: "Utwórz i zaproś właściciela",

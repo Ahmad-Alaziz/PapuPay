@@ -41,7 +41,7 @@ APNs delivery uses the production HTTP/2 endpoint and the Wallet pass certificat
 
 ## Google Wallet
 
-The service-account private key signs an RS256 JWT save URL for a configured loyalty class. Each venue needs its own class ID in `PAPUPAY_VENUE_<ID>_GOOGLE_WALLET_CLASS_ID` (for example `PAPUPAY_VENUE_SWEETO_GOOGLE_WALLET_CLASS_ID`); there is no shared default. The object carries the checkout identifier; the live balance is looked up at the Counter. ([Google signer](../../src/guest-api/google-wallet.ts), [API handler](../../src/guest-api/api.ts))
+The service-account private key signs an RS256 JWT save URL for a configured loyalty class. Each venue needs its own class ID in `PAPUPAY_VENUE_<ID>_GOOGLE_WALLET_CLASS_ID` (slug upper-cased, hyphens as underscores: `cafe-lumi` → `PAPUPAY_VENUE_CAFE_LUMI_GOOGLE_WALLET_CLASS_ID`); there is no shared default. The object carries the checkout identifier; the live balance is looked up at the Counter. ([Google signer](../../src/guest-api/google-wallet.ts), [API handler](../../src/guest-api/api.ts))
 
 ## Recovery links
 

@@ -19,7 +19,7 @@ struct VenueWalletRecovery: Identifiable {
     let fragment = parts.percentEncodedFragment ?? ""
     parts.path = "/" + path.joined(separator: "/") + "/card"
     parts.fragment = nil
-    guard let cardURL = parts.url, let (venue, _, _) = VenueGuestLink.parse(cardURL) else { return nil }
+    guard let cardURL = parts.url, let (parsed, _, _) = VenueGuestLink.parse(cardURL), let venue = parsed else { return nil }
     self.venue = venue
     if fragment.range(of: #"^token=[A-Za-z0-9_-]{32}\.[1-9][0-9]{0,14}\.[A-Za-z0-9_-]{43}$"#, options: .regularExpression) != nil {
       source = .membership(String(fragment.dropFirst("token=".count)))

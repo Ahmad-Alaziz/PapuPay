@@ -1,4 +1,4 @@
-.sweeto-guest .guest-destination {
+.guest-guest .guest-destination {
   container: guest-sheet / inline-size;
   overflow: auto;
   background: var(--paper);
@@ -35,10 +35,7 @@
 .guest-destination-venue {
   width: 113px;
   max-width: 100%;
-  aspect-ratio: 398 / 63;
   justify-self: center;
-  background: var(--ink);
-  mask: url("/assets/sweeto/logo-white.png") center / contain no-repeat;
 }
 
 .guest-destination-nav .papu-language {
@@ -49,7 +46,7 @@
   border: 1px solid var(--line);
 }
 
-.guest-destination .sweeto-detail {
+.guest-destination .guest-detail {
   padding-top: 22px;
 }
 
@@ -58,7 +55,7 @@
 }
 
 @media (max-width: 640px) {
-  .sweeto-guest .guest-destination {
+  .guest-guest .guest-destination {
     inset: 0;
     width: 100%;
     height: 100dvh;

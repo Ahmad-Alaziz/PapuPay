@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { checkRestore, openMembership } from "./RestoreCard";
 
-const base = "/api/v/sweeto";
+const base = "/api/v/cafe-lumi";
 const preview = { code: "DEMO1234", stamps: 2, goal: 6 };
 
 afterEach(() => vi.unstubAllGlobals());

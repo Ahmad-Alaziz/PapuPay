@@ -132,7 +132,7 @@ function Sheet({
   return (
     <motion.dialog
       ref={ref}
-      className={`sweeto-dialog ${view === "menu" ? "sweeto-dialog-wide" : ""}${navigation ? " guest-destination" : ""}`}
+      className={`guest-dialog ${view === "menu" ? "guest-dialog-wide" : ""}${navigation ? " guest-destination" : ""}`}
       data-view={view}
       aria-label={label}
       onKeyDown={(event) => {
@@ -158,7 +158,7 @@ function Sheet({
     >
       {navigation ?? (
         <button
-          className="sweeto-close"
+          className="guest-close"
           type="button"
           aria-label={closeLabel}
           onClick={onClose}
@@ -216,7 +216,7 @@ function VenueMark({ venue, onPhoto = false }: { venue: VenueStatus; onPhoto?: b
   const logo = onPhoto ? venue.logoWhiteUrl || venue.logoUrl : venue.logoUrl;
   return logo && unavailable !== logo ? (
     <img
-      className="sweeto-venue-mark"
+      className="guest-venue-mark"
       data-custom-logo
       src={logo}
       alt={venue.name}
@@ -225,7 +225,7 @@ function VenueMark({ venue, onPhoto = false }: { venue: VenueStatus; onPhoto?: b
       onError={() => setUnavailable(logo)}
     />
   ) : (
-    <span className="sweeto-venue-wordmark">{venue.name}</span>
+    <span className="guest-venue-wordmark">{venue.name}</span>
   );
 }
 
@@ -461,13 +461,13 @@ export default function GuestApp() {
   }
   if (!id || !apiBase || !venue || venueError)
     return (
-      <main className="sweeto-venue-status">
+      <main className="guest-venue-status">
         <h1>
           {venueError ? t.missing : t.openingVenue}
         </h1>
         <p>{venueError ? t.missingText : ""}</p>
         {venueError && (
-          <button className="sweeto-button" onClick={() => location.reload()}>
+          <button className="guest-button" onClick={() => location.reload()}>
             {t.retry}
           </button>
         )}
@@ -509,10 +509,10 @@ export default function GuestApp() {
   return (
     <VenueContext.Provider value={{ venue, apiBase, navigate }}>
       <MotionConfig reducedMotion="user" transition={{ duration: 0.3, ease }}>
-        <div className="sweeto-guest" data-venue={id} style={themeStyle(venue.theme)}>
+        <div className="guest-guest" data-venue={id} style={themeStyle(venue.theme)}>
           <header className="papu-header">
             <a
-              className="sweeto-venue-brand-link"
+              className="guest-venue-brand-link"
               href={path("home")}
               onClick={(event) => route(event, "home")}
             >
@@ -631,7 +631,7 @@ export default function GuestApp() {
                 {view === "wallet" && <Wallet language={language} />}
                 {view === "menu" && <MenuReader language={language} />}
                 {view === "reviews" && (
-                  <section className="sweeto-detail">
+                  <section className="guest-detail">
                     <span className="papu-action-icon">
                       <GoogleMark />
                     </span>
@@ -639,7 +639,7 @@ export default function GuestApp() {
                     <p>{t.reviewText}</p>
                     {reviewUrl ? (
                       <a
-                        className="sweeto-button"
+                        className="guest-button"
                         href={reviewUrl}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -654,11 +654,11 @@ export default function GuestApp() {
                   </section>
                 )}
                 {view === "missing" && (
-                  <section className="sweeto-detail">
+                  <section className="guest-detail">
                     <h2>{t.missing}</h2>
                     <p>{t.missingText}</p>
                     <button
-                      className="sweeto-button"
+                      className="guest-button"
                       onClick={() => navigate("home")}
                     >
                       <ArrowLeft size={18} />

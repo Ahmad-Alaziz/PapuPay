@@ -188,7 +188,7 @@ export default function RestoreCard({ language, token, onRestored }: {
     return () => controller.abort();
   }, [apiBase, token, attempt, approvedCode]);
 
-  if (check.status === "loading") return <p className="sweeto-loading" role="status">{t.loading}</p>;
+  if (check.status === "loading") return <p className="guest-loading" role="status">{t.loading}</p>;
   return (
     <section className="papu-restore" aria-labelledby={heading}>
       {check.status === "invalid" ? <>
@@ -197,13 +197,13 @@ export default function RestoreCard({ language, token, onRestored }: {
         <h2 id={heading}>{t.open}</h2>
         <p>{t.replace}</p>
         <CardSummary preview={check.preview} language={language} />
-        <button className="sweeto-button" type="button" onClick={() => setApprovedCode(check.currentCode ?? null)}>
+        <button className="guest-button" type="button" onClick={() => setApprovedCode(check.currentCode ?? null)}>
           {t.open}<ArrowRight size={18} aria-hidden="true" />
         </button>
         <button className="papu-restore-keep" type="button" onClick={onRestored}>{t.keepCurrent}</button>
       </> : <>
         <p role="alert" id={heading}>{t.error}</p>
-        <button className="sweeto-button" type="button" onClick={() => { setApprovedCode(null); setAttempt(n => n + 1); }}>
+        <button className="guest-button" type="button" onClick={() => { setApprovedCode(null); setAttempt(n => n + 1); }}>
           {t.retry}<RefreshCw size={18} aria-hidden="true" />
         </button>
       </>}

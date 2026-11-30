@@ -1,10 +1,10 @@
 # Venue configuration and Wallet passes
 
-> **Current architecture:** [the architecture guide](architecture/README.md) supersedes this document for live venue/API behavior, Counter and card rules, Apple PassKit routes, notification retries, recovery, security and operations. Treat the remaining Sweeto motion, visual and location notes as historical product-specific guidance, not a complete runtime contract.
+> **Current architecture:** [the architecture guide](architecture/README.md) supersedes this document for live venue/API behavior, Counter and card rules, Apple PassKit routes, notification retries, recovery, security and operations.
 
 Venues are set up in the merchant dashboard (`/dashboard`, see [merchant dashboard](merchant-dashboard.md)). Once a venue is switched to live, the guest API at `/api/v/<slug>/…` serves its name, address, logos, banner, theme, menu PDFs, Google review link, Wi-Fi and loyalty programme from the dashboard's tables, and every save there reaches guests on the next request. Each venue has its own guest cookie.
 
-Sweeto (slug `sweeto`) is a dashboard merchant like any other. Everything guests see comes from its dashboard settings; nothing is bundled as a fallback.
+No venue is built in. Everything guests see comes from the venue's dashboard settings; nothing is bundled as a fallback.
 
 The `theme.font` setting accepts `bricolage`, `dm-sans`, `manrope`, `serif` or `system`, with language-appropriate fallbacks. Photos and logos may use local assets or HTTPS URLs. Keep the full product inside the source frame: the homepage fits the entire image instead of cropping it. Each motion preset includes matching animated colors and reduced-motion stills. Additional custom motion palettes need corresponding Rive instance colors and fallback artwork.
 
@@ -47,7 +47,7 @@ In the Google Wallet Business Console, authorize a Google Cloud service account 
 | --- | --- |
 | `PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_PATH` | Path to the private service account JSON key on the server |
 | `PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_JSON` | Service account JSON supplied as an environment secret |
-| `PAPUPAY_VENUE_<ID>_GOOGLE_WALLET_CLASS_ID` | A venue’s approved class ID, including the numeric issuer prefix (for Sweeto: `PAPUPAY_VENUE_SWEETO_GOOGLE_WALLET_CLASS_ID`) |
+| `PAPUPAY_VENUE_<ID>_GOOGLE_WALLET_CLASS_ID` | A venue’s approved class ID, including the numeric issuer prefix (for slug `cafe-lumi`: `PAPUPAY_VENUE_CAFE_LUMI_GOOGLE_WALLET_CLASS_ID`) |
 | `PAPUPAY_GOOGLE_WALLET_ORIGIN` | Optional HTTPS web origin for signed links. Defaults to `https://papupay.com`. |
 
 Keep the service account key outside source control and restart the Node service after changing credentials. The Wallet status reports Google availability separately from Apple based on the local configuration. An authenticated card owner can request a signed Google save link with `POST /api/v/<id>/loyalty/google-wallet`. The pass has a stable object ID and carries the existing checkout QR code and membership number. Staff see the live balance when they scan it at the Counter. Guests check stamp balances in PapuPay. [Google save-link flow](https://developers.google.com/wallet/retail/loyalty-cards/web)
@@ -56,7 +56,7 @@ The App Clip and web open Google’s save flow so the guest can choose a Google 
 
 ## Finding a saved card at the counter
 
-A venue can set `walletLocation` to its public entrance coordinates (for Sweeto, `{"latitude":52.1720425,"longitude":21.0185431}` at Puławska 246, Pawilon 8). No venue has a built-in pin.
+A venue can set `walletLocation` to its public entrance coordinates (for example `{"latitude":52.2297,"longitude":21.0122}`). No venue has a built-in pin.
 
 Both values must be JSON numbers. Latitude ranges from −90 to 90 and longitude from −180 to 180. Set `walletLocation` to `null` to turn off nearby suggestions on newly issued passes. An invalid pin also omits location relevance.
 

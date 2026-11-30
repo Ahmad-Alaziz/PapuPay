@@ -4,7 +4,7 @@ Guests can use a browser, the installed iOS app or an App Clip without creating 
 
 ## Open a venue
 
-The QR/NFC link points to `/go/<slug>/…` or `/v/<slug>`. App Clip invocation rules and universal links route eligible iPhones into the Clip or installed app; the browser renders the guest experience. ([association file](../../public/.well-known/apple-app-site-association), [guest route](../../src/guest/route.ts), [iOS URL handling](../../apps/ios/Shared/SweetoGuestView.swift))
+The QR/NFC link points to `/go/<slug>/…` or `/v/<slug>`. App Clip invocation rules and universal links route eligible iPhones into the Clip or installed app; the browser renders the guest experience. ([association file](../../public/.well-known/apple-app-site-association), [guest route](../../src/guest/route.ts), [iOS URL handling](../../apps/ios/Shared/VenueGuestAPI.swift))
 
 ```mermaid
 sequenceDiagram

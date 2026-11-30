@@ -75,7 +75,7 @@ function PdfLink({
   const linkText = compact ? "PDF" : strings.open;
   return (
     <a
-      className={compact ? undefined : "sweeto-reader-open"}
+      className={compact ? undefined : "guest-reader-open"}
       href={source}
       target="_blank"
       rel="noopener noreferrer"
@@ -134,7 +134,7 @@ function PdfPreview({
 
   return (
     <div
-      className="sweeto-reader-pdf-preview"
+      className="guest-reader-pdf-preview"
       ref={region}
       role="region"
       aria-label={label}
@@ -143,7 +143,7 @@ function PdfPreview({
       {status !== "error" && (
         <iframe
           key={attempt}
-          className="sweeto-pdf"
+          className="guest-pdf"
           title={label}
           src={src}
           onLoad={() =>
@@ -153,15 +153,15 @@ function PdfPreview({
         />
       )}
       {status === "loading" && (
-        <p className="sweeto-reader-pdf-loading" role="status">
+        <p className="guest-reader-pdf-loading" role="status">
           {strings.pdfLoading}
         </p>
       )}
       {status === "error" && (
-        <div className="sweeto-reader-state">
+        <div className="guest-reader-state">
           <p role="alert">{strings.pdfUnavailable}</p>
           <button
-            className="sweeto-reader-retry"
+            className="guest-reader-retry"
             type="button"
             onClick={() => {
               region.current?.focus({ preventScroll: true });
@@ -199,35 +199,35 @@ function MenuDocument({
 
   return (
     <section
-      className="sweeto-menu-reader"
-      aria-labelledby="sweeto-reader-title"
+      className="guest-menu-reader"
+      aria-labelledby="guest-reader-title"
     >
-      <header className="sweeto-reader-toolbar">
-        <div className="sweeto-reader-heading">
-          <span className="sweeto-reader-mark" aria-hidden="true">
+      <header className="guest-reader-toolbar">
+        <div className="guest-reader-heading">
+          <span className="guest-reader-mark" aria-hidden="true">
             <BookOpen size={23} strokeWidth={1.7} />
           </span>
           <div>
             <p>{venueName}</p>
-            <h2 id="sweeto-reader-title" tabIndex={-1}>
+            <h2 id="guest-reader-title" tabIndex={-1}>
               {strings.title}
             </h2>
           </div>
         </div>
         {pdf && !nativePdf && (
-          <div className="sweeto-reader-controls">
+          <div className="guest-reader-controls">
             <PdfLink source={pdf} strings={strings} compact />
           </div>
         )}
       </header>
       {polishOnly && (
-        <div className="sweeto-reader-context">
-          <p className="sweeto-reader-caption">{strings.language}</p>
+        <div className="guest-reader-context">
+          <p className="guest-reader-caption">{strings.language}</p>
         </div>
       )}
       {pdf ? (
         nativePdf ? (
-          <div className="sweeto-reader-native-pdf">
+          <div className="guest-reader-native-pdf">
             <p>{strings.pdfHelp}</p>
             <PdfLink source={pdf} strings={strings} />
           </div>
@@ -235,7 +235,7 @@ function MenuDocument({
           <PdfPreview source={pdf} label={label} strings={strings} />
         )
       ) : (
-        <p className="sweeto-reader-fallback">{strings.unavailable}</p>
+        <p className="guest-reader-fallback">{strings.unavailable}</p>
       )}
     </section>
   );

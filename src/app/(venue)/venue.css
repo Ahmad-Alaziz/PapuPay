@@ -8,7 +8,7 @@ body {
   min-height: 100svh;
 }
 
-.venue-entry:has(.sweeto-guest, .sweeto-venue-status, .staff-shell)
+.venue-entry:has(.guest-guest, .guest-venue-status, .staff-shell)
   .venue-bootstrap {
   display: none;
 }
@@ -24,14 +24,6 @@ body {
   font:
     500 1rem/1.5 system-ui,
     sans-serif;
-}
-
-.venue-bootstrap[data-sweeto="true"] {
-  background-image:
-    linear-gradient(0deg, #102e24f2 12%, #102e2466 57%, #102e2433),
-    url("/assets/sweeto/matylda-table.webp");
-  background-position: center;
-  background-size: cover;
 }
 
 .venue-bootstrap-content {

@@ -48,15 +48,15 @@
   font-display: swap;
 }
 
-body:has(.sweeto-guest, .sweeto-venue-status) {
+body:has(.guest-guest, .guest-venue-status) {
   margin: 0;
   background: #f7f0e2;
 }
-body:has(.sweeto-guest) {
+body:has(.guest-guest) {
   background: #102e24;
 }
-.sweeto-guest,
-.sweeto-venue-status {
+.guest-guest,
+.guest-venue-status {
   --ink: #102e24;
   --blue: var(--ink);
   --pine: #0b241c;
@@ -75,40 +75,40 @@ body:has(.sweeto-guest) {
   font-synthesis: none;
   -webkit-font-smoothing: antialiased;
 }
-.sweeto-guest *,
-.sweeto-guest *::before,
-.sweeto-guest *::after,
-.sweeto-venue-status *,
-.sweeto-venue-status *::before,
-.sweeto-venue-status *::after {
+.guest-guest *,
+.guest-guest *::before,
+.guest-guest *::after,
+.guest-venue-status *,
+.guest-venue-status *::before,
+.guest-venue-status *::after {
   box-sizing: border-box;
 }
-.sweeto-guest :is(a, button, input):focus-visible,
-.sweeto-venue-status :is(a, button, input):focus-visible {
+.guest-guest :is(a, button, input):focus-visible,
+.guest-venue-status :is(a, button, input):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
 }
-.sweeto-guest a {
+.guest-guest a {
   color: inherit;
   text-decoration: none;
 }
-.sweeto-guest :is(button, input),
-.sweeto-venue-status button {
+.guest-guest :is(button, input),
+.guest-venue-status button {
   font: inherit;
 }
-.sweeto-guest button,
-.sweeto-venue-status button {
+.guest-guest button,
+.guest-venue-status button {
   cursor: pointer;
 }
-.sweeto-guest button:disabled {
+.guest-guest button:disabled {
   cursor: default;
 }
-.sweeto-guest img,
-.sweeto-venue-status img {
+.guest-guest img,
+.guest-venue-status img {
   display: block;
   max-width: 100%;
 }
-.sweeto-guest {
+.guest-guest {
   --home-gutter: clamp(18px, 5vw, 42px);
   --home-width: 75rem;
   --guest-cream: #fff5e3;
@@ -140,17 +140,17 @@ body:has(.sweeto-guest) {
   gap: 14px;
   color: var(--guest-cream);
 }
-.sweeto-venue-brand-link {
+.guest-venue-brand-link {
   display: inline-flex;
   align-items: center;
   min-width: 0;
   min-height: 44px;
 }
-.sweeto-venue-mark {
+.guest-venue-mark {
   width: clamp(122px, 24vw, 170px);
   height: auto;
 }
-.sweeto-venue-wordmark {
+.guest-venue-wordmark {
   font-size: clamp(1.2rem, 3vw, 1.65rem);
   font-weight: 780;
   line-height: 1.1;
@@ -279,7 +279,7 @@ body:has(.sweeto-guest) {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0 clamp(9px, 1.8vw, 20px);
 }
-.sweeto-guest .papu-home-action {
+.guest-guest .papu-home-action {
   display: grid;
   grid-template-columns: 36px minmax(0, 1fr) 44px;
   align-items: center;
@@ -297,7 +297,7 @@ body:has(.sweeto-guest) {
     background-color 140ms ease-out,
     border-color 140ms ease-out;
 }
-.sweeto-guest .papu-home-action-primary {
+.guest-guest .papu-home-action-primary {
   width: min(100%, 19rem);
   min-height: 60px;
   background: var(--guest-orange);
@@ -352,21 +352,21 @@ body:has(.sweeto-guest) {
   user-select: none;
   -webkit-user-select: none;
 }
-.sweeto-guest .papu-home-action:focus-visible {
+.guest-guest .papu-home-action:focus-visible {
   z-index: 1;
   outline: 2px solid var(--guest-green);
   outline-offset: -4px;
 }
-.sweeto-guest .papu-home-action-primary:focus-visible {
+.guest-guest .papu-home-action-primary:focus-visible {
   outline-color: var(--guest-cream);
   outline-offset: 3px;
 }
 @media (hover: hover) {
-  .sweeto-guest .papu-home-action:hover {
+  .guest-guest .papu-home-action:hover {
     background: #fff1d8;
     border-color: #aea389;
   }
-  .sweeto-guest .papu-home-action-primary:hover {
+  .guest-guest .papu-home-action-primary:hover {
     background: #ff935e;
     border-color: #ff935e;
   }
@@ -374,11 +374,11 @@ body:has(.sweeto-guest) {
     transform: translateX(3px);
   }
 }
-.sweeto-guest .papu-home-action:active,
-.sweeto-guest .papu-home-action[data-pulling] {
+.guest-guest .papu-home-action:active,
+.guest-guest .papu-home-action[data-pulling] {
   background: #f0dfc4;
 }
-.sweeto-guest .papu-home-action-primary:active {
+.guest-guest .papu-home-action-primary:active {
   background: #e9713d;
 }
 .papu-home-action:active .papu-action-arrow {
@@ -448,7 +448,7 @@ body:has(.sweeto-guest) {
 .papu-home-action:has(.papu-ticket-stub) .papu-action-icon {
   background: #ffdbc4;
 }
-.sweeto-dialog {
+.guest-dialog {
   width: min(100% - 32px, 514px);
   max-width: none;
   max-height: min(90svh, 960px);
@@ -461,15 +461,15 @@ body:has(.sweeto-guest) {
   border-radius: 20px;
   box-shadow: 0 28px 95px #071a1266;
 }
-.sweeto-dialog::backdrop {
+.guest-dialog::backdrop {
   background: #071a1288;
   backdrop-filter: blur(5px);
 }
-.sweeto-dialog-wide {
+.guest-dialog-wide {
   width: min(100% - 48px, 840px);
   overflow: hidden;
 }
-.sweeto-close {
+.guest-close {
   position: sticky;
   top: 16px;
   z-index: 5;
@@ -488,18 +488,18 @@ body:has(.sweeto-guest) {
     background 180ms ease,
     transform 180ms ease;
 }
-.sweeto-close:hover {
+.guest-close:hover {
   background: #f1e7d3;
 }
-.sweeto-close:active {
+.guest-close:active {
   transform: scale(0.93);
 }
-.sweeto-detail,
-.sweeto-loyalty {
+.guest-detail,
+.guest-loyalty {
   padding: 51px 30px 30px;
 }
-.sweeto-detail h2,
-.sweeto-loyalty h2 {
+.guest-detail h2,
+.guest-loyalty h2 {
   font-family: var(--display);
   font-size: clamp(31px, 7vw, 44px);
   line-height: 1.05;
@@ -507,14 +507,14 @@ body:has(.sweeto-guest) {
   text-transform: uppercase;
   margin: 10px 0;
 }
-.sweeto-detail > p,
-.sweeto-subtle {
+.guest-detail > p,
+.guest-subtle {
   color: var(--muted);
   font-size: 14px;
   line-height: 1.6;
 }
-.sweeto-guest .sweeto-button,
-.sweeto-venue-status .sweeto-button {
+.guest-guest .guest-button,
+.guest-venue-status .guest-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -531,38 +531,38 @@ body:has(.sweeto-guest) {
     background 180ms var(--ease),
     transform 180ms var(--ease);
 }
-.sweeto-guest .sweeto-button:focus-visible {
+.guest-guest .guest-button:focus-visible {
   outline-color: var(--ink);
 }
-.sweeto-guest .sweeto-button:hover,
-.sweeto-venue-status .sweeto-button:hover {
+.guest-guest .guest-button:hover,
+.guest-venue-status .guest-button:hover {
   background: #244b3a;
 }
-.sweeto-guest .sweeto-button:active {
+.guest-guest .guest-button:active {
   transform: scale(0.98);
 }
-.sweeto-guest .sweeto-button:disabled {
+.guest-guest .guest-button:disabled {
   opacity: 0.72;
 }
-.sweeto-eyebrow {
+.guest-eyebrow {
   margin: 0 0 8px;
   color: var(--muted);
   font-size: 12px;
 }
-.sweeto-error {
+.guest-error {
   font-size: 14px;
   color: #8c3323;
   line-height: 1.5;
 }
-.sweeto-loading {
+.guest-loading {
   font-size: 14px;
   color: var(--muted);
   min-height: 44px;
 }
-.sweeto-spinning {
-  animation: sweeto-spin 0.7s linear infinite;
+.guest-spinning {
+  animation: guest-spin 0.7s linear infinite;
 }
-@keyframes sweeto-spin {
+@keyframes guest-spin {
   to {
     transform: rotate(360deg);
   }
@@ -573,14 +573,14 @@ body:has(.sweeto-guest) {
   height: auto;
   aspect-ratio: 1;
 }
-.sweeto-stamps {
+.guest-stamps {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
   padding: 0;
   list-style: none;
 }
-.sweeto-stamps li {
+.guest-stamps li {
   aspect-ratio: 1;
   display: grid;
   place-items: center;
@@ -588,12 +588,12 @@ body:has(.sweeto-guest) {
   border-radius: 50%;
   font-size: 12px;
 }
-.sweeto-stamps li.earned {
+.guest-stamps li.earned {
   background: var(--accent);
   border: 0;
   color: var(--ink);
 }
-.sweeto-sr-only {
+.guest-sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -604,17 +604,17 @@ body:has(.sweeto-guest) {
   white-space: nowrap;
   border: 0;
 }
-.sweeto-venue-status {
+.guest-venue-status {
   margin: 15svh auto 0;
   padding: 24px;
   max-width: 420px;
 }
-.sweeto-venue-status h1 {
+.guest-venue-status h1 {
   font-family: var(--display);
   font-size: 40px;
   font-weight: 400;
 }
-.sweeto-venue-status p {
+.guest-venue-status p {
   color: var(--muted);
   line-height: 1.5;
 }
@@ -623,7 +623,7 @@ body:has(.sweeto-guest) {
   .papu-home-action-group {
     gap: 9px;
   }
-  .sweeto-guest .papu-home-actions .papu-home-action {
+  .guest-guest .papu-home-actions .papu-home-action {
     grid-template-columns: 31px minmax(0, 1fr) 32px;
     gap: 8px;
     padding-inline: 9px;
@@ -689,24 +689,24 @@ body:has(.sweeto-guest) {
     border: 1px solid #d5c9b0;
     border-radius: 17px;
   }
-  .sweeto-guest .papu-home-action {
+  .guest-guest .papu-home-action {
     min-height: 57px;
   }
-  .sweeto-guest .papu-home-action-primary {
+  .guest-guest .papu-home-action-primary {
     width: min(100%, 22rem);
     min-height: 56px;
   }
-  .sweeto-guest .papu-home-actions .papu-home-action {
+  .guest-guest .papu-home-actions .papu-home-action {
     background: transparent;
     border-width: 0 0 1px;
     border-radius: 0;
     padding-inline: 0;
   }
-  .sweeto-guest .papu-home-actions .papu-home-action:last-child {
+  .guest-guest .papu-home-actions .papu-home-action:last-child {
     border-bottom-width: 0;
   }
-  .sweeto-guest .papu-home-actions .papu-home-action:active,
-  .sweeto-guest .papu-home-actions .papu-home-action[data-pulling] {
+  .guest-guest .papu-home-actions .papu-home-action:active,
+  .guest-guest .papu-home-actions .papu-home-action[data-pulling] {
     background: #f3e5cd;
   }
   .papu-action-arrow {
@@ -724,14 +724,14 @@ body:has(.sweeto-guest) {
     justify-content: center;
     margin-inline-start: 0;
   }
-  .sweeto-dialog {
+  .guest-dialog {
     width: 100%;
     max-height: 94svh;
     margin: auto auto 0;
     border-radius: 20px 20px 0 0;
     padding-bottom: env(safe-area-inset-bottom);
   }
-  .sweeto-dialog-wide {
+  .guest-dialog-wide {
     width: 100%;
     max-height: 100svh;
     height: 100svh;
@@ -739,23 +739,23 @@ body:has(.sweeto-guest) {
     border: 0;
     border-radius: 0;
   }
-  .sweeto-detail,
-  .sweeto-loyalty {
+  .guest-detail,
+  .guest-loyalty {
     padding-inline: 23px;
   }
 }
 @media (max-width: 360px) {
-  .sweeto-guest {
+  .guest-guest {
     --home-gutter: 14px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sweeto-guest .papu-home-action .papu-action-arrow {
+  .guest-guest .papu-home-action .papu-action-arrow {
     transform: none;
   }
-  .sweeto-guest *,
-  .sweeto-guest *::before,
-  .sweeto-guest *::after {
+  .guest-guest *,
+  .guest-guest *::before,
+  .guest-guest *::after {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
@@ -764,9 +764,7 @@ body:has(.sweeto-guest) {
   }
 }
 
-/* Sweeto home follows the same PapuPay poster and paper actions as the App Clip. */
-
-.sweeto-venue-mark[data-custom-logo] {
+.guest-venue-mark[data-custom-logo] {
   height: 36px;
   object-fit: contain;
   object-position: left center;
@@ -781,7 +779,7 @@ body:has(.sweeto-guest) {
   mask: none;
 }
 
-.guest-destination-nav .guest-destination-custom-venue .sweeto-venue-mark {
+.guest-destination-nav .guest-destination-custom-venue .guest-venue-mark {
   width: 100%;
   object-position: center;
 }

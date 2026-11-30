@@ -44,12 +44,12 @@ test("the full app link renders directly with full-app banner metadata", async (
 
 test("venue QR and page links render the browser fallback while the app loads", async () => {
   for (const [path, title] of [
-    ["/go/sweeto/table", "PapuPay"],
-    ["/go/sweeto/menu", "PapuPay"],
-    ["/go/sweeto/counter", "PapuPay"],
-    ["/v/sweeto", "PapuPay"],
-    ["/v/sweeto/reviews", "PapuPay"],
-    ["/v/sweeto/wifi", "PapuPay"],
+    ["/go/cafe-lumi/table", "PapuPay"],
+    ["/go/cafe-lumi/menu", "PapuPay"],
+    ["/go/cafe-lumi/counter", "PapuPay"],
+    ["/v/cafe-lumi", "PapuPay"],
+    ["/v/cafe-lumi/reviews", "PapuPay"],
+    ["/v/cafe-lumi/wifi", "PapuPay"],
     ["/v/another-venue", "PapuPay"],
   ]) {
     const response = await request(path, {
@@ -62,20 +62,17 @@ test("venue QR and page links render the browser fallback while the app loads", 
   }
 
   for (const path of [
-    "/v/sweeto/wallet",
-    "/v/sweeto/restore",
+    "/v/cafe-lumi/wallet",
+    "/v/cafe-lumi/restore",
   ]) {
     const response = await request(path);
     assert.equal(response.status, 200, path);
     assert.match(await response.text(), /venue-bootstrap/, path);
   }
   // The web app's checkout simulation is gone; stamping happens at the dashboard's Counter.
-  assert.equal((await request("/v/sweeto/test")).status, 404);
+  assert.equal((await request("/v/cafe-lumi/test")).status, 404);
 
-  assert.equal((await request("/go/sweeto/unknown")).status, 404);
-  const pdf = await request("/assets/sweeto/menu.pdf", { method: "HEAD" });
-  assert.equal(pdf.status, 200);
-  assert.match(pdf.headers.get("content-type"), /^application\/pdf\b/);
+  assert.equal((await request("/go/cafe-lumi/unknown")).status, 404);
 });
 
 test("older app URLs redirect to /app and preserve invocation parameters", async () => {

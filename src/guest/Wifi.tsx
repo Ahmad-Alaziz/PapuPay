@@ -177,7 +177,7 @@ export default function Wifi({ language }: { language: Language }) {
           <div className="papu-wifi-empty">
             <p role="alert">{t.failed}</p>
             <button
-              className="sweeto-button"
+              className="guest-button"
               type="button"
               onClick={() => {
                 setError(false);
@@ -252,7 +252,7 @@ export default function Wifi({ language }: { language: Language }) {
                       className={
                         copyStatus === "manual"
                           ? "papu-wifi-copy-status"
-                          : "sweeto-sr-only"
+                          : "guest-sr-only"
                       }
                       role="status"
                     >

@@ -8,7 +8,7 @@ import UIKit
 struct VenuePDFMenu: View {
   let url: URL?
   let fallback: URL?
-  let language: SweetoLanguage
+  let language: GuestLanguage
   let isPolish: Bool
   let palette: VenueGuestPalette
   @State private var document: PDFDocument?
@@ -106,7 +106,7 @@ struct VenueNativeButton: View {
 struct VenueLoyaltyView: View {
   let api: VenueGuestAPI
   let venueName: String
-  let language: SweetoLanguage
+  let language: GuestLanguage
   let palette: VenueGuestPalette
   let showPreview: Bool
   @Environment(\.scenePhase) private var scenePhase
@@ -1043,7 +1043,7 @@ enum VenueWiFiJoin {
 struct VenueWiFiHelp: View {
   let details: VenueGuestWiFi?
   let failed: Bool
-  let language: SweetoLanguage
+  let language: GuestLanguage
   let palette: VenueGuestPalette
   var busy = false
   let connect: () -> Void

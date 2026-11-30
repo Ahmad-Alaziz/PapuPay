@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 import NetworkExtension
 
-enum SweetoLanguage: String, CaseIterable {
+enum GuestLanguage: String, CaseIterable {
   case pl, en, ru, uk
 
   var usesCyrillic: Bool { self == .ru || self == .uk }
@@ -27,7 +27,7 @@ enum SweetoLanguage: String, CaseIterable {
 }
 
 struct VenueGuestPalette {
-  let language: SweetoLanguage
+  let language: GuestLanguage
   /// The venue's colours and font from the merchant dashboard (via the guest API).
   var theme: VenueGuestTheme? = nil
 
@@ -71,14 +71,15 @@ struct VenueGuestPalette {
 }
 
 struct PapupayGuestView: View {
-  @AppStorage("papupay-native-language") private var language: SweetoLanguage = .pl
+  @AppStorage("papupay-native-language") private var language: GuestLanguage = .pl
   @Namespace private var paperTransition
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.dynamicTypeSize) private var dynamicTypeSize
   @Environment(\.openURL) private var openURL
   @State private var path: [VenueGuestScreen] = []
-  @State private var link = VenueGuestLink.starter
+  // No venue is built in: the guest's QR or NFC link names it, and the full app reopens the last one.
+  @State private var link: VenueGuestLink? = VenueGuestLink.lastOpened
   @State private var homeStamps: VenueLoyaltyCard?
   @State private var homeStampsAreSaved = false
   @State private var ticketPull: CGFloat = 0
@@ -100,26 +101,27 @@ struct PapupayGuestView: View {
   private var palette: VenueGuestPalette {
     VenueGuestPalette(language: language, theme: config?.theme)
   }
-  private var api: VenueGuestAPI { VenueGuestAPI(venue: link) }
-  // One design for every venue, Sweeto included: everything shown comes from the
-  // merchant dashboard through the guest API.
+  private var venue: VenueGuestLink { link ?? .unset }
+  private var api: VenueGuestAPI { VenueGuestAPI(venue: venue) }
+  // One design for every venue: everything shown comes from the merchant
+  // dashboard through the guest API.
   private var venueName: String { config?.name ?? "" }
   private var address: String { config?.address ?? "" }
-  private var venueCover: URL? { link.imageURL(config?.photoUrl) }
+  private var venueCover: URL? { venue.imageURL(config?.photoUrl) }
   private func venueLogo(onPhoto: Bool) -> URL? {
     let logo = config?.logoUrl
-    return link.imageURL(onPhoto ? (config?.logoWhiteUrl ?? logo) : logo)
+    return venue.imageURL(onPhoto ? (config?.logoWhiteUrl ?? logo) : logo)
   }
-  private var maps: URL? { link.googleMapsURL(config?.mapUrl) }
-  private var reviewURL: URL? { link.googleReviewURL(config?.reviewUrl) }
+  private var maps: URL? { venue.googleMapsURL(config?.mapUrl) }
+  private var reviewURL: URL? { venue.googleReviewURL(config?.reviewUrl) }
   private var guestWiFiDetails: VenueGuestWiFi? { wifiDetails ?? config?.wifi }
   private var wifiAvailabilityHint: String? {
     guard guestWiFiDetails == nil, config != nil || configFailed else { return nil }
     return t("Zapytaj obsługę", "Ask staff for access", "Уточните у сотрудников", "Запитайте в персоналу")
   }
-  private var translatedMenuURL: URL? { link.imageURL(config?.menuPdf?[language.rawValue] ?? nil) }
+  private var translatedMenuURL: URL? { venue.imageURL(config?.menuPdf?[language.rawValue] ?? nil) }
   private var venueMenuPDF: URL? {
-    translatedMenuURL ?? link.imageURL(config?.menuPdf?["pl"] ?? nil)
+    translatedMenuURL ?? venue.imageURL(config?.menuPdf?["pl"] ?? nil)
   }
 
   private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String) -> String { language.text(pl, en, ru, uk) }
@@ -199,7 +201,7 @@ struct PapupayGuestView: View {
   }
 
   private var destinationIdentity: some View {
-    VenueIdentityMark(name: venueName, logo: link.imageURL(config?.logoUrl), ink: palette.ink, width: 100)
+    VenueIdentityMark(name: venueName, logo: venue.imageURL(config?.logoUrl), ink: palette.ink, width: 100)
   }
 
 #if PAPUPAY_APP_CLIP
@@ -256,7 +258,7 @@ struct PapupayGuestView: View {
   private func languagePicker(ink: Color, onPhoto: Bool = false) -> some View {
     Menu {
       Picker(t("Język", "Language", "Язык", "Мова"), selection: $language) {
-        ForEach(SweetoLanguage.allCases, id: \.self) { value in Text(value.label).tag(value) }
+        ForEach(GuestLanguage.allCases, id: \.self) { value in Text(value.label).tag(value) }
       }
     } label: {
       HStack(spacing: 5) {
@@ -415,7 +417,7 @@ struct PapupayGuestView: View {
   private func venueStatus(topInset: CGFloat) -> some View {
     VStack(spacing: 0) {
       HStack {
-        VenueIdentityMark(name: venueName, logo: nil, ink: palette.frosting, width: 145)
+        VenueIdentityMark(name: link == nil ? "PapuPay" : venueName, logo: nil, ink: palette.frosting, width: 145)
         Spacer()
         languagePicker(ink: palette.frosting)
       }
@@ -423,7 +425,17 @@ struct PapupayGuestView: View {
       .padding(.bottom, 8)
       .padding(.horizontal, 20)
       .background(palette.forest)
-      if configFailed {
+      if link == nil && !Self.isAppClip {
+        // The full app opened from the home screen before any venue link.
+        ContentUnavailableView(
+          t("Zeskanuj kod QR lokalu", "Scan a venue’s QR code", "Отсканируйте QR-код заведения", "Відскануйте QR-код закладу"),
+          systemImage: "qrcode.viewfinder",
+          description: Text(t("Menu, karta na pieczątki i Wi-Fi otworzą się tutaj.",
+                              "Its menu, stamp card and Wi-Fi open here.",
+                              "Меню, карта отметок и Wi-Fi откроются здесь.",
+                              "Меню, картка зі штампами та Wi-Fi відкриються тут."))
+        )
+      } else if configFailed {
         ContentUnavailableView(
           t("Nie znaleziono lokalu", "Venue unavailable", "Заведение недоступно", "Заклад недоступний"),
           systemImage: "mappin.slash",
@@ -616,19 +628,19 @@ struct PapupayGuestView: View {
   }
 
   @MainActor private func refreshHomeStamps() async {
-    guard path.isEmpty, scenePhase == .active else { return }
-    let venue = link
+    guard link != nil, path.isEmpty, scenePhase == .active else { return }
+    let opened = link
     if homeStamps == nil, let saved = api.cachedCard() {
       homeStamps = saved
       homeStampsAreSaved = true
     }
     do {
       let card = try await api.card()
-      guard !Task.isCancelled, link == venue else { return }
+      guard !Task.isCancelled, link == opened else { return }
       homeStamps = card.flatMap { $0.goal > 0 ? $0 : nil }
       homeStampsAreSaved = false
     } catch {
-      guard !Task.isCancelled, link == venue else { return }
+      guard !Task.isCancelled, link == opened else { return }
       homeStamps = api.cachedCard()
       homeStampsAreSaved = homeStamps != nil
     }
@@ -688,6 +700,15 @@ struct PapupayGuestView: View {
     }
   }
 
+  // The App Clip always starts from a venue link, so it waits for it instead of asking for a scan.
+  private static var isAppClip: Bool {
+#if PAPUPAY_APP_CLIP
+    true
+#else
+    false
+#endif
+  }
+
   private static var walletPreviewEnabled: Bool {
 #if DEBUG
     true
@@ -707,14 +728,16 @@ struct PapupayGuestView: View {
       openVenue(recovery.venue, screen: .card)
       return
     }
-    guard let (location, screen, preferredLanguage) = VenueGuestLink.parse(url) else { badLink = true; return }
+    guard let (parsed, screen, preferredLanguage) = VenueGuestLink.parse(url) else { badLink = true; return }
+    if let preferredLanguage { language = preferredLanguage }
+    // A link to the app itself names no venue: keep whichever venue is open.
+    guard let location = parsed else { return }
     walletRecovery = nil
     // Links straight to a screen (menu, counter) skip the launch animation.
     if screen != nil { showLaunchHandoff = false }
 #if !PAPUPAY_APP_CLIP
     handledInvocation = true
 #endif
-    if let preferredLanguage { language = preferredLanguage }
     if screen == .checkout { membershipRevision = UUID() }
     openVenue(location, screen: screen)
   }
@@ -737,11 +760,13 @@ struct PapupayGuestView: View {
       wifiDetails = nil
       wifiFailed = false
       link = location
+      VenueGuestLink.lastOpened = location
     }
     path = screen.map { [$0] } ?? []
   }
 
   @MainActor private func load() async {
+    guard link != nil else { return }
     let current = link
     do {
       let remote = try await api.configuration()

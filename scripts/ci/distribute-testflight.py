@@ -11,8 +11,10 @@ import requests
 API = "https://api.appstoreconnect.apple.com/v1"
 APP = "6826778125"
 GROUP = "PapuPay Demo"
-BASE_URL = "https://papupay.com/go/sweeto/"
-TITLES = {"table": "Sweeto · Start", "menu": "Sweeto · Menu", "counter": "Sweeto · Karta"}
+ORIGIN = "https://papupay.com"
+# The printed links every venue has; the App Clip is the same for all of them.
+ROUTES = {"table": "Table", "menu": "Menu", "counter": "Counter"}
+SLUG = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?")
 
 
 class AppleError(Exception):
@@ -76,16 +78,12 @@ def invocation_rows(bundle):
     return rows
 
 
-def expected_invocations(primary_locale):
-    # Build 15.1 is the known Sweeto release with the table, menu and card invocations.
-    reference = clip_bundle(build_record("15.1", "buildBundles"))
-    previous = invocation_rows(reference) if reference else {}
-    expected = {}
-    for route, fallback in TITLES.items():
-        url = BASE_URL + route
-        _, localizations = previous.get(url, (None, {}))
-        expected[url] = {locale: title for locale, (_, title) in localizations.items()} or {primary_locale: fallback}
-    return expected
+def expected_invocations(primary_locale, venue):
+    """TestFlight App Clip test links for one live venue, or none when no venue is given."""
+    if not venue:
+        return {}
+    return {f"{ORIGIN}/go/{venue}/{route}": {primary_locale: f"{venue} · {title}"}
+            for route, title in ROUTES.items()}
 
 
 def ensure_invocations(bundle, expected):
@@ -129,7 +127,7 @@ def internal_group():
     return matches[0]
 
 
-def distribute(number, deadline):
+def distribute(number, deadline, venue):
     expected = None
     group = None
     last_status = ""
@@ -156,7 +154,7 @@ def distribute(number, deadline):
                         app = request("GET", f"/apps/{APP}", {"fields[apps]": "bundleId,primaryLocale"})
                         if app["data"]["attributes"]["bundleId"] != "com.papupay.app":
                             raise ValueError("Unexpected PapuPay app bundle ID")
-                        expected = expected_invocations(app["data"]["attributes"]["primaryLocale"])
+                        expected = expected_invocations(app["data"]["attributes"]["primaryLocale"], venue)
                     if ensure_invocations(bundle, expected):
                         assigned = request("GET", "/builds", {"filter[app]": APP,
                                            "filter[betaGroups]": group, "filter[id]": build_id})
@@ -183,10 +181,14 @@ def distribute(number, deadline):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("build_number")
+    parser.add_argument("--clip-venue", default="",
+                        help="slug of a live venue to register as App Clip test links (optional)")
     args = parser.parse_args()
     if not re.fullmatch(r"[1-9]\d*\.[1-9]\d*", args.build_number):
         parser.error("expected a workflow build number, such as 16.1")
-    build_id, expected = distribute(args.build_number, time.monotonic() + 30 * 60)
+    if args.clip_venue and not SLUG.fullmatch(args.clip_venue):
+        parser.error("expected a venue slug, such as cafe-lumi")
+    build_id, expected = distribute(args.build_number, time.monotonic() + 30 * 60, args.clip_venue)
     link = f"https://appstoreconnect.apple.com/apps/{APP}/testflight/ios/{build_id}"
     summary = (f"## PapuPay 1.0 ({args.build_number}) is testing\n\n"
                f"The **{GROUP}** internal group has access. Apple reports `IN_BETA_TESTING`. "

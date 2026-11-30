@@ -441,7 +441,7 @@ export const en = {
     createTitle: "New merchant",
     createBody: "We create the merchant, its first venue and their addresses from the name, then email the owner an invitation.",
     merchantName: "Merchant name",
-    merchantHint: "As guests know it, e.g. Sweeto. You can rename the venue later.",
+    merchantHint: "As guests know it, e.g. Café Lumi. You can rename the venue later.",
     ownerEmail: "Owner's email",
     ownerLanguage: "Invitation language",
     submit: "Create and invite the owner",

@@ -359,12 +359,12 @@ export default function Loyalty({ language }: { language: Language }) {
       </span>
     ));
   const cardMeta = (
-    <div className="sweeto-card-meta">
+    <div className="guest-card-meta">
       <span role="status" aria-atomic="true">
         {error ? labels.stale : receipt ? labels.receipt(receipt.count) : t.cardSaved}
       </span>
       <button
-          className="sweeto-refresh"
+          className="guest-refresh"
           type="button"
           disabled={refreshing}
           onClick={() => {
@@ -375,14 +375,14 @@ export default function Loyalty({ language }: { language: Language }) {
         >
           <RefreshCw
             size={15}
-            className={refreshing ? "sweeto-spinning" : ""}
+            className={refreshing ? "guest-spinning" : ""}
           />
           {t.refresh}
         </button>
     </div>
   );
   return (
-    <section className="sweeto-loyalty papu-loyalty" aria-labelledby="papu-loyalty-title">
+    <section className="guest-loyalty papu-loyalty" aria-labelledby="papu-loyalty-title">
       {card ? (
         <div key="card">
           <div
@@ -431,7 +431,7 @@ export default function Loyalty({ language }: { language: Language }) {
                     </strong>
                     <span className="papu-earned-total">
                       {`${card.stamps} ${t.from} ${card.goal}`}
-                      <span className="sweeto-sr-only">{` ${t.progress}`}</span>
+                      <span className="guest-sr-only">{` ${t.progress}`}</span>
                     </span>
                   </div>
                   <ol className="papu-member-stamps" aria-hidden="true">
@@ -481,7 +481,7 @@ export default function Loyalty({ language }: { language: Language }) {
                 {hasOtherWallet && (
                   <GuestLink className="papu-other-wallets" view="wallet">
                     <MoreHorizontal size={20} aria-hidden="true" />
-                    <span className="sweeto-sr-only">
+                    <span className="guest-sr-only">
                       {labels.walletOptions}
                     </span>
                   </GuestLink>
@@ -511,9 +511,9 @@ export default function Loyalty({ language }: { language: Language }) {
                   </ol>
                 </div>
                 <div className="papu-join-actions">
-                  <p className="sweeto-join-description">{t.joinText}</p>
+                  <p className="guest-join-description">{t.joinText}</p>
                   <motion.button
-                    className="sweeto-button sweeto-join"
+                    className="guest-button guest-join"
                     type="button"
                     disabled={saving}
                     onClick={() => void join()}
@@ -524,7 +524,7 @@ export default function Loyalty({ language }: { language: Language }) {
                       <ArrowRight size={17} />
                     </span>
                   </motion.button>
-                  <p className="sweeto-no-account">
+                  <p className="guest-no-account">
                     <Check size={15} aria-hidden="true" />
                     {t.noAccount}
                   </p>
@@ -532,17 +532,17 @@ export default function Loyalty({ language }: { language: Language }) {
               </>
             )}
             {status === "loading" && (
-              <p role="status" className="sweeto-loading">
+              <p role="status" className="guest-loading">
                 {t.loading}
               </p>
             )}
             {(status === "error" || status === "unavailable") && (
               <div className="papu-join-actions">
-                <p className="sweeto-error" role="alert">
+                <p className="guest-error" role="alert">
                   {status === "unavailable" ? labels.unavailable : t.connection}
                 </p>
                 <button
-                  className="sweeto-button sweeto-join"
+                  className="guest-button guest-join"
                   type="button"
                   disabled={refreshing}
                   onClick={() => void load()}
@@ -554,9 +554,9 @@ export default function Loyalty({ language }: { language: Language }) {
           </div>
         </div>
       )}
-      {(card || status === "ready") && <p className="sweeto-card-terms">{t.terms}</p>}
+      {(card || status === "ready") && <p className="guest-card-terms">{t.terms}</p>}
       {error && !card && status === "ready" && (
-        <p className="sweeto-error" role="alert">
+        <p className="guest-error" role="alert">
           {t.connection}
         </p>
       )}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { parseRecoveryLink } from "./recovery-link";
 
-const path = "/v/sweeto/restore";
+const path = "/v/cafe-lumi/restore";
 const token = `${"a".repeat(32)}.1.${"b".repeat(43)}`;
 
 describe("Wallet recovery links", () => {
@@ -18,10 +18,4 @@ describe("Wallet recovery links", () => {
     expect(parseRecoveryLink("/v/-/restore", "#token=" + token)).toBeNull();
   });
 
-  it("ignores the retired offline demo links", () => {
-    for (const hash of ["#demo=sweeto-testflight-v1.3", "#demo=sweeto-testflight-saved"]) {
-      expect(parseRecoveryLink(path, hash)).toBeNull();
-      expect(parseRecoveryLink("/v/sweeto/card", hash)).toBeNull();
-    }
-  });
 });

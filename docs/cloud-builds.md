@@ -6,7 +6,7 @@ PapuPay can be built, signed and uploaded entirely on GitHub-hosted macOS runner
 
 ## Live venue data — 30 November 2026
 
-The app and App Clip no longer ship an offline demo. Every venue, Sweeto included, is read from the merchant dashboard through the guest API at `https://papupay.com/api/v/<slug>/…`, so builds need no demo secret. The `PAPUPAY_GUEST_DEMO_BASE64` environment secret is no longer used and can be deleted from the `apple-signing` environment.
+The app and App Clip no longer ship an offline demo. Every venue is read from the merchant dashboard through the guest API at `https://papupay.com/api/v/<slug>/…`, so builds need no demo secret. The `PAPUPAY_GUEST_DEMO_BASE64` environment secret is no longer used and can be deleted from the `apple-signing` environment.
 
 ## Verified signed upload — 28 October 2026
 
@@ -23,7 +23,7 @@ Both archive jobs run on GitHub’s `xcode-27` image with Xcode 27.2. Before exp
 - **iOS archive checks** runs on native changes to `main`, pull requests, or manual dispatch. It archives the app and App Clip without signing, checks bundle IDs/build numbers/embedded products/privacy manifests, and applies the 15 MB raw App Clip size gate.
 - **Upload PapuPay to TestFlight** is manually dispatched from `main` only. It uses the `apple-signing` environment, fetches profiles for exactly the two PapuPay identifiers (`com.papupay.app` and `com.papupay.app.Clip`), reuses a dedicated distribution private key, archives, validates packaging and size, exports, and uploads. It does not submit public App Store releases or external beta review.
 
-After Xcode exports the signed IPA, the pinned TestFlight upload action transfers it through the App Store Connect Build Uploads API. Select **Distribute internal** to wait for Apple to process the build, configure the three Sweeto App Clip invocations, and assign the processed build to **PapuPay Demo**. The distribution step checks that the group is internal and that Apple has marked the build available for internal testing. With the option unchecked, the workflow finishes after uploading. [Upload action](https://github.com/Apple-Actions/upload-testflight-build/tree/665328adbecbc3ad929d3da710696d928b8a7ba9)
+After Xcode exports the signed IPA, the pinned TestFlight upload action transfers it through the App Store Connect Build Uploads API. Select **Distribute internal** to wait for Apple to process the build, register App Clip test links for the venue given as **clip_venue** (optional), and assign the processed build to **PapuPay Demo**. The distribution step checks that the group is internal and that Apple has marked the build available for internal testing. With the option unchecked, the workflow finishes after uploading. [Upload action](https://github.com/Apple-Actions/upload-testflight-build/tree/665328adbecbc3ad929d3da710696d928b8a7ba9)
 
 Build numbers are `<workflow run number>.<attempt>`. The app and the embedded App Clip use the same number. The version is 1.0. Only reports are uploaded as GitHub artifacts, with seven-day retention; certificates, API keys and provisioning profiles are excluded.
 
@@ -49,13 +49,13 @@ GitHub encrypts secrets at rest. The signing step removes its temporary keychain
 
 The **PapuPay Demo** internal group contains **two testers**. Build **1.0 (10.1)** is assigned to the group and its verified status is **Testing**. Physical-device installation of 10.1 has not been observed. Automatic group distribution is off, so future builds require explicit assignment. No external beta group or public invitation link is enabled.
 
-Set these App Clip invocations in TestFlight for Sweeto builds (the Koszyki table invocations used by 10.1 no longer exist):
+The App Clip knows no venue in advance; each invocation URL names one. To test, enter a live venue's slug as **clip_venue** when you run the workflow, and it registers that venue's links as the build's App Clip invocations:
 
 | Title | Invocation URL |
 | --- | --- |
-| Sweeto · table | https://papupay.com/go/sweeto/table |
-| Sweeto · menu | https://papupay.com/go/sweeto/menu |
-| Sweeto · counter | https://papupay.com/go/sweeto/counter |
+| `<slug>` · Table | https://papupay.com/go/&lt;slug&gt;/table |
+| `<slug>` · Menu | https://papupay.com/go/&lt;slug&gt;/menu |
+| `<slug>` · Counter | https://papupay.com/go/&lt;slug&gt;/counter |
 
 On the iPhone, install TestFlight and accept the invitation to the personal App Store Connect account. Choose the full app or the Clip, then select an invocation. Apple permits one of the full app and Clip on a device at a time. See the [guest-flow guide](architecture/02-guest-flows.md) for the current product paths to exercise.
 

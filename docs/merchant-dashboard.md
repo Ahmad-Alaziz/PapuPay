@@ -73,7 +73,7 @@ Saves are live: there's no publish step. A venue is shown to guests once an owne
 
 ### How the guest apps get it
 
-`src/app/api/[...venue]/route.ts` passes `liveGuestVenue()` (`src/merchant/guest-catalog.ts`) to the guest API (`src/guest-api/api.ts`) as `options.catalog`. For each request to `/api/v/<slug>/…` the API asks the catalog for that venue; a live dashboard venue is served from `venue_settings`, its assets, its Wi-Fi (decrypted for `/venue/wifi` only) and its latest loyalty version (as `loyalty` in `/venue`). A venue that is not live or does not exist returns `404 venue_not_found`; there is no built-in guest API fallback. Sweeto's bundled artwork can still fill particular branding defaults, but that is not a fallback venue or card-data path.
+`src/app/api/[...venue]/route.ts` passes `liveGuestVenue()` (`src/merchant/guest-catalog.ts`) to the guest API (`src/guest-api/api.ts`) as `options.catalog`. For each request to `/api/v/<slug>/…` the API asks the catalog for that venue; a live dashboard venue is served from `venue_settings`, its assets, its Wi-Fi (decrypted for `/venue/wifi` only) and its latest loyalty version (as `loyalty` in `/venue`). A venue that is not live or does not exist returns `404 venue_not_found`; there is no built-in guest API fallback.
 
 ### Cards, stamps and the Counter
 
@@ -86,7 +86,7 @@ Balances are replayed from the history (`src/merchant/cards/balance.ts`): stamps
 
 The QR reader is `barcode-detector`: the browser's own detector where available, otherwise WebAssembly served from `/dashboard/scanner/zxing_reader.wasm`.
 
-Sweeto is a dashboard merchant like any other: everything guests see comes from its dashboard settings, with no bundled fallbacks (`guestBrand()` in `src/guest-api/venues.ts`).
+Every venue is a dashboard merchant like any other: everything guests see comes from its dashboard settings, with no bundled fallbacks (`guestBrand()` in `src/guest-api/venues.ts`).
 
 Card store tests need PostgreSQL: `PAPUPAY_CARDS_TEST_DATABASE_URL=postgresql://… npx vitest run src/merchant/cards` (a throwaway database with the Prisma migrations applied; never one with real data).
 

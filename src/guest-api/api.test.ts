@@ -74,21 +74,21 @@ test("saves show up on the next request", async () => {
   assert.equal(body.wifi, undefined);
 });
 
-test("venues that aren't live are not found, Sweeto included", async () => {
+test("venues that aren't live are not found", async () => {
   const service = api(async () => null);
   assert.equal((await get(service, "/api/v/cafe-lumi/venue")).status, 404);
-  assert.equal((await get(service, "/api/v/sweeto/venue")).status, 404);
+  assert.equal((await get(service, "/api/v/corner-bakery/venue")).status, 404);
 });
 
-test("Sweeto is an ordinary dashboard venue with no built-in fallbacks", async () => {
-  const sweeto = live({
+test("a venue with nothing uploaded gets no built-in fallbacks", async () => {
+  const bare = live({
     settings: {
-      ...live().settings, id: "sweeto", name: "Sweeto", address: "Puławska 246 / 8, Warszawa",
-      mapUrl: "https://www.google.com/maps?cid=12629433022150019195", logoUrl: null, photoUrl: null, theme: { motionTheme: "sweeto" },
+      ...live().settings, id: "corner-bakery", name: "Corner Bakery", address: "Marszałkowska 2, Warszawa",
+      mapUrl: null, logoUrl: null, photoUrl: null, theme: { motionTheme: "retired-theme" },
     },
   });
-  const service = api(async (id) => (id === "sweeto" ? sweeto : null));
-  const { body } = await get(service, "/api/v/sweeto/venue");
+  const service = api(async (id) => (id === "corner-bakery" ? bare : null));
+  const { body } = await get(service, "/api/v/corner-bakery/venue");
   assert.equal(body.logoUrl, null);
   assert.equal(body.photoUrl, null);
   assert.equal(body.photoMotion, undefined);
@@ -105,7 +105,7 @@ test("malformed venue addresses never reach the catalog", async () => {
     asked.push(id);
     return null;
   });
-  for (const id of ["-", "sweeto-", "%73weeto", "sweeto%2f..", "a".repeat(33)]) {
+  for (const id of ["-", "cafe-", "%63afe", "cafe%2f..", "a".repeat(33)]) {
     assert.equal((await get(service, `/api/v/${id}/loyalty/card`)).status, 404, id);
   }
   assert.deepEqual(asked, []);

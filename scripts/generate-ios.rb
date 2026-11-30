@@ -106,9 +106,11 @@ project.save
   scheme.set_launch_target(target)
   scheme.launch_action.build_configuration = 'Debug'
   scheme.archive_action.build_configuration = 'Release'
-  if target==clip
+  # Running the Clip from Xcode needs an invocation URL; no venue is built in, so
+  # pass one when generating: PAPUPAY_CLIP_TEST_URL=https://papupay.com/go/<slug>/table
+  if target==clip && (clip_url = ENV['PAPUPAY_CLIP_TEST_URL'])
     vars=REXML::Element.new('EnvironmentVariables')
-    vars.add_element('EnvironmentVariable',{'key'=>'_XCAppClipURL','value'=>'https://papupay.com/go/sweeto/table','isEnabled'=>'YES'})
+    vars.add_element('EnvironmentVariable',{'key'=>'_XCAppClipURL','value'=>clip_url,'isEnabled'=>'YES'})
     scheme.launch_action.xml_element.add_element(vars)
   end
   scheme.save_as(project_path,target.name,true)

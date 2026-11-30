@@ -10,7 +10,22 @@ struct VenueGuestLink: Hashable {
   var origin: URL
   var slug: String
 
-  static let starter = VenueGuestLink(origin: configuredOrigin, slug: "sweeto")
+  /// Stands in until the guest follows a venue link; never sent to the API.
+  static let unset = VenueGuestLink(origin: configuredOrigin, slug: "")
+
+  /// The venue the guest opened last, so the full app reopens it on launch.
+  static var lastOpened: VenueGuestLink? {
+    get {
+      guard let value = UserDefaults.standard.string(forKey: lastOpenedKey), let url = URL(string: value),
+        let (parsed, _, _) = parse(url), let venue = parsed else { return nil }
+      return venue
+    }
+    set {
+      let value = newValue.map { $0.origin.appending(path: "v/\($0.slug)").absoluteString }
+      UserDefaults.standard.set(value, forKey: lastOpenedKey)
+    }
+  }
+  private static let lastOpenedKey = "papupay-last-venue"
 
   private static let defaultOrigin = URL(string: "https://papupay.com")!
   private static var configuredOrigin: URL {
@@ -21,14 +36,16 @@ struct VenueGuestLink: Hashable {
     return url
   }
 
-  static func parse(_ url: URL) -> (Self, VenueGuestScreen?, SweetoLanguage?)? {
+  /// A venue link (`/v/<slug>…`, `/go/<slug>/…`), or a link to the app itself (`/app`, `/clip`),
+  /// which names no venue and only carries an optional language.
+  static func parse(_ url: URL) -> (Self?, VenueGuestScreen?, GuestLanguage?)? {
     guard url.scheme == "https", url.user == nil, url.password == nil,
       let host = url.host, [defaultOrigin.host, "papupay.vercel.app", configuredOrigin.host].contains(host),
       var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
     let rawPath = parts.percentEncodedPath
     let trimmed = rawPath.hasSuffix("/") ? String(rawPath.dropLast()) : rawPath
     let path = trimmed.isEmpty ? [] : trimmed.dropFirst().split(separator: "/", omittingEmptySubsequences: false).map(String.init)
-    var slug = "sweeto"
+    var slug: String?
     let screen: VenueGuestScreen?
     switch path {
     case [], ["app"], ["app.html"], ["clip"], ["clip.html"]: screen = nil
@@ -48,12 +65,12 @@ struct VenueGuestLink: Hashable {
       }
     }
     let language = parts.queryItems?.first(where: { $0.name == "lang" })?.value
-      .flatMap(SweetoLanguage.init(rawValue:))
+      .flatMap(GuestLanguage.init(rawValue:))
     parts.path = ""
     parts.query = nil
     parts.fragment = nil
     guard let origin = parts.url else { return nil }
-    return (VenueGuestLink(origin: origin, slug: slug), screen, language)
+    return (slug.map { VenueGuestLink(origin: origin, slug: $0) }, screen, language)
   }
 
   func imageURL(_ value: String?) -> URL? {
@@ -283,7 +300,7 @@ struct VenueGuestAPI {
 
   func wallet() async throws -> WalletResponse { try await json("\(tenantPath)/loyalty/wallet") }
 
-  func applePass(language: SweetoLanguage) async throws -> Data {
+  func applePass(language: GuestLanguage) async throws -> Data {
     var request = request("\(tenantPath)/loyalty/apple-wallet.pkpass")
     request.url = request.url?.appending(queryItems: [.init(name: "lang", value: language.rawValue)])
     return try await transport(request, contentType: "application/vnd.apple.pkpass")
@@ -496,7 +513,7 @@ struct VenueMembership {
   static func clipVenueForUpgrade() -> VenueGuestLink? {
     guard let data = read(service: clipService, account: lastVenueAccount),
       let urlString = String(data: data, encoding: .utf8), let url = URL(string: urlString),
-      let (venue, screen, _) = VenueGuestLink.parse(url), screen == .card,
+      let (parsed, screen, _) = VenueGuestLink.parse(url), let venue = parsed, screen == .card,
       VenueMembership(venue: venue, requestURL: url).credential(for: clipService) != nil
     else { return nil }
     return venue

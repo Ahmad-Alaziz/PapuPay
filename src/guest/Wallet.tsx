@@ -189,7 +189,7 @@ export default function Wallet({ language }: { language: Language }) {
 
   return (
     <section
-      className="sweeto-wallet papu-wallet"
+      className="guest-wallet papu-wallet"
       aria-labelledby="wallet-title"
     >
       <header className="papu-flow-heading papu-wallet-heading">
@@ -259,17 +259,17 @@ export default function Wallet({ language }: { language: Language }) {
         </div>
 
       {status === "loading" && (
-        <p className="sweeto-wallet-note" role="status">
+        <p className="guest-wallet-note" role="status">
           {t.loading}
         </p>
       )}
       {canRetry && (
         <>
-          <p className="sweeto-wallet-note" role="alert">
+          <p className="guest-wallet-note" role="alert">
             {status === "unavailable" ? t.serviceUnavailable : t.error}
           </p>
           <button
-            className="sweeto-wallet-secondary"
+            className="guest-wallet-secondary"
             type="button"
             onClick={() => setAttempt((count) => count + 1)}
           >
@@ -299,13 +299,13 @@ export default function Wallet({ language }: { language: Language }) {
             )}
           </div>
           {applePass && !appleDevice && (
-            <p className="sweeto-wallet-note">{t.appleOtherDevice}</p>
+            <p className="guest-wallet-note">{t.appleOtherDevice}</p>
           )}
         </div>
       ) : (
         !canRetry &&
         status !== "loading" && (
-          <p className="sweeto-wallet-note">
+          <p className="guest-wallet-note">
             {requiresCard
               ? t.requiresCard
               : cardNeeded
@@ -319,8 +319,8 @@ export default function Wallet({ language }: { language: Language }) {
           view="card"
           className={
             canSave || canRetry
-              ? "sweeto-wallet-secondary"
-              : "sweeto-button sweeto-wallet-download"
+              ? "guest-wallet-secondary"
+              : "guest-button guest-wallet-download"
           }
         >
           {cardNeeded ? t.getCard : t.openCard}

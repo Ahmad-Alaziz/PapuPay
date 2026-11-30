@@ -1,4 +1,4 @@
-.sweeto-loyalty.papu-loyalty {
+.guest-loyalty.papu-loyalty {
   --pass-accent: #ff7d43;
   --pass-cream: #fff6e6;
   --pass-tint: #f5e5d2;
@@ -40,7 +40,7 @@
   opacity: 0.32;
 }
 
-.sweeto-guest .papu-pass-identity {
+.guest-guest .papu-pass-identity {
   display: block;
   width: auto;
   font-size: 0.875rem;
@@ -48,7 +48,7 @@
   letter-spacing: 0.025em;
 }
 
-.sweeto-guest img.papu-pass-identity {
+.guest-guest img.papu-pass-identity {
   max-width: min(96px, 100%);
   height: 18px;
   object-fit: contain;
@@ -355,20 +355,20 @@
 }
 
 .papu-loyalty-wallet > p,
-.papu-loyalty .sweeto-join-description,
-.papu-loyalty .sweeto-loading {
+.papu-loyalty .guest-join-description,
+.papu-loyalty .guest-loading {
   margin: 0;
   color: var(--pass-meta);
   font-size: 0.875rem;
   line-height: 1.45;
 }
 
-.papu-loyalty .sweeto-loading {
+.papu-loyalty .guest-loading {
   padding: 20px;
 }
 
-.sweeto-guest .papu-loyalty-save,
-.sweeto-guest .papu-loyalty .sweeto-button.sweeto-join {
+.guest-guest .papu-loyalty-save,
+.guest-guest .papu-loyalty .guest-button.guest-join {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -388,27 +388,27 @@
 }
 
 .papu-loyalty-save .papu-action-arrow,
-.papu-loyalty .sweeto-join .papu-action-arrow {
+.papu-loyalty .guest-join .papu-action-arrow {
   background: var(--pass-ink);
   color: var(--pass-cream);
   flex: none;
 }
 
 .papu-loyalty-save svg,
-.papu-loyalty .sweeto-join svg {
+.papu-loyalty .guest-join svg {
   flex: none;
 }
 
-.sweeto-guest .papu-loyalty-save:focus-visible,
-.sweeto-guest .papu-loyalty .sweeto-button.sweeto-join:focus-visible {
+.guest-guest .papu-loyalty-save:focus-visible,
+.guest-guest .papu-loyalty .guest-button.guest-join:focus-visible {
   outline-color: var(--pass-score);
 }
 
-.sweeto-guest .papu-loyalty-save:hover {
+.guest-guest .papu-loyalty-save:hover {
   background: #ffa270;
 }
 
-.sweeto-guest .papu-loyalty .sweeto-button.sweeto-join:hover {
+.guest-guest .papu-loyalty .guest-button.guest-join:hover {
   background: #ffa270;
 }
 
@@ -422,7 +422,7 @@
   align-items: center;
   justify-content: center;
 }
-.sweeto-guest .papu-other-wallets {
+.guest-guest .papu-other-wallets {
   display: inline-grid;
   place-items: center;
   width: 44px;
@@ -432,7 +432,7 @@
   color: var(--pass-ink);
 }
 
-.papu-loyalty .sweeto-no-account {
+.papu-loyalty .guest-no-account {
   display: flex;
   justify-content: center;
   align-items: center;
@@ -442,7 +442,7 @@
   font-size: 0.75rem;
 }
 
-.papu-loyalty .sweeto-card-meta {
+.papu-loyalty .guest-card-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -453,13 +453,13 @@
   font-size: 0.75rem;
 }
 
-.papu-member-face .sweeto-card-meta {
+.papu-member-face .guest-card-meta {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   margin: 2px 0 -9px;
 }
 
-.papu-loyalty .sweeto-refresh {
+.papu-loyalty .guest-refresh {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -472,16 +472,16 @@
   font-weight: 750;
 }
 
-.papu-loyalty .sweeto-refresh:hover {
+.papu-loyalty .guest-refresh:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-.papu-loyalty .sweeto-refresh:disabled {
+.papu-loyalty .guest-refresh:disabled {
   color: var(--pass-meta);
 }
 
-.papu-loyalty .sweeto-card-terms {
+.papu-loyalty .guest-card-terms {
   margin: 8px 0 0;
   color: var(--pass-meta);
   font-size: 0.75rem;

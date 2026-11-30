@@ -1,18 +1,9 @@
-.sweeto-wallet,
-.sweeto-loyalty-test {
+.guest-wallet {
   width: 100%;
   max-width: 520px;
   margin-inline: auto;
   padding: clamp(24px, 5vw, 36px);
   color: var(--ink, #102e24);
-}
-
-.sweeto-loyalty-test h2 {
-  margin: 0 42px 12px 0;
-  font: 800 clamp(2.15rem, 9vw, 3.2rem) / 0.98 var(--display, sans-serif);
-  letter-spacing: -0.035em;
-  text-transform: uppercase;
-  overflow-wrap: anywhere;
 }
 
 .papu-wallet {
@@ -182,27 +173,24 @@
   color: #f7f0e2b3;
 }
 
-.sweeto-wallet-note,
-.sweeto-test-intro,
-.sweeto-loyalty-test > p:not(.sweeto-test-kicker, .sweeto-error) {
+.guest-wallet-note,
+.guest-test-intro {
   margin: 14px 0;
   color: var(--muted, #486253);
   font-size: 0.875rem;
   line-height: 1.55;
 }
 
-.sweeto-wallet .sweeto-button,
-.sweeto-loyalty-test .sweeto-button {
+.guest-wallet .guest-button {
   width: 100%;
   text-align: center;
 }
 
-.papu-wallet .sweeto-button.sweeto-wallet-download {
+.papu-wallet .guest-button.guest-wallet-download {
   justify-content: space-between;
 }
 
-.sweeto-wallet .sweeto-button svg,
-.sweeto-loyalty-test .sweeto-button svg {
+.guest-wallet .guest-button svg {
   flex: none;
 }
 
@@ -217,7 +205,7 @@
 .papu-wallet-save > .papu-wallet-pocket {
   width: 48px;
 }
-.papu-wallet-save > .sweeto-wallet-note {
+.papu-wallet-save > .guest-wallet-note {
   flex-basis: 100%;
   text-align: center;
 }
@@ -305,9 +293,7 @@
   text-align: center;
 }
 
-.sweeto-wallet .sweeto-wallet-secondary,
-.sweeto-loyalty-test .sweeto-wallet-secondary,
-.sweeto-loyalty-test .sweeto-test-back {
+.guest-wallet .guest-wallet-secondary {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -318,14 +304,12 @@
   font-weight: 700;
 }
 
-.sweeto-wallet .sweeto-wallet-secondary:hover,
-.sweeto-loyalty-test .sweeto-wallet-secondary:hover,
-.sweeto-loyalty-test .sweeto-test-back:hover {
+.guest-wallet .guest-wallet-secondary:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-button.sweeto-wallet-secondary {
+button.guest-wallet-secondary {
   margin-right: 16px;
   padding: 0;
   border: 0;
@@ -335,29 +319,10 @@ button.sweeto-wallet-secondary {
 
 /* The test counter uses the same physical receipt as the guest card. */
 
-.sweeto-loyalty-test.papu-loyalty {
-  --pass-accent: var(--accent);
-  --pass-cream: var(--surface);
-  --pass-tint: var(--surface);
-  --pass-ink: var(--ink);
-  --pass-meta: var(--muted);
-  --pass-score: var(--ink);
-  padding: clamp(16px, 5vw, 24px);
-}
-
-.sweeto-loyalty-test .sweeto-test-pass-heading {
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 9px;
-  min-height: 0;
-  padding: 11px 16px;
-}
-
-.sweeto-test-pass-heading span {
+.guest-test-pass-heading span {
   overflow-wrap: anywhere;
 }
-.sweeto-test-brand-mark {
+.guest-test-brand-mark {
   width: 24px;
   height: 26px;
   max-width: 24px;
@@ -366,21 +331,21 @@ button.sweeto-wallet-secondary {
   flex: none;
 }
 
-.sweeto-test-ticket .papu-checkout-stub {
+.guest-test-ticket .papu-checkout-stub {
   padding: 8px 16px;
   gap: 3px;
 }
-.sweeto-test-ticket .papu-member-face {
+.guest-test-ticket .papu-member-face {
   padding: 11px 16px;
 }
-.sweeto-test-ticket .papu-stamp-count {
+.guest-test-ticket .papu-stamp-count {
   margin-bottom: 8px;
 }
-.sweeto-test-ticket .papu-member-stamps {
+.guest-test-ticket .papu-member-stamps {
   gap: 6px;
 }
 
-.sweeto-test-ticket .sweeto-test-scan-frame {
+.guest-test-ticket .guest-test-scan-frame {
   --scan-frame: 136px;
   width: min(var(--scan-frame), 100%);
   padding: 7px;
@@ -388,14 +353,14 @@ button.sweeto-wallet-secondary {
   background: #fff;
 }
 
-.sweeto-test-ticket .papu-qr-mount > svg.papu-qr {
+.guest-test-ticket .papu-qr-mount > svg.papu-qr {
   width: 100%;
   max-width: 100%;
   max-height: 100%;
   aspect-ratio: 1;
 }
 
-.sweeto-test-scan-line {
+.guest-test-scan-line {
   position: absolute;
   z-index: 1;
   top: 3px;
@@ -407,15 +372,15 @@ button.sweeto-wallet-secondary {
       no-repeat,
     linear-gradient(var(--pass-accent), var(--pass-accent)) right / 5px 3px
       no-repeat;
-  animation: sweeto-test-scan 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: guest-test-scan 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.sweeto-test-outcome {
+.guest-test-outcome {
   display: grid;
   gap: 4px;
   margin-top: 16px;
 }
-.sweeto-test-outcome h3 {
+.guest-test-outcome h3 {
   display: flex;
   gap: 7px;
   align-items: baseline;
@@ -426,23 +391,23 @@ button.sweeto-wallet-secondary {
     "Papu Cyrillic",
     sans-serif;
 }
-.sweeto-test-outcome h3 svg {
+.guest-test-outcome h3 svg {
   flex: none;
 }
-.sweeto-test-outcome p {
+.guest-test-outcome p {
   margin: 0;
   color: var(--pass-meta);
   font-size: 0.875rem;
   line-height: 1.4;
 }
 
-.sweeto-test-actions {
+.guest-test-actions {
   display: grid;
   gap: 8px;
   margin-top: 16px;
 }
 
-.sweeto-guest .sweeto-button.sweeto-test-advance {
+.guest-guest .guest-button.guest-test-advance {
   display: flex;
   justify-content: space-between;
   min-height: 54px;
@@ -453,22 +418,22 @@ button.sweeto-wallet-secondary {
   font-size: 1rem;
   text-align: start;
 }
-.sweeto-test-advance .papu-action-arrow {
+.guest-test-advance .papu-action-arrow {
   flex: none;
   background: var(--pass-ink);
   color: var(--pass-cream);
 }
-.sweeto-guest .sweeto-button.sweeto-test-advance:hover {
+.guest-guest .guest-button.guest-test-advance:hover {
   background: #ffa270;
 }
 
-.sweeto-guest .sweeto-button.sweeto-test-advance[aria-disabled="true"] {
+.guest-guest .guest-button.guest-test-advance[aria-disabled="true"] {
   cursor: default;
   opacity: 0.72;
   background: var(--pass-accent);
 }
 
-.sweeto-test-notice {
+.guest-test-notice {
   margin: 10px 0 0;
   color: var(--pass-meta);
   font-size: 0.75rem;
@@ -500,7 +465,7 @@ button.sweeto-wallet-secondary {
   color: var(--pass-meta);
   line-height: 1.45;
 }
-.sweeto-guest .papu-reward-confirm .papu-reward-confirm-action {
+.guest-guest .papu-reward-confirm .papu-reward-confirm-action {
   display: grid;
   width: 100%;
   min-height: 48px;
@@ -522,7 +487,7 @@ button.sweeto-wallet-secondary {
   font-weight: 700;
 }
 
-@keyframes sweeto-test-scan {
+@keyframes guest-test-scan {
   from {
     transform: translateY(0);
     opacity: 0;
@@ -538,7 +503,7 @@ button.sweeto-wallet-secondary {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .sweeto-test-scan-line {
+  .guest-test-scan-line {
     animation: none;
     display: none;
   }

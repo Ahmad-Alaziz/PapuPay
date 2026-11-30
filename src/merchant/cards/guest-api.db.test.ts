@@ -45,9 +45,9 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
     ({ walletSerial } = await import("@/guest-api/wallet"));
     ({ liveGuestVenue } = await import("@/merchant/guest-catalog"));
     ({ openCardStore } = await import("./store"));
-    // Sweeto keeps its slug: its built-in artwork and Google Wallet details depend on it.
+    // A fixed slug, so the Wallet serial and Google class ID below are predictable.
     // Loyalty versions can't be deleted, so a test database keeps it between runs.
-    slugs.sweeto = (await db.venue.findUnique({ where: { slug: "sweeto" } }))?.slug ?? (await venue("Sweeto", { slug: "sweeto" })).slug;
+    slugs.bakery = (await db.venue.findUnique({ where: { slug: "corner-bakery" } }))?.slug ?? (await venue("Corner Bakery", { slug: "corner-bakery" })).slug;
     // The recovery test ends by tripping the rate limit; start clean.
     await db.loyaltyRateLimit.deleteMany({});
     slugs.berry = (await venue("Berry Counter", { theme: "berry" })).slug;
@@ -106,21 +106,21 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
 
   it("keeps each venue's cards apart, even with every cookie in one browser", async () => {
     const request = start();
-    const sweeto = (endpoint: string) => `/api/v/${slugs.sweeto}${endpoint}`;
+    const bakery = (endpoint: string) => `/api/v/${slugs.bakery}${endpoint}`;
     const berry = (endpoint: string) => `/api/v/${slugs.berry}${endpoint}`;
     expect((await request(berry("/venue"))).data.theme.ink).toBe("#64344e");
 
-    const a = await request(sweeto("/loyalty/card"), { method: "POST" });
+    const a = await request(bakery("/loyalty/card"), { method: "POST" });
     const b = await request(berry("/loyalty/card"), { method: "POST" });
     expect(a.status).toBe(201);
-    expect(a.cookie).toMatch(/^papupay_sweeto_card=/);
+    expect(a.cookie).toMatch(/^papupay_corner-bakery_card=/);
     expect(a.data.card.goal).toBe(6);
     expect((await request(berry("/loyalty/card"), { cookie: a.cookie })).data.card).toBeNull();
     const shared = `${a.cookie}; ${b.cookie}`;
-    expect((await request(sweeto("/loyalty/card"), { cookie: shared })).data).toEqual(a.data);
+    expect((await request(bakery("/loyalty/card"), { cookie: shared })).data).toEqual(a.data);
     expect((await request(berry("/loyalty/card"), { cookie: shared })).data).toEqual(b.data);
     // Joining again with a card keeps it; another API instance reads the same card.
-    expect((await start()(sweeto("/loyalty/card"), { method: "POST", cookie: a.cookie })).data).toEqual(a.data);
+    expect((await start()(bakery("/loyalty/card"), { method: "POST", cookie: a.cookie })).data).toEqual(a.data);
   });
 
   it("can't create a card where no loyalty programme is set up", async () => {
@@ -131,7 +131,7 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
 
   it("serves no Apple Wallet package without signing credentials", async () => {
     const request = start();
-    const path = `/api/v/${slugs.sweeto}/loyalty`;
+    const path = `/api/v/${slugs.bakery}/loyalty`;
     expect((await request(path + "/wallet")).data).toEqual({ status: "unconfigured", passUrl: null, updatesEnabled: false, recoveryEnabled: false });
     expect((await request(path + "/apple-wallet.pkpass")).status).toBe(401);
     const { cookie } = await request(path + "/card", { method: "POST" });
@@ -149,12 +149,12 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
       const forestVar = `PAPUPAY_VENUE_${slugs.forest.toUpperCase().replaceAll("-", "_")}_GOOGLE_WALLET_CLASS_ID`;
       const request = start({
         env: {
-          PAPUPAY_VENUE_SWEETO_GOOGLE_WALLET_CLASS_ID: "123456789012345.sweeto",
+          PAPUPAY_VENUE_CORNER_BAKERY_GOOGLE_WALLET_CLASS_ID: "123456789012345.corner-bakery",
           [forestVar]: "123456789012345.forest",
           PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_PATH: credentialPath,
         },
       });
-      const base = `/api/v/${slugs.sweeto}/loyalty`;
+      const base = `/api/v/${slugs.bakery}/loyalty`;
       expect((await request(`${base}/wallet`)).data.googleStatus).toBe("requires_card");
       expect((await request(`${base}/google-wallet`, { method: "POST" })).status).toBe(401);
       const guest = await request(`${base}/card`, { method: "POST" });
@@ -170,8 +170,8 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
       expect(verify("RSA-SHA256", Buffer.from(`${header}.${claims}`), publicKey, Buffer.from(signature, "base64url"))).toBe(true);
       const pass = JSON.parse(Buffer.from(claims, "base64url").toString()).payload.loyaltyObjects[0];
       expect(pass).toMatchObject({
-        id: `123456789012345.papupay-${walletSerial({ id: "sweeto" }, guest.data.card)}`,
-        classId: "123456789012345.sweeto",
+        id: `123456789012345.papupay-${walletSerial({ id: "corner-bakery" }, guest.data.card)}`,
+        classId: "123456789012345.corner-bakery",
         accountId: guest.data.card.code,
         barcode: { type: "QR_CODE", value: guest.data.card.checkout, alternateText: guest.data.card.code },
       });
@@ -199,7 +199,7 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
       close() {},
     };
     const request = start({ wallet });
-    const base = `/api/v/${slugs.sweeto}`;
+    const base = `/api/v/${slugs.bakery}`;
     const guest = await request(base + "/loyalty/card", { method: "POST" });
     const header = { cookie: guest.cookie };
     const info = await request(base + "/loyalty/wallet", header);
@@ -209,7 +209,7 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
     expect(first.data.profile.webServiceURL).toBe("https://wallet.example.test" + base + "/wallet");
     expect(first.data.profile.authenticationToken).not.toBe(guest.data.card.checkout);
 
-    const serial = walletSerial({ id: "sweeto" }, guest.data.card);
+    const serial = walletSerial({ id: "corner-bakery" }, guest.data.card);
     const v1 = base + "/wallet/v1";
     const registrationList = `${v1}/devices/device-fixture/registrations/${passTypeId}`;
     const registration = `${registrationList}/${serial}`;
@@ -224,7 +224,7 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
     expect((await request(registrationList + `?passesUpdatedSince=${initial.data.lastUpdated}`)).status).toBe(204);
     expect((await request(latest, { headers: { ...credentials, "if-none-match": first.etag! } })).status).toBe(304);
 
-    await stampCard(slugs.sweeto, guest.data.card.checkout);
+    await stampCard(slugs.bakery, guest.data.card.checkout);
     const updates = await request(registrationList + `?passesUpdatedSince=${initial.data.lastUpdated}`);
     expect(updates.data.serialNumbers).toEqual([serial]);
     expect(Number(updates.data.lastUpdated)).toBeGreaterThan(Number(initial.data.lastUpdated));
@@ -250,7 +250,7 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
         close() {},
       },
     });
-    const base = `/api/v/${slugs.sweeto}`;
+    const base = `/api/v/${slugs.bakery}`;
     const owner = await request(base + "/loyalty/card", { method: "POST" });
     const info = await request(base + "/loyalty/wallet", { cookie: owner.cookie });
     expect(info.data.recoveryEnabled).toBe(true);
@@ -260,13 +260,13 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
     const body = { token };
 
     const preview = await request(base + "/loyalty/restore/preview", { body });
-    expect(preview.data).toEqual({ code: owner.data.card.code, stamps: 0, goal: 6, name: "Sweeto" });
+    expect(preview.data).toEqual({ code: owner.data.card.code, stamps: 0, goal: 6, name: "Corner Bakery" });
     expect(preview.cookie).toBeUndefined();
     expect((await request(`/api/v/${slugs.berry}/loyalty/restore/preview`, { body })).status).toBe(401);
 
     // A pass keeps the recovery link it was issued with across updates.
-    await stampCard(slugs.sweeto, owner.data.card.checkout);
-    const serial = walletSerial({ id: "sweeto" }, owner.data.card);
+    await stampCard(slugs.bakery, owner.data.card.checkout);
+    const serial = walletSerial({ id: "corner-bakery" }, owner.data.card);
     const updated = await request(`${base}/wallet/v1/passes/${passTypeId}/${serial}`, { headers: { authorization: `ApplePass ${authenticationToken}` } });
     expect(updated.data.profile.recoveryUrl).toBe(recoveryUrl);
 
@@ -296,9 +296,9 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
 
   it("reports recovery as unavailable without changing the session when it isn't configured", async () => {
     const request = start();
-    const owner = await request(`/api/v/${slugs.sweeto}/loyalty/card`, { method: "POST" });
+    const owner = await request(`/api/v/${slugs.bakery}/loyalty/card`, { method: "POST" });
     for (const action of ["restore/preview", "restore"]) {
-      const response = await request(`/api/v/${slugs.sweeto}/loyalty/${action}`, { body: { token: "unused" }, cookie: owner.cookie });
+      const response = await request(`/api/v/${slugs.bakery}/loyalty/${action}`, { body: { token: "unused" }, cookie: owner.cookie });
       expect(response).toMatchObject({ status: 503, data: { error: "recovery_unavailable" } });
       expect(response.cookie).toBeUndefined();
     }

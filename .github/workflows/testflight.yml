@@ -6,8 +6,13 @@ on:
     inputs:
       distribute_internal:
         type: boolean
-        description: Verify the Sweeto App Clip invocations and distribute to the PapuPay Demo internal group
+        description: Wait for Apple's processing and distribute to the PapuPay Demo internal group
         default: false
+      clip_venue:
+        type: string
+        description: Optional slug of a live venue (e.g. cafe-lumi) to add as App Clip test links in TestFlight
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -60,7 +65,8 @@ jobs:
           APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
-        run: python3 scripts/ci/distribute-testflight.py "${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}"
+          CLIP_VENUE: ${{ inputs.clip_venue }}
+        run: python3 scripts/ci/distribute-testflight.py "${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}" --clip-venue "$CLIP_VENUE"
       - name: Keep non-secret packaging reports
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
