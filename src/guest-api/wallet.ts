@@ -6,7 +6,6 @@ import { isIP } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { promisify } from "node:util";
-import { deflateRawSync } from "node:zlib";
 import type { WalletCard } from "./types.ts";
 import { createApnsSender, type SigningMaterial } from "./wallet-apns.ts";
 import { renderStampSheet, sweetoCheckoutStock, sweetoPassStock } from "./wallet-stamp-sheet.ts";
@@ -21,11 +20,8 @@ export type PassBrand = {
   walletLocation?: { latitude: number; longitude: number };
 };
 
-/** Per-download details: recovery link, live-update credentials, or the offline TestFlight demo. */
+/** Per-download details: recovery link and live-update credentials. */
 export type PassProfile = {
-  offlineDemo?: boolean;
-  compactSeed?: boolean;
-  serialNumber?: string;
   recoveryUrl?: string;
   webServiceURL?: string;
   authenticationToken?: string;
@@ -55,16 +51,15 @@ const run = promisify(execFile);
 let assetDirectory: string | undefined;
 function walletAsset(file: string) {
   assetDirectory ??= [
-    import.meta.dirname ? join(import.meta.dirname, "wallet-assets") : null,
+    import.meta.dirname ? join(/* turbopackIgnore: true */ import.meta.dirname, "wallet-assets") : null,
     join(process.cwd(), "src", "guest-api", "wallet-assets"),
   ].find((directory): directory is string => Boolean(directory && existsSync(/* turbopackIgnore: true */ directory)))
     ?? join(process.cwd(), "src", "guest-api", "wallet-assets");
-  return readFile(/* turbopackIgnore: true */ join(assetDirectory, file));
+  return readFile(join(/* turbopackIgnore: true */ assetDirectory, file));
 }
 const artworkFiles = ["icon", "logo", "strip"].flatMap((slot) => (
   ["", "@2x", "@3x"].map((scale) => `${slot}${scale}.png`)
 ));
-const demoArtworkFiles = artworkFiles.filter((name) => !name.endsWith("@3x.png"));
 const posterFiles = ["artwork", "primaryLogo"].flatMap(slot => ["", "@2x", "@3x"].map(scale => `${slot}${scale}.png`));
 const walletPalettes = {
   classic: { paper: "#fff9ee", body: "#102e24", label: "#ff9b66" },
@@ -84,45 +79,40 @@ function crc32(bytes: Buffer) {
   return (crc ^ -1) >>> 0;
 }
 
-// Offline passes need compact ZIP entries so consecutive states share a gzip window.
-function zipFiles(files: Map<string, Buffer>, compress: boolean) {
+// Entries are stored uncompressed: pass files are small and mostly PNG already.
+function zipFiles(files: Map<string, Buffer>) {
   const local: Buffer[] = [];
   const central: Buffer[] = [];
   let offset = 0;
   for (const [path, content] of files) {
     const name = Buffer.from(path);
     const checksum = crc32(content);
-    // Let the enclosing demo gzip find the shared certificate and strip data across states.
-    const deflated = compress && !["signature", "pass.json"].includes(path) && !path.startsWith("strip") && !path.startsWith("artwork") && !path.endsWith(".strings")
-      ? deflateRawSync(content) : content;
-    const compression = deflated.length < content.length ? 8 : 0;
-    const packed = compression ? deflated : content;
     const header = Buffer.alloc(30);
     header.writeUInt32LE(0x04034b50, 0);
     header.writeUInt16LE(20, 4);
     header.writeUInt16LE(0x0800, 6);
-    header.writeUInt16LE(compression, 8);
+    header.writeUInt16LE(0, 8); // stored, no compression
     header.writeUInt16LE(33, 12);
     header.writeUInt32LE(checksum, 14);
-    header.writeUInt32LE(packed.length, 18);
+    header.writeUInt32LE(content.length, 18);
     header.writeUInt32LE(content.length, 22);
     header.writeUInt16LE(name.length, 26);
-    local.push(header, name, packed);
+    local.push(header, name, content);
 
     const entry = Buffer.alloc(46);
     entry.writeUInt32LE(0x02014b50, 0);
     entry.writeUInt16LE(20, 4);
     entry.writeUInt16LE(20, 6);
     entry.writeUInt16LE(0x0800, 8);
-    entry.writeUInt16LE(compression, 10);
+    entry.writeUInt16LE(0, 10);
     entry.writeUInt16LE(33, 14);
     entry.writeUInt32LE(checksum, 16);
-    entry.writeUInt32LE(packed.length, 20);
+    entry.writeUInt32LE(content.length, 20);
     entry.writeUInt32LE(content.length, 24);
     entry.writeUInt16LE(name.length, 28);
     entry.writeUInt32LE(offset, 42);
     central.push(entry, name);
-    offset += header.length + name.length + packed.length;
+    offset += header.length + name.length + content.length;
   }
   const directory = Buffer.concat(central);
   const end = Buffer.alloc(22);
@@ -137,14 +127,13 @@ function zipFiles(files: Map<string, Buffer>, compress: boolean) {
 export async function buildPassArchive(
   sourceFiles: Iterable<[string, Buffer]>,
   detachedSignature: (manifest: Buffer) => Promise<Buffer>,
-  { compress = false }: { compress?: boolean } = {},
 ) {
   const files = new Map(sourceFiles);
   const hashes = Object.fromEntries([...files].map(([path, data]) => [path, createHash("sha1").update(data).digest("hex")]));
   const manifest = Buffer.from(JSON.stringify(hashes));
   files.set("manifest.json", manifest);
   files.set("signature", await detachedSignature(manifest));
-  return zipFiles(files, compress);
+  return zipFiles(files);
 }
 
 function rgb(hex: string) {
@@ -174,34 +163,32 @@ function passLink(url: string, text: string) {
   return `<a href="${href}">${label}</a>`;
 }
 
-function passTitle(brand: PassBrand, demo: boolean, translations: Record<string, string> = {}) {
+function passTitle(brand: PassBrand, translations: Record<string, string> = {}) {
   if (brand.id === "sweeto") {
-    const type = demo ? "Demo card" : "Loyalty card";
+    const type = "Loyalty card";
     return `${brand.name} · ${translations[type] ?? type}`;
   }
-  const type = demo ? "Papupay demo card" : "Papupay loyalty card";
+  const type = "Papupay loyalty card";
   return `${translations[type] ?? type} · ${brand.name}`;
 }
 
 export function storePassDocument(brand: PassBrand, card: WalletCard, { passTypeId, teamId, origin }: PassConfig, profile: PassProfile = {}): PassDocument {
   const cardUrl = new URL(`/v/${brand.id}/card`, origin);
-  const demo = profile.offlineDemo === true;
   const isSweeto = brand.id === "sweeto";
   const palette = isSweeto ? walletPalettes.sweeto : walletPalettes.classic;
-  const liveUpdates = !demo && Boolean(profile.webServiceURL && profile.authenticationToken);
+  const liveUpdates = Boolean(profile.webServiceURL && profile.authenticationToken);
   const remaining = Math.max(0, card.goal - card.stamps);
   const next = remaining
     ? { key: "remaining", label: "Reward in", value: stampCount(remaining) }
     : { key: "reward", label: "Reward", value: "Ready" };
   const cardLink = profile.recoveryUrl ?? cardUrl.href;
   const openCard = {
-    key: "website", label: demo ? "TestFlight demo" : "Your loyalty card",
+    key: "website", label: "Your loyalty card",
     value: "Open my card", attributedValue: passLink(cardLink, "Open my card"),
   };
   const stampBalance = { key: "stamps", label: "Stamp balance", value: `${card.stamps} / ${card.goal}` };
   const notifyBalance = isSweeto && liveUpdates;
-  const compactSeed = demo && profile.compactSeed;
-  const usePoster = isSweeto && card.goal === 6 && !compactSeed;
+  const usePoster = isSweeto && card.goal === 6;
   const firstField = usePoster
     ? { key: "cardCode", label: "Card code", value: card.code }
     : isSweeto
@@ -211,9 +198,9 @@ export function storePassDocument(brand: PassBrand, card: WalletCard, { passType
     formatVersion: 1,
     passTypeIdentifier: passTypeId,
     teamIdentifier: teamId,
-    serialNumber: (demo && profile.serialNumber) || walletSerial(brand, card),
+    serialNumber: walletSerial(brand, card),
     organizationName: isSweeto ? brand.name : "Papupay",
-    description: passTitle(brand, demo),
+    description: passTitle(brand),
     ...(isSweeto ? { userInfo: { artworkRevision: 10, stamps: card.stamps } } : {}),
     foregroundColor: rgb(palette.paper),
     backgroundColor: rgb(palette.body),
@@ -224,21 +211,18 @@ export function storePassDocument(brand: PassBrand, card: WalletCard, { passType
     ...(brand.walletLocation ? {
       locations: [{ ...brand.walletLocation, relevantText: "You can collect stamps here." }],
     } : {}),
-    ...(demo || profile.recoveryUrl ? { sharingProhibited: true } : {}),
+    ...(profile.recoveryUrl ? { sharingProhibited: true } : {}),
     ...(liveUpdates ? {
       webServiceURL: profile.webServiceURL, authenticationToken: profile.authenticationToken,
     } : {}),
     barcodes: [{ format: "PKBarcodeFormatQR", message: card.checkout, messageEncoding: "iso-8859-1",
       ...(usePoster ? {} : { altText: card.code }) }],
     storeCard: {
-      ...(isSweeto ? { headerFields: [{ key: "kind", label: "", value: demo ? "Demo card" : "Loyalty card" }] } : {}),
-      ...(compactSeed ? { primaryFields: [{ ...stampBalance, key: "printedBalance" }] } : {}),
+      ...(isSweeto ? { headerFields: [{ key: "kind", label: "", value: "Loyalty card" }] } : {}),
       secondaryFields: [firstField, next],
       backFields: [
         openCard,
-        ...(demo ? [{ key: "instructions", label: "About this demo", value: "Test visits and rewards are saved in the app on this device." }] : [
-          { key: "instructions", label: "How stamps work", value: "Staff add stamps at checkout. When your card is full, you can redeem a reward at the counter." },
-        ]),
+        { key: "instructions", label: "How stamps work", value: "Staff add stamps at checkout. When your card is full, you can redeem a reward at the counter." },
         ...(brand.address ? [{ key: "address", label: "Visit us", value: brand.address,
           ...(brand.mapUrl ? { attributedValue: passLink(brand.mapUrl, brand.address) } : {}),
         }] : []),
@@ -248,11 +232,9 @@ export function storePassDocument(brand: PassBrand, card: WalletCard, { passType
           label: liveUpdates ? "Live balance" : "Balance when saved",
           value: liveUpdates
             ? "Stamp progress updates automatically in Wallet."
-            : demo
-              ? "Add this pass again after collecting a stamp or claiming a reward to update it."
-              : "Open your browser card for the latest progress or download an updated pass.",
+            : "Open your browser card for the latest progress or download an updated pass.",
         },
-        ...(!demo && profile.recoveryUrl ? [{ key: "venue", label: "Venue page", value: new URL(`/v/${brand.id}`, origin).href }] : []),
+        ...(profile.recoveryUrl ? [{ key: "venue", label: "Venue page", value: new URL(`/v/${brand.id}`, origin).href }] : []),
         { key: "support", label: "Papupay support", value: supportUrl },
       ],
     },
@@ -275,7 +257,6 @@ const translations: Record<string, Record<string, string>> = {
   pl: {
     "Open my card": "Otwórz moją kartę",
     "Your loyalty card": "Twoja karta lojalnościowa",
-    "About this demo": "O wersji demonstracyjnej",
     "Test visits and rewards are saved in the app on this device.": "Testowe wizyty i nagrody są zapisywane w aplikacji na tym urządzeniu.",
     "How stamps work": "Jak zbierać pieczątki",
     "Staff add stamps at checkout. When your card is full, you can redeem a reward at the counter.": "Obsługa dodaje pieczątki przy kasie. Z pełną kartą możesz odebrać nagrodę przy ladzie.",
@@ -283,10 +264,7 @@ const translations: Record<string, Record<string, string>> = {
     "Venue page": "Strona lokalu",
     "You can collect stamps here.": "Tu możesz zbierać pieczątki.",
     "Loyalty card": "Karta lojalnościowa",
-    "Demo card": "Karta demo",
     "Papupay loyalty card": "Karta lojalnościowa Papupay",
-    "Papupay demo card": "Karta demonstracyjna Papupay",
-    "TestFlight demo": "Demo TestFlight",
     "Use this card to try the checkout flow.": "Użyj tej karty, aby przetestować obsługę przy kasie.",
     "Collect at": "Zbieraj w",
     "Reward in": "Do nagrody",
@@ -311,7 +289,6 @@ const translations: Record<string, Record<string, string>> = {
   ru: {
     "Open my card": "Открыть мою карту",
     "Your loyalty card": "Ваша карта лояльности",
-    "About this demo": "О демонстрационной версии",
     "Test visits and rewards are saved in the app on this device.": "Пробные посещения и награды сохраняются в приложении на этом устройстве.",
     "How stamps work": "Как получить отметку",
     "Staff add stamps at checkout. When your card is full, you can redeem a reward at the counter.": "При оплате сотрудник добавит отметку. Когда карта заполнится, заберите награду на кассе.",
@@ -319,10 +296,7 @@ const translations: Record<string, Record<string, string>> = {
     "Venue page": "Страница заведения",
     "You can collect stamps here.": "Здесь можно получить отметку.",
     "Loyalty card": "Карта лояльности",
-    "Demo card": "Пробная карта",
     "Papupay loyalty card": "Карта лояльности Papupay",
-    "Papupay demo card": "Пробная карта Papupay",
-    "TestFlight demo": "Демо TestFlight",
     "Use this card to try the checkout flow.": "Используйте эту карту, чтобы проверить обслуживание на кассе.",
     "Collect at": "Где собирать",
     "Reward in": "До награды",
@@ -347,7 +321,6 @@ const translations: Record<string, Record<string, string>> = {
   uk: {
     "Open my card": "Відкрити мою картку",
     "Your loyalty card": "Ваша картка лояльності",
-    "About this demo": "Про демонстрацію",
     "Test visits and rewards are saved in the app on this device.": "Тестові відвідування й винагороди зберігаються в застосунку на цьому пристрої.",
     "How stamps work": "Як збирати штампи",
     "Staff add stamps at checkout. When your card is full, you can redeem a reward at the counter.": "Під час оплати працівник додасть штамп. Заповніть картку й заберіть винагороду на касі.",
@@ -355,10 +328,7 @@ const translations: Record<string, Record<string, string>> = {
     "Venue page": "Сторінка закладу",
     "You can collect stamps here.": "Тут можна отримати штамп.",
     "Loyalty card": "Картка лояльності",
-    "Demo card": "Демокартка",
     "Papupay loyalty card": "Картка лояльності Papupay",
-    "Papupay demo card": "Демокартка Papupay",
-    "TestFlight demo": "Демо TestFlight",
     "Use this card to try the checkout flow.": "Скористайтеся цією карткою, щоб перевірити обслуговування на касі.",
     "Collect at": "Де збирати",
     "Reward in": "До винагороди",
@@ -398,12 +368,7 @@ function stampCount(count: number, language = "en") {
 export async function buildStorePassFiles(brand: PassBrand, card: WalletCard, config: PassConfig, profile: PassProfile = {}) {
   const pass = storePassDocument(brand, card, config, profile);
   const isSweeto = brand.id === "sweeto";
-  // Only the protected CI seed needs to travel through an encrypted secret.
-  // Installed demo passes and downloaded passes get the same Retina artwork.
-  const compactSeed = profile.offlineDemo && profile.compactSeed;
-  let filenames = artworkFiles;
-  if (compactSeed) filenames = demoArtworkFiles.filter(name => !name.startsWith("strip"));
-  else if (pass.posterGeneric) filenames = [...artworkFiles, ...posterFiles];
+  const filenames = pass.posterGeneric ? [...artworkFiles, ...posterFiles] : artworkFiles;
   const images = await Promise.all(filenames.map(async (name): Promise<[string, Buffer]> => {
     if (pass.posterGeneric && (name.startsWith("artwork") || name.startsWith("strip"))) {
       const stamps = Math.max(0, Math.min(6, Math.trunc(card.stamps)));
@@ -421,7 +386,7 @@ export async function buildStorePassFiles(brand: PassBrand, card: WalletCard, co
   const remaining = Math.max(0, card.goal - card.stamps);
   const fields = [...(pass.storeCard.headerFields ?? []), ...(pass.storeCard.primaryFields ?? []), ...pass.storeCard.secondaryFields, ...pass.storeCard.backFields];
   for (const [language, values] of Object.entries(translations)) {
-    const localized: Record<string, string> = { [pass.description]: passTitle(brand, profile.offlineDemo === true, values) };
+    const localized: Record<string, string> = { [pass.description]: passTitle(brand, values) };
     for (const { relevantText } of pass.locations ?? []) localized[relevantText] = values[relevantText] ?? relevantText;
     for (const { label, value, changeMessage } of fields) {
       if (changeMessage && Object.hasOwn(values, changeMessage)) localized[changeMessage] = values[changeMessage];
@@ -561,7 +526,7 @@ export function createWalletSigner(env: Record<string, string | undefined>) {
       const signer = await material();
       if (!signer) return null;
       const files = await buildStorePassFiles(brand, card, config!, profile);
-      return buildPassArchive(files, (manifest) => signManifest(config!, signer, manifest), { compress: profile?.offlineDemo === true });
+      return buildPassArchive(files, (manifest) => signManifest(config!, signer, manifest));
     },
   };
 }

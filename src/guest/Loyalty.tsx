@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "papu-guest-motion/react";
 import {
   ArrowRight,
@@ -6,14 +6,11 @@ import {
   Gift,
   MoreHorizontal,
   RefreshCw,
-  ScanLine,
   WalletCards,
 } from "papu-guest-icons";
 import type { Language } from "./catalog";
 import { copy } from "./copy";
 import GuestMotion from "../GuestMotion";
-import { SweetoCardFace, SweetoMemberCard } from "./SweetoCard";
-import { guestRoute } from "./route";
 import { observeStampBalance } from "./stampObservation";
 import {
   guestRequest,
@@ -48,13 +45,7 @@ function joinCard(cardPath: string) {
 const cardLinks = {
   en: {
     walletOptions: "Wallet options",
-    test: "Try checkout simulation",
     title: "Stamp card",
-    paperTitle: "Stamp card",
-    demoCard: "Demo card",
-    demoJoin: "Create a demo card",
-    venueJoin: "Create a venue card",
-    demoNotice: "Demo card · test rewards",
     checkout: "Show at the counter",
     firstStamp: "Show this code for your first stamp",
     claimReward: "Show this code to claim your reward",
@@ -71,13 +62,7 @@ const cardLinks = {
   },
   pl: {
     walletOptions: "Opcje portfela",
-    test: "Wypróbuj symulację kasy",
     title: "Karta gościa",
-    paperTitle: "Karta na pieczątki",
-    demoCard: "Karta demo",
-    demoJoin: "Utwórz kartę demo",
-    venueJoin: "Załóż kartę lokalu",
-    demoNotice: "Karta demonstracyjna · nagrody testowe",
     checkout: "Pokaż przy kasie",
     firstStamp: "Pokaż kod, by zebrać pierwszą pieczątkę",
     claimReward: "Pokaż kod, by odebrać nagrodę",
@@ -94,13 +79,7 @@ const cardLinks = {
   },
   ru: {
     walletOptions: "Варианты сохранения",
-    test: "Попробовать симуляцию кассы",
     title: "Карта гостя",
-    paperTitle: "Карта отметок",
-    demoCard: "Демо-карта",
-    demoJoin: "Создать демо-карту",
-    venueJoin: "Создать карту заведения",
-    demoNotice: "Демо-карта · тестовые награды",
     checkout: "Покажите на кассе",
     firstStamp: "Покажите код для первой отметки",
     claimReward: "Покажите код, чтобы забрать награду",
@@ -117,13 +96,7 @@ const cardLinks = {
   },
   uk: {
     walletOptions: "Варіанти збереження",
-    test: "Спробувати тестове сканування",
     title: "Картка гостя",
-    paperTitle: "Картка зі штампами",
-    demoCard: "Демокартка",
-    demoJoin: "Створити демокартку",
-    venueJoin: "Створити картку закладу",
-    demoNotice: "Демокартка · тестові винагороди",
     checkout: "Покажіть на касі",
     firstStamp: "Покажіть код, щоб отримати перший штамп",
     claimReward: "Покажіть код, щоб забрати винагороду",
@@ -158,9 +131,8 @@ function PassIdentity({ name, logo }: { name: string; logo?: string }) {
   );
 }
 
-export default function Loyalty({ language, savedDemo, savedDemoLink }: { language: Language; savedDemo?: ReactNode; savedDemoLink?: ReactNode }) {
+export default function Loyalty({ language }: { language: Language }) {
   const { venue, apiBase } = useVenue();
-  const isSweeto = venue.id === "sweeto";
   const cardPath = `${apiBase}/loyalty/card`;
   const [card, setCard] = useState<LoyaltyCard | null>(null);
   const [status, setStatus] = useState<
@@ -176,8 +148,6 @@ export default function Loyalty({ language, savedDemo, savedDemoLink }: { langua
   const [receipt, setReceipt] = useState<{ count: number; key: string } | null>(
     null,
   );
-  const [earnedRevision, setEarnedRevision] = useState("");
-  const [testAvailable, setTestAvailable] = useState(false);
   const [wallet, setWallet] = useState<{
     path: string;
     code: string;
@@ -239,11 +209,11 @@ export default function Loyalty({ language, savedDemo, savedDemoLink }: { langua
         const previous = current.current;
         const isVisibleRequest = () =>
           id === request.current && !document.hidden;
-        if (isSweeto && !isVisibleRequest()) return;
-        const observation = isSweeto
-          ? await observeStampBalance(apiBase, next, isVisibleRequest)
-          : null;
-        if (id !== request.current || (isSweeto && document.hidden)) return;
+        // Only a visible page records what the guest has seen, so a stamp
+        // given while it was hidden still gets its confirmation.
+        if (!isVisibleRequest()) return;
+        const observation = await observeStampBalance(apiBase, next, isVisibleRequest);
+        if (id !== request.current || document.hidden) return;
         if (observation?.kind === "stale" && next) {
           // Keep the newer confirmed balance and the server-supplied scannable QR.
           const { goal, visits, stamps } = observation.previous;
@@ -261,22 +231,12 @@ export default function Loyalty({ language, savedDemo, savedDemoLink }: { langua
           setReceipt(null);
           return;
         }
-        const gained = isSweeto
-          ? observation?.kind === "earned"
-            ? observation.count
-            : 0
-          : next &&
-              previous?.code === next.code &&
-              next.stamps > previous.stamps &&
-              next.visits > previous.visits
-            ? 1
-            : 0;
+        const gained = observation?.kind === "earned" ? observation.count : 0;
         if (gained && next) {
           setReceipt({
             count: gained,
             key: next.visits + "-" + next.updatedAt,
           });
-          setEarnedRevision(next.code + "-" + next.visits);
         } else if (
           !next ||
           next.checkout !== previous?.checkout ||
@@ -303,7 +263,7 @@ export default function Loyalty({ language, savedDemo, savedDemoLink }: { langua
         if (id === request.current) setRefreshing(false);
       }
     },
-    [apiBase, cardPath, isSweeto],
+    [apiBase, cardPath],
   );
   useEffect(() => {
     current.current = null;
@@ -317,9 +277,8 @@ export default function Loyalty({ language, savedDemo, savedDemoLink }: { langua
       if (current.current && !document.hidden) void load(true);
     }
     function visibilityChanged() {
-      if (document.hidden && isSweeto) {
-        setReceipt(null);
-      } else if (!document.hidden && (isSweeto || current.current)) void load();
+      if (document.hidden) setReceipt(null);
+      else void load();
     }
     document.addEventListener("visibilitychange", visibilityChanged);
     const id = window.setInterval(poll, 3000);
@@ -330,19 +289,7 @@ export default function Loyalty({ language, savedDemo, savedDemoLink }: { langua
       document.removeEventListener("visibilitychange", visibilityChanged);
       window.clearInterval(id);
     };
-  }, [isSweeto, load]);
-  useEffect(() => {
-    const controller = new AbortController();
-    setTestAvailable(false);
-    void guestRequest<{ enabled: boolean }>(`${apiBase}/test`, {
-      signal: controller.signal,
-    })
-      .then(({ enabled }) => {
-        if (!controller.signal.aborted) setTestAvailable(enabled === true);
-      })
-      .catch(() => {});
-    return () => controller.abort();
-  }, [apiBase]);
+  }, [load]);
   useEffect(() => {
     if (!cardCode) return;
     const controller = new AbortController();
@@ -370,12 +317,12 @@ export default function Loyalty({ language, savedDemo, savedDemoLink }: { langua
     return () => controller.abort();
   }, [apiBase, cardCode]);
   useEffect(() => {
-    if (isSweeto || !receipt) return;
+    if (!receipt) return;
     const id = window.setTimeout(() => {
       setReceipt(null);
     }, 4200);
     return () => window.clearTimeout(id);
-  }, [isSweeto, receipt]);
+  }, [receipt]);
   async function join() {
     const id = ++request.current;
     setSaving(true);
@@ -384,14 +331,12 @@ export default function Loyalty({ language, savedDemo, savedDemoLink }: { langua
       const { card: created } = await joinCard(cardPath);
       if (id !== request.current) return;
       if (!created) throw new Error("Missing card");
-      if (isSweeto) {
-        await observeStampBalance(
-          apiBase,
-          created,
-          () => id === request.current && !document.hidden,
-        );
-        if (id !== request.current) return;
-      }
+      await observeStampBalance(
+        apiBase,
+        created,
+        () => id === request.current && !document.hidden,
+      );
+      if (id !== request.current) return;
       current.current = created;
       focusCreatedCard.current = true;
       setCard(created);
@@ -415,26 +360,10 @@ export default function Loyalty({ language, savedDemo, savedDemoLink }: { langua
     ));
   const cardMeta = (
     <div className="sweeto-card-meta">
-      <span
-        role="status"
-        aria-atomic="true"
-        className={
-          isSweeto && !error && receipt ? "papu-stamp-receipt" : undefined
-        }
-      >
-        {isSweeto && !error && receipt && (
-          <GuestMotion playKey={receipt.key} />
-        )}
-        {error
-          ? labels.stale
-          : receipt
-            ? isSweeto
-              ? labels.receipt(receipt.count)
-              : t.stampAdded
-            : t.cardSaved}
+      <span role="status" aria-atomic="true">
+        {error ? labels.stale : receipt ? labels.receipt(receipt.count) : t.cardSaved}
       </span>
-      {(!isSweeto || error || QRCode === "unavailable") && (
-        <button
+      <button
           className="sweeto-refresh"
           type="button"
           disabled={refreshing}
@@ -450,73 +379,16 @@ export default function Loyalty({ language, savedDemo, savedDemoLink }: { langua
           />
           {t.refresh}
         </button>
-      )}
     </div>
   );
-  if (!card && savedDemo && status !== "loading") return (
-    <>
-      {savedDemo}
-      {status === "ready" && <div className="papu-saved-demo-link">
-        <button type="button" disabled={saving} onClick={() => void join()}>
-          {saving ? t.creating : labels.venueJoin}
-        </button>
-        {error && <p className="sweeto-error" role="alert">{t.connection}</p>}
-      </div>}
-    </>
-  );
   return (
-    <section
-      className="sweeto-loyalty papu-loyalty"
-      data-papu-paper={isSweeto || undefined}
-      aria-labelledby={
-        isSweeto && status === "loading" && !card
-          ? undefined
-          : "papu-loyalty-title"
-      }
-      aria-label={
-        isSweeto && status === "loading" && !card
-          ? labels.paperTitle
-          : undefined
-      }
-    >
-      {isSweeto && status === "loading" && !card ? (
-        <p role="status" className="sweeto-loading">
-          {t.loading}
-        </p>
-      ) : card ? (
+    <section className="sweeto-loyalty papu-loyalty" aria-labelledby="papu-loyalty-title">
+      {card ? (
         <div key="card">
           <div
-            className={isSweeto ? "sweeto-card-page" : "papu-member-pass"}
+            className="papu-member-pass"
             data-reward={(!error && card.rewardAvailable) || undefined}
           >
-            {isSweeto ? (
-              <>
-                <h2
-                  className="sweeto-sr-only"
-                  id="papu-loyalty-title"
-                  tabIndex={-1}
-                  ref={focusHeading}
-                >
-                  {labels.paperTitle}
-                </h2>
-                <SweetoMemberCard
-                  key={card.code}
-                  language={language}
-                  stamps={card.stamps}
-                  goal={card.goal}
-                  code={card.code}
-                  qr={qr}
-                  demo={testAvailable}
-                  stale={error}
-                  earnedRevision={earnedRevision}
-                  earnedKey={error ? undefined : receipt?.key}
-                  initiallyAtCounter={
-                    guestRoute(location.pathname).placement === "counter"
-                  }
-                />
-                {(receipt || error || QRCode === "unavailable") && cardMeta}
-              </>
-            ) : (
               <>
                 <header className="papu-pass-heading">
                   <PassIdentity name={venue.name} logo={venue.logoWhiteUrl} />
@@ -586,7 +458,6 @@ export default function Loyalty({ language, savedDemo, savedDemoLink }: { langua
                   </ol>
                 </div>
               </>
-            )}
             {(applePass || googleReady || walletIssue) && (
               <div className="papu-loyalty-wallet">
                 {applePass ? (
@@ -618,62 +489,27 @@ export default function Loyalty({ language, savedDemo, savedDemoLink }: { langua
               </div>
             )}
           </div>
-          {!isSweeto && cardMeta}
+          {cardMeta}
         </div>
       ) : (
         <div key="join">
-          <div
-            className={
-              isSweeto && status === "ready"
-                ? "sweeto-card-page"
-                : "papu-member-pass"
-            }
-          >
-            {isSweeto && status === "ready" ? (
-              <>
-                <h2 className="sweeto-sr-only" id="papu-loyalty-title">
-                  {labels.paperTitle}
-                </h2>
-                <SweetoCardFace
-                  language={language}
-                  goal={6}
-                  stamps={0}
-                  demo={testAvailable}
-                  unissued
-                />
-              </>
-            ) : (
-              <header className="papu-pass-heading">
-                {isSweeto ? (
-                  <span className="papu-pass-identity">
-                    {testAvailable ? labels.demoCard : venue.name}
-                  </span>
-                ) : (
-                  <PassIdentity name={venue.name} logo={venue.logoWhiteUrl} />
-                )}
-                <h2 id="papu-loyalty-title">
-                  {isSweeto
-                    ? labels.paperTitle
-                    : status === "ready"
-                      ? t.joinIntro
-                      : labels.title}
-                </h2>
-              </header>
-            )}
+          <div className="papu-member-pass">
+            <header className="papu-pass-heading">
+              <PassIdentity name={venue.name} logo={venue.logoWhiteUrl} />
+              <h2 id="papu-loyalty-title">{status === "ready" ? t.joinIntro : labels.title}</h2>
+            </header>
             {status === "ready" && (
               <>
-                {!isSweeto && (
-                  <div className="papu-join-illustration" aria-hidden="true">
-                    <ol className="papu-member-stamps">
-                      {Array.from({ length: 5 }, (_, i) => (
-                        <li key={i} />
-                      ))}
-                      <li>
-                        <Gift size={18} strokeWidth={1.7} />
-                      </li>
-                    </ol>
-                  </div>
-                )}
+                <div className="papu-join-illustration" aria-hidden="true">
+                  <ol className="papu-member-stamps">
+                    {Array.from({ length: 5 }, (_, i) => (
+                      <li key={i} />
+                    ))}
+                    <li>
+                      <Gift size={18} strokeWidth={1.7} />
+                    </li>
+                  </ol>
+                </div>
                 <div className="papu-join-actions">
                   <p className="sweeto-join-description">{t.joinText}</p>
                   <motion.button
@@ -683,13 +519,7 @@ export default function Loyalty({ language, savedDemo, savedDemoLink }: { langua
                     onClick={() => void join()}
                     whileTap={{ scale: 0.98 }}
                   >
-                    <span aria-live="polite">
-                      {saving
-                        ? t.creating
-                        : isSweeto && testAvailable
-                          ? labels.demoJoin
-                          : t.join}
-                    </span>
+                    <span aria-live="polite">{saving ? t.creating : t.join}</span>
                     <span className="papu-action-arrow" aria-hidden="true">
                       <ArrowRight size={17} />
                     </span>
@@ -724,24 +554,12 @@ export default function Loyalty({ language, savedDemo, savedDemoLink }: { langua
           </div>
         </div>
       )}
-      {((!card && status === "ready") || (card && !isSweeto)) && (
-        <p className="sweeto-card-terms">
-          {isSweeto && testAvailable ? labels.demoNotice : t.terms}
-        </p>
-      )}
-      {card && testAvailable && (
-        <GuestLink className="sweeto-test-link" view="test">
-          <ScanLine size={18} aria-hidden="true" />
-          <span>{labels.test}</span>
-          <ArrowRight size={16} aria-hidden="true" />
-        </GuestLink>
-      )}
+      {(card || status === "ready") && <p className="sweeto-card-terms">{t.terms}</p>}
       {error && !card && status === "ready" && (
         <p className="sweeto-error" role="alert">
           {t.connection}
         </p>
       )}
-      {status === "ready" && savedDemoLink}
     </section>
   );
 }

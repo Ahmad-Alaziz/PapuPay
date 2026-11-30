@@ -9,28 +9,11 @@
   color: var(--pass-ink);
 }
 
-.sweeto-guest .papu-loyalty[data-papu-paper] {
-  --pass-accent: #ff7837;
-  --pass-cream: #faf6ed;
-  --pass-tint: #fff2d6;
-  --pass-ink: #123c2d;
-  --pass-meta: #536451;
-  --pass-score: #123c2d;
-  color: var(--pass-ink);
-}
-
 .papu-member-pass {
   overflow: hidden;
   background: var(--pass-cream);
   border: 1px solid #102e2433;
   border-radius: 14px;
-}
-
-.papu-loyalty[data-papu-paper] .papu-member-pass {
-  border-color: #123c2d22;
-  border-radius: 24px;
-  background: #fffcf6;
-  box-shadow: 0 4px 12px #123c2d14;
 }
 
 .papu-pass-heading {
@@ -81,36 +64,6 @@
 }
 .papu-loyalty .papu-pass-heading h2:is(:lang(ru), :lang(uk)) {
   font-weight: 850;
-}
-
-.papu-loyalty[data-papu-paper] .papu-pass-heading {
-  min-height: 0;
-  gap: 6px;
-  padding: 15px 19px;
-}
-
-.papu-loyalty[data-papu-paper] .papu-pass-heading h2 {
-  font:
-    750 clamp(1.7rem, 8.4vw, 2.25rem) / 1.08 "Papu Editorial",
-    "Papu Cyrillic",
-    sans-serif;
-  text-align: start;
-  text-wrap: wrap;
-  text-transform: none;
-}
-
-.papu-loyalty[data-papu-paper] .papu-pass-identity {
-  color: var(--pass-tint);
-  font:
-    650 0.75rem / 1.35 ui-monospace,
-    monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.015em;
-}
-
-.papu-loyalty[data-papu-paper] .papu-pass-heading:has(.papu-join-seal) {
-  grid-template-columns: minmax(0, 1fr) 58px;
-  column-gap: 14px;
 }
 
 .papu-pass-heading:has(.papu-join-seal) .papu-pass-identity,
@@ -344,15 +297,6 @@
   }
 }
 
-.papu-stamp-receipt {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--pass-ink);
-  font-size: 0.875rem;
-  font-weight: 650;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .papu-imprint-press {
     animation: none;
@@ -365,30 +309,6 @@
 
 .papu-member-face[data-reward] {
   background: #ffb078;
-}
-
-.papu-loyalty[data-papu-paper] .papu-member-face {
-  isolation: isolate;
-  padding-block: 12px;
-  background: var(--pass-tint);
-}
-
-.papu-loyalty[data-papu-paper] .papu-member-face::before {
-  z-index: 1;
-}
-
-.papu-loyalty[data-papu-paper] .papu-stamp-count > strong {
-  font-family: "Papu Editorial", "Papu Cyrillic", sans-serif;
-}
-
-.papu-loyalty[data-papu-paper] .papu-member-stamps li {
-  max-width: 44px;
-  border-color: #123c2d88;
-}
-
-.papu-loyalty[data-papu-paper] .papu-member-stamps li:last-child:not(.earned) {
-  border-color: var(--pass-ink);
-  background: var(--pass-cream);
 }
 
 .papu-reward-band {
@@ -488,10 +408,6 @@
     transform 140ms ease;
 }
 
-.sweeto-guest[data-venue="sweeto"] .papu-loyalty .sweeto-button.sweeto-join {
-  font-size: 0.9375rem;
-}
-
 .papu-loyalty-save .papu-action-arrow,
 .papu-loyalty .sweeto-join .papu-action-arrow {
   background: var(--pass-ink);
@@ -564,12 +480,6 @@
   margin: 2px 0 -9px;
 }
 
-.papu-stamp-receipt .papu-stamp-motion {
-  flex: none;
-  width: 32px;
-  height: 32px;
-}
-
 .papu-loyalty .sweeto-refresh {
   display: inline-flex;
   align-items: center;
@@ -598,14 +508,6 @@
   font-size: 0.75rem;
   line-height: 1.45;
 }
-.sweeto-guest .papu-loyalty .sweeto-test-link {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
-  gap: 10px;
-  margin: 8px 0 0;
-  padding: 0 8px;
-  border-top: 1px solid var(--line);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .papu-member-face[data-reward-arrival] .papu-reward-band::before {
@@ -617,9 +519,6 @@
 }
 
 @media (max-width: 340px) {
-  .papu-loyalty[data-papu-paper] .papu-pass-heading:has(.papu-join-seal) {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .papu-join-seal {
     display: none;
   }

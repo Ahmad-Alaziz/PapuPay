@@ -2,9 +2,9 @@
 
 PapuPay can be built, signed and uploaded entirely on GitHub-hosted macOS runners. Local Xcode stays signed out. No signing certificate is installed on the managed development Mac.
 
-## Offline Sweeto demo — prepared 15 November 2026
+## Live venue data — 30 November 2026
 
-The next native TestFlight revision adds an offline loyalty demonstration, pre-signed Apple Wallet test cards and supplied test Wi-Fi details, so the missing venue API no longer prevents a walkthrough. The protected environment secret `PAPUPAY_GUEST_DEMO_BASE64` supplies the private resource during the signing step; source control retains a disabled placeholder. See the [demo walkthrough and build controls](NATIVE-DEMO.md). This section describes prepared source and validation, not a confirmed new TestFlight publication.
+The app and App Clip no longer ship an offline demo. Every venue, Sweeto included, is read from the merchant dashboard through the guest API at `https://papupay.com/api/v/<slug>/…`, so builds need no demo secret. The `PAPUPAY_GUEST_DEMO_BASE64` environment secret is no longer used and can be deleted from the `apple-signing` environment.
 
 ## Verified signed upload — 28 October 2026
 
@@ -18,7 +18,7 @@ The dedicated App Manager team API key and distribution key are stored in the fo
 
 Both archive jobs run on GitHub’s `xcode-27` image with Xcode 27.2. Before export, the archive check verifies the iOS device SDK on both the containing app and the embedded App Clip. The deployment target remains iOS 17. [Apple submission requirements](https://developer.apple.com/app-store/submitting/)
 
-- **iOS archive checks** runs on native changes to `main`, pull requests, or manual dispatch. It runs the guest demo resource and loyalty checks, archives the app and App Clip without signing, checks bundle IDs/build numbers/embedded products/privacy manifests, and applies the 15 MB raw App Clip size gate.
+- **iOS archive checks** runs on native changes to `main`, pull requests, or manual dispatch. It archives the app and App Clip without signing, checks bundle IDs/build numbers/embedded products/privacy manifests, and applies the 15 MB raw App Clip size gate.
 - **Upload PapuPay to TestFlight** is manually dispatched from `main` only. It uses the `apple-signing` environment, fetches profiles for exactly the two PapuPay identifiers (`com.papupay.app` and `com.papupay.app.Clip`), reuses a dedicated distribution private key, archives, validates packaging and size, exports, and uploads. It does not submit public App Store releases or external beta review.
 
 After Xcode exports the signed IPA, the pinned TestFlight upload action transfers it through the App Store Connect Build Uploads API. Select **Distribute internal** to wait for Apple to process the build, configure the three Sweeto App Clip invocations, and assign the processed build to **PapuPay Demo**. The distribution step checks that the group is internal and that Apple has marked the build available for internal testing. With the option unchecked, the workflow finishes after uploading. [Upload action](https://github.com/Apple-Actions/upload-testflight-build/tree/665328adbecbc3ad929d3da710696d928b8a7ba9)

@@ -26,13 +26,6 @@
   margin: 0 0 18px;
 }
 
-.sweeto-guest[data-venue="sweeto"] .papu-wallet {
-  --pass-forest: var(--ink);
-  --pass-orange: var(--accent);
-  --pass-ink: var(--ink);
-  --pass-stock: #fff0cf;
-}
-
 .papu-wallet-wordmark {
   display: inline-flex;
   align-items: center;
@@ -56,11 +49,6 @@
   margin-inline-start: auto;
   font-size: 0.95rem;
   font-weight: 650;
-}
-
-.sweeto-guest[data-venue="sweeto"] .papu-wallet-punches span[data-earned] {
-  border-color: transparent;
-  background: transparent;
 }
 
 .papu-wallet-punches span img {
@@ -319,8 +307,7 @@
 
 .sweeto-wallet .sweeto-wallet-secondary,
 .sweeto-loyalty-test .sweeto-wallet-secondary,
-.sweeto-loyalty-test .sweeto-test-back,
-.papu-loyalty .sweeto-test-link {
+.sweeto-loyalty-test .sweeto-test-back {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -333,8 +320,7 @@
 
 .sweeto-wallet .sweeto-wallet-secondary:hover,
 .sweeto-loyalty-test .sweeto-wallet-secondary:hover,
-.sweeto-loyalty-test .sweeto-test-back:hover,
-.papu-loyalty .sweeto-test-link:hover {
+.sweeto-loyalty-test .sweeto-test-back:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -347,14 +333,7 @@ button.sweeto-wallet-secondary {
   cursor: pointer;
 }
 
-.sweeto-test-link {
-  color: var(--muted, #486253);
-}
-
 /* The test counter uses the same physical receipt as the guest card. */
-.sweeto-guest[data-venue="sweeto"] .sweeto-dialog[data-view="test"] {
-  height: min(90svh, 720px);
-}
 
 .sweeto-loyalty-test.papu-loyalty {
   --pass-accent: var(--accent);
@@ -366,24 +345,7 @@ button.sweeto-wallet-secondary {
   padding: clamp(16px, 5vw, 24px);
 }
 
-.sweeto-loyalty-test:not([data-papu-paper]) .papu-member-stamps li.earned {
-  background: var(--pass-ink);
-  color: var(--pass-cream);
-}
-
-.sweeto-loyalty-test[data-papu-paper] h2 {
-  margin-bottom: 16px;
-  color: var(--pass-ink);
-  font:
-    750 clamp(1.9rem, 8.3vw, 2.25rem) / 1.1 "Papu Editorial",
-    "Papu Cyrillic",
-    sans-serif;
-  letter-spacing: -0.025em;
-  text-transform: none;
-}
-
-.sweeto-loyalty-test .sweeto-test-pass-heading,
-.papu-loyalty[data-papu-paper] .sweeto-test-pass-heading {
+.sweeto-loyalty-test .sweeto-test-pass-heading {
   display: flex;
   align-items: center;
   justify-content: flex-start;

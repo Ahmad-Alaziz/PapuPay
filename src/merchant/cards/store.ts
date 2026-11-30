@@ -125,16 +125,23 @@ async function cardEvents(client: Client, cardId: string): Promise<CardEvent[]> 
   }));
 }
 
-/** The card as the guest apps and Wallet passes show it (the guest API's card shape, plus a few fields). */
+/**
+ * The card as the guest apps and Wallet passes show it. The apps draw at most
+ * a full card, and a full card means "reward ready" (the App Clip checks that
+ * rewardAvailable === (stamps === goal)). So while a reward waits, the card
+ * shows full; stamps beyond it appear once the reward is given. The Counter
+ * sees the exact numbers (counterView).
+ */
 function publicCard(card: CardRow, events: CardEvent[], now = new Date()) {
   const balance = cardBalance(events, card.stamps_required, now);
   const last = events.at(-1)?.createdAt ?? card.created_at;
+  const rewardReady = balance.rewardsAvailable > 0;
   return {
     code: card.code,
     checkout: card.checkout,
-    stamps: balance.stamps,
+    stamps: rewardReady ? balance.goal : balance.stamps,
     goal: balance.goal,
-    rewardAvailable: balance.rewardsAvailable > 0,
+    rewardAvailable: rewardReady,
     rewardsAvailable: balance.rewardsAvailable,
     visits: balance.visits,
     stampsExpireAt: balance.nextExpiry?.toISOString() ?? null,

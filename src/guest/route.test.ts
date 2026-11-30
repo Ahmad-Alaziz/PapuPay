@@ -30,7 +30,6 @@ describe("Sweeto signage", () => {
         "menu",
         "card",
         "wallet",
-        "test",
         "restore",
         "wifi",
       ] as const) {

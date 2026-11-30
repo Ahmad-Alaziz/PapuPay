@@ -3,11 +3,12 @@ import type { ReactNode } from "react";
 import "./venue.css";
 
 export const metadata: Metadata = {
-  title: "PapuPay · Sweeto",
+  // The guest app sets the venue's own name as the title once it has loaded.
+  title: "PapuPay",
   description: "Menu, karta lojalnościowa i Wi-Fi w PapuPay.",
   applicationName: "PapuPay",
   icons: {
-    icon: { url: "/assets/sweeto/favicon.svg", type: "image/svg+xml" },
+    icon: { url: "/assets/papupay-mark.svg", type: "image/svg+xml" },
     apple: "/assets/papupay-app-192.png",
   },
   manifest: "/guest.webmanifest",

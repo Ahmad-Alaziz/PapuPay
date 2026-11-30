@@ -7,7 +7,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "vitest";
 import { promisify } from "node:util";
-import { crc32, gzipSync } from "node:zlib";
+import { crc32 } from "node:zlib";
 import { buildPassArchive, buildStorePassFiles, signManifest, storePassDocument } from "./wallet.ts";
 import { guestBrand } from "./venues.ts";
 import type { VenueSettings } from "./types.ts";
@@ -123,31 +123,28 @@ test("only updatable Sweeto passes announce their actual stamp balance", async (
     assert.ok(files.get(`${lang}.lproj/pass.strings`).toString("utf16le").includes(`"Stamp balance: %@." = "${message}"`));
   }
   for (const pass of [passDocument(sweeto, card, config),
-    passDocument(sweeto, card, config, { ...live, offlineDemo: true }), passDocument(brand, card, config, live)]) {
+    passDocument(brand, card, config, live)]) {
     if (pass.description.includes("Sweeto")) assert.equal(pass.storeCard.backFields.find((f: Loose) => f.key === "stamps").value, "2 / 6");
     else assert.equal(pass.storeCard.headerFields, undefined);
     assert.ok(!JSON.stringify(pass).includes("changeMessage"));
   }
 });
 
-test("offline demo passes keep their identity and fit the TestFlight bundle", async () => {
+test("the Sweeto poster pass carries its own artwork for every stamp count", async () => {
   const sweeto = { id: "sweeto", name: "Sweeto" };
-  const compactSeeds = [];
   const strips = new Set();
   const posters = new Set();
-  const certificateFixture = createHash("shake256", { outputLength: 3000 }).update("shared certificate chain").digest();
   const [sweetoLogo, sweetoIcon] = await Promise.all(["logo", "icon"].map((name) =>
     readFile(new URL(`./wallet-assets/sweeto-${name}@2x.png`, import.meta.url))));
+  const recoveryUrl = "https://papupay.com/v/sweeto/restore#token=fixture";
   for (let stamps = 0; stamps <= 6; stamps += 1) {
-    const files = await passFiles(sweeto, { ...card, stamps }, config, {
-      offlineDemo: true, serialNumber: "fixture-demo", recoveryUrl: `https://papupay.com/v/sweeto/restore#demo=sweeto-testflight-v1.${stamps}`, webServiceURL: "https://example.test/", authenticationToken: "fixture",
-    });
-    const demo = JSON.parse(files.get("pass.json"));
-    assert.equal(demo.organizationName, "Sweeto");
-    assert.equal(demo.description, "Sweeto · Demo card");
-    assert.deepEqual(demo.posterGeneric.headerFields, demo.storeCard.headerFields);
-    assert.deepEqual(demo.posterGeneric.backFields, demo.storeCard.backFields);
-    assert.deepEqual(demo.posterGeneric.primaryFields, demo.storeCard.secondaryFields);
+    const files = await passFiles(sweeto, { ...card, stamps }, config, { recoveryUrl });
+    const pass = JSON.parse(files.get("pass.json"));
+    assert.equal(pass.organizationName, "Sweeto");
+    assert.equal(pass.description, "Sweeto · Loyalty card");
+    assert.deepEqual(pass.posterGeneric.headerFields, pass.storeCard.headerFields);
+    assert.deepEqual(pass.posterGeneric.backFields, pass.storeCard.backFields);
+    assert.deepEqual(pass.posterGeneric.primaryFields, pass.storeCard.secondaryFields);
     assert.ok(files.has("primaryLogo.png"));
     const artwork = files.get("artwork.png");
     assert.deepEqual([artwork.readUInt32BE(16), artwork.readUInt32BE(20)], [358, 448]);
@@ -155,44 +152,32 @@ test("offline demo passes keep their identity and fit the TestFlight bundle", as
     const posterPixel = (top: number) => sharp(artwork).extract({ left: 179, top, width: 1, height: 1 }).removeAlpha().raw().toBuffer();
     assert.deepEqual(await posterPixel(10), Buffer.from([18, 60, 45]));
     assert.deepEqual(await posterPixel(400), Buffer.from([82, 122, 99]));
-    assert.equal(demo.footerBackgroundColor, `rgb(${[...await posterPixel(400)].join(", ")})`);
-    assert.equal(demo.backgroundColor, "rgb(18, 60, 45)");
-    assert.equal(demo.labelColor, "rgb(255, 211, 164)");
-    assert.deepEqual(demo.storeCard.secondaryFields[0], { key: "cardCode", label: "Card code", value: card.code });
-    assert.equal(demo.storeCard.backFields.at(-1).label, "Papupay support");
-    assert.equal(demo.serialNumber, "fixture-demo");
-    assert.equal(demo.barcodes[0].message, card.checkout);
-    assert.equal(demo.storeCard.headerFields[0].value, "Demo card");
-    assert.equal(demo.storeCard.backFields.find((f: Loose) => f.key === "stamps").value, `${stamps} / 6`);
-    assert.equal(demo.storeCard.backFields[0].label, "TestFlight demo");
-    assert.equal(demo.appLaunchURL, `https://papupay.com/v/sweeto/restore#demo=sweeto-testflight-v1.${stamps}`);
-    assert.equal(demo.featuredActions[0].url, demo.appLaunchURL);
-    assert.equal(demo.storeCard.backFields[0].attributedValue, `<a href="${demo.appLaunchURL}">Open my card</a>`);
-    assert.equal(demo.storeCard.secondaryFields[1].key, stamps < 6 ? "remaining" : "reward");
-    assert.equal(demo.webServiceURL, undefined);
-    assert.equal(demo.authenticationToken, undefined);
-    assert.equal(demo.sharingProhibited, true);
-    assert.equal(Object.hasOwn(demo, "logoText"), false);
+    assert.equal(pass.footerBackgroundColor, `rgb(${[...await posterPixel(400)].join(", ")})`);
+    assert.equal(pass.backgroundColor, "rgb(18, 60, 45)");
+    assert.equal(pass.labelColor, "rgb(255, 211, 164)");
+    assert.deepEqual(pass.storeCard.secondaryFields[0], { key: "cardCode", label: "Card code", value: card.code });
+    assert.equal(pass.storeCard.backFields.at(-1).label, "Papupay support");
+    assert.equal(pass.barcodes[0].message, card.checkout);
+    assert.equal(pass.storeCard.headerFields[0].value, "Loyalty card");
+    assert.equal(pass.storeCard.backFields.find((f: Loose) => f.key === "stamps").value, `${stamps} / 6`);
+    assert.equal(pass.appLaunchURL, recoveryUrl);
+    assert.equal(pass.featuredActions[0].url, pass.appLaunchURL);
+    assert.equal(pass.storeCard.backFields[0].attributedValue, `<a href="${pass.appLaunchURL}">Open my card</a>`);
+    assert.equal(pass.storeCard.secondaryFields[1].key, stamps < 6 ? "remaining" : "reward");
+    assert.equal(pass.sharingProhibited, true);
+    assert.equal(Object.hasOwn(pass, "logoText"), false);
     const polish = files.get("pl.lproj/pass.strings").toString("utf16le");
-    assert.match(polish, /"Sweeto · Demo card" = "Sweeto · Karta demo"/);
+    assert.match(polish, /"Sweeto · Loyalty card" = "Sweeto · /);
     assert.match(polish, /"Card code" = "Kod karty"/);
     const logo = files.get("logo@2x.png");
     assert.deepEqual(logo, sweetoLogo);
     assert.deepEqual(files.get("icon@2x.png"), sweetoIcon);
     assert.equal(logo.readUInt32BE(16), 320);
     assert.equal(logo.readUInt32BE(20), 100);
-    const guestStrip = await readFile(new URL(`../../public/assets/sweeto/pass-strips/${stamps}.png`, import.meta.url));
-    const live = await passFiles(sweeto, { ...card, stamps }, config);
-    for (const slot of ["primaryLogo", "artwork", "strip"]) {
-      for (const suffix of ["", "@2x", "@3x"]) {
-        const file = `${slot}${suffix}.png`;
-        assert.ok(files.has(file));
-        assert.deepEqual(files.get(file), live.get(file));
-      }
-    }
     const retina = files.get("artwork@3x.png");
     assert.deepEqual([retina.readUInt32BE(16), retina.readUInt32BE(20)], [1074, 1344]);
-    const strip = live.get("strip@2x.png");
+    const guestStrip = await readFile(new URL(`../../public/assets/sweeto/pass-strips/${stamps}.png`, import.meta.url));
+    const strip = files.get("strip@2x.png");
     const stampBand = { left: 32, width: 686, height: 122 };
     const guestPixels = await sharp(guestStrip).extract({ ...stampBand, top: 0 }).removeAlpha().raw().toBuffer();
     const walletPixels = await sharp(strip).extract({ ...stampBand, top: 144 }).removeAlpha().raw().toBuffer();
@@ -204,24 +189,11 @@ test("offline demo passes keep their identity and fit the TestFlight bundle", as
       assert.deepEqual(await sharp(guestStrip).extract({ ...corner, top: 143 }).removeAlpha().raw().toBuffer(), Buffer.from([255, 211, 164]));
     }
     const balanceGreen = await sharp(strip).extract({ left: 300, top: 10, width: 1, height: 1 }).removeAlpha().raw().toBuffer();
-    assert.equal(demo.backgroundColor, `rgb(${[...balanceGreen].join(", ")})`);
+    assert.equal(pass.backgroundColor, `rgb(${[...balanceGreen].join(", ")})`);
     strips.add(createHash("sha256").update(strip).digest("hex"));
-    const archive = await buildPassArchive(files, async (manifest) => Buffer.concat([
-      certificateFixture, createHash("sha256").update(manifest).digest(),
-    ]), { compress: true });
-    assert.ok(archive.length <= 224 * 1024);
-    const seed = await passFiles(sweeto, { ...card, stamps }, config, { offlineDemo: true, compactSeed: true, serialNumber: "fixture-demo" });
-    const seedDocument = JSON.parse(seed.get("pass.json"));
-    assert.deepEqual(seedDocument.barcodes, [{ ...demo.barcodes[0], altText: card.code }]);
-    assert.equal(seedDocument.serialNumber, demo.serialNumber);
-    assert.equal(seedDocument.storeCard.primaryFields[0].value, `${stamps} / 6`);
-    const seedArchive = await buildPassArchive(seed, async () => certificateFixture, { compress: true });
-    assert.ok(seedArchive.length <= 50 * 1024);
-    compactSeeds.push(seedArchive);
   }
   assert.equal(strips.size, 7);
   assert.equal(posters.size, 7);
-  assert.ok(gzipSync(Buffer.concat(compactSeeds)).toString("base64").length < 48 * 1024);
 });
 
 test("ZIP package hashes exactly the source files and passes the same manifest to the signer", async () => {

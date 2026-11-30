@@ -39,19 +39,19 @@ test("the full app link renders directly with full-app banner metadata", async (
     html,
     /name="apple-itunes-app" content="app-id=6826778125, app-argument=https:\/\/papupay\.com\/app"/,
   );
-  assert.match(html, /href="\/assets\/sweeto\/menu\.pdf"/);
   assert.match(html, /src="data:image\/svg\+xml;base64,/);
 });
 
-test("Sweeto QR and venue links render the matching browser fallback", async () => {
+test("venue QR and page links render the browser fallback while the app loads", async () => {
   for (const [path, title] of [
-    ["/go/sweeto/table", "Sweeto"],
-    ["/go/sweeto/menu", "Menu Sweeto"],
-    ["/go/sweeto/counter", "Karta lojalnościowa Sweeto"],
-    ["/v/sweeto", "Sweeto"],
-    ["/v/sweeto/reviews", "Opinie o Sweeto"],
-    ["/v/sweeto/wifi", "Wi-Fi w Sweeto"],
-    ["/go/maka-maslo/menu", "Menu Sweeto"],
+    ["/go/sweeto/table", "PapuPay"],
+    ["/go/sweeto/menu", "PapuPay"],
+    ["/go/sweeto/counter", "PapuPay"],
+    ["/v/sweeto", "PapuPay"],
+    ["/v/sweeto/reviews", "PapuPay"],
+    ["/v/sweeto/wifi", "PapuPay"],
+    ["/go/maka-maslo/menu", "PapuPay"],
+    ["/v/another-venue", "PapuPay"],
   ]) {
     const response = await request(path, {
       headers: { "Accept-Language": "en" },
@@ -65,12 +65,13 @@ test("Sweeto QR and venue links render the matching browser fallback", async () 
   for (const path of [
     "/v/sweeto/wallet",
     "/v/sweeto/restore",
-    "/v/sweeto/test",
   ]) {
     const response = await request(path);
     assert.equal(response.status, 200, path);
     assert.match(await response.text(), /venue-bootstrap/, path);
   }
+  // The web app's checkout simulation is gone; stamping happens at the dashboard's Counter.
+  assert.equal((await request("/v/sweeto/test")).status, 404);
 
   assert.equal((await request("/go/sweeto/unknown")).status, 404);
   const pdf = await request("/assets/sweeto/menu.pdf", { method: "HEAD" });

@@ -7,37 +7,19 @@ export const venueScreens = [
   "reviews",
   "wifi",
   "wallet",
-  "test",
   "restore",
 ] as const;
 export type VenueScreen = (typeof venueScreens)[number];
 
-const headings: Record<VenueScreen, string> = {
-  home: "Sweeto",
-  menu: "Menu Sweeto",
-  card: "Karta lojalnościowa Sweeto",
-  reviews: "Opinie o Sweeto",
-  wifi: "Wi-Fi w Sweeto",
-  wallet: "Portfel · Sweeto",
-  test: "Test karty Sweeto",
-  restore: "Odzyskaj kartę Sweeto",
-};
-
-export default function VenueBootstrap({
-  screen,
-  venue = "sweeto",
-}: {
-  screen: VenueScreen;
-  venue?: string;
-}) {
-  const sweeto = venue === "sweeto" || venue === "maka-maslo";
+/**
+ * What the browser shows before the guest app loads. It's the same for every
+ * venue: the app fetches the venue's name, artwork and theme from the guest
+ * API, which reads them from the merchant dashboard.
+ */
+export default function VenueBootstrap({ screen }: { screen: VenueScreen; venue?: string }) {
   const home = screen === "home";
   return (
-    <main
-      className="venue-bootstrap"
-      data-sweeto={sweeto && !home ? "true" : undefined}
-      data-home={home ? "true" : undefined}
-    >
+    <main className="venue-bootstrap" data-home={home ? "true" : undefined}>
       {home && (
         <div className="venue-bootstrap-lockup" role="img" aria-label="PapuPay">
           <img src={launchBrand.mark} width={38} height={40} alt="" />
@@ -45,44 +27,12 @@ export default function VenueBootstrap({
         </div>
       )}
       <div className="venue-bootstrap-content">
-        {!home &&
-          (sweeto ? (
-            <img
-              className="venue-bootstrap-brand"
-              src="/assets/sweeto/logo-white.png"
-              alt=""
-              width={398}
-              height={63}
-            />
-          ) : (
-            <img
-              className="venue-bootstrap-papu"
-              src="/assets/papupay-wordmark.svg"
-              alt=""
-              width={110}
-              height={28}
-            />
-          ))}
-        <h1>{sweeto ? headings[screen] : "PapuPay"}</h1>
-        {sweeto && screen === "home" && (
-          <p>Menu deserów, karta lojalnościowa i Wi-Fi przy ladzie.</p>
+        {!home && (
+          <img className="venue-bootstrap-papu" src="/assets/papupay-wordmark.svg" alt="" width={110} height={28} />
         )}
-        {sweeto && screen === "menu" && (
-          <p>Wybierz desery i zamów przy ladzie.</p>
-        )}
-        {sweeto && (
-          <div className="venue-bootstrap-links">
-            <a href="/assets/sweeto/menu.pdf">Zobacz menu (PDF)</a>
-            <a href="https://search.google.com/local/writereview?placeid=ChIJZSkE8-IzGUcRewjXh2vCRK8">
-              Oceń w Google
-            </a>
-          </div>
-        )}
+        <h1>PapuPay</h1>
         <noscript>
-          <p>
-            Włącz JavaScript, aby korzystać z karty lojalnościowej, listy
-            deserów i pozostałych funkcji PapuPay.
-          </p>
+          <p>Włącz JavaScript, aby korzystać z karty lojalnościowej, menu i pozostałych funkcji PapuPay.</p>
         </noscript>
       </div>
     </main>

@@ -29,15 +29,19 @@ enum SweetoLanguage: String, CaseIterable {
 struct VenueGuestPalette {
   let language: SweetoLanguage
   var isSweeto = false
+  /// The venue's colours and font from the merchant dashboard (via the guest API).
+  var theme: VenueGuestTheme? = nil
 
-  var paper: Color { isSweeto ? Papu.cream : Color(hex: "F7F0E2") }
-  var surface: Color { Color(hex: isSweeto ? "FFFCF6" : "FFF9EE") }
-  var frosting: Color { isSweeto ? Papu.cream : Color(hex: "FFF6E6") }
-  var ink: Color { isSweeto ? Papu.ink : Color(hex: "102E24") }
-  var forest: Color { isSweeto ? Papu.ink : Color(hex: "0B241C") }
+  private func themed(_ value: String?, _ fallback: String) -> Color { Color(hex: value ?? fallback) }
+
+  var paper: Color { isSweeto ? Papu.cream : themed(theme?.background, "F7F0E2") }
+  var surface: Color { isSweeto ? Color(hex: "FFFCF6") : themed(theme?.surface, "FFF9EE") }
+  var frosting: Color { isSweeto ? Papu.cream : themed(theme?.background, "FFF6E6") }
+  var ink: Color { isSweeto ? Papu.ink : themed(theme?.ink, "102E24") }
+  var forest: Color { isSweeto ? Papu.ink : themed(theme?.ink, "0B241C") }
   var primary: Color { isSweeto ? Papu.orange : Color(hex: "FF7A38") }
   var peach: Color { isSweeto ? Papu.butter : Color(hex: "FFB78D") }
-  var muted: Color { isSweeto ? Papu.muted : Color(hex: "486253") }
+  var muted: Color { isSweeto ? Papu.muted : themed(theme?.muted, "486253") }
   var line: Color { isSweeto ? Papu.line : Color(hex: "E6D8C1") }
   var onAccent: Color { ink }
   var actionCorner: CGFloat { isSweeto ? 24 : 16 }
@@ -51,6 +55,11 @@ struct VenueGuestPalette {
     }
     if isSweeto {
       return .custom("Nunito-Black", size: size, relativeTo: style)
+    }
+    switch theme?.font {
+    case "serif": return .system(style, design: .serif, weight: .heavy)
+    case "system": return .system(style, weight: .heavy)
+    default: break
     }
     return language.usesCyrillic
       ? .system(style, weight: .heavy)
@@ -97,12 +106,15 @@ struct PapupayGuestView: View {
 #endif
 
   private var palette: VenueGuestPalette {
-    VenueGuestPalette(language: language, isSweeto: isSweeto)
+    VenueGuestPalette(language: language, isSweeto: isSweeto, theme: config?.theme)
   }
   private var api: VenueGuestAPI { VenueGuestAPI(venue: link) }
-  private var isSweeto: Bool { link.slug == "sweeto" }
-  private var venueName: String { config?.name ?? (isSweeto ? "Sweeto" : link.slug) }
-  private var address: String { config?.address ?? (isSweeto ? "Puławska 246/8, Warszawa" : "") }
+  // One design for every venue, Sweeto included: everything shown comes from the
+  // merchant dashboard through the guest API. The Sweeto-only drawing that
+  // remains is unused and goes in a follow-up clean-up.
+  private var isSweeto: Bool { false }
+  private var venueName: String { config?.name ?? "" }
+  private var address: String { config?.address ?? "" }
   private var venueCover: URL? {
     let value = config?.photoUrl
     // The bundled poster is the offline version of Sweeto's default identity.
@@ -118,20 +130,11 @@ struct PapupayGuestView: View {
     }
     return link.imageURL(onPhoto ? (photographLogo ?? logo) : logo)
   }
-  private var maps: URL? {
-    link.googleMapsURL(config?.mapUrl) ?? (isSweeto ? URL(string: "https://www.google.com/maps?cid=12629433022150019195") : nil)
-  }
-  private var reviewURL: URL? {
-    if let config { return link.googleReviewURL(config.reviewUrl) }
-    guard isSweeto else { return nil }
-    return URL(string: "https://search.google.com/local/writereview?placeid=ChIJZSkE8-IzGUcRewjXh2vCRK8")
-  }
-  private var guestWiFiDetails: VenueGuestWiFi? {
-    wifiDetails ?? config?.wifi ?? VenueGuestDemo.configuration(for: link)?.wifi
-  }
+  private var maps: URL? { link.googleMapsURL(config?.mapUrl) }
+  private var reviewURL: URL? { link.googleReviewURL(config?.reviewUrl) }
+  private var guestWiFiDetails: VenueGuestWiFi? { wifiDetails ?? config?.wifi }
   private var wifiAvailabilityHint: String? {
-    guard guestWiFiDetails == nil,
-          config != nil || configFailed || VenueGuestDemo.configuration(for: link) != nil else { return nil }
+    guard guestWiFiDetails == nil, config != nil || configFailed else { return nil }
     return t("Zapytaj obsługę", "Ask staff for access", "Уточните у сотрудников", "Запитайте в персоналу")
   }
   private var standardSweetoMenu: Bool {
@@ -773,11 +776,6 @@ struct PapupayGuestView: View {
   @MainActor private func refreshHomeStamps() async {
     guard path.isEmpty, scenePhase == .active else { return }
     let venue = link
-    if let demo = VenueGuestDemo.loyaltyConfiguration(for: venue) {
-      homeStamps = demo.loyaltyCard(for: venue)
-      homeStampsAreSaved = false
-      return
-    }
     if homeStamps == nil, let saved = api.cachedCard() {
       homeStamps = saved
       homeStampsAreSaved = true
@@ -809,19 +807,11 @@ struct PapupayGuestView: View {
       }
     case .card, .checkout:
       if let recovery = walletRecovery, recovery.venue == link {
-        if case let .demonstration(stamps) = recovery.source {
-          VenueLoyaltyView(api: api, venueName: venueName, language: language, palette: palette, showPreview: false,
-                           logo: venueLogo(onPhoto: true), snapshotOnly: VenueLoyaltyCard(
-                             code: "DEMO2026", checkout: "PAPUPAY-DEMO:SWEETO:DEMO2026", stamps: stamps,
-                             goal: VenueDemoLoyalty.goal, rewardAvailable: stamps == VenueDemoLoyalty.goal))
-            .id(recovery.id)
-        } else {
-          VenueWalletRecoveryView(link: recovery, palette: palette) {
-            walletRecovery = nil
-            membershipRevision = UUID()
-          }
-          .id(recovery.id)
+        VenueWalletRecoveryView(link: recovery, palette: palette) {
+          walletRecovery = nil
+          membershipRevision = UUID()
         }
+        .id(recovery.id)
       } else {
         VenueLoyaltyView(
           api: api, venueName: venueName, language: language,
@@ -858,8 +848,7 @@ struct PapupayGuestView: View {
     case .wifi:
       VenueWiFiHelp(
         details: guestWiFiDetails,
-        failed: wifiFailed, language: language, palette: palette, busy: wifiBusy,
-        isDemo: VenueGuestDemo.configuration(for: link) != nil
+        failed: wifiFailed, language: language, palette: palette, busy: wifiBusy
       ) {
         Task { await connectWiFi() }
       }
@@ -881,16 +870,6 @@ struct PapupayGuestView: View {
       handledInvocation = true
 #endif
       walletRecovery = recovery
-      if case let .demonstration(stamps) = recovery.source,
-         let demo = VenueGuestDemo.loyaltyConfiguration(for: recovery.venue), demo.cardCode == "DEMO2026" {
-        let namespace = demo.loyaltyNamespace(for: recovery.venue)
-        var ledger = VenueDemoLoyalty.load(namespace: namespace)
-        if !ledger.created {
-          ledger.restoreSavedPass(stamps: stamps)
-          ledger.save(namespace: namespace)
-        }
-        walletRecovery = nil
-      }
       membershipRevision = UUID()
       openVenue(recovery.venue, screen: .card)
       return
@@ -954,13 +933,7 @@ struct PapupayGuestView: View {
     wifiBusy = true
     defer { wifiBusy = false }
     do {
-      let available: VenueGuestWiFi?
-      if let demoWiFi = VenueGuestDemo.configuration(for: current)?.wifi {
-        available = demoWiFi
-      } else {
-        available = try await api.wifi()
-      }
-      guard let details = available else { throw VenueWiFiJoinError.unavailable }
+      guard let details = try await api.wifi() else { throw VenueWiFiJoinError.unavailable }
       guard current == link else { return }
       wifiDetails = details
       try await VenueWiFiJoin.apply(details)

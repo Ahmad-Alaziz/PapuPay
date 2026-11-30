@@ -348,7 +348,6 @@ struct VenueLoyaltyView: View {
   let palette: VenueGuestPalette
   let showPreview: Bool
   let logo: URL?
-  var snapshotOnly: VenueLoyaltyCard? = nil
   @State var showingCheckout = false
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.openURL) private var openURL
@@ -385,30 +384,20 @@ struct VenueLoyaltyView: View {
   @State private var rewardArrival = false
   @State private var receivedStamps = 0
   @State private var focusCheckoutOnCreate = false
-  @State private var demoLedger = VenueDemoLoyalty()
-  @State private var demoPresented = false
-  @State private var demoStage: DemoStage = .ready
-  @State private var demoScanTask: Task<Void, Never>?
-  @State private var confirmRedeem = false
-  @State private var confirmReset = false
 
-  private enum DemoStage: Equatable { case ready, scanning, stamped(Int), redeemed }
   private enum WalletRequest: Equatable { case addApple, refreshApple, addGoogle }
   private struct WalletLookup: Equatable {
     let membership: String
     let attempt: Int
   }
-  private var stampConfirmed: Bool {
-    guard case .stamped(let count) = demoStage, count > 0 else { return false }
-    return card?.stamps == count && demoLedger.stamps == count
-  }
-  private var demo: VenueGuestDemo? { VenueGuestDemo.loyaltyConfiguration(for: api.venue) }
-  private var showingSavedBalance: Bool { snapshotOnly == nil && demo == nil && !balanceConfirmed }
+  private var showingSavedBalance: Bool { !balanceConfirmed }
   private var walletLookup: WalletLookup? {
-    guard let card, demo != nil || balanceConfirmed else { return nil }
+    guard let card, balanceConfirmed else { return nil }
     return WalletLookup(membership: card.checkout, attempt: walletLookupAttempt)
   }
-  private var isSweeto: Bool { api.venue.slug == "sweeto" }
+  // One design for every venue, coloured by its dashboard theme. The Sweeto-only
+  // card drawing below is unused and goes in a follow-up clean-up.
+  private var isSweeto: Bool { false }
   private var cream: Color { isSweeto ? palette.frosting : palette.surface }
   private var receiptInk: Color { isSweeto ? palette.forest : palette.ink }
   private var stampStock: Color { isSweeto ? Papu.butter : palette.surface }
@@ -420,15 +409,12 @@ struct VenueLoyaltyView: View {
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 15) {
-        if let snapshotOnly {
-          sweetoMembership(snapshotOnly)
-        } else if let card {
+        if let card {
           Group {
             if isSweeto { sweetoMembership(card) }
             else { checkout(card) }
           }
             .transition(reduceMotion ? .identity : .offset(y: 12).combined(with: .opacity))
-          if demo != nil { demoEntry }
         } else if ready {
           if failed {
             Text(t("Twoja karta", "Your card", "Ваша карта", "Ваша картка"))
@@ -471,18 +457,14 @@ struct VenueLoyaltyView: View {
       if isSweeto && !reduceMotion { await SweetoStampMotionSource.prepare() }
     }
     .task(id: scenePhase) {
-      guard snapshotOnly == nil, scenePhase == .active else { return }
+      guard scenePhase == .active else { return }
       if let installedPass, !passIsInstalled(installedPass) {
         self.installedPass = nil
         if let card, previouslyInstalled == card.fingerprint(in: api.venue) { previouslyInstalled = Data() }
       }
-      if demo != nil {
+      while !Task.isCancelled {
         await refresh()
-      } else {
-        while !Task.isCancelled {
-          await refresh()
-          do { try await Task.sleep(for: .seconds(5)) } catch { return }
-        }
+        do { try await Task.sleep(for: .seconds(5)) } catch { return }
       }
     }
     .task(id: walletLookup) {
@@ -497,20 +479,15 @@ struct VenueLoyaltyView: View {
       pendingWalletCheck = nil
       walletMembership = lookup.membership
       defer { if !Task.isCancelled, walletLookup == lookup { walletChecked = true } }
-      if let demo {
-        walletAvailable = demo.walletPassData(stamps: membership.stamps) != nil
-      } else {
-        guard let response = try? await api.wallet() else {
-          if !Task.isCancelled, walletLookup == lookup { walletLookupFailed = true }
-          return
-        }
-        guard !Task.isCancelled, walletLookup == lookup else { return }
-        walletAvailable = response.status == .ready && response.passUrl != nil
-        googleWalletAvailable = response.googleStatus == .ready
-        walletUpdates = response.updatesEnabled == true
+      guard let response = try? await api.wallet() else {
+        if !Task.isCancelled, walletLookup == lookup { walletLookupFailed = true }
+        return
       }
-      // Bundled demo passes can be checked locally, including after an App Clip reinstall.
-      guard walletAvailable, demo != nil || previouslyInstalled == membership.fingerprint(in: api.venue),
+      guard !Task.isCancelled, walletLookup == lookup else { return }
+      walletAvailable = response.status == .ready && response.passUrl != nil
+      googleWalletAvailable = response.googleStatus == .ready
+      walletUpdates = response.updatesEnabled == true
+      guard walletAvailable, previouslyInstalled == membership.fingerprint(in: api.venue),
         let pass = try? await signedPass(for: membership), !Task.isCancelled,
         card?.checkout == membership.checkout else { return }
       if passIsInstalled(pass) {
@@ -545,17 +522,14 @@ struct VenueLoyaltyView: View {
     }
     .onChange(of: scenePhase) { _, phase in
       if phase != .active {
-        cancelDemoScan()
         stampPlayback?.settle()
         receivedStamps = 0
       }
     }
-    .onDisappear { cancelDemoScan() }
     .sheet(item: $wallet) { pass in
       WalletPresentation(controller: pass.controller) { wallet = nil }
     }
     .sheet(isPresented: $preview) { cardPreview }
-    .sheet(isPresented: $demoPresented, onDismiss: cancelDemoScan) { demoScanner }
     .alert(
       walletFailure == .addGoogle
         ? t("Nie udało się otworzyć Portfela Google", "Couldn’t open Google Wallet", "Не удалось открыть Google Кошелек", "Не вдалося відкрити Google Гаманець")
@@ -617,17 +591,16 @@ struct VenueLoyaltyView: View {
             Text(stampReceipt(receivedStamps)).font(.footnote.weight(.semibold))
           }
         }
-        if snapshotOnly == nil && card.rewardAvailable && !showingSavedBalance && demo == nil {
+        if card.rewardAvailable && !showingSavedBalance {
           Text(t("Pokaż kod obsłudze, aby odebrać nagrodę.", "Show your code to staff to claim your reward.", "Покажите код сотрудникам, чтобы получить награду.", "Покажіть код на касі, щоб отримати винагороду."))
             .font(.subheadline)
         }
-        if snapshotOnly == nil { walletSection }
+        walletSection
       } else {
         Text(t("Pokaż kod przy kasie, żeby zebrać pieczątkę. Pełna karta to nagroda.", "Show your code at checkout to collect a stamp. Fill the card to claim your reward.", "Показывайте код на кассе и собирайте отметки. Заполните карту, чтобы получить награду.", "Показуйте код на касі, щоб збирати штампи. Заповніть картку й отримайте винагороду."))
           .font(.subheadline).fixedSize(horizontal: false, vertical: true)
         cardEntryButton(
           title: creating ? t("Tworzenie karty…", "Creating your card…", "Создаём карту…", "Створюємо картку…")
-            : demo != nil ? t("Utwórz kartę demo", "Create a demo card", "Создать демо-карту", "Створити демокартку")
             : t("Utwórz kartę", "Create my card", "Создать карту", "Створити картку"),
           systemImage: "arrow.right"
         ) { Task { await createCard() } }
@@ -638,9 +611,8 @@ struct VenueLoyaltyView: View {
 
   private func stampFace(_ card: VenueLoyaltyCard?) -> some View {
     let balance = card?.stamps ?? 0
-    let goal = card?.goal ?? VenueDemoLoyalty.goal
-    let kind = demo == nil && snapshotOnly == nil ? t("Karta na pieczątki", "Stamp card", "Карта отметок", "Картка зі штампами")
-      : t("Karta demo", "Demo card", "Демо-карта", "Демокартка")
+    let goal = card?.goal ?? 6
+    let kind = t("Karta na pieczątki", "Stamp card", "Карта отметок", "Картка зі штампами")
     let summary = if let card {
       showingSavedBalance ? t("Zapisane pieczątki", "Last saved stamps", "Сохранённые отметки", "Збережені штампи")
         : card.rewardAvailable ? t("Nagroda do odbioru", "Reward ready to claim", "Награда готова", "Винагорода готова")
@@ -694,7 +666,7 @@ struct VenueLoyaltyView: View {
         Image(uiImage: row).resizable().aspectRatio(contentMode: .fit)
           .accessibilityHidden(true)
       } else {
-        stampRow(count: balance, goal: goal, animateNewest: demo == nil && receivedStamps > 0, diameter: 38)
+        stampRow(count: balance, goal: goal, animateNewest: receivedStamps > 0, diameter: 38)
           .accessibilityHidden(true)
           .padding(.horizontal, 14).padding(.vertical, 11)
           .background(Color(hex: "FFD3A4"))
@@ -732,7 +704,7 @@ struct VenueLoyaltyView: View {
   private var firstCard: some View {
     VStack(alignment: .leading, spacing: 0) {
       VStack(alignment: .leading, spacing: 8) {
-        Text(demo == nil ? venueName : t("Karta demo", "Demo card", "Демо-карта", "Демокартка"))
+        Text(venueName)
           .font(.system(.caption, design: .monospaced, weight: .semibold))
           .textCase(.uppercase)
           .foregroundStyle(palette.peach)
@@ -757,12 +729,10 @@ struct VenueLoyaltyView: View {
           .font(.subheadline).fixedSize(horizontal: false, vertical: true)
         cardEntryButton(
           title: creating ? t("Tworzenie karty…", "Creating your card…", "Создаём карту…", "Створюємо картку…")
-            : demo != nil ? t("Utwórz kartę demo", "Create a demo card", "Создать демо-карту", "Створити демокартку")
             : t("Utwórz kartę", "Create my card", "Создать карту", "Створити картку"),
           systemImage: "arrow.right"
         ) { Task { await createCard() } }
           .disabled(creating)
-        if demo != nil { demoNotice }
       }
       .padding(.horizontal, 17).padding(.bottom, 17).padding(.top, 7)
     }
@@ -790,9 +760,7 @@ struct VenueLoyaltyView: View {
     let remainder = remainingStamps(card)
     return VStack(alignment: .leading, spacing: 0) {
       VStack(alignment: .leading, spacing: 6) {
-        Text(demo == nil
-          ? t("Karta na pieczątki", "Stamp card", "Карта отметок", "Картка зі штампами")
-          : t("Karta demo", "Demo card", "Демо-карта", "Демокартка"))
+        Text(t("Karta na pieczątki", "Stamp card", "Карта отметок", "Картка зі штампами"))
           .font(.system(.caption, design: .monospaced, weight: .semibold)).textCase(.uppercase)
           .foregroundStyle(palette.peach)
         Text(t("Pokaż przy kasie", "Show at the counter", "Покажите на кассе", "Покажіть на касі"))
@@ -841,7 +809,7 @@ struct VenueLoyaltyView: View {
             progressFraction(card)
           }
         }
-        stampRow(count: card.stamps, goal: card.goal, animateNewest: demo == nil && (!isSweeto || receivedStamps > 0))
+        stampRow(count: card.stamps, goal: card.goal, animateNewest: true)
         if receivedStamps > 0 && !showingSavedBalance {
           HStack(spacing: 8) {
             printedSeal(playback: stampPlayback, isReward: rewardArrival)
@@ -850,7 +818,7 @@ struct VenueLoyaltyView: View {
           }
             .accessibilityElement(children: .combine)
         }
-        if card.rewardAvailable && demo == nil && !showingSavedBalance {
+        if card.rewardAvailable && !showingSavedBalance {
           Text(t("Pokaż ten kod obsłudze, aby odebrać nagrodę.", "Show this code to staff to claim your reward.", "Покажите этот код сотрудникам, чтобы получить награду.", "Покажіть цей код на касі, щоб отримати винагороду."))
             .font(.footnote)
             .fixedSize(horizontal: false, vertical: true)
@@ -858,7 +826,7 @@ struct VenueLoyaltyView: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .foregroundStyle(receiptInk).padding(.horizontal, 16).padding(.vertical, 12)
-      .background(rewardBand(available: card.rewardAvailable && !showingSavedBalance, animateArrival: demo == nil))
+      .background(rewardBand(available: card.rewardAvailable && !showingSavedBalance, animateArrival: true))
       if showingSavedBalance { savedBalanceStatus }
       walletSection
     }
@@ -981,34 +949,6 @@ struct VenueLoyaltyView: View {
     .animation(reduceMotion ? nil : .easeOut(duration: 0.22), value: count)
   }
 
-  private var demoNotice: some View {
-    Text(t("Karta demonstracyjna · nagrody testowe", "Demo card · test rewards", "Демокарта · тестовые награды", "Демокартка · тестові винагороди"))
-      .font(.caption)
-      .foregroundStyle(palette.muted)
-      .fixedSize(horizontal: false, vertical: true)
-  }
-
-  private var demoEntry: some View {
-    Button {
-      rewardArrival = false
-      demoStage = .ready
-      demoPresented = true
-    } label: {
-      HStack(spacing: 12) {
-        Image(systemName: "viewfinder").frame(width: 20)
-        Text(t("Wypróbuj symulację kasy", "Try the counter simulation", "Попробовать симуляцию кассы", "Спробувати тестове сканування"))
-          .font(.footnote.weight(.medium))
-        Spacer(minLength: 4)
-        Image(systemName: "chevron.right").font(.footnote.weight(.semibold))
-      }
-      .foregroundStyle(palette.muted)
-      .frame(minHeight: 48).padding(.horizontal, 12)
-      .contentShape(.rect)
-      .accessibilityElement(children: .combine)
-    }
-    .buttonStyle(PressStyle())
-  }
-
   @ViewBuilder private var walletSection: some View {
     if walletChecked, walletMembership == card?.checkout, walletLookup != nil || installedPass != nil {
       if !isSweeto { receiptSeam }
@@ -1042,11 +982,9 @@ struct VenueLoyaltyView: View {
           }
         } else if walletLookup != nil && googleWalletAvailable {
           googleWalletAction
-        } else if showPreview || demo != nil {
+        } else if showPreview {
           cardEntryButton(
-            title: demo != nil
-              ? t("Podgląd karty demo", "Preview demo card", "Предпросмотр демо-карты", "Попередній перегляд демокартки")
-              : t("Podgląd karty", "Preview card", "Предпросмотр карты", "Попередній перегляд картки"),
+            title: t("Podgląd karty", "Preview card", "Предпросмотр карты", "Попередній перегляд картки"),
             systemImage: "wallet.pass"
           ) { preview = true }
         }
@@ -1195,9 +1133,7 @@ struct VenueLoyaltyView: View {
               .clipShape(.rect(cornerRadius: palette.actionCorner))
               .shadow(color: receiptInk.opacity(0.14), radius: 12, x: 0, y: 6)
             }
-            Text(demo != nil
-              ? t("Karta demonstracyjna. Kod działa tylko w symulacji kasy.", "Demo pass. This code works in the counter simulation.", "Демо-карта. Код предназначен для симуляции кассы.", "Демокартка. Цей код призначений для тестового сканування на касі.")
-              : t("To podgląd karty. Przy kasie pokaż ten kod QR.", "This is a pass preview. You can show this QR code at the counter.", "Это предварительный просмотр. Покажите этот QR-код на кассе.", "Це попередній перегляд. Покажіть цей QR-код на касі."))
+            Text(t("To podgląd karty. Przy kasie pokaż ten kod QR.", "This is a pass preview. You can show this QR code at the counter.", "Это предварительный просмотр. Покажите этот QR-код на кассе.", "Це попередній перегляд. Покажіть цей QR-код на касі."))
               .font(.footnote).foregroundStyle(palette.muted)
               .fixedSize(horizontal: false, vertical: true)
           }
@@ -1214,166 +1150,8 @@ struct VenueLoyaltyView: View {
     .presentationDragIndicator(.visible)
   }
 
-  private var demoScanner: some View {
-    NavigationStack {
-      ScrollView {
-        VStack(alignment: .leading, spacing: 16) {
-          Text(t("Symulacja kasy", "Counter simulation", "Симуляция кассы", "Тестова каса"))
-            .font(palette.display(.largeTitle))
-            .foregroundStyle(receiptInk)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-          if let card { demoPunchCard(card) }
-          VStack(alignment: .leading, spacing: 5) {
-            HStack(alignment: .firstTextBaseline, spacing: 7) {
-              if demoStage == .redeemed {
-                Image(systemName: "checkmark.circle.fill").accessibilityHidden(true)
-              }
-              Text(demoTitle)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-            }
-            .font(palette.display(.title2))
-            .foregroundStyle(demoStage == .redeemed ? Papu.green : receiptInk)
-            Text(demoDescription).font(.footnote).foregroundStyle(palette.muted)
-              .fixedSize(horizontal: false, vertical: true)
-          }
-          demoAction
-          Text(t("To demonstracja. Żadna prawdziwa nagroda nie zostanie wydana.", "This is a demo. No real reward will be issued.", "Это демонстрация. Настоящая награда не выдаётся.", "Це демонстрація. Справжню винагороду отримати неможливо."))
-            .font(.caption).foregroundStyle(palette.muted)
-        }
-        .padding(24)
-        .frame(maxWidth: 530, alignment: .leading)
-        .frame(maxWidth: .infinity)
-      }
-      .background(palette.paper.ignoresSafeArea())
-      .foregroundStyle(palette.ink)
-      .tint(receiptInk)
-      .toolbar {
-        ToolbarItem(placement: .topBarLeading) {
-          Button(t("Gotowe", "Done", "Готово", "Готово")) { cancelDemoScan(); demoPresented = false }
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-          Menu {
-            Button(t("Zacznij demo od nowa", "Start demo again", "Начать демо заново", "Почати демонстрацію спочатку"), systemImage: "arrow.counterclockwise") { confirmReset = true }
-          } label: {
-            Image(systemName: "ellipsis").frame(minWidth: 44, minHeight: 44)
-          }.accessibilityLabel(t("Opcje demonstracji", "Demo options", "Настройки демо", "Налаштування демонстрації"))
-        }
-      }
-      .confirmationDialog(t("Odebrać nagrodę testową?", "Redeem the test reward?", "Получить тестовую награду?", "Отримати тестову винагороду?"), isPresented: $confirmRedeem, titleVisibility: .visible) {
-        Button(t("Potwierdź odbiór", "Confirm redemption", "Подтвердить получение", "Підтвердити отримання")) { redeemDemo() }
-        Button(t("Anuluj", "Cancel", "Отмена", "Скасувати"), role: .cancel) {}
-      }
-      .confirmationDialog(t("Wyzerować demonstrację?", "Reset the demo?", "Сбросить демо?", "Скинути демонстрацію?"), isPresented: $confirmReset, titleVisibility: .visible) {
-        Button(t("Zacznij od nowa", "Start again", "Начать заново", "Почати спочатку"), role: .destructive) { resetDemo() }
-        Button(t("Anuluj", "Cancel", "Отмена", "Скасувати"), role: .cancel) {}
-      }
-    }
-    .presentationDragIndicator(.visible)
-  }
-
-  private var demoTitle: String {
-    switch demoStage {
-    case .scanning: t("Odczytujemy kartę…", "Reading your card…", "Считываем карту…", "Зчитуємо картку…")
-    case .redeemed: t("Nagroda odebrana", "Reward redeemed", "Награда получена", "Винагороду отримано")
-    case .stamped where stampConfirmed && card?.rewardAvailable != true: t("Pieczątka dodana", "Stamp collected", "Отметка получена", "Штамп отримано")
-    default: card?.rewardAvailable == true
-      ? t("Nagroda czeka", "Your reward is ready", "Ваша награда готова", "Ваша винагорода готова")
-      : t("Zeskanuj kartę", "Scan the card", "Отсканируйте карту", "Відскануйте картку")
-    }
-  }
-
-  private var demoDescription: String {
-    switch demoStage {
-    case .scanning: t("Chwila na potwierdzenie wizyty", "Confirming your visit", "Подтверждаем ваш визит", "Підтверджуємо ваш візит")
-    case .redeemed: t("Nowa runda, ta sama karta. Zbieraj kolejne pieczątki.", "A new round, the same card. Collect your next stamps.", "Новый круг, та же карта. Собирайте следующие отметки.", "Нове коло з тією самою карткою. Збирайте штампи далі.")
-    case .stamped where stampConfirmed && card?.rewardAvailable != true: t("Pieczątka jest już na Twojej karcie.", "The stamp is now on your card.", "Отметка уже на вашей карте.", "Штамп уже на вашій картці.")
-    default: card?.rewardAvailable == true
-      ? t("Obsługa potwierdza odbiór, a karta zaczyna kolejną rundę.", "Staff confirm redemption, then your card starts a new round.", "Сотрудник подтверждает получение, и карта начинает новый круг.", "Працівник підтвердить видачу винагороди, і ви зможете знову збирати штампи.")
-      : t("Każdy testowy skan dodaje jedną pieczątkę.", "Each test scan adds one stamp.", "Каждое тестовое сканирование добавляет одну отметку.", "Кожне тестове сканування додає один штамп.")
-    }
-  }
-
-  private func demoPunchCard(_ card: VenueLoyaltyCard) -> some View {
-    VStack(alignment: .leading, spacing: 0) {
-      HStack(spacing: 9) {
-        GuestPapayaMark(palette: palette).frame(width: 22, height: 24)
-        Text(t("Karta demo", "Demo card", "Демо-карта", "Демокартка"))
-          .font(.system(.subheadline, design: .monospaced, weight: .semibold))
-          .fixedSize(horizontal: false, vertical: true)
-      }
-      .padding(.horizontal, 16).padding(.vertical, 11)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .foregroundStyle(cream).background(receiptInk)
-      VStack(spacing: 3) {
-        ZStack {
-          GuestCheckoutCode(value: card.checkout, unavailable: t("Kod QR niedostępny", "QR code unavailable", "QR-код недоступен", "QR-код недоступний"), side: 122)
-            .accessibilityLabel(t("Kod QR karty demo", "Demo card QR code", "QR-код демо-карты", "QR-код демокартки"))
-          GuestScanCorners(color: receiptInk.opacity(0.58)).frame(width: 132, height: 132)
-          if demoStage == .scanning && !reduceMotion {
-            GuestScanSweep(color: palette.primary).frame(width: 116, height: 116)
-          }
-        }
-        .frame(height: 136)
-        Text(card.code)
-          .font(.system(.caption, design: .monospaced, weight: .semibold))
-          .tracking(0.9)
-          .accessibilityLabel(t("Numer karty \(card.code)", "Card number \(card.code)", "Номер карты \(card.code)", "Номер картки \(card.code)"))
-      }
-      .padding(.vertical, 8)
-      .frame(maxWidth: .infinity)
-      .background(.white)
-      receiptSeam
-      VStack(alignment: .leading, spacing: 8) {
-        ViewThatFits(in: .horizontal) {
-          HStack(spacing: 8) {
-            Text(t("Pieczątki", "Stamps", "Отметки", "Штампи")).fixedSize()
-            Spacer(minLength: 0)
-            progressFraction(card)
-          }
-          VStack(alignment: .leading, spacing: 4) {
-            Text(t("Pieczątki", "Stamps", "Отметки", "Штампи"))
-            progressFraction(card)
-          }
-        }
-        .font(palette.display(.headline))
-        .accessibilityHidden(true)
-        stampRow(count: card.stamps, goal: card.goal, animateNewest: stampConfirmed, diameter: 44)
-      }
-      .padding(.horizontal, 16).padding(.vertical, 11)
-      .background(rewardBand(available: isSweeto && card.rewardAvailable, animateArrival: true))
-    }
-    .background(palette.surface, in: .rect(cornerRadius: palette.actionCorner))
-    .clipShape(.rect(cornerRadius: palette.actionCorner))
-    .shadow(color: palette.ink.opacity(0.09), radius: 11, x: 0, y: 4)
-  }
-
-  @ViewBuilder private var demoAction: some View {
-    if demoStage == .redeemed {
-      cardEntryButton(title: t("Wróć do karty", "Back to my card", "Вернуться к карте", "Повернутися до картки"), systemImage: "arrow.right") {
-        demoPresented = false
-      }
-    } else if card?.rewardAvailable == true {
-      cardEntryButton(title: t("Odbierz nagrodę", "Redeem reward", "Получить награду", "Отримати винагороду"), systemImage: "gift") { confirmRedeem = true }
-    } else {
-      cardEntryButton(
-        title: demoStage == .scanning ? t("Skanowanie…", "Scanning…", "Сканирование…", "Скануємо…") : stampConfirmed ? t("Zasymuluj kolejny skan", "Simulate another scan", "Повторить сканирование", "Повторити сканування") : t("Zasymuluj skan", "Simulate a scan", "Имитировать сканирование", "Виконати тестове сканування"),
-        systemImage: "viewfinder", action: scanDemo
-      ).disabled(demoStage == .scanning)
-    }
-  }
-
   @MainActor private func refresh() async {
-    guard snapshotOnly == nil else { return }
     guard !creating, !checkingBalance, scenePhase == .active, wallet == nil, !preview else { return }
-    if let demo {
-      demoLedger = VenueDemoLoyalty.load(namespace: demo.loyaltyNamespace(for: api.venue))
-      applyDemoCard()
-      failed = false
-      ready = true
-      return
-    }
     if !ready, card == nil, let saved = api.cachedCard() {
       card = saved
       ready = true
@@ -1386,30 +1164,25 @@ struct VenueLoyaltyView: View {
       let found = try await api.card()
       guard !Task.isCancelled, !creating, generation == readGeneration else { return }
       guard scenePhase == .active, wallet == nil, !preview else { return }
-      if isSweeto {
-        let change = VenueStampObservation.record(found, venue: api.venue)
-        if change == .stale {
-          failed = true
-          balanceConfirmed = false
-          ready = true
-          return
-        }
-        if case .earned(let count) = change, let found {
-          receivedStamps = count
-          rewardArrival = found.rewardAvailable
-          showingCheckout = false
-          confirmStampMotion()
-          let reward = t("Nagroda do odbioru.", "Your reward is ready.", "Награда готова.", "Винагорода готова.")
-          AccessibilityNotification.Announcement(stampReceipt(count) + (rewardArrival ? " " + reward : "")).post()
-        } else if card?.checkout != found?.checkout || card?.stamps != found?.stamps {
-          receivedStamps = 0
-          rewardArrival = false
-        }
-      } else if let card, let found, card.code == found.code, found.stamps > card.stamps {
-        rewardArrival = found.rewardAvailable && !card.rewardAvailable
+      // Compare with what this device last showed, so stamps given while the
+      // app was closed still get their confirmation, and an older answer
+      // (a slow request) never replaces a newer balance.
+      let change = VenueStampObservation.record(found, venue: api.venue)
+      if change == .stale {
+        failed = true
+        balanceConfirmed = false
+        ready = true
+        return
+      }
+      if case .earned(let count) = change, let found {
+        receivedStamps = count
+        rewardArrival = found.rewardAvailable
+        showingCheckout = false
         confirmStampMotion()
-        announceStamp(rewardAvailable: found.rewardAvailable)
-      } else if found?.code != card?.code || found?.rewardAvailable != true {
+        let reward = t("Nagroda do odbioru.", "Your reward is ready.", "Награда готова.", "Винагорода готова.")
+        AccessibilityNotification.Announcement(stampReceipt(count) + (rewardArrival ? " " + reward : "")).post()
+      } else if card?.checkout != found?.checkout || card?.stamps != found?.stamps {
+        receivedStamps = 0
         rewardArrival = false
       }
       if found != card { card = found }
@@ -1430,20 +1203,11 @@ struct VenueLoyaltyView: View {
     guard !creating else { return }
     readGeneration += 1
     issuanceFailed = false
-    if demo != nil {
-      withAnimation(reduceMotion ? nil : .spring(response: 0.37, dampingFraction: 0.85)) {
-        focusCheckoutOnCreate = true
-        demoLedger.create()
-        saveDemoCard()
-        cardMotion += 1
-      }
-      return
-    }
     creating = true
     defer { creating = false }
     do {
       guard let created = try await api.card(create: true) else { throw URLError(.badServerResponse) }
-      if isSweeto { _ = VenueStampObservation.record(created, venue: api.venue) }
+      _ = VenueStampObservation.record(created, venue: api.venue)
       withAnimation(reduceMotion ? nil : .spring(response: 0.37, dampingFraction: 0.85)) {
         focusCheckoutOnCreate = true
         card = created
@@ -1452,30 +1216,6 @@ struct VenueLoyaltyView: View {
         failed = false
       }
     } catch { issuanceFailed = true }
-  }
-
-  @MainActor private func scanDemo() {
-    guard demo != nil, demoStage != .scanning, demoLedger.created, !demoLedger.rewardAvailable else { return }
-    demoStage = .scanning
-    let scanID = UUID()
-    demoScanTask = Task { @MainActor in
-      if !reduceMotion {
-        do { try await Task.sleep(for: .milliseconds(680)) } catch { return }
-      }
-      guard !Task.isCancelled, demoPresented, scenePhase == .active, demoLedger.scan(scanID) else { return }
-      rewardArrival = demoLedger.rewardAvailable
-      saveDemoCard()
-      demoStage = .stamped(demoLedger.stamps)
-      confirmStampMotion()
-      announceStamp(rewardAvailable: demoLedger.rewardAvailable)
-      demoScanTask = nil
-    }
-  }
-
-  @MainActor private func cancelDemoScan() {
-    demoScanTask?.cancel()
-    demoScanTask = nil
-    if demoStage == .scanning { demoStage = .ready }
   }
 
   @MainActor private func confirmStampMotion() {
@@ -1495,50 +1235,12 @@ struct VenueLoyaltyView: View {
     AccessibilityNotification.Announcement(message).post()
   }
 
-  @MainActor private func redeemDemo() {
-    guard demo != nil, demoLedger.redeem() else { return }
-    rewardArrival = false
-    saveDemoCard()
-    demoStage = .redeemed
-    cardMotion += 1
-    AccessibilityNotification.Announcement(t("Nagroda odebrana.", "Reward redeemed.", "Награда получена.", "Винагороду отримано.")).post()
-  }
-
-  @MainActor private func resetDemo() {
-    guard demo != nil else { return }
-    cancelDemoScan()
-    rewardArrival = false
-    demoLedger = VenueDemoLoyalty()
-    saveDemoCard()
-    demoPresented = false
-  }
-
-  @MainActor private func saveDemoCard() {
-    guard let demo else { return }
-    demoLedger.save(namespace: demo.loyaltyNamespace(for: api.venue))
-    applyDemoCard()
-    failed = false
-    ready = true
-  }
-
-  @MainActor private func applyDemoCard() {
-    guard let demo else { return }
-    card = demoLedger.created ? VenueLoyaltyCard(
-      code: demo.cardCode, checkout: demo.checkout, stamps: demoLedger.stamps,
-      goal: VenueDemoLoyalty.goal, rewardAvailable: demoLedger.rewardAvailable
-    ) : nil
-  }
-
   private func passIsInstalled(_ pass: PKPass) -> Bool {
     PKPassLibrary.isPassLibraryAvailable() && PKPassLibrary().containsPass(pass)
   }
 
   private func signedPass(for membership: VenueLoyaltyCard) async throws -> PKPass {
-    if let demo {
-      guard let data = demo.walletPassData(stamps: membership.stamps) else { throw URLError(.fileDoesNotExist) }
-      return try PKPass(data: data)
-    }
-    return try await PKPass(data: api.applePass(language: language))
+    try await PKPass(data: api.applePass(language: language))
   }
 
   @MainActor private func prepareWallet(_ request: WalletRequest) async {
@@ -1864,7 +1566,6 @@ struct VenueWiFiHelp: View {
   let language: SweetoLanguage
   let palette: VenueGuestPalette
   var busy = false
-  var isDemo = false
   let connect: () -> Void
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -1966,10 +1667,6 @@ struct VenueWiFiHelp: View {
         if details.security == .nopass {
           Text(t("Sieć bez hasła", "No password required", "Пароль не нужен", "Пароль не потрібен"))
             .font(.footnote)
-        }
-        if isDemo {
-          Text(t("Sieć testowa do demonstracji", "Test network for this demo", "Тестовая сеть для демонстрации", "Тестова мережа для демонстрації"))
-            .font(.caption).foregroundStyle(Color.white.opacity(0.84))
         }
       }
       .padding(.horizontal, 20).padding(.vertical, 16)

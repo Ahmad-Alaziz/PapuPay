@@ -2,7 +2,6 @@ import type { Language } from "./catalog";
 export const copy = {
   pl: {
     walletTitle: "Portfel",
-    testTitle: "Test karty",
     openingVenue: "Otwieramy lokal…",
     menuTitle: "Menu",
     menuMood: "Na co masz dziś ochotę?",
@@ -38,13 +37,6 @@ export const copy = {
     reviewText: "Twoje wrażenia mają znaczenie. Opowiedz o swojej wizycie.",
     missing: "Ten link jest nieaktywny",
     missingText: "Zeskanuj aktualny kod QR lub poproś obsługę o pomoc.",
-    gallery: [
-      "Matylda czekoladowa",
-      "Chrupiący bowl",
-      "Królewska chmurka leśna",
-      "San Sebastian",
-      "Naleśnik dubajski",
-    ],
     joinIntro: "Zbieraj pieczątki",
     joinText:
       "Pokaż kod przy kasie, żeby zebrać pieczątkę. Pełna karta to nagroda.",
@@ -69,7 +61,6 @@ export const copy = {
   },
   en: {
     walletTitle: "Wallet",
-    testTitle: "Test loyalty card",
     openingVenue: "Opening venue…",
     menuTitle: "Menu",
     menuMood: "See what’s on the menu",
@@ -105,13 +96,6 @@ export const copy = {
     reviewText: "Your experience matters. Tell us about your visit.",
     missing: "This link isn’t active",
     missingText: "Scan the current QR code or ask the team for help.",
-    gallery: [
-      "Matylda chocolate cake",
-      "Crunch bowl",
-      "Forest milk cloud",
-      "San Sebastian",
-      "Dubai crêpe",
-    ],
     joinIntro: "Collect stamps",
     joinText:
       "Show your code at the counter to collect a stamp. Fill the card to claim your reward.",
@@ -136,7 +120,6 @@ export const copy = {
   },
   ru: {
     walletTitle: "Кошелёк",
-    testTitle: "Проверка карты",
     openingVenue: "Открываем заведение…",
     menuTitle: "Меню",
     menuMood: "Посмотрите, что в меню",
@@ -172,13 +155,6 @@ export const copy = {
     reviewText: "Нам важны ваши впечатления. Расскажите о своём визите.",
     missing: "Эта ссылка неактивна",
     missingText: "Отсканируйте актуальный QR-код или обратитесь к сотруднику.",
-    gallery: [
-      "Шоколадная Матильда",
-      "Хрустящий боул",
-      "Лесное молочное облако",
-      "Сан-Себастьян",
-      "Дубайский блинчик",
-    ],
     joinIntro: "Собирайте отметки",
     joinText:
       "Показывайте код на кассе и собирайте отметки. Заполните карту, чтобы получить награду.",
@@ -203,7 +179,6 @@ export const copy = {
   },
   uk: {
     walletTitle: "Гаманець",
-    testTitle: "Перевірка картки",
     openingVenue: "Відкриваємо заклад…",
     menuTitle: "Меню",
     menuMood: "Перегляньте меню",
@@ -239,13 +214,6 @@ export const copy = {
     reviewText: "Поділіться враженнями про ваш візит.",
     missing: "Це посилання неактивне",
     missingText: "Відскануйте актуальний QR-код або зверніться до персоналу.",
-    gallery: [
-      "Шоколадна Матильда",
-      "Хрусткий боул",
-      "Лісова молочна хмаринка",
-      "Сан-Себастьян",
-      "Дубайський млинець",
-    ],
     joinIntro: "Збирайте штампи",
     joinText:
       "Показуйте код на касі, щоб збирати штампи. Заповніть картку й отримайте винагороду.",

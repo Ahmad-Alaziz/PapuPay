@@ -77,25 +77,7 @@
   justify-content: space-between;
 }
 
-.papu-saved-demo-link {
-  margin: 0;
-  padding: 0 clamp(20px, 5vw, 36px) 20px;
-}
-.papu-saved-demo-link :is(a,button) {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  cursor: pointer;
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  gap: 8px;
-  color: var(--ink);
-  text-decoration: underline;
-}
-
-.papu-restore-keep,
-.papu-demo-replace button {
+.papu-restore-keep {
   min-height: 44px;
   margin-top: 8px;
   padding: 6px 10px;
@@ -103,13 +85,4 @@
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 8px;
-}
-.papu-demo-replace {
-  margin-top: 14px;
-}
-.papu-demo-replace p {
-  margin: 0;
-}
-.papu-demo-replace button + button {
-  margin-inline-start: 4px;
 }

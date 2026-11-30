@@ -1,26 +1,17 @@
-import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, RefreshCw } from "papu-guest-icons";
 import type { Language } from "./catalog";
 import { guestRequest, type LoyaltyCard } from "./api";
 import { useVenue } from "./VenueContext";
-import QRCode from "./QRCode";
-import { SweetoMemberCard } from "./SweetoCard";
-import { browserDemo, saveDemo, savedDemoChanged, savedDemoFragment, subscribeDemo } from "./saved-demo-card";
 import "./restore.css";
 
 const copy = {
   pl: {
-    replaceDemo: "Użyj stanu z Portfela",
-    keepDemo: "Zachowaj obecną kartę",
-    currentDemo: (n: number) => `W tej przeglądarce masz kartę demo z innym stanem (${n}/6).`,
-    demoQr: "Kod QR karty testowej Sweeto",
-    savedDemo: "Zapisana karta testowa",
-    emptyDemo: "Aby zapisać kartę testową, otwórz ją z Portfela Apple w tej przeglądarce.",
-    saveFailed: "Nie udało się zapisać karty. Możesz ponownie otworzyć ten podgląd z Portfela Apple.",
     loading: "Sprawdzamy kartę…",
     code: "Kod karty",
     stamps: "pieczątek",
     open: "Otwórz moją kartę",
+    keepCurrent: "Zachowaj obecną kartę",
     invalid: "Ten link już nie działa",
     invalidBody:
       "Otwórz link z najnowszej karty w Portfelu lub poproś obsługę o pomoc.",
@@ -30,17 +21,11 @@ const copy = {
       "W tej przeglądarce masz inną kartę. Po otwarciu przełączymy się na kartę poniżej.",
   },
   en: {
-    replaceDemo: "Use Wallet balance",
-    keepDemo: "Keep current card",
-    currentDemo: (n: number) => `This browser has a demo card with a different balance (${n}/6).`,
-    demoQr: "Sweeto demo card QR code",
-    savedDemo: "Saved TestFlight card",
-    emptyDemo: "To save a demo card here, open your TestFlight pass from Apple Wallet in this browser.",
-    saveFailed: "This browser couldn’t save the card. You can reopen this preview from Apple Wallet.",
     loading: "Checking your card…",
     code: "Card code",
     stamps: "stamps",
     open: "Open my card",
+    keepCurrent: "Keep current card",
     invalid: "This link has expired",
     invalidBody:
       "Open the link in your latest Wallet pass or ask the team for help.",
@@ -50,17 +35,11 @@ const copy = {
       "This browser has a different card. Opening this card will switch to the one below.",
   },
   ru: {
-    replaceDemo: "Сохранить баланс из Wallet",
-    keepDemo: "Оставить текущую карту",
-    currentDemo: (n: number) => `В браузере есть демо-карта с другим балансом (${n}/6).`,
-    demoQr: "QR-код демоверсии карты Sweeto",
-    savedDemo: "Сохранённая карта TestFlight",
-    emptyDemo: "Чтобы сохранить демокарту, откройте её из Apple Wallet в этом браузере.",
-    saveFailed: "Не удалось сохранить карту в этом браузере. Вы можете снова открыть её из Apple Wallet.",
     loading: "Проверяем карту…",
     code: "Код карты",
     stamps: "отметок",
     open: "Открыть мою карту",
+    keepCurrent: "Оставить текущую карту",
     invalid: "Эта ссылка больше не действует",
     invalidBody:
       "Откройте ссылку в последней версии карты в Wallet или обратитесь к сотруднику.",
@@ -70,17 +49,11 @@ const copy = {
       "В этом браузере сохранена другая карта. После открытия мы переключимся на карту ниже.",
   },
   uk: {
-    replaceDemo: "Використати баланс із Wallet",
-    keepDemo: "Залишити поточну картку",
-    currentDemo: (n: number) => `У цьому браузері є демокартка з іншим балансом (${n}/6).`,
-    demoQr: "QR-код демокартки Sweeto",
-    savedDemo: "Збережена картка TestFlight",
-    emptyDemo: "Щоб зберегти демокартку, відкрийте її з Apple Wallet у цьому браузері.",
-    saveFailed: "Не вдалося зберегти картку в цьому браузері. Її можна знову відкрити з Apple Wallet.",
     loading: "Перевіряємо картку…",
     code: "Код картки",
     stamps: "штампів",
     open: "Відкрити мою картку",
+    keepCurrent: "Залишити поточну картку",
     invalid: "Термін дії посилання минув",
     invalidBody:
       "Відкрийте посилання в останній версії картки у Wallet або зверніться до персоналу.",
@@ -151,60 +124,6 @@ function CardSummary({ preview, language }: { preview: Preview; language: Langua
         <dd>{preview.stamps} / {preview.goal}</dd>
       </div>
     </dl>
-  );
-}
-
-const noDemo = () => null;
-
-export function SavedDemoLink({ language }: { language: Language }) {
-  const saved = useSyncExternalStore(subscribeDemo, browserDemo, noDemo);
-  if (saved === null) return null;
-  return (
-    <p className="papu-saved-demo-link">
-      <a href={`/v/sweeto/card${location.search}${savedDemoFragment}`}>{copy[language].savedDemo}<ArrowRight size={16} aria-hidden="true" /></a>
-    </p>
-  );
-}
-
-export function DemoPassSnapshot({ language, stamps, useSaved, atCounter = false }: {
-  language: Language;
-  stamps: number | null;
-  useSaved?: () => void;
-  atCounter?: boolean;
-}) {
-  const t = copy[language];
-  const saved = useSyncExternalStore(subscribeDemo, browserDemo, noDemo);
-  const [saveFailed, setSaveFailed] = useState(false);
-  const count = stamps ?? saved;
-  const conflict = stamps !== null && saved !== null && saved !== stamps;
-
-  async function persist(value: number, expected: number | null) {
-    const write = () => saveDemo(window.localStorage, value, expected);
-    try {
-      if (navigator.locks) await navigator.locks.request(savedDemoChanged, write);
-      else write();
-      window.dispatchEvent(new Event(savedDemoChanged));
-      setSaveFailed(false);
-    } catch {
-      setSaveFailed(true);
-    }
-  }
-
-  useEffect(() => {
-    if (stamps !== null && saved === null) void persist(stamps, null);
-  }, [stamps, saved]);
-
-  return (
-    <section className="sweeto-loyalty papu-loyalty" data-papu-paper aria-label={t.savedDemo}>
-      {count !== null ? <SweetoMemberCard language={language} demo stamps={count} goal={6} code="DEMO2026" initiallyAtCounter={atCounter}
-        qr={<QRCode value="PAPUPAY-DEMO:SWEETO:DEMO2026" label={t.demoQr} />} /> : <p>{t.emptyDemo}</p>}
-      {conflict && <div className="papu-demo-replace">
-        <p>{t.currentDemo(saved)}</p>
-        <button type="button" onClick={useSaved}>{t.keepDemo}</button>
-        <button type="button" onClick={() => void persist(stamps, saved)}>{t.replaceDemo}</button>
-      </div>}
-      {saveFailed && <p className="sweeto-error" role="status">{t.saveFailed}</p>}
-    </section>
   );
 }
 
@@ -281,7 +200,7 @@ export default function RestoreCard({ language, token, onRestored }: {
         <button className="sweeto-button" type="button" onClick={() => setApprovedCode(check.currentCode ?? null)}>
           {t.open}<ArrowRight size={18} aria-hidden="true" />
         </button>
-        <button className="papu-restore-keep" type="button" onClick={onRestored}>{t.keepDemo}</button>
+        <button className="papu-restore-keep" type="button" onClick={onRestored}>{t.keepCurrent}</button>
       </> : <>
         <p role="alert" id={heading}>{t.error}</p>
         <button className="sweeto-button" type="button" onClick={() => { setApprovedCode(null); setAttempt(n => n + 1); }}>

@@ -30,7 +30,7 @@ for bundle, identifier in bundles.items():
     assert (bundle / info['CFBundleExecutable']).is_file(), f'Missing executable: {bundle}'
     assert (bundle / 'PrivacyInfo.xcprivacy').is_file(), f'Missing privacy manifest: {bundle}'
     assert (bundle / 'Frameworks/RiveRuntime.framework/RiveRuntime').is_file(), f'Missing Rive runtime: {bundle}'
-    for required in ['Assets.car', 'GuestDemo.plist', 'menu.pdf', 'PapuPoster.ttf', 'sweeto-pass.riv']:
+    for required in ['Assets.car', 'menu.pdf', 'PapuPoster.ttf', 'sweeto-pass.riv']:
         assert (bundle / required).is_file(), f'Missing Sweeto guest resource {required}: {bundle}'
     assert 'PapuPoster.ttf' in info.get('UIAppFonts', []), f'Poster font not registered: {bundle}'
     if bundle == clip:

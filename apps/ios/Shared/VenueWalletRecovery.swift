@@ -3,7 +3,6 @@ import SwiftUI
 struct VenueWalletRecovery: Identifiable {
   enum Source {
     case membership(String)
-    case demonstration(Int)
     case invalid
   }
 
@@ -24,9 +23,6 @@ struct VenueWalletRecovery: Identifiable {
     self.venue = venue
     if fragment.range(of: #"^token=[A-Za-z0-9_-]{32}\.[1-9][0-9]{0,14}\.[A-Za-z0-9_-]{43}$"#, options: .regularExpression) != nil {
       source = .membership(String(fragment.dropFirst("token=".count)))
-    } else if venue.slug == "sweeto", fragment.range(of: #"^demo=sweeto-testflight-v1\.[0-6]$"#, options: .regularExpression) != nil,
-              let digit = fragment.last?.wholeNumberValue {
-      source = .demonstration(digit)
     } else {
       source = .invalid
     }
@@ -94,8 +90,7 @@ struct VenueWalletRecoveryView: View {
       try Task.checkCancellation()
       guard target.goal > 0, (0...target.goal).contains(target.stamps),
             target.code.range(of: #"^[A-Z0-9]{8}$"#, options: .regularExpression) != nil else { phase = .unavailable; return }
-      let demo = VenueGuestDemo.loyaltyConfiguration(for: link.venue)?.loyaltyCard(for: link.venue)
-      if let code = current?.code ?? demo?.code, code != target.code, code != approved {
+      if let code = current?.code, code != target.code, code != approved {
         phase = .switchCard(target, from: code)
         return
       }
@@ -103,7 +98,6 @@ struct VenueWalletRecoveryView: View {
         _ = try await api.restoreCard(token, expectedCode: target.code, replacing: current?.code)
       }
       try Task.checkCancellation()
-      VenueGuestDemo.preferRecoveredMembership(for: link.venue)
       onOpen()
     } catch VenueGuestAPI.RecoveryFailure.membershipChanged {
       if !Task.isCancelled { approved = nil; attempt += 1 }

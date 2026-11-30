@@ -1,6 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowUpRight, BookOpen, Minus, Plus } from "papu-guest-icons";
-import DessertCatalog, { dessertOverlayHistoryKey } from "./DessertCatalog";
+import { ArrowUpRight, BookOpen, Minus, Plus } from "papu-guest-icons";
 import type { VenueStatus } from "./api";
 import type { Language } from "./catalog";
 import { useVenue } from "./VenueContext";
@@ -9,8 +8,6 @@ import "./menu-reader.css";
 const text = {
   pl: {
     title: "Menu",
-    originalTitle: "Oryginalne menu",
-    catalog: "Wróć do menu deserów",
     zoom: "Powiększ menu",
     fit: "Dopasuj do szerokości ekranu",
     language: "Menu w języku polskim",
@@ -25,8 +22,6 @@ const text = {
   },
   en: {
     title: "Menu",
-    originalTitle: "Original menu",
-    catalog: "Back to dessert menu",
     zoom: "Enlarge menu",
     fit: "Fit to screen width",
     language: "Menu in Polish",
@@ -41,8 +36,6 @@ const text = {
   },
   ru: {
     title: "Меню",
-    originalTitle: "Оригинальное меню",
-    catalog: "Вернуться в меню десертов",
     zoom: "Увеличить меню",
     fit: "По ширине экрана",
     language: "Меню на польском языке",
@@ -57,8 +50,6 @@ const text = {
   },
   uk: {
     title: "Меню",
-    originalTitle: "Оригінальне меню",
-    catalog: "До меню десертів",
     zoom: "Збільшити меню",
     fit: "За шириною екрана",
     language: "Меню польською",
@@ -206,7 +197,6 @@ function MenuDocument({
   strings,
   venueName,
   polishOnly,
-  onCatalog,
 }: {
   image?: string;
   pdf?: string;
@@ -214,7 +204,6 @@ function MenuDocument({
   strings: ReaderText;
   venueName: string;
   polishOnly: boolean;
-  onCatalog?: () => void;
 }) {
   const pan = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -274,7 +263,7 @@ function MenuDocument({
           <div>
             <p>{venueName}</p>
             <h2 id="sweeto-reader-title" ref={heading} tabIndex={-1}>
-              {onCatalog ? strings.originalTitle : strings.title}
+              {strings.title}
             </h2>
           </div>
         </div>
@@ -298,21 +287,9 @@ function MenuDocument({
           </div>
         )}
       </header>
-      {(onCatalog || polishOnly) && (
+      {polishOnly && (
         <div className="sweeto-reader-context">
-          {onCatalog && (
-            <button
-              className="papu-dessert-archive papu-dessert-return"
-              type="button"
-              onClick={onCatalog}
-            >
-              <ArrowLeft size={17} aria-hidden="true" />
-              {strings.catalog}
-            </button>
-          )}
-          {polishOnly && (
-            <p className="sweeto-reader-caption">{strings.language}</p>
-          )}
+          <p className="sweeto-reader-caption">{strings.language}</p>
         </div>
       )}
       {image ? (
@@ -379,67 +356,20 @@ export function venueMenu(venue: VenueStatus, language: Language) {
   const preferred = venue.menuPdf?.[language];
   const polish = venue.menuPdf?.pl;
   const custom = preferred || polish;
-  const pdf =
-    custom ||
-    venue.menuFallback ||
-    (venue.id === "sweeto" ? "/assets/sweeto/menu.pdf" : undefined);
+  const pdf = custom || venue.menuFallback;
   const image = custom ? undefined : venue.menuImageUrl;
   const polishOnly =
     language !== "pl" &&
     !preferred &&
-    (Boolean(polish) || venue.id === "sweeto") &&
+    Boolean(polish || venue.menuFallback) &&
     Boolean(image || pdf);
   return { pdf, image, polishOnly };
-}
-
-function usesSweetoCatalog(venue: VenueStatus, language: Language) {
-  const { pdf, image } = venueMenu(venue, language);
-  return (
-    venue.id === "sweeto" &&
-    image === "/assets/sweeto/menu-original.jpg" &&
-    pdf === "/assets/sweeto/menu.pdf"
-  );
 }
 
 export default function MenuReader({ language }: { language: Language }) {
   const { venue } = useVenue();
   const strings = text[language];
   const { pdf, image, polishOnly } = venueMenu(venue, language);
-  const bundledDesserts = usesSweetoCatalog(venue, language);
-  const [original, setOriginal] = useState(false);
-  const focusHeading = useRef(false);
-  const catalog = bundledDesserts && !original;
-
-  useEffect(() => {
-    if (!bundledDesserts) return;
-    function restoreOverlay() {
-      if (history.state?.[dessertOverlayHistoryKey]) setOriginal(false);
-    }
-    window.addEventListener("popstate", restoreOverlay);
-    return () => window.removeEventListener("popstate", restoreOverlay);
-  }, [bundledDesserts]);
-
-  function switchMenu(showOriginal: boolean) {
-    focusHeading.current = true;
-    setOriginal(showOriginal);
-  }
-
-  useLayoutEffect(() => {
-    if (!focusHeading.current) return;
-    focusHeading.current = false;
-    document
-      .getElementById(catalog ? "papu-dessert-title" : "sweeto-reader-title")
-      ?.focus();
-  }, [catalog]);
-
-  if (catalog) {
-    return (
-      <DessertCatalog
-        language={language}
-        onOriginal={() => switchMenu(true)}
-      />
-    );
-  }
   return (
     <MenuDocument
       key={`${image ?? ""}:${pdf ?? ""}`}
@@ -449,7 +379,6 @@ export default function MenuReader({ language }: { language: Language }) {
       strings={strings}
       venueName={venue.name}
       polishOnly={polishOnly}
-      onCatalog={bundledDesserts ? () => switchMenu(false) : undefined}
     />
   );
 }

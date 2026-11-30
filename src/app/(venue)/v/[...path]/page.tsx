@@ -29,7 +29,7 @@ export default async function VenuePage({
     notFound();
   if (path.length === 2 && destination === "home") notFound();
   return (
-    <VenueEntry arrival={venue === "sweeto" && destination === "home"}>
+    <VenueEntry arrival={destination === "home"}>
       <VenueBootstrap screen={destination as VenueScreen} venue={venue} />
     </VenueEntry>
   );

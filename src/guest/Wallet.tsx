@@ -14,7 +14,6 @@ import {
   readWalletAvailability,
   type WalletAvailability,
 } from "./walletAvailability";
-import { SweetoCardFace, SweetoMemberCard } from "./SweetoCard";
 import "./guest-flow.css";
 import "./wallet.css";
 
@@ -196,26 +195,7 @@ export default function Wallet({ language }: { language: Language }) {
       <header className="papu-flow-heading papu-wallet-heading">
         <h2 id="wallet-title">{t.title}</h2>
       </header>
-      {venue.id === "sweeto" ? (
-        <div role="group" aria-label={t.preview}>
-          {card ? (
-            <SweetoMemberCard
-              language={language}
-              stamps={card.stamps}
-              goal={card.goal}
-              code={card.code}
-              qr={
-                <Suspense fallback={<span>{t.loading}</span>}>
-                  <QRCode value={card.checkout} label={t.qr} />
-                </Suspense>
-              }
-            />
-          ) : (
-            <SweetoCardFace language={language} stamps={0} goal={6} unissued />
-          )}
-        </div>
-      ) : (
-        <div className="papu-wallet-stage" role="group" aria-label={t.preview}>
+      <div className="papu-wallet-stage" role="group" aria-label={t.preview}>
           <div className="papu-wallet-preview">
             <div className="papu-wallet-preview-brand">
               {venue.logoWhiteUrl ? (
@@ -277,7 +257,6 @@ export default function Wallet({ language }: { language: Language }) {
             </div>
           </div>
         </div>
-      )}
 
       {status === "loading" && (
         <p className="sweeto-wallet-note" role="status">

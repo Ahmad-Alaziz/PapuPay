@@ -5,7 +5,6 @@ export type View =
   | "reviews"
   | "wifi"
   | "wallet"
-  | "test"
   | "restore"
   | "missing";
 export type GuestRoute = { view: View; placement?: "table" | "counter" };
@@ -38,7 +37,7 @@ export function guestRoute(pathname: string): GuestRoute {
   if (path === guestPath("wifi")) return { view: "wifi" };
   if (path === guestPath("reviews")) return { view: "reviews" };
   const venue = path.match(
-    /^\/v\/([a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?)(?:\/(menu|card|reviews|wifi|wallet|test|restore))?$/,
+    /^\/v\/([a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?)(?:\/(menu|card|reviews|wifi|wallet|restore))?$/,
   );
   if (venue) return { view: (venue[2] || "home") as View };
   const placement = path.match(

@@ -82,7 +82,7 @@ Next.js serves the venue API and the merchant dashboard, both on one PostgreSQL 
 
 The App Clip preview, matched homepage comparison and independent design scores are available in the [Sweeto review](docs/verification/sweeto/Sweeto-design-review.md).
 
-The iOS project lives in `apps/ios`. Regenerate it with `ruby scripts/generate-ios.rb` (needs the `xcodeproj` gem) after adding or removing Swift files or resources. Builds, signing and TestFlight run on GitHub Actions: see [docs/CLOUD-BUILDS.md](docs/CLOUD-BUILDS.md) and [docs/NATIVE-DEMO.md](docs/NATIVE-DEMO.md).
+The iOS project lives in `apps/ios`. Regenerate it with `ruby scripts/generate-ios.rb` (needs the `xcodeproj` gem) after adding or removing Swift files or resources. Builds, signing and TestFlight run on GitHub Actions: see [docs/CLOUD-BUILDS.md](docs/CLOUD-BUILDS.md). The app and App Clip read each venue live from the merchant dashboard through `https://papupay.com/api/v/<slug>/…`; there is no offline demo, so a venue must be live in the dashboard to open.
 
 ### Editing copy
 
