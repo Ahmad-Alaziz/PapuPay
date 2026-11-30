@@ -11,7 +11,7 @@ const nextConfig: NextConfig = {
     staleTimes: { dynamic: 60 },
   },
   outputFileTracingIncludes: {
-    "/api/\\[...venue\\]": ["./server/wallet-assets/*.png"],
+    "/api/\\[...venue\\]": ["./src/guest-api/wallet-assets/*.png"],
     // The Counter's QR reader for Safari (src/app/dashboard/scanner).
     "/dashboard/scanner/zxing_reader.wasm": ["./node_modules/zxing-wasm/dist/reader/zxing_reader.wasm"],
   },

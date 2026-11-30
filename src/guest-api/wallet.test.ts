@@ -5,11 +5,19 @@ import { createHash, X509Certificate } from "node:crypto";
 import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test } from "node:test";
+import { test } from "vitest";
 import { promisify } from "node:util";
 import { crc32, gzipSync } from "node:zlib";
-import { buildPassArchive, buildStorePassFiles, signManifest, storePassDocument } from "./wallet.mjs";
-import { guestBrand } from "./venues.mjs";
+import { buildPassArchive, buildStorePassFiles, signManifest, storePassDocument } from "./wallet.ts";
+import { guestBrand } from "./venues.ts";
+import type { VenueSettings } from "./types.ts";
+
+/* eslint-disable @typescript-eslint/no-explicit-any -- the assertions read pass JSON and the file map freely */
+type Loose = any;
+// The builders, typed loosely for reading their output in assertions.
+const passDocument = storePassDocument as (...args: Parameters<typeof storePassDocument>) => Loose;
+const passFiles = buildStorePassFiles as (...args: Parameters<typeof buildStorePassFiles>) => Promise<Map<string, Loose>>;
+
 
 const openssl = promisify(execFile);
 const brand = { id: "berry-counter", name: "Berry Counter", theme: { ink: "#64344e", background: "#fff8fb", accent: "#98546d" } };
@@ -20,9 +28,9 @@ test("only a venue's own valid storefront pin is attached to its pass", () => {
   const sweeto = { id: "sweeto", name: "Sweeto" };
   const sweetoPin = { latitude: 52.1720425, longitude: 21.0185431 };
   const otherPin = { latitude: 0, longitude: -1.2 };
-  const locations = (entry) => {
-    const brand = guestBrand(entry ?? { id: "sweeto", name: "Sweeto" });
-    return storePassDocument(brand, card, config).locations;
+  const locations = (entry?: Record<string, unknown>) => {
+    const brand = guestBrand((entry ?? { id: "sweeto", name: "Sweeto" }) as VenueSettings);
+    return passDocument(brand, card, config).locations;
   };
   assert.deepEqual(locations(), [{ ...sweetoPin, relevantText: "You can collect stamps here." }]);
   assert.deepEqual(locations(sweeto), locations());
@@ -40,7 +48,7 @@ test("only a venue's own valid storefront pin is attached to its pass", () => {
 });
 
 test("the Papupay Wallet pass shows progress and venue identity with the original checkout code", () => {
-  const pass = storePassDocument(brand, card, config);
+  const pass = passDocument(brand, card, config);
   assert.equal(pass.organizationName, "Papupay");
   assert.equal(Object.hasOwn(pass, "logoText"), false);
   assert.equal(pass.description, "Papupay loyalty card · Berry Counter");
@@ -57,29 +65,29 @@ test("the Papupay Wallet pass shows progress and venue identity with the origina
   assert.deepEqual(pass.associatedStoreIdentifiers, [6826778125]);
   assert.equal(pass.appLaunchURL, pass.featuredActions[0].url);
   assert.equal(pass.storeCard.backFields[0].attributedValue, '<a href="https://example.test/v/berry-counter/card">Open my card</a>');
-  assert.equal(pass.storeCard.backFields.find(({ key }) => key === "balanceSource").label, "Balance when saved");
-  assert.equal(pass.serialNumber, storePassDocument(brand, { ...card, stamps: 3 }, config).serialNumber);
-  assert.notEqual(pass.serialNumber, storePassDocument({ ...brand, id: "forest-counter" }, card, config).serialNumber);
+  assert.equal(pass.storeCard.backFields.find(({ key }: Loose) => key === "balanceSource").label, "Balance when saved");
+  assert.equal(pass.serialNumber, passDocument(brand, { ...card, stamps: 3 }, config).serialNumber);
+  assert.notEqual(pass.serialNumber, passDocument({ ...brand, id: "forest-counter" }, card, config).serialNumber);
   assert.equal(pass.sharingProhibited, undefined);
-  const recovery = storePassDocument(brand, card, config, { recoveryUrl: "https://example.test/v/berry-counter/restore#token=fixture" });
+  const recovery = passDocument(brand, card, config, { recoveryUrl: "https://example.test/v/berry-counter/restore#token=fixture" });
   assert.equal(recovery.sharingProhibited, true);
   assert.match(recovery.storeCard.backFields[0].attributedValue, /#token=fixture/);
-  const live = storePassDocument(brand, card, config, {
+  const live = passDocument(brand, card, config, {
     webServiceURL: "https://example.test/api/v/berry-counter/wallet", authenticationToken: "fixture",
   });
   assert.equal(live.authenticationToken, "fixture");
-  assert.equal(live.storeCard.backFields.find(({ key }) => key === "balanceSource").label, "Live balance");
+  assert.equal(live.storeCard.backFields.find(({ key }: Loose) => key === "balanceSource").label, "Live balance");
   assert.equal(live.serialNumber, pass.serialNumber);
-  assert.equal(storePassDocument(brand, { ...card, stamps: 0, goal: 9 }, config).storeCard.secondaryFields[1].value, "9 stamps");
-  assert.equal(storePassDocument(brand, { ...card, stamps: 8, goal: 9 }, config).storeCard.secondaryFields[1].value, "1 stamp");
-  assert.deepEqual(storePassDocument(brand, { ...card, stamps: 9, goal: 9 }, config).storeCard.secondaryFields[1],
+  assert.equal(passDocument(brand, { ...card, stamps: 0, goal: 9 }, config).storeCard.secondaryFields[1].value, "9 stamps");
+  assert.equal(passDocument(brand, { ...card, stamps: 8, goal: 9 }, config).storeCard.secondaryFields[1].value, "1 stamp");
+  assert.deepEqual(passDocument(brand, { ...card, stamps: 9, goal: 9 }, config).storeCard.secondaryFields[1],
     { key: "reward", label: "Reward", value: "Ready" });
 });
 
 test("Wallet bundles native-size artwork and localized terms and recovery links", async () => {
   const recoveryUrl = "https://example.test/v/berry-counter/restore#token=fixture";
-  const files = await buildStorePassFiles(brand, card, config, { recoveryUrl });
-  for (const [image, width, height] of [["icon", 38, 38], ["logo", 160, 50], ["strip", 375, 144]]) {
+  const files = await passFiles(brand, card, config, { recoveryUrl });
+  for (const [image, width, height] of [["icon", 38, 38], ["logo", 160, 50], ["strip", 375, 144]] as const) {
     for (const scale of [1, 2, 3]) {
       const png = files.get(`${image}${scale === 1 ? "" : `@${scale}x`}.png`);
       assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
@@ -104,19 +112,19 @@ test("only updatable Sweeto passes announce their actual stamp balance", async (
   const sweeto = { id: "sweeto", name: "Sweeto" };
   const live = { webServiceURL: "https://example.test/", authenticationToken: "fixture" };
   for (const stamps of [0, 1, 6]) {
-    const pass = storePassDocument(sweeto, { ...card, goal: 6, stamps }, config, live);
-    assert.deepEqual(pass.storeCard.backFields.find(field => field.key === "stamps"), {
+    const pass = passDocument(sweeto, { ...card, goal: 6, stamps }, config, live);
+    assert.deepEqual(pass.storeCard.backFields.find((field: Loose) => field.key === "stamps"), {
       key: "stamps", label: "Stamp balance", value: `${stamps} / 6`, changeMessage: "Stamp balance: %@.",
     });
     assert.equal(pass.storeCard.headerFields[0].value, "Loyalty card");
   }
-  const files = await buildStorePassFiles(sweeto, card, config, live);
+  const files = await passFiles(sweeto, card, config, live);
   for (const [lang, message] of [["pl", "Stan pieczątek: %@."], ["ru", "Отметки: %@."]]) {
     assert.ok(files.get(`${lang}.lproj/pass.strings`).toString("utf16le").includes(`"Stamp balance: %@." = "${message}"`));
   }
-  for (const pass of [storePassDocument(sweeto, card, config),
-    storePassDocument(sweeto, card, config, { ...live, offlineDemo: true }), storePassDocument(brand, card, config, live)]) {
-    if (pass.description.includes("Sweeto")) assert.equal(pass.storeCard.backFields.find(f => f.key === "stamps").value, "2 / 6");
+  for (const pass of [passDocument(sweeto, card, config),
+    passDocument(sweeto, card, config, { ...live, offlineDemo: true }), passDocument(brand, card, config, live)]) {
+    if (pass.description.includes("Sweeto")) assert.equal(pass.storeCard.backFields.find((f: Loose) => f.key === "stamps").value, "2 / 6");
     else assert.equal(pass.storeCard.headerFields, undefined);
     assert.ok(!JSON.stringify(pass).includes("changeMessage"));
   }
@@ -131,7 +139,7 @@ test("offline demo passes keep their identity and fit the TestFlight bundle", as
   const [sweetoLogo, sweetoIcon] = await Promise.all(["logo", "icon"].map((name) =>
     readFile(new URL(`./wallet-assets/sweeto-${name}@2x.png`, import.meta.url))));
   for (let stamps = 0; stamps <= 6; stamps += 1) {
-    const files = await buildStorePassFiles(sweeto, { ...card, stamps }, config, {
+    const files = await passFiles(sweeto, { ...card, stamps }, config, {
       offlineDemo: true, serialNumber: "fixture-demo", recoveryUrl: `https://papupay.com/v/sweeto/restore#demo=sweeto-testflight-v1.${stamps}`, webServiceURL: "https://example.test/", authenticationToken: "fixture",
     });
     const demo = JSON.parse(files.get("pass.json"));
@@ -144,7 +152,7 @@ test("offline demo passes keep their identity and fit the TestFlight bundle", as
     const artwork = files.get("artwork.png");
     assert.deepEqual([artwork.readUInt32BE(16), artwork.readUInt32BE(20)], [358, 448]);
     posters.add(createHash("sha256").update(artwork).digest("hex"));
-    const posterPixel = top => sharp(artwork).extract({ left: 179, top, width: 1, height: 1 }).removeAlpha().raw().toBuffer();
+    const posterPixel = (top: number) => sharp(artwork).extract({ left: 179, top, width: 1, height: 1 }).removeAlpha().raw().toBuffer();
     assert.deepEqual(await posterPixel(10), Buffer.from([18, 60, 45]));
     assert.deepEqual(await posterPixel(400), Buffer.from([82, 122, 99]));
     assert.equal(demo.footerBackgroundColor, `rgb(${[...await posterPixel(400)].join(", ")})`);
@@ -155,7 +163,7 @@ test("offline demo passes keep their identity and fit the TestFlight bundle", as
     assert.equal(demo.serialNumber, "fixture-demo");
     assert.equal(demo.barcodes[0].message, card.checkout);
     assert.equal(demo.storeCard.headerFields[0].value, "Demo card");
-    assert.equal(demo.storeCard.backFields.find(f => f.key === "stamps").value, `${stamps} / 6`);
+    assert.equal(demo.storeCard.backFields.find((f: Loose) => f.key === "stamps").value, `${stamps} / 6`);
     assert.equal(demo.storeCard.backFields[0].label, "TestFlight demo");
     assert.equal(demo.appLaunchURL, `https://papupay.com/v/sweeto/restore#demo=sweeto-testflight-v1.${stamps}`);
     assert.equal(demo.featuredActions[0].url, demo.appLaunchURL);
@@ -173,8 +181,8 @@ test("offline demo passes keep their identity and fit the TestFlight bundle", as
     assert.deepEqual(files.get("icon@2x.png"), sweetoIcon);
     assert.equal(logo.readUInt32BE(16), 320);
     assert.equal(logo.readUInt32BE(20), 100);
-    const guestStrip = await readFile(new URL(`../public/assets/sweeto/pass-strips/${stamps}.png`, import.meta.url));
-    const live = await buildStorePassFiles(sweeto, { ...card, stamps }, config);
+    const guestStrip = await readFile(new URL(`../../public/assets/sweeto/pass-strips/${stamps}.png`, import.meta.url));
+    const live = await passFiles(sweeto, { ...card, stamps }, config);
     for (const slot of ["primaryLogo", "artwork", "strip"]) {
       for (const suffix of ["", "@2x", "@3x"]) {
         const file = `${slot}${suffix}.png`;
@@ -202,12 +210,12 @@ test("offline demo passes keep their identity and fit the TestFlight bundle", as
       certificateFixture, createHash("sha256").update(manifest).digest(),
     ]), { compress: true });
     assert.ok(archive.length <= 224 * 1024);
-    const seed = await buildStorePassFiles(sweeto, { ...card, stamps }, config, { offlineDemo: true, compactSeed: true, serialNumber: "fixture-demo" });
+    const seed = await passFiles(sweeto, { ...card, stamps }, config, { offlineDemo: true, compactSeed: true, serialNumber: "fixture-demo" });
     const seedDocument = JSON.parse(seed.get("pass.json"));
     assert.deepEqual(seedDocument.barcodes, [{ ...demo.barcodes[0], altText: card.code }]);
     assert.equal(seedDocument.serialNumber, demo.serialNumber);
     assert.equal(seedDocument.storeCard.primaryFields[0].value, `${stamps} / 6`);
-    const seedArchive = await buildPassArchive(seed, () => certificateFixture, { compress: true });
+    const seedArchive = await buildPassArchive(seed, async () => certificateFixture, { compress: true });
     assert.ok(seedArchive.length <= 50 * 1024);
     compactSeeds.push(seedArchive);
   }
@@ -220,7 +228,7 @@ test("ZIP package hashes exactly the source files and passes the same manifest t
   const pass = Buffer.from('{"formatVersion":1}');
   const icon = Buffer.from("fake-icon-for-archive-test");
   const source = new Map([["pass.json", pass], ["icon.png", icon]]);
-  let signed;
+  let signed: Buffer | undefined;
   const signature = Buffer.from([0x30, 0x00]);
   const zip = await buildPassArchive(source, async (manifest) => {
     signed = manifest;
@@ -243,18 +251,18 @@ test("ZIP package hashes exactly the source files and passes the same manifest t
   assert.deepEqual(entries.get("icon.png"), icon);
   assert.deepEqual(entries.get("manifest.json"), signed);
   assert.deepEqual(entries.get("signature"), signature);
-  assert.deepEqual(JSON.parse(signed), Object.fromEntries([...source].map(([name, data]) => [name, createHash("sha1").update(data).digest("hex")])));
+  assert.deepEqual(JSON.parse(String(signed)), Object.fromEntries([...source].map(([name, data]) => [name, createHash("sha1").update(data).digest("hex")])));
 });
 
-test("the Wallet signature independently verifies as detached DER against its manifest", async (t) => {
+test("the Wallet signature independently verifies as detached DER against its manifest", async ({ skip, onTestFinished }) => {
   try { await openssl("openssl", ["version"]); }
   catch (error) {
-    if (error.code !== "ENOENT") throw error;
-    t.skip("OpenSSL is unavailable on this test machine");
+    if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
+    skip("OpenSSL is unavailable on this test machine");
     return;
   }
   const directory = await mkdtemp(join(tmpdir(), "papupay-wallet-test-"));
-  t.after(() => rm(directory, { recursive: true, force: true }));
+  onTestFinished(() => rm(directory, { recursive: true, force: true }));
   const keyPath = join(directory, "fixture.key");
   const certPath = join(directory, "fixture.pem");
   const dataPath = join(directory, "manifest.json");
@@ -263,7 +271,7 @@ test("the Wallet signature independently verifies as detached DER against its ma
     "/CN=PapuPay Signing Test", "-keyout", keyPath, "-out", certPath]);
   const certificate = new X509Certificate(await readFile(certPath));
   const key = await readFile(keyPath);
-  const files = await buildStorePassFiles(guestBrand({ id: "sweeto", name: "Sweeto" }), card, config);
+  const files = await passFiles(guestBrand({ id: "sweeto", name: "Sweeto" }), card, config);
   const pass = JSON.parse(files.get("pass.json"));
   assert.deepEqual(pass.locations, [{ latitude: 52.1720425, longitude: 21.0185431, relevantText: "You can collect stamps here." }]);
   assert.match(files.get("pl.lproj/pass.strings").toString("utf16le"), /Tu możesz zbierać pieczątki/);
@@ -271,7 +279,7 @@ test("the Wallet signature independently verifies as detached DER against its ma
   const manifest = Buffer.from(JSON.stringify(Object.fromEntries(
     [...files].map(([name, bytes]) => [name, createHash("sha1").update(bytes).digest("hex")])
   )));
-  const signature = await signManifest({ openssl: "openssl" }, { certificate, key, wwdr: certificate }, manifest);
+  const signature = await signManifest({ openssl: "openssl" } as Parameters<typeof signManifest>[0], { certificate, key, wwdr: certificate }, manifest);
   await Promise.all([writeFile(dataPath, manifest), writeFile(sigPath, signature)]);
   const verified = await openssl("openssl", ["smime", "-verify", "-binary", "-inform", "DER", "-in", sigPath,
     "-content", dataPath, "-noverify"], { encoding: "buffer" });

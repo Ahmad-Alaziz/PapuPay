@@ -4,20 +4,19 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-// The guest API (server/api.mjs) on the dashboard's catalog and card store,
+// The guest API (src/guest-api/api.ts) on the dashboard's catalog and card store,
 // against PostgreSQL with the Prisma migrations applied:
 //   PAPUPAY_CARDS_TEST_DATABASE_URL=postgresql://… npx vitest run src/merchant/cards
 // Ported from the guest API's original tests. Skipped without the variable.
 const url = process.env.PAPUPAY_CARDS_TEST_DATABASE_URL;
 if (url) process.env.DATABASE_URL = url;
 
-type Api = { handle(request: Request, options?: { clientIP?: string }): Promise<Response>; close(): void };
 type Reply = { status: number; data: Record<string, any>; cookie?: string; etag: string | null; contentType: string | null; setCookie: string | null }; // eslint-disable-line @typescript-eslint/no-explicit-any
 
 describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
   let db: typeof import("@/merchant/db").db;
-  let createPapupayApi: (options: Record<string, unknown>) => Api;
-  let walletSerial: (brand: { id: string }, card: { checkout: string }) => string;
+  let createPapupayApi: typeof import("@/guest-api/api").createPapupayApi;
+  let walletSerial: typeof import("@/guest-api/wallet").walletSerial;
   let liveGuestVenue: typeof import("@/merchant/guest-catalog").liveGuestVenue;
   let openCardStore: typeof import("./store").openCardStore;
   const slugs: Record<string, string> = {};
@@ -42,8 +41,8 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
 
   beforeAll(async () => {
     ({ db } = await import("@/merchant/db"));
-    ({ createPapupayApi } = (await import("../../../server/api.mjs")) as unknown as { createPapupayApi: typeof createPapupayApi });
-    ({ walletSerial } = (await import("../../../server/wallet.mjs")) as unknown as { walletSerial: typeof walletSerial });
+    ({ createPapupayApi } = await import("@/guest-api/api"));
+    ({ walletSerial } = await import("@/guest-api/wallet"));
     ({ liveGuestVenue } = await import("@/merchant/guest-catalog"));
     ({ openCardStore } = await import("./store"));
     // Sweeto keeps its slug: its built-in artwork and Google Wallet details depend on it.
@@ -63,11 +62,11 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
     await db.$disconnect();
   });
 
-  function start(options: Record<string, unknown> = {}) {
+  function start(options: Partial<Parameters<typeof createPapupayApi>[0]> = {}) {
     const api = createPapupayApi({
       env: {},
       catalog: liveGuestVenue,
-      openStore: (live: { venueId: string }) => openCardStore(live.venueId),
+      openStore: (live) => openCardStore(live.venueId),
       ...options,
     });
     return async function request(

@@ -1,34 +1,39 @@
 import assert from "node:assert/strict";
 import { EventEmitter } from "node:events";
-import { test } from "node:test";
-import { classifyAPNsResponse, createApnsSender } from "./wallet-apns.mjs";
+import { test } from "vitest";
+import type { ClientHttp2Session } from "node:http2";
+import { classifyAPNsResponse, createApnsSender, type SigningMaterial } from "./wallet-apns.ts";
 
-test("Wallet push uses certificate-authenticated production APNs and the Pass Type ID", async (t) => {
+// Fakes for the HTTP/2 session and stream: just the parts the sender uses.
+type FakeEmitter = EventEmitter & Record<string, unknown>;
+
+test("Wallet push uses certificate-authenticated production APNs and the Pass Type ID", async ({ onTestFinished }) => {
   const topic = "pass.test.papupay";
   const token = "ab".repeat(32);
-  let lastRequest;
-  const socket = new EventEmitter();
+  let lastRequest: { headers: Record<string, string>; body: string } | undefined;
+  const socket = new EventEmitter() as FakeEmitter;
   socket.setTimeout = () => {};
   socket.destroy = () => socket.emit("close");
-  socket.request = (headers) => {
-    const stream = new EventEmitter();
+  socket.request = (headers: Record<string, string>) => {
+    const stream = new EventEmitter() as FakeEmitter;
     stream.setTimeout = () => {};
     stream.setEncoding = () => {};
-    stream.end = (body) => {
+    stream.end = (body: string) => {
       lastRequest = { headers, body };
       queueMicrotask(() => { stream.emit("response", { ":status": 200 }); stream.emit("end"); });
     };
     return stream;
   };
   const credentials = { certificate: "leaf PEM fixture", wwdr: "chain PEM fixture", key: "private key fixture" };
-  const push = createApnsSender(async () => credentials, (origin, tls) => {
+  const push = createApnsSender(async () => credentials as unknown as SigningMaterial, (origin, tls) => {
     assert.equal(origin, "https://api.push.apple.com");
     assert.equal(tls.key, credentials.key);
     assert.equal(tls.cert, `${credentials.certificate}\n${credentials.wwdr}`);
-    return socket;
+    return socket as unknown as ClientHttp2Session;
   });
-  t.after(push.close);
+  onTestFinished(push.close);
   assert.deepEqual(await push.send(token, topic), { outcome: "sent" });
+  assert.ok(lastRequest);
   assert.equal(lastRequest.headers[":path"], `/3/device/${token}`);
   assert.equal(lastRequest.headers[":method"], "POST");
   assert.equal(lastRequest.headers["apns-topic"], topic);

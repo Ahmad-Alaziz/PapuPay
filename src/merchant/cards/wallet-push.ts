@@ -1,7 +1,7 @@
 import "server-only";
 import { after } from "next/server";
-import { drainWalletNotifications } from "../../../server/wallet-apns.mjs";
-import { createWalletSigner } from "../../../server/wallet.mjs";
+import { createWalletSigner } from "@/guest-api/wallet";
+import { drainWalletNotifications } from "@/guest-api/wallet-apns";
 import type { CardStore } from "./store";
 
 // Apple Wallet passes update when Apple is told to fetch them again. A stamp
@@ -20,7 +20,7 @@ export function pushWalletUpdates(store: CardStore) {
       if (!(await wallet.available())) return;
       await drainWalletNotifications({
         store: store.wallet,
-        passType: wallet.passTypeId,
+        passType: wallet.passTypeId!,
         send: (token: string, topic: string) => wallet.deliver(token, topic),
       });
     } catch (error) {

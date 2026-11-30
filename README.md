@@ -60,6 +60,9 @@ src/
     motion/            Motion provider and scroll-reveal helpers
     ui/                shadcn/ui components
   i18n/                Locale config and dictionary loader
+  guest/               Guest web app (/v/<venue>)
+  guest-api/           Guest API behind /api/v/<venue>/… and Apple/Google Wallet passes
+  merchant/            Merchant dashboard: data, auth, actions, loyalty rules, cards and the Counter
   proxy.ts             Locale redirect (Next 16's replacement for middleware)
 public/
   .well-known/apple-app-site-association   App Clip and universal link association

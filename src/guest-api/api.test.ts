@@ -1,13 +1,14 @@
 import assert from "node:assert/strict";
-import test from "node:test";
-import { configuredReviewLink, createPapupayApi } from "./api.mjs";
+import { test } from "vitest";
+import { configuredReviewLink, createPapupayApi } from "./api.ts";
+import type { GuestStore, LiveVenue } from "./types.ts";
 
 // The guest API serves venues from the merchant dashboard: `catalog` gives a
 // live venue's settings, `openStore` its card store. No database here: venue
 // information doesn't need one. Cards, Wallet and recovery are tested against
 // PostgreSQL in src/merchant/cards/guest-api.db.test.ts.
 
-const live = (overrides = {}) => {
+const live = (overrides: Partial<Omit<LiveVenue, "stamp">> = {}): LiveVenue => {
   const value = {
     venueId: "00000000-0000-4000-8000-000000000001",
     settings: {
@@ -30,18 +31,18 @@ const live = (overrides = {}) => {
   return { ...value, stamp: JSON.stringify(value) };
 };
 
-const storeStub = { wallet: {}, rateLimit: async () => true, guest: async () => null, countReviewClick: async () => {} };
+const storeStub = { wallet: {}, rateLimit: async () => true, guest: async () => null, countReviewClick: async () => {} } as unknown as GuestStore;
 
-function api(catalog) {
+function api(catalog: (id: string) => Promise<LiveVenue | null>) {
   return createPapupayApi({
     env: { NODE_ENV: "test" },
     catalog,
     openStore: () => storeStub,
-    wallet: { available: async () => false, close() {} },
+    wallet: { passTypeId: undefined, updateOrigin: null, available: async () => false, issue: async () => null, close() {} },
   });
 }
 
-const get = async (service, path) => {
+const get = async (service: ReturnType<typeof api>, path: string) => {
   const response = await service.handle(new Request(`https://papupay.com${path}`));
   return { status: response.status, body: await response.json() };
 };
@@ -98,7 +99,7 @@ test("Sweeto keeps its built-in artwork for anything the dashboard doesn't have 
 });
 
 test("malformed venue addresses never reach the catalog", async () => {
-  const asked = [];
+  const asked: string[] = [];
   const service = api(async (id) => {
     asked.push(id);
     return null;
@@ -129,7 +130,8 @@ test("only Google review links and valid Wi-Fi settings reach guests", async () 
   assert.equal(configuredReviewLink("https://g.page@fraud.test/r/example/review"), null);
   assert.equal(configuredReviewLink("http://g.page/r/example/review"), null);
 
-  const wifi = (settings) => api(async () => live({ wifi: settings }));
+  const wifi = (settings: { ssid: string; security: string; password: string; hidden?: string }) =>
+    api(async () => live({ wifi: { hidden: "false", ...settings } }));
   assert.deepEqual((await get(wifi({ ssid: "ż".repeat(17), security: "WPA", password: "example-pass" }), "/api/v/cafe-lumi/venue/wifi")).body, { wifi: null });
   assert.deepEqual((await get(wifi({ ssid: "Test", security: "WPA", password: "secret\ntext" }), "/api/v/cafe-lumi/venue/wifi")).body, { wifi: null });
   assert.deepEqual((await get(wifi({ ssid: "Test", security: "WPA", password: "abc" }), "/api/v/cafe-lumi/venue/wifi")).body, { wifi: null });

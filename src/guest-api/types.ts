@@ -1,0 +1,103 @@
+// Shapes shared by the guest API, Wallet code and the dashboard's card store
+// (src/merchant/cards/store.ts), which implements GuestStore.
+
+/** What a Wallet pass and the guest apps show of a card. */
+export type WalletCard = { code: string; checkout: string; stamps: number; goal: number };
+
+/** A card as the guest API returns it. */
+export type GuestCard = WalletCard & {
+  rewardAvailable: boolean;
+  rewardsAvailable?: number;
+  visits?: number;
+  stampsExpireAt?: string | null;
+  updatedAt?: string;
+};
+
+// Rows from the Wallet tables (snake_case, as the SQL returns them). BIGINT
+// columns arrive as strings.
+export type WalletPassRow = {
+  serial: string;
+  card_id: string;
+  auth_token: string;
+  revision: string;
+  updated_at: string;
+  issued_revision: string;
+  recovery_version: string | number | null;
+};
+
+export type RecoveryEntry = { card_id: string; reference: string; version: number; expires_at: number };
+
+export type NotificationJob = {
+  pass_type: string;
+  device_hash: string;
+  lease_id: string;
+  revision: string;
+  attempts: number;
+  push_token: string;
+  registration: string;
+};
+
+export type PushOutcome = "sent" | "retry" | "unregistered";
+export type PushResult = { outcome: PushOutcome; status?: number; afterMs?: number };
+
+export interface WalletStore {
+  pass(type: string, serial: string): Promise<WalletPassRow | null>;
+  card(entry: { card_id: string }): Promise<GuestCard | null>;
+  snapshot(type: string, serial: string): Promise<{ entry: WalletPassRow; card: GuestCard | null } | null>;
+  issue(type: string, serial: string, checkout: string, options?: { recoveryWindow?: { now: number; expiresAt: number } }): Promise<WalletPassRow | null>;
+  register(type: string, serial: string, device: string, token: string): Promise<boolean>;
+  unregister(type: string, serial: string, device: string): Promise<void>;
+  updated(type: string, device: string, since: number): Promise<{ serial: string; revision: string }[]>;
+  claim(type: string, now: number, duration: number): Promise<NotificationJob | null>;
+  settle(job: NotificationJob, result: PushOutcome, dueAt?: number): Promise<void>;
+  restore(reference: string): Promise<RecoveryEntry | null>;
+  restoreBound(cardId: string, version: number | string): Promise<RecoveryEntry | null>;
+  restoreLink(checkout: string, now: number, expiresAt: number): Promise<RecoveryEntry | null>;
+  recover(reference: string, version: number | string, sessionHash: string, expiresAt: number, now?: number): Promise<GuestCard | null>;
+  revoke(checkout: string): Promise<void>;
+}
+
+export type RateLimit = (
+  scope: string,
+  key: string,
+  valid: boolean,
+  options: { limit: number; windowMs: number; maxKeys?: number; now?: number },
+) => Promise<boolean>;
+
+/** One venue's cards, as the guest API uses them. */
+export interface GuestStore {
+  wallet: WalletStore;
+  guest(token: string | null): Promise<GuestCard | null>;
+  createGuest(token: string, expiresAt: number): Promise<GuestCard | null>;
+  countReviewClick(): Promise<unknown>;
+  rateLimit: RateLimit;
+}
+
+/** A live venue from the merchant dashboard (see src/merchant/guest-catalog.ts). */
+export type LiveVenue = {
+  venueId: string;
+  settings: VenueSettings;
+  wifi: { ssid: string; security: string; password: string; hidden: string } | null;
+  loyalty: unknown;
+  /** Changes whenever anything guests see changes. */
+  stamp: string;
+};
+
+/** What a venue configures; guestBrand() turns it into what the apps show. */
+export type VenueSettings = {
+  id: string;
+  name: string;
+  address?: string;
+  mapUrl?: string | null;
+  logoUrl?: string | null;
+  logoWhiteUrl?: string | null;
+  photoUrl?: string | null;
+  photoMotion?: string | null;
+  photoDrip?: { x: number; y?: number; width?: number; color: string };
+  walletLocation?: { latitude: number; longitude: number } | null;
+  menuFallback?: string;
+  menuImageUrl?: string;
+  theme?: { motionTheme?: string; font?: string } & Partial<Record<"background" | "ink" | "accent" | "muted" | "surface", string>>;
+  reviewUrl?: string | null;
+  menuPdf?: Partial<Record<"pl" | "en" | "ru" | "uk", string | null>>;
+};

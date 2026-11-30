@@ -3,14 +3,15 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/merchant/db";
 import { stampsForPurchase, type EarnMethod } from "@/merchant/loyalty-rules";
-import { ApiError } from "../../../server/api-error.mjs";
+import { ApiError } from "@/guest-api/api-error";
+import type { GuestStore, NotificationJob, RecoveryEntry, WalletPassRow, WalletStore } from "@/guest-api/types";
 import { cardBalance, stampExpiry, stampsToday, type BalanceEvent } from "./balance";
 
 // One venue's loyalty cards, stamp history and Apple Wallet passes, in the
 // dashboard's database. Two callers share it:
-// - the guest API (server/api.mjs), for live dashboard venues: guest cards,
+// - the guest API (src/guest-api/api.ts), for live dashboard venues: guest cards,
 //   Wallet passes, card recovery and review clicks, through the same methods
-//   its original per-venue store had (see server/loyalty.mjs);
+//   its interface GuestStore describes (src/guest-api/types.ts);
 // - the dashboard's Counter: looking up a card and stamping, giving rewards
 //   and undoing, with the card's loyalty rules enforced here.
 //
@@ -59,7 +60,9 @@ const database: Database = {
   },
 };
 
-const first = async (client: Client, sql: string, params?: unknown[]) => (await client.query(sql, params)).rows[0] ?? null;
+/** The first row, typed as the caller knows the query returns it. */
+const first = async <T = Row>(client: Client, sql: string, params?: unknown[]) =>
+  ((await client.query(sql, params)).rows[0] ?? null) as T | null;
 
 // ——— Cards ———
 
@@ -409,8 +412,11 @@ export function openCardStore(venueId: string) {
 
 export type CardStore = ReturnType<typeof openCardStore>;
 
+// The guest API uses the store through this interface; keep them in step.
+openCardStore satisfies (venueId: string) => GuestStore;
+
 // ——— Apple Wallet ———
-// The guest API's original Wallet store (server/wallet-store.mjs), with every
+// The guest API's original Wallet store SQL, with every
 // table scoped to the venue. Each venue has its own Wallet web service URL, so
 // its passes, devices and revision counter stay separate, as they were in the
 // per-venue schemas.
@@ -419,10 +425,10 @@ function walletStore(
   database: Database,
   venueId: string,
   cardForMember: (client: Client, cardId: string) => Promise<PublicCard | null>,
-) {
+): WalletStore {
   const hashDevice = (device: string) => createHash("sha256").update(device).digest("hex");
   const pass = (client: Client, type: string, serial: string) =>
-    first(client, "SELECT * FROM wallet_passes WHERE venue_id = $1::uuid AND pass_type = $2 AND serial = $3", [venueId, type, serial]);
+    first<WalletPassRow>(client, "SELECT * FROM wallet_passes WHERE venue_id = $1::uuid AND pass_type = $2 AND serial = $3", [venueId, type, serial]);
   const advance = async (client: Client) =>
     (
       await first(
@@ -445,8 +451,8 @@ function walletStore(
     );
 
   // Signed recovery links hash numeric expiry and version values.
-  const recoveryEntry = (row: Row | null): Row | null =>
-    row ? { ...row, expires_at: Number(row.expires_at), version: Number(row.version) } : null;
+  const recoveryEntry = (row: Row | null): RecoveryEntry | null =>
+    row ? ({ ...row, expires_at: Number(row.expires_at), version: Number(row.version) } as RecoveryEntry) : null;
 
   async function currentRecovery(client: Client, id: string, now: number, expiresAt: number) {
     const prior = await first(client, "SELECT * FROM wallet_recovery WHERE card_id = $1::uuid", [id]);
@@ -467,7 +473,7 @@ function walletStore(
 
   return {
     pass: (type: string, serial: string) => pass(database, type, serial),
-    card: (entry: Row) => cardForMember(database, entry.card_id),
+    card: (entry) => cardForMember(database, entry.card_id),
     snapshot(type: string, serial: string) {
       return database.transaction(
         async (client) => {
@@ -484,7 +490,7 @@ function walletStore(
         if (entry) return entry;
         const recovery = recoveryWindow && (await currentRecovery(client, id, recoveryWindow.now, recoveryWindow.expiresAt));
         const revision = await advance(client);
-        return first(
+        return first<WalletPassRow>(
           client,
           `INSERT INTO wallet_passes (venue_id, pass_type, serial, card_id, auth_token, revision, updated_at, issued_revision, recovery_version)
            VALUES ($1::uuid, $2, $3, $4::uuid, $5, $6::bigint, $7, $6::bigint, $8::bigint) RETURNING *`,
@@ -542,10 +548,10 @@ function walletStore(
          ORDER BY p.revision, p.serial`,
         [venueId, type, hashDevice(device), since],
       );
-      return rows;
+      return rows as { serial: string; revision: string }[];
     },
     async claim(type: string, now: number, duration: number) {
-      return first(
+      return first<NotificationJob>(
         database,
         `WITH next_job AS (
            SELECT n.venue_id, n.pass_type, n.device_hash, d.push_token, d.registration
@@ -560,7 +566,7 @@ function walletStore(
         [venueId, type, now, randomUUID(), now + duration],
       );
     },
-    settle(job: Row, result: "sent" | "retry" | "unregistered", dueAt?: number) {
+    settle(job, result, dueAt) {
       return database.transaction(async (client) => {
         const key = [venueId, job.pass_type, job.device_hash, job.lease_id];
         const device = await first(

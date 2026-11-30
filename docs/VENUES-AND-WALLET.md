@@ -2,7 +2,7 @@
 
 Venues are set up in the merchant dashboard (`/dashboard`, see [MERCHANT-DASHBOARD.md](MERCHANT-DASHBOARD.md)). Once a venue is switched to live, the guest API at `/api/v/<slug>/…` serves its name, address, logos, banner, theme, menu PDFs, Google review link, Wi-Fi and loyalty programme from the dashboard's tables, and every save there reaches guests on the next request. The older unscoped `/api/*` routes resolve to Sweeto. Each venue has its own guest cookie.
 
-Sweeto (slug `sweeto`) is a dashboard merchant like any other. For anything its dashboard settings don't have yet (logos, the photo and its sauce-drip animation, the dessert menu), the guest apps fall back to the artwork bundled in `public/assets/sweeto` (defaults in `server/venues.mjs`). Uploading files in the dashboard replaces them.
+Sweeto (slug `sweeto`) is a dashboard merchant like any other. For anything its dashboard settings don't have yet (logos, the photo and its sauce-drip animation, the dessert menu), the guest apps fall back to the artwork bundled in `public/assets/sweeto` (defaults in `src/guest-api/venues.ts`). Uploading files in the dashboard replaces them.
 
 The `theme.font` setting accepts `bricolage`, `dm-sans`, `manrope`, `serif` or `system`, with language-appropriate fallbacks. Photos and logos may use local assets or HTTPS URLs. Keep the full product inside the source frame: the homepage fits the entire image instead of cropping it. Each motion preset includes matching animated colors and reduced-motion stills. Additional custom motion palettes need corresponding Rive instance colors and fallback artwork.
 

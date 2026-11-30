@@ -6,7 +6,7 @@ import { openCardStore, type CounterAction, type CounterCard, type CounterResult
 import { pushWalletUpdates } from "@/merchant/cards/wallet-push";
 import { parseAmountMinor } from "@/merchant/loyalty-rules";
 import { requireCounterVenueById } from "@/merchant/venues";
-import { ApiError } from "../../../server/api-error.mjs";
+import { ApiError } from "@/guest-api/api-error";
 
 // The Counter: staff scan a guest's card (or type its code) and stamp it,
 // give a reward or, as owner or manager, undo a mistake. The card store

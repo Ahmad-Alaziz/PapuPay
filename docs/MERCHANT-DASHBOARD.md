@@ -67,11 +67,11 @@ Owners and managers edit each venue under `/dashboard/<merchant>/<venue>/`:
 | Google reviews | Review link | `reviewUrl` |
 | Menu | PDF per language: Polish, English, Russian, Ukrainian | `menuPdf` |
 
-Saves are live: there's no publish step. A venue is shown to guests once an owner or manager switches it to live on Overview (`venues.status = LIVE`); from then on every save reaches the App Clip and the Android web app on the next request. Review, map and Wi-Fi values follow the same rules as `server/api.mjs` and `server/venues.mjs`, so the guest apps accept anything the dashboard saves.
+Saves are live: there's no publish step. A venue is shown to guests once an owner or manager switches it to live on Overview (`venues.status = LIVE`); from then on every save reaches the App Clip and the Android web app on the next request. Review, map and Wi-Fi values follow the same rules as `src/guest-api/api.ts` and `src/guest-api/venues.ts`, so the guest apps accept anything the dashboard saves.
 
 ### How the guest apps get it
 
-`src/app/api/[...venue]/route.ts` passes `liveGuestVenue()` (`src/merchant/guest-catalog.ts`) to Ahmad's API as `options.catalog`. For each request to `/api/v/<slug>/…` the API asks the catalog for that venue; a live dashboard venue is served from `venue_settings`, its assets, its Wi-Fi (decrypted for `/venue/wifi` only) and its latest loyalty version (as `loyalty` in `/venue`). Venues that aren't live fall back to the built-in ones in `server/venues.mjs` (Sweeto), or 404. A live dashboard venue with the same slug as a built-in one takes precedence.
+`src/app/api/[...venue]/route.ts` passes `liveGuestVenue()` (`src/merchant/guest-catalog.ts`) to the guest API (`src/guest-api/api.ts`) as `options.catalog`. For each request to `/api/v/<slug>/…` the API asks the catalog for that venue; a live dashboard venue is served from `venue_settings`, its assets, its Wi-Fi (decrypted for `/venue/wifi` only) and its latest loyalty version (as `loyalty` in `/venue`). Venues that aren't live fall back to the built-in ones in `src/guest-api/venues.ts` (Sweeto), or 404. A live dashboard venue with the same slug as a built-in one takes precedence.
 
 ### Cards, stamps and the Counter
 
@@ -84,7 +84,7 @@ Balances are replayed from the history (`src/merchant/cards/balance.ts`): stamps
 
 The QR reader is `barcode-detector`: the browser's own detector where available, otherwise WebAssembly served from `/dashboard/scanner/zxing_reader.wasm`.
 
-Sweeto is a dashboard merchant like any other; the guest apps fall back to its bundled artwork for files its dashboard settings don't have yet (`guestBrand()` in `server/venues.mjs`).
+Sweeto is a dashboard merchant like any other; the guest apps fall back to its bundled artwork for files its dashboard settings don't have yet (`guestBrand()` in `src/guest-api/venues.ts`).
 
 Card store tests need PostgreSQL: `PAPUPAY_CARDS_TEST_DATABASE_URL=postgresql://… npx vitest run src/merchant/cards` (a throwaway database with the Prisma migrations applied; never one with real data).
 

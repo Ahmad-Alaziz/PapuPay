@@ -1,6 +1,6 @@
 import { openCardStore } from "@/merchant/cards/store";
-import { liveGuestVenue, type LiveGuestVenue } from "@/merchant/guest-catalog";
-import { createPapupayApi } from "../../../../server/api.mjs";
+import { createPapupayApi } from "@/guest-api/api";
+import { liveGuestVenue } from "@/merchant/guest-catalog";
 
 let api: ReturnType<typeof createPapupayApi> | undefined;
 
@@ -14,7 +14,7 @@ function handle(request: Request) {
     // Their loyalty cards and Wallet passes are in the dashboard's tables too.
     api ??= createPapupayApi({
       catalog: liveGuestVenue,
-      openStore: (venue: LiveGuestVenue) => openCardStore(venue.venueId),
+      openStore: (venue) => openCardStore(venue.venueId),
     });
   } catch (error) {
     console.error("PapuPay venue API configuration unavailable", error instanceof Error ? error.name : "Error");

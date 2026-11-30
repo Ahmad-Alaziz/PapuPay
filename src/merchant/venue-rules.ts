@@ -1,5 +1,5 @@
 // Rules shared by the dashboard forms and the published venue configuration.
-// They mirror what the guest apps accept (server/venues.mjs and server/api.mjs),
+// They mirror what the guest apps accept (src/guest-api/venues.ts and src/guest-api/api.ts),
 // so anything saved here is something the App Clip and web app can show.
 
 export const themePresets = {
@@ -32,7 +32,7 @@ const extensions: Record<string, string> = {
 };
 export const extensionFor = (contentType: string) => extensions[contentType];
 
-/** Google review links the guest apps open. Same rules as configuredReviewLink in server/api.mjs. */
+/** Google review links the guest apps open. Same rules as configuredReviewLink in src/guest-api/api.ts. */
 export function validReviewLink(value: string) {
   try {
     const url = new URL(value);
@@ -69,7 +69,7 @@ export function validMapLink(value: string) {
 const byteLength = (value: string) => new TextEncoder().encode(value).length;
 const hasControlCharacters = (value: string) => /[\u0000-\u001f\u007f-\u009f]/.test(value);
 
-/** Wi-Fi credentials the guest apps can join. Same rules as configuredWifi in server/api.mjs. */
+/** Wi-Fi credentials the guest apps can join. Same rules as configuredWifi in src/guest-api/api.ts. */
 export function wifiProblem(ssid: string, security: "WPA" | "WEP" | "NOPASS", password: string) {
   if (!ssid || byteLength(ssid) > 32 || hasControlCharacters(ssid)) return "ssid" as const;
   if (security === "NOPASS") return null;

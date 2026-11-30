@@ -1,7 +1,8 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
-import { buildPassArchive, buildStorePassFiles, createWalletSigner } from "../../server/wallet.mjs";
-import { guestBrand } from "../../server/venues.mjs";
+// Node runs the TypeScript directly (type stripping, Node 24).
+import { buildPassArchive, buildStorePassFiles, createWalletSigner } from "../../src/guest-api/wallet.ts";
+import { guestBrand } from "../../src/guest-api/venues.ts";
 
 async function main() {
   const directory = process.argv[2];

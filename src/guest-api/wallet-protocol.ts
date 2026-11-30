@@ -1,15 +1,20 @@
 import { timingSafeEqual } from "node:crypto";
-import { ApiError } from "./api-error.mjs";
-import { walletSerial } from "./wallet.mjs";
+import { ApiError } from "./api-error.ts";
+import type { GuestCard, WalletPassRow, WalletStore } from "./types.ts";
+import { walletSerial, type createWalletSigner, type PassBrand } from "./wallet.ts";
+import type { createWalletRecovery } from "./wallet-recovery.ts";
 
-const devicePart = (value) => {
+type Wallet = Pick<ReturnType<typeof createWalletSigner>, "passTypeId" | "updateOrigin" | "available" | "issue">;
+type Recovery = ReturnType<typeof createWalletRecovery>;
+
+const devicePart = (value: string) => {
   try {
     const part = decodeURIComponent(value);
     return /^[\x21-\x7e]{1,256}$/.test(part) ? part : null;
   } catch { return null; }
 };
 
-function passAuth(request, record) {
+function passAuth(request: Request, record: WalletPassRow | null | undefined): asserts record is WalletPassRow {
   const match = /^ApplePass ([\w-]{43})$/i.exec(request.headers.get("authorization") ?? "");
   if (!record || !match || record.auth_token.length !== match[1].length
       || !timingSafeEqual(Buffer.from(record.auth_token), Buffer.from(match[1]))) {
@@ -17,58 +22,73 @@ function passAuth(request, record) {
   }
 }
 
-function emptyWalletResponse(status, headers = {}) {
+function emptyWalletResponse(status: number, headers: Record<string, string> = {}) {
   return new Response(null, { status, headers: { "Cache-Control": "no-store", ...headers } });
 }
 
-function sendWalletPass(method, bytes, brand, updateHeaders = {}) {
+function sendWalletPass(method: string, bytes: Buffer | null, brand: PassBrand, updateHeaders: Record<string, string> = {}) {
   if (!bytes) throw new ApiError(503, "wallet_unconfigured");
-  return new Response(method === "HEAD" ? null : bytes, {
+  return new Response(method === "HEAD" ? null : new Uint8Array(bytes), {
     headers: {
       "Cache-Control": "no-store", "Content-Type": "application/vnd.apple.pkpass",
       "Content-Disposition": `attachment; filename="${brand.id}-loyalty.pkpass"`,
-      "Content-Length": bytes.length, "X-Content-Type-Options": "nosniff", ...updateHeaders,
+      "Content-Length": String(bytes.length), "X-Content-Type-Options": "nosniff", ...updateHeaders,
     },
   });
 }
 
-export function createWalletProtocol({ brand, store, wallet, recovery, readBody, respond }) {
+/** Issuing Apple passes and Apple's web service for updating them (registrations, update tags, fresh passes). */
+export function createWalletProtocol({
+  brand,
+  store,
+  wallet,
+  recovery,
+  readBody,
+  respond,
+}: {
+  brand: PassBrand;
+  store: WalletStore;
+  wallet: Wallet;
+  recovery: Recovery;
+  readBody: (request: Request) => Promise<Record<string, unknown>>;
+  respond: (status: number, payload?: unknown) => Response;
+}) {
   const serviceURL = wallet.updateOrigin ? new URL(`/api/v/${brand.id}/wallet`, wallet.updateOrigin).href : null;
 
-  async function profile(card, entry) {
+  async function profile(card: GuestCard, entry?: WalletPassRow) {
     return {
       recoveryUrl: entry ? await recovery.boundUrl(entry) : await recovery.url(card.checkout),
       ...(serviceURL && entry ? { webServiceURL: serviceURL, authenticationToken: entry.auth_token } : {}),
     };
   }
 
-  const updateHeaders = (entry) => ({
+  const updateHeaders = (entry: WalletPassRow) => ({
     "Last-Modified": new Date(entry.updated_at).toUTCString(),
     ETag: `"v${entry.revision}"`,
   });
 
   return {
-    async offersRecovery(card) {
+    async offersRecovery(card: GuestCard | null) {
       if (!recovery.origin) return false;
       if (!serviceURL || !card) return true;
-      const entry = await store.pass(wallet.passTypeId, walletSerial(brand, card));
+      const entry = await store.pass(wallet.passTypeId!, walletSerial(brand, card));
       return !entry || Boolean(await recovery.boundUrl(entry));
     },
-    async issue(request, card) {
+    async issue(request: Request, card: GuestCard) {
       if (!await wallet.available()) throw new ApiError(503, "wallet_unconfigured");
       if (!serviceURL) {
         return sendWalletPass(request.method, await wallet.issue(brand, card, await profile(card)), brand);
       }
-      const type = wallet.passTypeId;
+      const type = wallet.passTypeId!;
       const serial = walletSerial(brand, card);
       if (!await store.pass(type, serial)) {
         // Bind the recovery version with issuance. Apple retains the pass authentication token.
         await store.issue(type, serial, card.checkout, { recoveryWindow: recovery.issuanceWindow() });
       }
-      const { entry, card: current } = await store.snapshot(type, serial);
-      return sendWalletPass(request.method, await wallet.issue(brand, current, await profile(current, entry)), brand, updateHeaders(entry));
+      const { entry, card: current } = (await store.snapshot(type, serial))!;
+      return sendWalletPass(request.method, await wallet.issue(brand, current!, await profile(current!, entry)), brand, updateHeaders(entry));
     },
-    async handle(request, path) {
+    async handle(request: Request, path: string) {
       if (!serviceURL) throw new ApiError(404, "not_found");
       if (!await wallet.available()) throw new ApiError(503, "wallet_unconfigured");
 
@@ -89,7 +109,7 @@ export function createWalletProtocol({ brand, store, wallet, recovery, readBody,
           if (tag !== null && (!/^\d{1,15}$/.test(tag) || !Number.isSafeInteger(since))) throw new ApiError(400, "invalid_request");
           const changes = await store.updated(type, device, since);
           return changes.length ? respond(200, {
-            serialNumbers: changes.map(({ serial }) => serial), lastUpdated: String(changes.at(-1).revision),
+            serialNumbers: changes.map(({ serial }) => serial), lastUpdated: String(changes.at(-1)!.revision),
           }) : respond(204);
         }
         if (parts.length === 5 && ["POST", "DELETE"].includes(method)) {
@@ -111,14 +131,14 @@ export function createWalletProtocol({ brand, store, wallet, recovery, readBody,
       if (parts.length === 3 && parts[0] === "passes" && parts[1] === wallet.passTypeId && ["GET", "HEAD"].includes(method)) {
         const current = await store.snapshot(parts[1], parts[2]);
         passAuth(request, current?.entry);
-        const { card, entry } = current;
+        const { card, entry } = current!;
         const headers = updateHeaders(entry);
-        const date = Date.parse(request.headers.get("if-modified-since"));
+        const date = Date.parse(request.headers.get("if-modified-since") ?? "");
         const exactVersion = request.headers.get("if-none-match");
         if (exactVersion === headers.ETag || (!exactVersion && date <= Date.now() && Date.parse(entry.updated_at) <= date)) {
           return emptyWalletResponse(304, headers);
         }
-        return sendWalletPass(method, await wallet.issue(brand, card, await profile(card, entry)), brand, headers);
+        return sendWalletPass(method, await wallet.issue(brand, card!, await profile(card!, entry)), brand, headers);
       }
       throw new ApiError(404, "not_found");
     },

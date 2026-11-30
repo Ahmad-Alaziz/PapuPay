@@ -1,9 +1,9 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
-import { sweetoCheckoutStock, sweetoPassStock } from "../server/wallet.stamp-sheet.mjs";
+import { sweetoCheckoutStock, sweetoPassStock } from "../src/guest-api/wallet-stamp-sheet.ts";
 
-const assets = new URL("../server/wallet-assets/", import.meta.url);
+const assets = new URL("../src/guest-api/wallet-assets/", import.meta.url);
 const guest = new URL("../public/assets/sweeto/pass-strips/", import.meta.url);
 const edge = "#315b4b";
 const strip = {

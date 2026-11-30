@@ -1,11 +1,15 @@
 import { createHash, randomBytes } from "node:crypto";
 import { isIP } from "node:net";
-import { ApiError } from "./api-error.mjs";
-import { createGoogleWalletSigner } from "./google-wallet.mjs";
-import { createWalletSigner } from "./wallet.mjs";
-import { createWalletProtocol } from "./wallet-protocol.mjs";
-import { createWalletRecovery } from "./wallet-recovery.mjs";
-import { defaultVenueId, guestBrand, venueIdPattern } from "./venues.mjs";
+import { ApiError } from "./api-error.ts";
+import { createGoogleWalletSigner } from "./google-wallet.ts";
+import type { GuestStore, LiveVenue } from "./types.ts";
+import { defaultVenueId, guestBrand, venueIdPattern, type Brand } from "./venues.ts";
+import { createWalletSigner } from "./wallet.ts";
+import { createWalletProtocol } from "./wallet-protocol.ts";
+import { createWalletRecovery } from "./wallet-recovery.ts";
+
+type Env = Record<string, string | undefined>;
+type Wallet = Pick<ReturnType<typeof createWalletSigner>, "passTypeId" | "updateOrigin" | "available" | "issue" | "close">;
 
 // The guest API behind /api/v/<venue>/…, used by the App Clip and the web app.
 // Venues, their settings and their loyalty cards all come from the merchant
@@ -14,11 +18,11 @@ import { defaultVenueId, guestBrand, venueIdPattern } from "./venues.mjs";
 
 const guestLifetime = 60 * 60 * 24 * 365;
 const privateToken = () => randomBytes(32).toString("base64url");
-const digest = (value) => createHash("sha256").update(value).digest("hex");
+const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 
-export function configuredReviewLink(value) {
+export function configuredReviewLink(value: unknown) {
   try {
-    const url = new URL(value);
+    const url = new URL(String(value));
     if (url.protocol !== "https:" || url.port || url.username || url.password) return null;
     const { hostname, pathname } = url;
     if (hostname === "g.page" && /^\/r\/[\w-]+\/review\/?$/.test(pathname)) return url.href;
@@ -32,7 +36,8 @@ export function configuredReviewLink(value) {
   }
 }
 
-function configuredMenuPdf(value) {
+function configuredMenuPdf(value: unknown) {
+  if (typeof value !== "string") return null;
   try {
     const url = new URL(value);
     return url.protocol === "https:" && !url.username && !url.password ? url.href : null;
@@ -41,45 +46,45 @@ function configuredMenuPdf(value) {
   }
 }
 
-function configuredWifi(ssid, password, security, hidden) {
-  const validText = (value, maxBytes) => typeof value === "string" && value.length > 0
+function configuredWifi(ssid: unknown, password: unknown, security: unknown, hidden: unknown) {
+  const validText = (value: unknown, maxBytes: number): value is string => typeof value === "string" && value.length > 0
     && Buffer.byteLength(value, "utf8") <= maxBytes && !/[\u0000-\u001f\u007f-\u009f]/.test(value);
   if (!validText(ssid, 32)) return null;
   if ((security != null && typeof security !== "string") || (hidden != null && typeof hidden !== "string")) return null;
 
-  const type = (security || "WPA").trim().toUpperCase();
+  const type = ((security as string | null | undefined) || "WPA").trim().toUpperCase();
   if (!["WPA", "WEP", "NOPASS"].includes(type)) return null;
-  const isHidden = (hidden || "false").trim().toLowerCase();
+  const isHidden = ((hidden as string | null | undefined) || "false").trim().toLowerCase();
   if (!["true", "false", "1", "0"].includes(isHidden)) return null;
   if (type !== "NOPASS" && !validText(password, 64)) return null;
   if (type === "WPA") {
-    const bytes = Buffer.byteLength(password, "utf8");
-    if (bytes < 8 || (bytes > 63 && !/^[\da-f]{64}$/i.test(password))) return null;
+    const bytes = Buffer.byteLength(password as string, "utf8");
+    if (bytes < 8 || (bytes > 63 && !/^[\da-f]{64}$/i.test(password as string))) return null;
   }
 
   return {
     settings: { ssid, security: type === "NOPASS" ? "nopass" : type, hidden: isHidden === "1" || isHidden === "true" },
-    password: type === "NOPASS" ? "" : password,
+    password: type === "NOPASS" ? "" : (password as string),
   };
 }
 
-function readCookie(request, name) {
+function readCookie(request: Request, name: string) {
   const pair = request.headers.get("cookie")?.split(";").find((part) => part.trimStart().startsWith(`${name}=`));
   const value = pair?.trim().slice(name.length + 1);
   return value && /^[\w-]{43}$/.test(value) ? value : null;
 }
 
-function cookie(name, token, age, secure) {
+function cookie(name: string, token: string, age: number, secure: boolean) {
   return `${name}=${token}; Path=/api; Max-Age=${age}; HttpOnly; SameSite=Strict${secure ? "; Secure" : ""}`;
 }
 
-function respond(status, payload, headers = {}) {
+function respond(status: number, payload?: unknown, headers: Record<string, string> = {}) {
   const baseHeaders = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...headers };
   if (status === 204) return new Response(null, { status, headers: baseHeaders });
   return Response.json(payload, { status, headers: { ...baseHeaders, "Content-Type": "application/json; charset=utf-8" } });
 }
 
-function validOrigin(request, url) {
+function validOrigin(request: Request, url: URL) {
   if (request.headers.get("sec-fetch-site") === "cross-site") return false;
   const origin = request.headers.get("origin");
   if (!origin) return true;
@@ -87,7 +92,7 @@ function validOrigin(request, url) {
   return origin === `${url.protocol}//${request.headers.get("host") || url.host}`;
 }
 
-async function readBody(request) {
+async function readBody(request: Request): Promise<Record<string, unknown>> {
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") ?? "")) {
     throw new ApiError(415, "invalid_request");
   }
@@ -95,7 +100,7 @@ async function readBody(request) {
   if (Number(request.headers.get("content-length")) > limit) throw new ApiError(413, "invalid_request");
   const reader = request.body?.getReader();
   if (!reader) throw new ApiError(400, "invalid_request");
-  const chunks = [];
+  const chunks: Uint8Array[] = [];
   let bytes = 0;
   try {
     for (;;) {
@@ -123,20 +128,45 @@ async function readBody(request) {
   throw new ApiError(400, "invalid_request");
 }
 
+type VenueApiOptions = {
+  brand: Brand;
+  store: GuestStore;
+  secureCookies: boolean;
+  reviewLink?: string | null;
+  englishMenu?: string | null;
+  polishMenu?: string | null;
+  russianMenu?: string | null;
+  ukrainianMenu?: string | null;
+  wifiSsid?: string;
+  wifiPassword?: string;
+  wifiSecurity?: string;
+  wifiHidden?: string;
+  wallet: Wallet;
+  googleWallet: ReturnType<typeof createGoogleWalletSigner>;
+  googleClassId?: string;
+  env: Env;
+  recoveryClock?: () => number;
+  loyaltyProgram?: unknown;
+};
+
+type VenueHandler = (request: Request, url: URL, path: string, canonical: boolean, clientIP: string) => Promise<Response>;
+
 function createVenueApi({
   brand, store, secureCookies, reviewLink, englishMenu, polishMenu, russianMenu, ukrainianMenu,
   wifiSsid, wifiPassword, wifiSecurity, wifiHidden, wallet, googleWallet, googleClassId, env, recoveryClock,
   loyaltyProgram = null,
-}) {
+}: VenueApiOptions): VenueHandler {
   const guestCookie = `papupay_${brand.id}_card`;
   const recovery = createWalletRecovery({ env, brand, store: store.wallet, clock: recoveryClock, rateLimit: store.rateLimit });
   const walletProtocol = createWalletProtocol({ brand, store: store.wallet, wallet, recovery, readBody, respond });
   const reviewUrl = configuredReviewLink(reviewLink);
-  const menuPdf = { en: configuredMenuPdf(englishMenu), pl: configuredMenuPdf(polishMenu), ru: configuredMenuPdf(russianMenu) };
+  const menuPdf: Partial<Record<"en" | "pl" | "ru" | "uk", string | null>> = {
+    en: configuredMenuPdf(englishMenu), pl: configuredMenuPdf(polishMenu), ru: configuredMenuPdf(russianMenu),
+  };
   if (ukrainianMenu) menuPdf.uk = configuredMenuPdf(ukrainianMenu);
   const wifi = configuredWifi(wifiSsid, wifiPassword, wifiSecurity, wifiHidden);
 
-  const guest = (request) => store.guest(readCookie(request, guestCookie));
+  const guest = (request: Request) => store.guest(readCookie(request, guestCookie));
 
   return async function handle(request, url, path, canonical, clientIP) {
     const { method } = request;
@@ -208,7 +238,7 @@ function createVenueApi({
       if (check.limited) throw new ApiError(429, "too_many_attempts");
       if (!check.entry) throw new ApiError(401, "invalid_restore");
       if (path === "/api/loyalty/restore/preview") {
-        const { code, stamps, goal } = await store.wallet.card(check.entry);
+        const { code, stamps, goal } = (await store.wallet.card(check.entry))!;
         return respond(200, { code, stamps, goal, name: brand.name });
       }
       if (expectedCurrentCode !== undefined && expectedCurrentCode !== ((await guest(request))?.code ?? null)) {
@@ -224,20 +254,31 @@ function createVenueApi({
   };
 }
 
-export function createPapupayApi(options = {}) {
+export type GuestApiOptions = {
+  /** A live venue's settings from the merchant dashboard, or null (src/merchant/guest-catalog.ts). */
+  catalog: (id: string) => Promise<LiveVenue | null>;
+  /** That venue's card store (src/merchant/cards/store.ts). */
+  openStore: (venue: LiveVenue) => GuestStore;
+  env?: Env;
+  wallet?: Wallet;
+  secureCookies?: boolean;
+  recoveryClock?: () => number;
+};
+
+export function createPapupayApi(options: GuestApiOptions) {
   const env = options.env ?? process.env;
   const { catalog, openStore } = options;
   if (!catalog || !openStore) throw new Error("The guest API needs the dashboard's venue catalog and card store.");
   const wallet = options.wallet ?? createWalletSigner(env);
   const googleWallet = createGoogleWalletSigner(env);
-  const googleClassId = (id) => env[`PAPUPAY_VENUE_${id.toUpperCase().replaceAll("-", "_")}_GOOGLE_WALLET_CLASS_ID`]
+  const googleClassId = (id: string) => env[`PAPUPAY_VENUE_${id.toUpperCase().replaceAll("-", "_")}_GOOGLE_WALLET_CLASS_ID`]
     ?? (id === defaultVenueId ? env.PAPUPAY_GOOGLE_WALLET_CLASS_ID : undefined);
 
   // The catalog is asked on every request, so a save in the dashboard reaches
   // guests straight away; a venue's handler is rebuilt only when what guests
   // see has changed (its stamp).
-  const services = new Map();
-  async function service(id) {
+  const services = new Map<string, { stamp: string; handle: VenueHandler }>();
+  async function service(id: string) {
     const live = await catalog(id);
     if (!live) {
       services.delete(id);
@@ -267,7 +308,7 @@ export function createPapupayApi(options = {}) {
   const clientIPHeader = env.VERCEL === "1" ? "x-vercel-forwarded-for" : env.PAPUPAY_TRUSTED_CLIENT_IP_HEADER;
 
   return {
-    async handle(request, { clientIP } = {}) {
+    async handle(request: Request, { clientIP }: { clientIP?: string } = {}) {
       const url = new URL(request.url);
       const path = url.pathname;
       if (!path.startsWith("/api/")) return respond(404, { error: "not_found" });
@@ -279,7 +320,7 @@ export function createPapupayApi(options = {}) {
       const parts = scoped ? /^\/api\/v\/([^/]+)(\/.*)$/.exec(path) : null;
       const id = scoped ? parts?.[1] : defaultVenueId;
       if (!id || !venueIdPattern.test(id)) return respond(404, { error: "venue_not_found" });
-      const endpoint = scoped ? `/api${parts[2]}` : path;
+      const endpoint = scoped ? `/api${parts![2]}` : path;
       if (!resources.has(endpoint.split("/")[2])) return respond(404, { error: "not_found" });
       // Only a trusted ingress may provide this header. Local requests and
       // self-hosted requests without one use a shared fallback bucket.
@@ -287,9 +328,10 @@ export function createPapupayApi(options = {}) {
       try {
         const handle = await service(id);
         if (!handle) return respond(404, { error: "venue_not_found" });
-        return await handle(request, url, endpoint, scoped, isIP(address ?? "") ? address : "unknown");
-      } catch (error) {
-        if (error instanceof ApiError) return respond(error.status, { error: error.message });
+        return await handle(request, url, endpoint, scoped, address && isIP(address) ? address : "unknown");
+      } catch (caught) {
+        if (caught instanceof ApiError) return respond(caught.status, { error: caught.message });
+        const error = caught as { code?: string; name?: string; message?: string };
         console.error("PapuPay venue request failed", error.code ?? error.name);
         if (/^(08|57P0[123]|ECONN|ETIMEDOUT|ENOTFOUND|P10)/.test(error.code ?? "")
           || error.message === "Connection terminated due to connection timeout") {

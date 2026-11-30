@@ -13,22 +13,25 @@ const insetRim = 19;
 export const sweetoPassStock = "#123c2d";
 export const sweetoCheckoutStock = "#527a63";
 
-const classic = {
+type Rgb = [number, number, number];
+type Inks = Record<"paper" | "detail" | "guide" | "ink" | "glyph" | "goal" | "edge", Rgb>;
+
+const classic: Inks = {
   paper: [242, 231, 212], detail: [204, 186, 153], guide: [114, 132, 112],
   ink: [16, 46, 36], glyph: [255, 171, 120], goal: [183, 77, 33], edge: [16, 46, 36],
 };
 
-const sweeto = {
+const sweeto: Inks = {
   paper: [245, 229, 210], detail: [194, 126, 84], guide: [114, 132, 112],
   ink: [255, 122, 56], glyph: [16, 46, 36], goal: [167, 64, 27], edge: [16, 46, 36],
 };
 
-function shades(background, foreground) {
+function shades(background: Rgb, foreground: Rgb) {
   return [1 / 3, 2 / 3, 1].flatMap((coverage) =>
     background.map((channel, index) => Math.round(channel + coverage * (foreground[index] - channel))));
 }
 
-function pngChunk(type, data) {
+function pngChunk(type: string, data: Buffer) {
   const name = Buffer.from(type, "ascii");
   const chunk = Buffer.alloc(data.length + 12);
   chunk.writeUInt32BE(data.length);
@@ -38,7 +41,7 @@ function pngChunk(type, data) {
   return chunk;
 }
 
-export function encodePng(pixels, pixelWidth, pixelHeight, palette, subFilter = false) {
+export function encodePng(pixels: Buffer, pixelWidth: number, pixelHeight: number, palette: Buffer, subFilter = false) {
   const header = Buffer.alloc(13);
   header.writeUInt32BE(pixelWidth);
   header.writeUInt32BE(pixelHeight, 4);
@@ -65,7 +68,7 @@ export function encodePng(pixels, pixelWidth, pixelHeight, palette, subFilter = 
   ]);
 }
 
-function segmentDistance(x, y, startX, startY, endX, endY) {
+function segmentDistance(x: number, y: number, startX: number, startY: number, endX: number, endY: number) {
   const dx = endX - startX;
   const dy = endY - startY;
   const projection = ((x - startX) * dx + (y - startY) * dy) / (dx * dx + dy * dy);
@@ -73,7 +76,7 @@ function segmentDistance(x, y, startX, startY, endX, endY) {
   return Math.hypot(x - startX - t * dx, y - startY - t * dy);
 }
 
-export function renderStampSheet({ stamps, goal }, scale = 1, style = "classic") {
+export function renderStampSheet({ stamps, goal }: { stamps: number; goal: number }, scale = 1, style: "classic" | "sweeto" = "classic") {
   if (![1, 2, 3].includes(scale)) throw new RangeError("Wallet artwork density must be 1x, 2x, or 3x.");
   const pixelWidth = width * scale;
   const pixelHeight = height * scale;
@@ -93,14 +96,14 @@ export function renderStampSheet({ stamps, goal }, scale = 1, style = "classic")
   colors.copy(palette);
   const invisible = Buffer.from([...paper, ...paper, ...paper]);
 
-  function slotColor(number, part, color, visible) {
+  function slotColor(number: number, part: number, color: number, visible: boolean) {
     const index = colors.length / 3 + (number - 1) * colorsPerSlot + part * 3;
     const shades = visible ? colors.subarray(color * 3, (color + 3) * 3) : invisible;
     shades.copy(palette, index * 3);
     return index;
   }
 
-  function draw(color, left, top, right, bottom, distance) {
+  function draw(color: number, left: number, top: number, right: number, bottom: number, distance: (x: number, y: number) => number) {
     const minX = Math.max(0, Math.floor(left * scale) - 1);
     const minY = Math.max(0, Math.floor(top * scale) - 1);
     const maxX = Math.min(pixelWidth, Math.ceil(right * scale) + 1);
@@ -114,18 +117,18 @@ export function renderStampSheet({ stamps, goal }, scale = 1, style = "classic")
     }
   }
 
-  function circle(x, y, radius, color) {
+  function circle(x: number, y: number, radius: number, color: number) {
     draw(color, x - radius, y - radius, x + radius, y + radius,
       (px, py) => Math.hypot(px - x, py - y) - radius);
   }
 
-  function line(x1, y1, x2, y2, thickness, color) {
+  function line(x1: number, y1: number, x2: number, y2: number, thickness: number, color: number) {
     const r = thickness / 2;
     draw(color, Math.min(x1, x2) - r, Math.min(y1, y2) - r, Math.max(x1, x2) + r, Math.max(y1, y2) + r,
       (x, y) => segmentDistance(x, y, x1, y1, x2, y2) - r);
   }
 
-  function ring(x, y, radius, color, dashed = false, thickness = 1.8) {
+  function ring(x: number, y: number, radius: number, color: number, dashed = false, thickness = 1.8) {
     const r = radius + 1;
     draw(color, x - r, y - r, x + r, y + r, (px, py) => {
       const dx = px - x;
@@ -137,7 +140,7 @@ export function renderStampSheet({ stamps, goal }, scale = 1, style = "classic")
     });
   }
 
-  function seal(x, y, radius, color) {
+  function seal(x: number, y: number, radius: number, color: number) {
     const r = radius + 1;
     draw(color, x - r, y - r, x + r, y + r, (px, py) => {
       const dx = px - x;
@@ -147,7 +150,7 @@ export function renderStampSheet({ stamps, goal }, scale = 1, style = "classic")
     });
   }
 
-  function cake(x, y, unit, color) {
+  function cake(x: number, y: number, unit: number, color: number) {
     const r = 9 * unit;
     draw(color, x - r, y - r, x + r, y + r, (px, py) => {
       const dx = (px - x) / unit;
@@ -165,7 +168,7 @@ export function renderStampSheet({ stamps, goal }, scale = 1, style = "classic")
     });
   }
 
-  function papaya(x, y, unit, color) {
+  function papaya(x: number, y: number, unit: number, color: number) {
     const r = 11 * unit;
     draw(color, x - r, y - r, x + r, y + r, (px, py) => {
       const dx = (px - x) / unit;
@@ -184,7 +187,7 @@ export function renderStampSheet({ stamps, goal }, scale = 1, style = "classic")
     });
   }
 
-  function gift(x, y, unit, color) {
+  function gift(x: number, y: number, unit: number, color: number) {
     const r = 9 * unit;
     draw(color, x - r, y - r, x + r, y + r, (px, py) => {
       const dx = (px - x) / unit;
@@ -206,7 +209,7 @@ export function renderStampSheet({ stamps, goal }, scale = 1, style = "classic")
     });
   }
 
-  function stampRow(count, first, centerY, radius, spacing) {
+  function stampRow(count: number, first: number, centerY: number, radius: number, spacing: number) {
     for (let index = 0; index < count; index += 1) {
       const centerX = width / 2 + (index - (count - 1) / 2) * spacing;
       const number = first + index + 1;

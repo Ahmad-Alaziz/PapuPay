@@ -1,18 +1,16 @@
 import "server-only";
 import { db } from "./db";
+import type { LiveVenue } from "@/guest-api/types";
 import type { ProgramCopy } from "./loyalty-rules";
 import { getVenueDraft, getWifiPassword } from "./venues";
 
 /**
  * What the guest apps (App Clip, Android web app) get for a venue, read
  * straight from the dashboard's tables. Saves are live: there's no separate
- * publish step. Only venues switched to LIVE are served; anything else falls
- * back to the venues built into server/venues.mjs, or "venue not found".
- *
- * The shape matches what server/api.mjs expects from server/venues.mjs, so the
- * guest API serves dashboard venues the same way as the built-in ones.
+ * publish step. Only venues switched to LIVE are served; for any other slug
+ * guests get "venue not found".
  */
-export async function liveGuestVenue(slug: string) {
+export async function liveGuestVenue(slug: string): Promise<LiveVenue | null> {
   const venue = await db.venue.findFirst({
     where: { slug, status: "LIVE" },
     select: { id: true, slug: true, name: true },
