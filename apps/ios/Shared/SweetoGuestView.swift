@@ -28,23 +28,22 @@ enum SweetoLanguage: String, CaseIterable {
 
 struct VenueGuestPalette {
   let language: SweetoLanguage
-  var isSweeto = false
   /// The venue's colours and font from the merchant dashboard (via the guest API).
   var theme: VenueGuestTheme? = nil
 
   private func themed(_ value: String?, _ fallback: String) -> Color { Color(hex: value ?? fallback) }
 
-  var paper: Color { isSweeto ? Papu.cream : themed(theme?.background, "F7F0E2") }
-  var surface: Color { isSweeto ? Color(hex: "FFFCF6") : themed(theme?.surface, "FFF9EE") }
-  var frosting: Color { isSweeto ? Papu.cream : themed(theme?.background, "FFF6E6") }
-  var ink: Color { isSweeto ? Papu.ink : themed(theme?.ink, "102E24") }
-  var forest: Color { isSweeto ? Papu.ink : themed(theme?.ink, "0B241C") }
-  var primary: Color { isSweeto ? Papu.orange : Color(hex: "FF7A38") }
-  var peach: Color { isSweeto ? Papu.butter : Color(hex: "FFB78D") }
-  var muted: Color { isSweeto ? Papu.muted : themed(theme?.muted, "486253") }
-  var line: Color { isSweeto ? Papu.line : Color(hex: "E6D8C1") }
+  var paper: Color { themed(theme?.background, "F7F0E2") }
+  var surface: Color { themed(theme?.surface, "FFF9EE") }
+  var frosting: Color { themed(theme?.background, "FFF6E6") }
+  var ink: Color { themed(theme?.ink, "102E24") }
+  var forest: Color { themed(theme?.ink, "0B241C") }
+  var primary: Color { Color(hex: "FF7A38") }
+  var peach: Color { Color(hex: "FFB78D") }
+  var muted: Color { themed(theme?.muted, "486253") }
+  var line: Color { Color(hex: "E6D8C1") }
   var onAccent: Color { ink }
-  var actionCorner: CGFloat { isSweeto ? 24 : 16 }
+  var actionCorner: CGFloat { 16 }
 
   func display(_ style: Font.TextStyle) -> Font {
     let size: CGFloat = switch style {
@@ -52,9 +51,6 @@ struct VenueGuestPalette {
     case .title: 29
     case .title2: 24
     default: 18
-    }
-    if isSweeto {
-      return .custom("Nunito-Black", size: size, relativeTo: style)
     }
     switch theme?.font {
     case "serif": return .system(style, design: .serif, weight: .heavy)
@@ -67,9 +63,6 @@ struct VenueGuestPalette {
   }
 
   func poster(_ size: CGFloat) -> Font {
-    if isSweeto {
-      return .custom(language.usesCyrillic ? "ClimateCrisis-1990" : "Shrikhand-Regular", size: size, relativeTo: .largeTitle)
-    }
     if language.usesCyrillic {
       return .system(.largeTitle, weight: .black).width(.condensed)
     }
@@ -89,7 +82,6 @@ struct PapupayGuestView: View {
   @State private var homeStamps: VenueLoyaltyCard?
   @State private var homeStampsAreSaved = false
   @State private var ticketPull: CGFloat = 0
-  @State private var footerArrival = PapuGuestArrival()
   @State private var showLaunchHandoff = true
   @State private var config: VenueGuestConfig?
   @State private var configFailed = false
@@ -106,29 +98,17 @@ struct PapupayGuestView: View {
 #endif
 
   private var palette: VenueGuestPalette {
-    VenueGuestPalette(language: language, isSweeto: isSweeto, theme: config?.theme)
+    VenueGuestPalette(language: language, theme: config?.theme)
   }
   private var api: VenueGuestAPI { VenueGuestAPI(venue: link) }
   // One design for every venue, Sweeto included: everything shown comes from the
-  // merchant dashboard through the guest API. The Sweeto-only drawing that
-  // remains is unused and goes in a follow-up clean-up.
-  private var isSweeto: Bool { false }
+  // merchant dashboard through the guest API.
   private var venueName: String { config?.name ?? "" }
   private var address: String { config?.address ?? "" }
-  private var venueCover: URL? {
-    let value = config?.photoUrl
-    // The bundled poster is the offline version of Sweeto's default identity.
-    if isSweeto && value == "/assets/sweeto/matylda-puddle.webp" { return nil }
-    return link.imageURL(value)
-  }
+  private var venueCover: URL? { link.imageURL(config?.photoUrl) }
   private func venueLogo(onPhoto: Bool) -> URL? {
     let logo = config?.logoUrl
-    let photographLogo = config?.logoWhiteUrl
-    if isSweeto && (logo == nil || logo == "/assets/sweeto/logo-blue.png")
-      && (photographLogo == nil || photographLogo == "/assets/sweeto/logo-white.png") {
-      return nil
-    }
-    return link.imageURL(onPhoto ? (photographLogo ?? logo) : logo)
+    return link.imageURL(onPhoto ? (config?.logoWhiteUrl ?? logo) : logo)
   }
   private var maps: URL? { link.googleMapsURL(config?.mapUrl) }
   private var reviewURL: URL? { link.googleReviewURL(config?.reviewUrl) }
@@ -153,14 +133,14 @@ struct PapupayGuestView: View {
           guestDestination(screen)
             .modifier(GuestPaperNavigation(
               screen: screen, namespace: paperTransition, isDestination: true,
-              reduceMotion: reduceMotion || (isSweeto && screen == .menu)
+              reduceMotion: reduceMotion
             ))
         }
     }
     .tint(palette.ink)
     .preferredColorScheme(path.isEmpty ? .dark : .light)
     .overlay {
-      if showLaunchHandoff && isSweeto && path.isEmpty && !reduceMotion {
+      if showLaunchHandoff && path.isEmpty && !reduceMotion {
         PapuLaunchHandoff()
           .transition(.opacity)
       }
@@ -176,16 +156,12 @@ struct PapupayGuestView: View {
     .task(id: link) { await load() }
     .task(id: scenePhase) {
       guard scenePhase == .active, showLaunchHandoff else { return }
-      if reduceMotion || !path.isEmpty || !isSweeto {
+      if reduceMotion || !path.isEmpty {
         showLaunchHandoff = false
       } else {
         do { try await Task.sleep(for: .milliseconds(970)) } catch { return }
         withAnimation(.easeOut(duration: 0.16)) { showLaunchHandoff = false }
       }
-    }
-    .task(id: path.isEmpty && scenePhase == .active && isSweeto && !reduceMotion && !showLaunchHandoff) {
-      guard path.isEmpty, scenePhase == .active, isSweeto, !reduceMotion, !showLaunchHandoff else { return }
-      await footerArrival.play()
     }
     .task(id: path.isEmpty && scenePhase == .active ? link : nil) { await refreshHomeStamps() }
     .alert(t("Sprawdź kod", "Check your QR code", "Проверьте QR-код", "Перевірте QR-код"), isPresented: $badLink) {
@@ -222,18 +198,8 @@ struct PapupayGuestView: View {
 #endif
   }
 
-  @ViewBuilder private var destinationIdentity: some View {
-    if isSweeto {
-      VenueIdentityMark(
-        name: venueName, isSweeto: true, logo: venueLogo(onPhoto: false), ink: palette.ink,
-        width: dynamicTypeSize.isAccessibilitySize ? 83 : 113
-      )
-    } else {
-      VenueIdentityMark(
-        name: venueName, isSweeto: false, logo: link.imageURL(config?.logoUrl),
-        ink: palette.ink, width: 100
-      )
-    }
+  private var destinationIdentity: some View {
+    VenueIdentityMark(name: venueName, logo: link.imageURL(config?.logoUrl), ink: palette.ink, width: 100)
   }
 
 #if PAPUPAY_APP_CLIP
@@ -247,7 +213,7 @@ struct PapupayGuestView: View {
         HStack(spacing: 8) {
           destinationBack
           destinationIdentity.frame(maxWidth: .infinity, alignment: .leading)
-          languagePicker(ink: palette.ink, outlined: isSweeto)
+          languagePicker(ink: palette.ink)
         }
       } else {
         ZStack {
@@ -255,15 +221,15 @@ struct PapupayGuestView: View {
           HStack {
             destinationBack
             Spacer(minLength: 0)
-            languagePicker(ink: palette.ink, outlined: isSweeto)
+            languagePicker(ink: palette.ink)
           }
         }
       }
     }
     .foregroundStyle(palette.ink)
-    .padding(.horizontal, isSweeto ? 20 : 18)
+    .padding(.horizontal, 18)
     .padding(.vertical, 5)
-    .background(isSweeto ? palette.surface : palette.paper)
+    .background(palette.paper)
     .overlay(alignment: .bottom) {
       Rectangle().fill(palette.line).frame(height: 1)
         .allowsHitTesting(false)
@@ -277,10 +243,8 @@ struct PapupayGuestView: View {
         .font(.system(size: 16, weight: .semibold))
         .frame(width: 44, height: 44)
         .foregroundStyle(palette.ink)
-        .background(isSweeto ? palette.peach : palette.surface, in: .circle)
-        .overlay {
-          if !isSweeto { Circle().strokeBorder(palette.line).allowsHitTesting(false) }
-        }
+        .background(palette.surface, in: .circle)
+        .overlay { Circle().strokeBorder(palette.line).allowsHitTesting(false) }
         .contentShape(.circle)
     }
     .buttonStyle(.plain)
@@ -289,7 +253,7 @@ struct PapupayGuestView: View {
   }
 #endif
 
-  private func languagePicker(ink: Color, onPhoto: Bool = false, outlined: Bool = false) -> some View {
+  private func languagePicker(ink: Color, onPhoto: Bool = false) -> some View {
     Menu {
       Picker(t("Język", "Language", "Язык", "Мова"), selection: $language) {
         ForEach(SweetoLanguage.allCases, id: \.self) { value in Text(value.label).tag(value) }
@@ -301,13 +265,12 @@ struct PapupayGuestView: View {
         Image(systemName: "chevron.down").font(.system(size: 9, weight: .bold))
       }
       .foregroundStyle(ink)
-      .padding(.leading, isSweeto ? (onPhoto || outlined ? 11 : 4) : 8)
-      .padding(.trailing, isSweeto ? (onPhoto || outlined ? 11 : 4) : 0)
+      .padding(.leading, 8)
       .frame(minWidth: 44, minHeight: 44)
-      .background(onPhoto ? palette.forest.opacity(0.82) : outlined ? palette.surface : .clear, in: .capsule)
+      .background(onPhoto ? palette.forest.opacity(0.82) : .clear, in: .capsule)
       .overlay {
-        if onPhoto || outlined {
-          Capsule().strokeBorder(onPhoto ? ink.opacity(0.32) : palette.line)
+        if onPhoto {
+          Capsule().strokeBorder(ink.opacity(0.32))
             .allowsHitTesting(false)
         }
       }
@@ -320,40 +283,28 @@ struct PapupayGuestView: View {
   private var home: some View {
     GeometryReader { viewport in
       let statusInset = viewport.safeAreaInsets.top
-      let venueIsReady = config != nil || isSweeto
+      let venueIsReady = config != nil
       let availableHeight = viewport.size.height + statusInset
       ScrollView {
         VStack(spacing: 0) {
           if venueIsReady {
-            let posterHeight = isSweeto ? min(386, max(264, viewport.size.width * 0.8))
-              : min(470, max(345, viewport.size.width * 0.94))
-            let actionHeight = isSweeto ? min(64, max(52, (availableHeight - posterHeight - 100) / 4)) : 56
+            let posterHeight = min(470, max(345, viewport.size.width * 0.94))
             homeHero(topInset: statusInset, height: posterHeight)
 
             VStack(spacing: 8) {
-              guestActions(rowHeight: actionHeight)
-                .buttonStyle(GuestActionPress(palette: palette, cornerRadius: 13, tactileEdge: isSweeto))
-              if !isSweeto { venueDetails }
+              guestActions(rowHeight: 56)
+                .buttonStyle(GuestActionPress(palette: palette))
+              venueDetails
             }
             .padding(.horizontal, 20)
-            .padding(.top, isSweeto ? 14 : 16)
-            .padding(.bottom, isSweeto ? 3 : 0)
+            .padding(.top, 16)
             .frame(maxWidth: 560)
             .frame(maxWidth: .infinity)
             .background(palette.paper)
 
-            if isSweeto {
-              Spacer(minLength: 23)
-              homeFooter
-                .padding(.horizontal, 20)
-                .frame(maxWidth: 560)
-                .padding(.bottom, 10)
-                .frame(maxWidth: .infinity)
-            } else {
-              Spacer(minLength: 16)
-              GuestWordmark(palette: palette, size: 15)
-                .padding(.bottom, 12)
-            }
+            Spacer(minLength: 16)
+            GuestWordmark(palette: palette, size: 15)
+              .padding(.bottom, 12)
           } else {
             venueStatus(topInset: statusInset)
           }
@@ -387,14 +338,13 @@ struct PapupayGuestView: View {
 
   @ViewBuilder private func homeHero(topInset: CGFloat, height: CGFloat) -> some View {
     if dynamicTypeSize.isAccessibilitySize {
-      let photographHeight = min(300, max(200, height * (isSweeto ? 0.87 : 0.73)))
+      let photographHeight = min(300, max(200, height * 0.73))
       VStack(spacing: 0) {
         heroHeader(topInset: topInset)
           .padding(.horizontal, 20)
           .frame(maxWidth: 560)
           .frame(maxWidth: .infinity, minHeight: photographHeight, alignment: .top)
           .background { heroPhotograph(withText: false) }
-          .clipShape(.rect(bottomLeadingRadius: isSweeto ? 22 : 0, bottomTrailingRadius: isSweeto ? 22 : 0))
         heroCopy(onPhoto: false)
           .padding(.horizontal, 20)
           .padding(.top, 15)
@@ -405,15 +355,14 @@ struct PapupayGuestView: View {
     } else {
       VStack(alignment: .leading, spacing: 0) {
         heroHeader(topInset: topInset)
-        Spacer(minLength: isSweeto ? 12 : 30).accessibilityHidden(true)
+        Spacer(minLength: 30).accessibilityHidden(true)
         heroCopy(onPhoto: true)
       }
-      .padding(.horizontal, isSweeto ? 20 : 22)
-      .padding(.bottom, isSweeto ? 18 : 22)
+      .padding(.horizontal, 22)
+      .padding(.bottom, 22)
       .frame(maxWidth: 560)
-      .frame(maxWidth: .infinity, minHeight: height, maxHeight: isSweeto ? height : nil)
-      .background { heroPhotograph(withText: !isSweeto || venueCover == nil) }
-      .clipShape(.rect(bottomLeadingRadius: isSweeto ? 22 : 0, bottomTrailingRadius: isSweeto ? 22 : 0))
+      .frame(maxWidth: .infinity, minHeight: height)
+      .background { heroPhotograph(withText: true) }
     }
   }
 
@@ -421,43 +370,25 @@ struct PapupayGuestView: View {
     HStack {
       homeVenueIdentity
       Spacer(minLength: 12)
-      languagePicker(ink: palette.frosting, onPhoto: isSweeto)
+      languagePicker(ink: palette.frosting)
     }
     .padding(.top, topInset + 3)
   }
 
-  @ViewBuilder private func heroCopy(onPhoto: Bool) -> some View {
-    if isSweeto {
-      if venueCover == nil {
-        HStack(spacing: 8) {
-          Rectangle().fill(palette.primary).frame(width: 17, height: 2)
-            .accessibilityHidden(true)
-          Text(t("Matylda czekoladowa", "Matylda chocolate cake", "Шоколадная Матильда", "Шоколадна Матильда"))
-            .font(.custom("Nunito-Bold", size: 13, relativeTo: .footnote))
-            .foregroundStyle(onPhoto ? palette.peach : palette.muted)
-            .fixedSize(horizontal: false, vertical: true)
-        }
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
-      }
-    } else {
-      Text(t("Menu", "Menu", "Меню", "Меню"))
-        .font(dynamicTypeSize.isAccessibilitySize ? .title.weight(.bold) : palette.poster(47))
-        .tracking(-0.4)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityAddTraits(.isHeader)
-        .multilineTextAlignment(.leading)
-        .foregroundStyle(onPhoto ? palette.frosting : palette.ink)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
+  private func heroCopy(onPhoto: Bool) -> some View {
+    Text(t("Menu", "Menu", "Меню", "Меню"))
+      .font(dynamicTypeSize.isAccessibilitySize ? .title.weight(.bold) : palette.poster(47))
+      .tracking(-0.4)
+      .fixedSize(horizontal: false, vertical: true)
+      .accessibilityAddTraits(.isHeader)
+      .multilineTextAlignment(.leading)
+      .foregroundStyle(onPhoto ? palette.frosting : palette.ink)
+      .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   private func heroPhotograph(withText: Bool) -> some View {
     GeometryReader { photo in
-      let isTableScene = isSweeto && venueCover == nil
-      let photoOffset = isTableScene ? min(12, max(0, (photo.size.width - photo.size.height) / 2)) : 0
-      GuestCoverArt(palette: palette, isSweeto: isSweeto, remotePhoto: venueCover)
-        .offset(y: photoOffset)
+      GuestCoverArt(palette: palette, remotePhoto: venueCover)
         .frame(width: photo.size.width, height: photo.size.height)
         .clipped()
         .overlay {
@@ -466,20 +397,9 @@ struct PapupayGuestView: View {
               .init(color: .black.opacity(0.58), location: 0),
               .init(color: .clear, location: 0.58)
             ], startPoint: .top, endPoint: .bottom)
-          } else if isTableScene {
-            ZStack {
-              LinearGradient(stops: [
-                .init(color: .black.opacity(0.48), location: 0),
-                .init(color: .clear, location: 0.37)
-              ], startPoint: .top, endPoint: .bottom)
-              LinearGradient(stops: [
-                .init(color: .clear, location: 0.74),
-                .init(color: Color(hex: "1A1711"), location: 1)
-              ], startPoint: .top, endPoint: .bottom)
-            }
           } else {
             LinearGradient(stops: [
-              .init(color: .black.opacity(isSweeto ? 0.80 : 0.35), location: 0),
+              .init(color: .black.opacity(0.35), location: 0),
               .init(color: .clear, location: 0.35),
               .init(color: .black.opacity(0.16), location: 0.5),
               .init(color: .black.opacity(0.76), location: 0.79),
@@ -495,7 +415,7 @@ struct PapupayGuestView: View {
   private func venueStatus(topInset: CGFloat) -> some View {
     VStack(spacing: 0) {
       HStack {
-        VenueIdentityMark(name: venueName, isSweeto: false, logo: nil, ink: palette.frosting, width: 145)
+        VenueIdentityMark(name: venueName, logo: nil, ink: palette.frosting, width: 145)
         Spacer()
         languagePicker(ink: palette.frosting)
       }
@@ -519,25 +439,23 @@ struct PapupayGuestView: View {
     }
   }
 
-  @ViewBuilder private func guestActions(rowHeight: CGFloat) -> some View {
-    let actions = VStack(spacing: isSweeto ? 9 : 0) {
+  private func guestActions(rowHeight: CGFloat) -> some View {
+    VStack(spacing: 0) {
       NavigationLink(value: VenueGuestScreen.menu) {
         guestAction(t("Zobacz menu", "View menu", "Открыть меню", "Переглянути меню"), symbol: "book", rowHeight: rowHeight)
       }
-      .modifier(GuestPaperNavigation(screen: .menu, namespace: paperTransition, reduceMotion: reduceMotion || isSweeto))
+      .modifier(GuestPaperNavigation(screen: .menu, namespace: paperTransition, reduceMotion: reduceMotion))
 
       venueActionDivider
       Button { openTicket() } label: {
         guestAction(
-          isSweeto && homeStamps == nil ? t("Otwórz kartę", "Open your card", "Открыть карту", "Відкрити картку")
-            : t("Twoja karta", "Your stamp card", "Ваша карта", "Ваша картка"),
-          symbol: isSweeto ? "list.clipboard" : "wallet.pass", detail: isSweeto ? ticketCaption : compactTicketProgress,
-          pull: ticketPull, ticket: isSweeto, rowHeight: rowHeight
+          t("Twoja karta", "Your stamp card", "Ваша карта", "Ваша картка"),
+          symbol: "wallet.pass", detail: compactTicketProgress, pull: ticketPull, rowHeight: rowHeight
         )
       }
       .accessibilityValue(ticketCaption)
       .overlay(alignment: .trailing) {
-        GuestTicketPull(opensOnRelease: isSweeto, pull: { ticketPull = $0 }, release: { releaseTicket(open: $0) }, tap: { openTicket() })
+        GuestTicketPull(opensOnRelease: false, pull: { ticketPull = $0 }, release: { releaseTicket(open: $0) }, tap: { openTicket() })
           .frame(width: 60)
           .frame(maxHeight: .infinity)
           .accessibilityHidden(true)
@@ -547,7 +465,7 @@ struct PapupayGuestView: View {
       venueActionDivider
       NavigationLink(value: VenueGuestScreen.wifi) {
         guestAction(t("Wi-Fi dla gości", "Guest Wi-Fi", "Гостевой Wi-Fi", "Гостьовий Wi-Fi"),
-                    symbol: "wifi", detail: isSweeto ? wifiAvailabilityHint : nil, rowHeight: rowHeight)
+                    symbol: "wifi", rowHeight: rowHeight)
       }
       .accessibilityHint(wifiAvailabilityHint ?? "")
 
@@ -556,77 +474,52 @@ struct PapupayGuestView: View {
         Button { review(reviewURL) } label: {
           guestAction(t("Oceń w Google", "Review on Google", "Оценить в Google", "Оцінити в Google"), symbol: "star", outbound: true, rowHeight: rowHeight)
         }
-        .accessibilityHint(isSweeto ? t("Otwiera Google", "Opens Google", "Открывает Google", "Відкриває Google") : "")
       } else {
         NavigationLink(value: VenueGuestScreen.reviews) {
           guestAction(t("Opinie Google", "Google reviews", "Отзывы Google", "Відгуки в Google"), symbol: "star", rowHeight: rowHeight)
         }
       }
     }
-    if isSweeto {
-      actions
-    } else {
-      actions
-        .background(palette.surface)
-        .clipShape(.rect(cornerRadius: 14))
-        .overlay {
-          RoundedRectangle(cornerRadius: 14)
-            .strokeBorder(palette.ink.opacity(0.16))
-            .allowsHitTesting(false)
-        }
+    .background(palette.surface)
+    .clipShape(.rect(cornerRadius: 14))
+    .overlay {
+      RoundedRectangle(cornerRadius: 14)
+        .strokeBorder(palette.ink.opacity(0.16))
+        .allowsHitTesting(false)
     }
   }
 
-  @ViewBuilder private var venueActionDivider: some View {
-    if !isSweeto {
-      Rectangle().fill(palette.ink.opacity(0.14))
-        .frame(height: 1)
-        .padding(.horizontal, 16)
-        .accessibilityHidden(true)
-    }
+  private var venueActionDivider: some View {
+    Rectangle().fill(palette.ink.opacity(0.14))
+      .frame(height: 1)
+      .padding(.horizontal, 16)
+      .accessibilityHidden(true)
   }
 
-  @ViewBuilder private func guestAction(
+  private func guestAction(
     _ title: String, symbol: String, detail: String? = nil, pull: CGFloat = 0, outbound: Bool = false,
-    ticket: Bool = false, rowHeight: CGFloat
+    rowHeight: CGFloat
   ) -> some View {
-    let row = HStack(spacing: 12) {
+    HStack(spacing: 12) {
       Image(systemName: symbol)
         .font(.system(size: 18, weight: .medium))
         .frame(width: 22)
         .accessibilityHidden(true)
 
       actionCopy(title, detail: detail)
-        .font(isSweeto ? .custom("Nunito-ExtraBold", size: 16, relativeTo: .subheadline) : .body.weight(.semibold))
+        .font(.body.weight(.semibold))
         .multilineTextAlignment(.leading)
         .frame(maxWidth: .infinity, alignment: .leading)
 
       actionArrow(outbound: outbound)
-        .opacity(isSweeto && ticket ? 0 : 1)
         .rotationEffect(.degrees(reduceMotion ? 0 : 4 * Double(pull)))
         .offset(x: reduceMotion ? 0 : 6 * pull)
     }
-    .padding(.horizontal, isSweeto ? 14 : 16)
-    .padding(.vertical, isSweeto ? 8 : 9)
+    .padding(.horizontal, 16)
+    .padding(.vertical, 9)
     .frame(maxWidth: .infinity, minHeight: rowHeight)
     .foregroundStyle(palette.ink)
-    if isSweeto {
-      row
-        .background(palette.surface, in: .rect(cornerRadius: 13))
-        .overlay {
-          RoundedRectangle(cornerRadius: 13)
-            .strokeBorder(palette.ink.opacity(0.16))
-            .allowsHitTesting(false)
-        }
-        .overlay(alignment: .trailing) {
-          if ticket {
-            ticketStub(pull: pull)
-          }
-        }
-        .contentShape(.rect(cornerRadius: 13))
-    } else {
-      row.contentShape(.rect)
-    }
+    .contentShape(.rect)
   }
 
   private func actionArrow(outbound: Bool = false) -> some View {
@@ -638,57 +531,25 @@ struct PapupayGuestView: View {
       .accessibilityHidden(true)
   }
 
-  private func ticketStub(pull: CGFloat) -> some View {
-    let travel = reduceMotion ? 0 : 6 * min(pull, 1.25)
-    let stock = UnevenRoundedRectangle(bottomTrailingRadius: 13, topTrailingRadius: 13)
-    return ZStack {
-      if travel > 0 {
-        stock.fill(palette.surface)
-          .overlay {
-            stock.strokeBorder(palette.ink.opacity(0.16))
-              .mask { LinearGradient(colors: [.clear, .black], startPoint: .leading, endPoint: .trailing) }
-          }
-          .shadow(color: palette.ink.opacity(0.10), radius: 2, x: -2, y: 1)
-      }
-      actionArrow()
-    }
-    .frame(width: 60)
-    .frame(maxHeight: .infinity)
-    .overlay(alignment: .leading) {
-      GuestPerforation(color: palette.ink.opacity(0.34), vertical: true, cutout: palette.paper, notchRadius: 2.5)
-    }
-    .offset(x: travel)
-    .allowsHitTesting(false)
-    .accessibilityHidden(true)
-  }
-
   @ViewBuilder private func actionCopy(_ title: String, detail: String?) -> some View {
     let description = detail.map {
       Text($0)
-        .font(isSweeto ? .custom("Nunito-SemiBold", size: 12, relativeTo: .caption) : .footnote.weight(.semibold))
+        .font(.footnote.weight(.semibold))
         .foregroundStyle(palette.muted)
         .monospacedDigit()
         .contentTransition(.numericText())
         .accessibilityHidden(true)
     }
-    if isSweeto {
-      VStack(alignment: .leading, spacing: 2) {
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 8) {
+        Text(title).fixedSize()
+        if let description { description.fixedSize() }
+      }
+      VStack(alignment: .leading, spacing: 3) {
         Text(title)
         if let description { description }
       }
       .fixedSize(horizontal: false, vertical: true)
-    } else {
-      ViewThatFits(in: .horizontal) {
-        HStack(spacing: 8) {
-          Text(title).fixedSize()
-          if let description { description.fixedSize() }
-        }
-        VStack(alignment: .leading, spacing: 3) {
-          Text(title)
-          if let description { description }
-        }
-        .fixedSize(horizontal: false, vertical: true)
-      }
     }
   }
 
@@ -722,27 +583,17 @@ struct PapupayGuestView: View {
 
   private func releaseTicket(open: Bool) {
     if open { openTicket() }
-    let returnAnimation: Animation = isSweeto ? .spring(response: 0.29, dampingFraction: 0.77) : .easeOut(duration: 0.2)
-    withAnimation(reduceMotion ? nil : returnAnimation) { ticketPull = 0 }
+    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { ticketPull = 0 }
   }
 
   private var homeVenueIdentity: some View {
-    VenueIdentityMark(name: venueName, isSweeto: isSweeto, logo: venueLogo(onPhoto: true),
-                      ink: palette.frosting, width: isSweeto ? 156 : 145)
+    VenueIdentityMark(name: venueName, logo: venueLogo(onPhoto: true), ink: palette.frosting, width: 145)
       .accessibilityAddTraits(.isHeader)
-  }
-
-  private var homeFooter: some View {
-    HStack(spacing: 12) {
-      venueDetails
-      GuestWordmark(palette: palette, size: 13, arrival: footerArrival)
-    }
-    .frame(maxWidth: .infinity)
   }
 
   private var venueDetails: some View {
     addressLink
-      .font((isSweeto ? Font.caption : .footnote).weight(.medium))
+      .font(.footnote.weight(.medium))
       .foregroundStyle(palette.muted)
       .frame(maxWidth: .infinity, alignment: .leading)
   }
@@ -798,8 +649,7 @@ struct PapupayGuestView: View {
       } else {
         VenueLoyaltyView(
           api: api, venueName: venueName, language: language,
-          palette: palette, showPreview: Self.walletPreviewEnabled,
-          logo: venueLogo(onPhoto: true), showingCheckout: screen == .checkout
+          palette: palette, showPreview: Self.walletPreviewEnabled
         )
         .id(link)
         .id(membershipRevision)
@@ -859,9 +709,8 @@ struct PapupayGuestView: View {
     }
     guard let (location, screen, preferredLanguage) = VenueGuestLink.parse(url) else { badLink = true; return }
     walletRecovery = nil
-    if screen != nil || location.slug != "sweeto" {
-      showLaunchHandoff = false
-    }
+    // Links straight to a screen (menu, counter) skip the launch animation.
+    if screen != nil { showLaunchHandoff = false }
 #if !PAPUPAY_APP_CLIP
     handledInvocation = true
 #endif
@@ -937,7 +786,6 @@ struct PapupayGuestView: View {
 
 struct VenueIdentityMark: View {
   let name: String
-  let isSweeto: Bool
   let logo: URL?
   let ink: Color
   let width: CGFloat
@@ -956,18 +804,7 @@ struct VenueIdentityMark: View {
     .accessibilityLabel(name)
   }
 
-  @ViewBuilder private var fallbackMark: some View {
-    if isSweeto && name.caseInsensitiveCompare("Sweeto") == .orderedSame {
-      Image("SweetoWordmark")
-        .renderingMode(.template)
-        .resizable()
-        .scaledToFit()
-        .frame(width: width)
-        .foregroundStyle(ink)
-    } else { venueName }
-  }
-
-  private var venueName: some View {
+  private var fallbackMark: some View {
     Text(name)
       .font(.headline.weight(.heavy))
       .foregroundStyle(ink)
@@ -979,17 +816,12 @@ struct VenueIdentityMark: View {
 private struct GuestWordmark: View {
   let palette: VenueGuestPalette
   let size: CGFloat
-  var arrival: PapuGuestArrival? = nil
 
   var body: some View {
     HStack(spacing: 4) {
       palette.muted
         .mask { GuestPapayaMark(palette: palette) }
         .frame(width: size * 1.05, height: size * 1.13)
-        .opacity(arrival?.player == nil ? 1 : 0)
-        .overlay {
-          if let arrival { PapuGuestArrivalMark(arrival: arrival) }
-        }
       Text("papupay")
         .font(Papu.wordmark(size))
         .tracking(-0.7)
@@ -1064,16 +896,6 @@ struct GuestFeatureIcon: View {
       .foregroundStyle(palette.ink)
       .frame(width: 60, height: 60)
       .background(palette.peach, in: .circle)
-      .accessibilityHidden(true)
-  }
-}
-
-struct GuestArrow: View {
-  let outbound: Bool
-
-  var body: some View {
-    Image(systemName: outbound ? "arrow.up.right" : "arrow.right")
-      .font(.system(size: 16, weight: .semibold))
       .accessibilityHidden(true)
   }
 }
@@ -1161,7 +983,7 @@ struct GuestActionLabel: View {
       }
 
       VStack(alignment: .leading, spacing: 3) {
-        Text(title).font(.system(palette.isSweeto ? .subheadline : .body, weight: .semibold))
+        Text(title).font(.system(.body, weight: .semibold))
         if let detail {
           Text(detail)
             .font(.footnote.weight(.medium))
@@ -1199,53 +1021,24 @@ struct GuestActionPress: ButtonStyle {
   var prominent = false
   var palette: VenueGuestPalette? = nil
   var cornerRadius: CGFloat? = nil
-  var tactileEdge = false
 
-  func makeBody(configuration: Configuration) -> some View {
-    if let palette, !palette.isSweeto {
+  @ViewBuilder func makeBody(configuration: Configuration) -> some View {
+    if palette != nil {
       configuration.label
         .scaleEffect(configuration.isPressed && !reduceMotion ? 0.995 : 1)
         .background(configuration.isPressed ? Color(hex: "F3E2C8") : .clear)
         .animation(reduceMotion ? nil : .easeOut(duration: configuration.isPressed ? 0.09 : 0.16), value: configuration.isPressed)
-    } else if tactileEdge, let palette {
-      paperPress(configuration, palette: palette)
     } else {
-      sweetoPress(configuration)
+      plainPress(configuration)
     }
   }
 
-  private func paperPress(_ configuration: Configuration, palette: VenueGuestPalette) -> some View {
-    let shape = RoundedRectangle(cornerRadius: cornerRadius ?? 13)
-    let edgeDepth: CGFloat = 2.5
-    let pressed = configuration.isPressed
-    return configuration.label
-      .overlay {
-        shape.strokeBorder(palette.ink.opacity(pressed ? 0.34 : 0))
-          .allowsHitTesting(false)
-          .accessibilityHidden(true)
-      }
-      .offset(y: pressed && !reduceMotion ? edgeDepth : 0)
-      .background {
-        shape.fill(palette.ink.opacity(pressed && reduceMotion ? 0.06 : 0.14))
-          .offset(y: edgeDepth)
-          .allowsHitTesting(false)
-          .accessibilityHidden(true)
-      }
-      .animation(reduceMotion ? nil : .easeOut(duration: pressed ? 0.07 : 0.16), value: pressed)
-  }
-
-  private func sweetoPress(_ configuration: Configuration) -> some View {
+  private func plainPress(_ configuration: Configuration) -> some View {
     configuration.label
       .overlay {
         if configuration.isPressed {
-          let shape = RoundedRectangle(cornerRadius: cornerRadius ?? (prominent ? (palette?.actionCorner ?? 16) : 0))
-          Group {
-            if let palette, palette.isSweeto {
-              shape.strokeBorder(palette.ink.opacity(0.32))
-            } else {
-              shape.fill(Color(hex: "102E24").opacity(0.10))
-            }
-          }
+          RoundedRectangle(cornerRadius: cornerRadius ?? (prominent ? 16 : 0))
+            .fill(Color(hex: "102E24").opacity(0.10))
             .allowsHitTesting(false)
             .accessibilityHidden(true)
         }
@@ -1412,7 +1205,6 @@ private struct GuestPaperNavigation: ViewModifier {
 
 private struct GuestCoverArt: View {
   let palette: VenueGuestPalette
-  let isSweeto: Bool
   let remotePhoto: URL?
 
   @ViewBuilder var body: some View {
@@ -1424,9 +1216,5 @@ private struct GuestCoverArt: View {
     } else { fallback }
   }
 
-  @ViewBuilder private var fallback: some View {
-    if isSweeto, let art = UIImage(named: "sweeto-table-cover") ?? UIImage(named: "menu-matylda") {
-      Image(uiImage: art).resizable().scaledToFill()
-    } else { palette.forest }
-  }
+  private var fallback: some View { palette.forest }
 }

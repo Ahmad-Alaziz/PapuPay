@@ -25,11 +25,6 @@
 		<string>PapuDisplay-Bold.ttf</string>
 		<string>PapuDisplay-ExtraBold.ttf</string>
 		<string>PapuPoster.ttf</string>
-		<string>Manrope.ttf</string>
-		<string>ClimateCrisis-1990.ttf</string>
-		<string>Nunito.ttf</string>
-		<string>Shrikhand-Regular.ttf</string>
-		<string>ZalandoSansExpanded.ttf</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>

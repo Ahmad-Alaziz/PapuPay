@@ -14,7 +14,7 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
-               BlueprintIdentifier = "25609FF1EA9DDCAACFA7B8ED"
+               BlueprintIdentifier = "756A0824E7C28C06DE379C8E"
                BuildableName = "PapuPayClip.app"
                BlueprintName = "PapuPayClip"
                ReferencedContainer = "container:PapuPay.xcodeproj">
@@ -30,7 +30,7 @@
       <MacroExpansion>
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "25609FF1EA9DDCAACFA7B8ED"
+            BlueprintIdentifier = "756A0824E7C28C06DE379C8E"
             BuildableName = "PapuPayClip.app"
             BlueprintName = "PapuPayClip"
             ReferencedContainer = "container:PapuPay.xcodeproj">
@@ -53,7 +53,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "25609FF1EA9DDCAACFA7B8ED"
+            BlueprintIdentifier = "756A0824E7C28C06DE379C8E"
             BuildableName = "PapuPayClip.app"
             BlueprintName = "PapuPayClip"
             ReferencedContainer = "container:PapuPay.xcodeproj">
@@ -77,7 +77,7 @@
          runnableDebuggingMode = "0">
          <BuildableReference
             BuildableIdentifier = "primary"
-            BlueprintIdentifier = "25609FF1EA9DDCAACFA7B8ED"
+            BlueprintIdentifier = "756A0824E7C28C06DE379C8E"
             BuildableName = "PapuPayClip.app"
             BlueprintName = "PapuPayClip"
             ReferencedContainer = "container:PapuPay.xcodeproj">
