@@ -85,10 +85,12 @@ export function PhonePreview({
             <div className="absolute top-2 left-1/2 z-10 h-[1.15rem] w-[4.5rem] -translate-x-1/2 rounded-full bg-black" />
 
             <SwapTarget
+              part="theme"
               value={`${draft.themePreset}|${draft.font ?? ""}`}
               style={{ color: theme.ink, fontFamily: fontStacks[draft.font ?? theme.font] }}
             >
               <SwapTarget
+                part="banner"
                 value={`${draft.banner?.id ?? ""}|${draft.logoWhite?.id ?? ""}`}
                 frameClassName="aspect-[5/4]"
                 className="relative grid size-full place-items-center"
@@ -112,6 +114,7 @@ export function PhonePreview({
 
               <div className="px-4 pt-4 pb-8">
                 <SwapTarget
+                  part="identity"
                   value={`${draft.logo?.id ?? ""}|${name}|${draft.address}`}
                   frameClassName="-mx-1.5 rounded-xl"
                   className="px-1.5 py-1"
@@ -130,7 +133,7 @@ export function PhonePreview({
                 <ul className="mt-4 grid gap-2">
                   {actions.map(({ key, icon: Icon, on, detail, value }) => (
                     <li key={key}>
-                      <SwapTarget value={`${on}|${value}`} frameClassName="rounded-xl">
+                      <SwapTarget part={key} value={`${on}|${value}`} frameClassName="rounded-xl">
                         {/* Styled inside the swiping layer: the swipe animates opacity, which would undo the dimming. */}
                         <div
                           className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-xs font-semibold"

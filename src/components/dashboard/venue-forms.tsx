@@ -21,17 +21,21 @@ import { fonts, themePresetNames, themePresets } from "@/merchant/venue-rules";
 import { useDictionary } from "./dictionary-context";
 import { Panel } from "./form";
 import { SelectField, SubmitButton, TextField } from "./form-fields";
+import { usePreviewUpdate, type PreviewPart } from "./preview-swap";
 
 /**
  * Runs a save without leaving the page: field errors land under their field,
- * other errors in a toast. The phone preview swipes to whatever changed when
- * the refreshed page arrives.
+ * other errors in a toast. The parts of the phone preview it affects show a
+ * spinner meanwhile, then swipe to whatever changed when the refreshed page
+ * arrives.
  */
 function useSave<T extends FieldValues>(form: UseFormReturn<T>, messages: Record<string, string>) {
   const [pending, startTransition] = useTransition();
   const { t } = useDictionary();
+  const updating = usePreviewUpdate(pending);
 
-  const run = (save: () => Promise<ActionResult>, onSaved?: () => void) =>
+  const run = (parts: PreviewPart[], save: () => Promise<ActionResult>, onSaved?: () => void) => {
+    updating(parts);
     startTransition(async () => {
       const result: ActionResult = await save().catch(() => ({ ok: false, error: "invalid" }));
       if (result.ok) {
@@ -46,6 +50,7 @@ function useSave<T extends FieldValues>(form: UseFormReturn<T>, messages: Record
         toast.error(message);
       }
     });
+  };
 
   return { pending, run };
 }
@@ -60,7 +65,16 @@ export function BrandingForm({ venueId, defaults }: { venueId: string; defaults:
     <form
       noValidate
       className="grid gap-6"
-      onSubmit={form.handleSubmit((values) => run(() => saveBranding(venueId, values), () => form.reset(values)))}
+      onSubmit={form.handleSubmit((values) => {
+        // Only the parts of the phone whose fields changed show as updating.
+        const saved = form.formState.defaultValues ?? {};
+        const changed = (keys: (keyof BrandingValues)[]) => keys.some((key) => values[key] !== saved[key]);
+        const parts: PreviewPart[] = [
+          ...(changed(["venueName", "address"]) ? (["identity"] as const) : []),
+          ...(changed(["themePreset", "font"]) ? (["theme"] as const) : []),
+        ];
+        run(parts, () => saveBranding(venueId, values), () => form.reset(values));
+      })}
     >
       <Panel id="details-title" title={copy.detailsTitle}>
         <div className="grid gap-5">
@@ -151,6 +165,7 @@ export function WifiForm({
   const form = useForm<WifiValues>({ resolver: zodResolver(wifiSchema(savedSecurity)), defaultValues: defaults, mode: "onTouched" });
   const { pending, run } = useSave(form, copy.errors);
   const [clearing, startClearing] = useTransition();
+  const clearingPreview = usePreviewUpdate(clearing);
   const security = useWatch({ control: form.control, name: "security" });
 
   return (
@@ -158,7 +173,7 @@ export function WifiForm({
       <form
         noValidate
         className="grid gap-5"
-        onSubmit={form.handleSubmit((values) => run(() => saveWifi(venueId, values), () => form.reset({ ...values, password: "" })))}
+        onSubmit={form.handleSubmit((values) => run(["wifi"], () => saveWifi(venueId, values), () => form.reset({ ...values, password: "" })))}
       >
         <TextField
           control={form.control}
@@ -198,15 +213,16 @@ export function WifiForm({
               variant="outline"
               size="lg"
               disabled={pending || clearing}
-              onClick={() =>
+              onClick={() => {
+                clearingPreview(["wifi"]);
                 startClearing(async () => {
-                  const result = await clearWifi(venueId);
+                  const result = await clearWifi(venueId).catch(() => ({ ok: false }) as const);
                   if (result.ok) {
                     toast.success(t.venue.notices.cleared);
                     form.reset({ ssid: "", security: "WPA", password: "" });
                   } else toast.error(copy.errors.invalid);
-                })
-              }
+                });
+              }}
             >
               {copy.clear}
             </Button>
@@ -223,6 +239,7 @@ export function ReviewsForm({ venueId, defaults, testLabel }: { venueId: string;
   const form = useForm<ReviewsValues>({ resolver: zodResolver(reviewsSchema), defaultValues: defaults, mode: "onTouched" });
   const { pending, run } = useSave(form, copy.errors);
   const [clearing, startClearing] = useTransition();
+  const clearingPreview = usePreviewUpdate(clearing);
   // The saved link: the form's defaults, which a successful save resets to.
   const saved = form.formState.defaultValues?.reviewUrl ?? "";
 
@@ -231,7 +248,7 @@ export function ReviewsForm({ venueId, defaults, testLabel }: { venueId: string;
       <form
         noValidate
         className="grid gap-5"
-        onSubmit={form.handleSubmit((values) => run(() => saveReviews(venueId, values), () => form.reset(values)))}
+        onSubmit={form.handleSubmit((values) => run(["reviews"], () => saveReviews(venueId, values), () => form.reset(values)))}
       >
         <TextField
           control={form.control}
@@ -253,15 +270,16 @@ export function ReviewsForm({ venueId, defaults, testLabel }: { venueId: string;
               variant="outline"
               size="lg"
               disabled={pending || clearing}
-              onClick={() =>
+              onClick={() => {
+                clearingPreview(["reviews"]);
                 startClearing(async () => {
                   const result = await clearReviews(venueId).catch(() => ({ ok: false }) as const);
                   if (result.ok) {
                     toast.success(t.venue.notices.cleared);
                     form.reset({ reviewUrl: "" });
                   } else toast.error(t.venue.branding.errors.invalid);
-                })
-              }
+                });
+              }}
             >
               {copy.clear}
             </Button>

@@ -37,6 +37,7 @@ import {
 } from "@/merchant/loyalty-rules";
 import type { ThemePreset } from "@/merchant/venue-rules";
 import { cn } from "@/lib/utils";
+import { usePreviewUpdate } from "./preview-swap";
 import { useDictionary } from "./dictionary-context";
 import { Notice, Panel } from "./form";
 import { TextField } from "./form-fields";
@@ -130,6 +131,8 @@ export function LoyaltyWizard({
   // against the earning method, so it must not overtake the earning save.
   const queue = useRef<Promise<void>>(Promise.resolve());
   const [saving, setSaving] = useState(0);
+  // The phone preview's loyalty card shows the goal and reward: spin it while they save.
+  const updatingPreview = usePreviewUpdate(saving > 0);
   const reduceMotion = useReducedMotion();
   const index = wizardSteps.indexOf(step);
 
@@ -153,6 +156,7 @@ export function LoyaltyWizard({
     const next = wizardSteps[wizardSteps.indexOf(current) + 1];
     if (next) goTo(next);
     setSaving((count) => count + 1);
+    if (current === "reward") updatingPreview(["loyalty"]);
     queue.current = queue.current.then(async () => {
       const result: ActionResult = await saveLoyaltyStep(venueId, current, stepValues ?? {}).catch(() => ({
         ok: false,
