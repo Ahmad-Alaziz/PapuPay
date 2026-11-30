@@ -29,7 +29,7 @@ export function canManageMember(actor: Role, target: Role) {
 
 export type OrganizationContext = {
   user: CurrentUser;
-  organization: { id: string; name: string; slug: string; venues: { id: string; slug: string; name: string }[] };
+  organization: { id: string; name: string; slug: string; venues: { id: string; slug: string; name: string; status: "DRAFT" | "LIVE" }[] };
   role: Role;
   /** True when a platform admin is working in an organisation they don't belong to. */
   viaPlatformAdmin: boolean;
@@ -39,7 +39,7 @@ const organizationSelect = {
   id: true,
   name: true,
   slug: true,
-  venues: { select: { id: true, slug: true, name: true }, orderBy: { createdAt: "asc" } },
+  venues: { select: { id: true, slug: true, name: true, status: true }, orderBy: { createdAt: "asc" } },
 } as const;
 
 /**

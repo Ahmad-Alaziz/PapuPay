@@ -309,7 +309,7 @@ export function LoyaltyWizard({
                 <Panel id="versions-title" title={copy.review.versionsTitle}>
                   {versions.length ? (
                     <ul className="divide-y divide-border">
-                      {changed ? <li className="py-3 text-sm font-semibold text-papaya-ink first:pt-0">{copy.review.unpublishedChanges}</li> : null}
+                      {changed ? <li className="py-3 text-sm font-semibold text-papaya-ink first:pt-0">{copy.review.newVersionPending}</li> : null}
                       {versions.map((version) => (
                         <li key={version.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm first:pt-0">
                           <span className="font-semibold">{copy.review.version(version.version)}</span>
@@ -327,7 +327,7 @@ export function LoyaltyWizard({
                   ) : (
                     <p className="text-muted-foreground">{copy.review.versionsEmpty}</p>
                   )}
-                  <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{copy.review.draftNote}</p>
+                  <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{copy.review.versionNote}</p>
                 </Panel>
                 <StepButtons onBack={() => goTo("expiry")}>
                   <Button type="button" size="lg" variant="primary" onClick={() => complete("review", null)}>

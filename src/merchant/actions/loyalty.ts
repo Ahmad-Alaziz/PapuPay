@@ -22,6 +22,7 @@ import {
   type ProgramText,
   type WizardStep,
 } from "@/merchant/loyalty-rules";
+import { freezeLoyaltyVersion } from "@/merchant/loyalty";
 import { requireVenueById } from "@/merchant/venues";
 import { refreshDashboard } from "@/merchant/refresh";
 
@@ -41,6 +42,10 @@ export async function saveLoyaltyStep(venueId: string, step: WizardStep, values:
     select: { id: true, earnMethod: true, completedSteps: true },
   });
   if (!program && step !== "reward") return { ok: false, error: "order" };
+  // Going live needs every rule set first.
+  if (step === "review" && !wizardSteps.filter((s) => s !== "review").every((s) => program!.completedSteps.includes(s))) {
+    return { ok: false, error: "order" };
+  }
 
   let data: Prisma.LoyaltyProgramUncheckedUpdateInput = {};
 
@@ -115,6 +120,9 @@ export async function saveLoyaltyStep(venueId: string, step: WizardStep, values:
       },
       tx,
     );
+    // Done: the rules go live for guests. A new version only when they changed,
+    // so existing members keep the rules they joined under.
+    if (step === "review") await freezeLoyaltyVersion(tx, venue.id, context.user.id);
   });
   refreshDashboard();
   return { ok: true };

@@ -11,7 +11,8 @@ const nextConfig: NextConfig = {
     staleTimes: { dynamic: 60 },
   },
   outputFileTracingIncludes: {
-    "/api/\\[...venue\\]": ["./server/wallet-assets/*.png"],
+    // Wallet images, and the SQL that creates a live dashboard venue's loyalty tables on first use.
+    "/api/\\[...venue\\]": ["./server/wallet-assets/*.png", "./server/migrations/*.sql"],
   },
   outputFileTracingExcludes: {
     "/api/\\[...venue\\]": ["./build/**/*", "./.env*", "./**/*.{p8,p12}"],

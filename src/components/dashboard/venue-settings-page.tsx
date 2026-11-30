@@ -24,7 +24,7 @@ export async function VenueSettingsPage({
   t: DashboardDictionary;
   /** Accepted for the callers' convenience; the layout already frames the page. */
   context?: OrganizationContext;
-  venue: { id: string; slug: string; name: string };
+  venue: { id: string; slug: string; name: string; status?: "DRAFT" | "LIVE" };
   section?: string;
   title: string;
   body: string;
@@ -47,7 +47,10 @@ export async function VenueSettingsPage({
         <div className="grid min-w-0 content-start gap-6">
           {notice || error ? <Notice tone={error ? "error" : "success"}>{error ?? notice}</Notice> : null}
           {children}
-          <p className="text-sm leading-relaxed text-muted-foreground">{t.venue.draftNote}</p>
+          {/* Saves are live; the note says whether guests can see this venue yet. */}
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {venue.status === "LIVE" ? t.venue.liveNote.live : t.venue.liveNote.offline}
+          </p>
         </div>
         <aside className="xl:sticky xl:top-[calc(var(--strip-height)+3rem)] xl:self-start">
           <PhonePreview name={venue.name} draft={draft} loyalty={loyaltyPreview} t={t.venue} />

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { CircleCheck, CircleDashed, ExternalLink } from "lucide-react";
 import { ContentArea, ContentSkeleton } from "@/components/dashboard/app-shell";
 import { PageHeading, Panel } from "@/components/dashboard/form";
+import { VenueLiveSwitch } from "@/components/dashboard/venue-live-switch";
 import { canEditSettings, requireOrganization } from "@/merchant/auth/organization";
 import { db } from "@/merchant/db";
 import { getDashboardDictionary } from "@/merchant/i18n";
@@ -70,14 +71,7 @@ async function Overview({ params }: Pick<PageProps<"/dashboard/[org]">, "params"
                         <ExternalLink aria-hidden="true" className="size-3.5" />
                       </Link>
                     </div>
-                    <span
-                      className={cn(
-                        "rounded-full px-3 py-1 text-xs font-bold",
-                        venue.status === "LIVE" ? "bg-secondary text-leaf" : "bg-leaf/[0.07] text-leaf/70",
-                      )}
-                    >
-                      {home.status[venue.status]}
-                    </span>
+                    <VenueLiveSwitch venueId={venue.id} venueName={venue.name} live={venue.status === "LIVE"} />
                   </div>
                   {canEditSettings(context.role) ? (
                     <div className="mt-4 border-t border-border/70 pt-4">

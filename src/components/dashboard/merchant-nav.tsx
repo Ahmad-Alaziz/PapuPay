@@ -7,7 +7,6 @@ import {
   BookOpen,
   LayoutDashboard,
   Palette,
-  Rocket,
   Stamp,
   Star,
   Users,
@@ -39,7 +38,7 @@ export type NavMerchant = {
 };
 
 export type MerchantNavLabels = {
-  nav: Record<"overview" | "branding" | "wifi" | "reviews" | "menu" | "loyalty" | "team" | "publish", string>;
+  nav: Record<"overview" | "branding" | "wifi" | "reviews" | "menu" | "loyalty" | "team", string>;
   soon: string;
   venue: string;
   navLabel: string;
@@ -53,7 +52,6 @@ const sections: { key: keyof MerchantNavLabels["nav"]; icon: LucideIcon; setting
   { key: "menu", icon: BookOpen, settings: true },
   { key: "loyalty", icon: Stamp, settings: true },
   { key: "team", icon: Users, settings: true },
-  { key: "publish", icon: Rocket, settings: true, later: true },
 ];
 
 const isVenueSection = (key: string): key is VenueSection => (venueSections as readonly string[]).includes(key);

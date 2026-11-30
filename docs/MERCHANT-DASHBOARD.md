@@ -51,7 +51,7 @@ The dashboard and its emails are in Polish, English, Ukrainian and Russian (`src
 | --- | --- |
 | Platform admin | PapuPay team. Adds merchants (with their first venue), invites the owner, and can open any merchant as an owner. |
 | Owner | Everything in their merchant, including adding and removing owners. A merchant always keeps at least one owner. |
-| Manager | All venue settings and publishing. Invites and removes staff. |
+| Manager | All venue settings, including whether the venue is live for guests. Invites and removes staff. |
 | Staff | No dashboard settings. Signs in for the counter screen (not built yet). |
 
 Nobody can change their own role or remove themselves.
@@ -67,11 +67,17 @@ Owners and managers edit each venue under `/dashboard/<merchant>/<venue>/`:
 | Google reviews | Review link | `reviewUrl` |
 | Menu | PDF per language: Polish, English, Russian, Ukrainian | `menuPdf` |
 
-Everything is a draft in `venue_settings` until the Publish step sends it to the guest apps. Review, map and Wi-Fi values follow the same rules as `server/api.mjs` and `server/venues.mjs`, so the guest apps accept anything the dashboard saves.
+Saves are live: there's no publish step. A venue is shown to guests once an owner or manager switches it to live on Overview (`venues.status = LIVE`); from then on every save reaches the App Clip and the Android web app on the next request. Review, map and Wi-Fi values follow the same rules as `server/api.mjs` and `server/venues.mjs`, so the guest apps accept anything the dashboard saves.
+
+### How the guest apps get it
+
+`src/app/api/[...venue]/route.ts` passes `liveGuestVenue()` (`src/merchant/guest-catalog.ts`) to Ahmad's API as `options.catalog`. For each request to `/api/v/<slug>/…` the API asks the catalog for that venue; a live dashboard venue is served from `venue_settings`, its assets, its Wi-Fi (decrypted for `/venue/wifi` only) and its latest loyalty version (as `loyalty` in `/venue`). Venues that aren't live fall back to the built-in ones in `server/venues.mjs` (Sweeto), or 404. A live dashboard venue with the same slug as a built-in one takes precedence. The loyalty tables for a live venue (Ahmad's per-venue schema) are created on first use; `npm run db:migrate` also covers live venues.
+
+Not yet connected: stamping still uses Ahmad's fixed goal of 6 and none of the dashboard's earning rules, limits or expiry. That moves with guest activity (cards, stamps, counter screen) into this database.
 
 - Wi-Fi passwords are encrypted with AES-256-GCM using `PAPUPAY_SECRETS_KEY`, bound to the venue. Changing the key makes saved passwords unreadable.
 - Files go from the browser straight to the public `venue-assets` bucket with a signed upload URL. The server then checks the stored size, type and file signature before attaching the file, and deletes files that fail. Images up to 5 MB, PDFs up to 15 MB.
-- Replacing or removing a file keeps the stored original, since a published release may still point at it.
+- Replacing or removing a file keeps the stored original.
 
 ## Loyalty programme
 
@@ -83,7 +89,7 @@ Each venue has one programme, set up in a five-step wizard at `/dashboard/<merch
 - **Receipt numbers:** optional, off by default.
 - **Languages:** Polish is required. English, Russian and Ukrainian are optional.
 
-The wizard edits a draft in `loyalty_programs`. The contractual rules are the reward, threshold, earning method, amount, limits, expiry and receipt rule. Publishing the venue calls `freezeLoyaltyVersion()`, which creates a `loyalty_program_versions` row only if those rules differ from the latest version. Renaming the programme or changing its description doesn't create a version. Cards stay on the version they joined under, and a database trigger blocks updates and deletes on versions.
+The wizard edits a draft in `loyalty_programs`. The contractual rules are the reward, threshold, earning method, amount, limits, expiry and receipt rule. Pressing Done at the end of the wizard calls `freezeLoyaltyVersion()`, which creates a `loyalty_program_versions` row only if those rules differ from the latest version. Renaming the programme or changing its description doesn't create a version. Cards stay on the version they joined under, and a database trigger blocks updates and deletes on versions.
 
 The rule logic lives in `src/merchant/loyalty-rules.ts` and is unit-tested in `npm run test:merchant`. That includes `stampsForPurchase()`, which the counter screen will use.
 

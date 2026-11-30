@@ -1,3 +1,4 @@
+import { liveGuestVenue } from "@/merchant/guest-catalog";
 import { createPapupayApi } from "../../../../server/api.mjs";
 
 let api: ReturnType<typeof createPapupayApi> | undefined;
@@ -7,7 +8,9 @@ function handle(request: Request) {
   // resolves deployment configuration or initializes a database pool.
   void request.url;
   try {
-    api ??= createPapupayApi();
+    // Venues switched to live in the merchant dashboard are read from its
+    // tables on each request, so merchants' saves reach guests straight away.
+    api ??= createPapupayApi({ catalog: liveGuestVenue });
   } catch (error) {
     console.error("PapuPay venue API configuration unavailable", error instanceof Error ? error.name : "Error");
     return Response.json({ error: "venue_service_unavailable" }, {

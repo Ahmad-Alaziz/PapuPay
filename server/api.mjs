@@ -6,6 +6,7 @@ import { createDatabase } from "./postgres.mjs";
 import { createWalletSigner } from "./wallet.mjs";
 import { createWalletProtocol } from "./wallet-protocol.mjs";
 import { createWalletRecovery } from "./wallet-recovery.mjs";
+import { migrateVenue } from "./database-migrations.mjs";
 import { defaultVenueId, loadVenues, venueEnvironment, venueIdPattern, venueRegistry } from "./venues.mjs";
 
 const guestLifetime = 60 * 60 * 24 * 365;
@@ -142,6 +143,7 @@ function createVenueApi({
   brand, store, testEnabled, secureCookies,
   staffPin, managerPin, reviewLink, englishMenu, polishMenu, russianMenu, ukrainianMenu,
   wifiSsid, wifiPassword, wifiSecurity, wifiHidden, wallet, googleWallet, googleClassId, env, recoveryClock,
+  loyaltyProgram = null,
 }) {
   const guestCookie = `papupay_${brand.id}_card`;
   const staffCookie = `papupay_${brand.id}_staff`;
@@ -180,6 +182,8 @@ function createVenueApi({
         reviewUrl,
         ...(Object.values(menuPdf).some(Boolean) ? { menuPdf } : {}),
         ...(wifi ? { wifi: wifi.settings } : {}),
+        // The loyalty programme set up in the merchant dashboard: the rules new members join under.
+        ...(canonical && loyaltyProgram ? { loyalty: loyaltyProgram } : {}),
       });
     }
     if (path === "/api/venue/wifi" && method === "GET") {
@@ -335,25 +339,73 @@ export function createPapupayApi(options = {}) {
   const services = new Map();
   const wallet = options.wallet ?? createWalletSigner(env);
   const googleWallet = createGoogleWalletSigner(env);
-  for (const [id, { brand, settings }] of directory) {
+
+  // `live` is a venue from the merchant dashboard (see options.catalog): its
+  // settings, Wi-Fi and loyalty programme come from there instead of env vars.
+  function build(id, brand, settings, live = null) {
     const primary = id === defaultVenueId;
     const scopedEnv = venueEnvironment(id, env);
     const value = (option, key) => (primary ? options[option] : undefined) ?? scopedEnv(key)
       ?? (primary ? env[`PAPUPAY_${key}`] : undefined);
     const store = database ? openLoyalty(database.venue(id)) : null;
-    services.set(id, createVenueApi({
+    return createVenueApi({
       brand, store, testEnabled: Boolean(store && demo), wallet, googleWallet, env, recoveryClock: options.recoveryClock,
       googleClassId: value("googleClassId", "GOOGLE_WALLET_CLASS_ID"),
       secureCookies: options.secureCookies ?? env.NODE_ENV === "production",
       staffPin: value("staffPin", "STAFF_PIN"), managerPin: value("managerPin", "MANAGER_PIN"),
-      reviewLink: value("reviewLink", "GOOGLE_REVIEW_URL") ?? settings.reviewUrl,
-      englishMenu: value("englishMenu", "MENU_PDF_EN_URL") ?? settings.menuPdf?.en,
-      polishMenu: value("polishMenu", "MENU_PDF_PL_URL") ?? settings.menuPdf?.pl,
-      ukrainianMenu: value("ukrainianMenu", "MENU_PDF_UK_URL") ?? settings.menuPdf?.uk,
-      russianMenu: value("russianMenu", "MENU_PDF_RU_URL") ?? settings.menuPdf?.ru,
-      wifiSsid: value("wifiSsid", "WIFI_SSID"), wifiPassword: value("wifiPassword", "WIFI_PASSWORD"),
-      wifiSecurity: value("wifiSecurity", "WIFI_SECURITY"), wifiHidden: value("wifiHidden", "WIFI_HIDDEN"),
-    }));
+      ...(live
+        ? {
+          reviewLink: settings.reviewUrl,
+          englishMenu: settings.menuPdf?.en,
+          polishMenu: settings.menuPdf?.pl,
+          ukrainianMenu: settings.menuPdf?.uk,
+          russianMenu: settings.menuPdf?.ru,
+          wifiSsid: live.wifi?.ssid, wifiPassword: live.wifi?.password,
+          wifiSecurity: live.wifi?.security, wifiHidden: live.wifi?.hidden,
+          loyaltyProgram: live.loyalty,
+        }
+        : {
+          reviewLink: value("reviewLink", "GOOGLE_REVIEW_URL") ?? settings.reviewUrl,
+          englishMenu: value("englishMenu", "MENU_PDF_EN_URL") ?? settings.menuPdf?.en,
+          polishMenu: value("polishMenu", "MENU_PDF_PL_URL") ?? settings.menuPdf?.pl,
+          ukrainianMenu: value("ukrainianMenu", "MENU_PDF_UK_URL") ?? settings.menuPdf?.uk,
+          russianMenu: value("russianMenu", "MENU_PDF_RU_URL") ?? settings.menuPdf?.ru,
+          wifiSsid: value("wifiSsid", "WIFI_SSID"), wifiPassword: value("wifiPassword", "WIFI_PASSWORD"),
+          wifiSecurity: value("wifiSecurity", "WIFI_SECURITY"), wifiHidden: value("wifiHidden", "WIFI_HIDDEN"),
+        }),
+    });
+  }
+  for (const [id, { brand, settings }] of directory) services.set(id, build(id, brand, settings));
+
+  // Venues switched to live in the merchant dashboard. The catalog is asked on
+  // every request, so a save there reaches guests straight away; a venue's
+  // handler is rebuilt only when what guests see has changed (its stamp). A
+  // live dashboard venue takes precedence over a built-in one with the same ID.
+  const catalog = options.catalog ?? null;
+  const liveServices = new Map();
+  const migrations = new Map();
+  async function liveService(id) {
+    if (!catalog) return null;
+    const live = await catalog(id);
+    if (!live) {
+      liveServices.delete(id);
+      return null;
+    }
+    const cached = liveServices.get(id);
+    if (cached?.stamp === live.stamp) return cached.service;
+    if (database && !migrations.has(id)) {
+      // Loyalty cards need the venue's tables; create them on first use. If
+      // that fails, venue information still loads and card requests get a 503.
+      migrations.set(id, migrateVenue(database, id).catch((error) => {
+        migrations.delete(id);
+        console.error("PapuPay venue tables unavailable", error.code ?? error.name);
+      }));
+    }
+    await migrations.get(id);
+    const { brand, settings } = venueRegistry([live.settings]).get(id);
+    const service = build(id, brand, settings, live);
+    liveServices.set(id, { stamp: live.stamp, service });
+    return service;
   }
 
   const resources = new Set(["venue", "loyalty", "wallet", "staff", "test"]);
@@ -373,14 +425,24 @@ export function createPapupayApi(options = {}) {
       const scoped = path.startsWith("/api/v/");
       const parts = scoped ? /^\/api\/v\/([^/]+)(\/.*)$/.exec(path) : null;
       const id = scoped ? parts?.[1] : defaultVenueId;
-      if (!id || !venueIdPattern.test(id) || !services.has(id)) return respond(404, { error: "venue_not_found" });
+      if (!id || !venueIdPattern.test(id)) return respond(404, { error: "venue_not_found" });
+      let service;
+      try {
+        service = await liveService(id) ?? services.get(id);
+      } catch (error) {
+        // The dashboard's database is unreachable: built-in venues still work.
+        console.error("PapuPay venue catalog unavailable", error.code ?? error.name);
+        service = services.get(id);
+        if (!service) return respond(503, { error: "venue_service_unavailable" });
+      }
+      if (!service) return respond(404, { error: "venue_not_found" });
       const endpoint = scoped ? `/api${parts[2]}` : path;
       if (!resources.has(endpoint.split("/")[2])) return respond(404, { error: "not_found" });
       // Only a trusted ingress may provide this header. Local requests and
       // self-hosted requests without one use a shared fallback bucket.
       const address = clientIP ?? (clientIPHeader ? request.headers.get(clientIPHeader)?.trim() : undefined);
       try {
-        return await services.get(id)(request, url, endpoint, scoped, isIP(address ?? "") ? address : "unknown");
+        return await service(request, url, endpoint, scoped, isIP(address ?? "") ? address : "unknown");
       } catch (error) {
         if (error instanceof ApiError) return respond(error.status, { error: error.message });
         console.error("PapuPay venue request failed", error.code ?? error.name);

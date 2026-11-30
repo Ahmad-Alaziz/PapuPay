@@ -288,3 +288,27 @@ export async function removeUpload(input: { venueId: string; kind: UploadKind; l
   refreshDashboard();
   return { ok: true };
 }
+
+/**
+ * Shows the venue to guests, or hides it. Saves are live, so this is what
+ * keeps a café that's still being set up out of the App Clip and web app.
+ */
+export async function setVenueLive(venueId: string, live: boolean): Promise<ActionResult> {
+  const access = await requireVenueById(venueId);
+  if (!access || typeof live !== "boolean") return forbidden;
+  const { context, venue } = access;
+  await db.$transaction([
+    db.venue.update({ where: { id: venue.id }, data: { status: live ? "LIVE" : "DRAFT" } }),
+    db.auditLog.create({
+      data: {
+        action: live ? "venue.went_live" : "venue.taken_offline",
+        actorId: context.user.id,
+        organizationId: context.organization.id,
+        targetType: "venue",
+        targetId: venue.id,
+      },
+    }),
+  ]);
+  refreshDashboard();
+  return { ok: true };
+}
