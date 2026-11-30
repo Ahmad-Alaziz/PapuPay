@@ -157,7 +157,7 @@ export const uk: DashboardDictionary = {
       themeTitle: "Кольори й шрифт",
       themeBody: "Оберіть кольорову тему екранів для гостей.",
       themeLabel: "Кольорова тема",
-      presets: { sweeto: "Синя", berry: "Ягідна", forest: "Лісова" },
+      presets: { default: "Синя", berry: "Ягідна", forest: "Лісова" },
       fontLabel: "Шрифт",
       fontDefault: "За замовчуванням для теми",
       fonts: { bricolage: "Bricolage", "dm-sans": "DM Sans", manrope: "Manrope", serif: "Із засічками", system: "Шрифт телефона" },

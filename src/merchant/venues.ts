@@ -64,7 +64,7 @@ export const getVenueDraft = cache(async (venueId: string) => {
   const assets = new Map(rows.map((row) => [row.id, { ...row, url: publicUrl(row.storagePath) }]));
   const asset = (id: string | null | undefined) => (id ? (assets.get(id) ?? null) : null);
 
-  const preset = (Object.hasOwn(themePresets, settings?.themePreset ?? "") ? settings!.themePreset : "sweeto") as ThemePreset;
+  const preset = (Object.hasOwn(themePresets, settings?.themePreset ?? "") ? settings!.themePreset : "default") as ThemePreset;
   const menuPdf = Object.fromEntries(
     menuLanguages.map((language) => [
       language,

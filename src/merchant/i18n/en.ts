@@ -124,7 +124,7 @@ export const en = {
       themeTitle: "Colours and font",
       themeBody: "Pick the colour theme of the guest screens.",
       themeLabel: "Colour theme",
-      presets: { sweeto: "Blue", berry: "Berry", forest: "Forest" },
+      presets: { default: "Blue", berry: "Berry", forest: "Forest" },
       fontLabel: "Font",
       fontDefault: "Theme default",
       fonts: { bricolage: "Bricolage", "dm-sans": "DM Sans", manrope: "Manrope", serif: "Serif", system: "Phone's own font" },

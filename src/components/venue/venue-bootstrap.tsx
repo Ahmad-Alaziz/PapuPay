@@ -1,15 +1,6 @@
 import { launchBrand } from "./launch-brand-data";
-
-export const venueScreens = [
-  "home",
-  "menu",
-  "card",
-  "reviews",
-  "wifi",
-  "wallet",
-  "restore",
-] as const;
-export type VenueScreen = (typeof venueScreens)[number];
+import type { VenueScreen } from "./venue-screens";
+export { venueScreens, type VenueScreen } from "./venue-screens";
 
 /**
  * What the browser shows before the guest app loads. It's the same for every

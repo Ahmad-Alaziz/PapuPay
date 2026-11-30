@@ -9,20 +9,6 @@
   pointer-events: none;
 }
 
-.papu-welcome-art {
-  position: absolute;
-  width: var(--arrival-size);
-  height: var(--arrival-size);
-  top: 50%;
-  left: 50%;
-  transform: translate(calc(-50% - var(--arrival-leading)), calc(-50% - var(--arrival-lift)));
-}
-
-.papu-welcome[data-playing="true"] > svg { opacity: 0; }
-.papu-welcome[data-playing="true"] .papu-welcome-art {
-  animation: papu-fruit-arrival 280ms ease-in-out 720ms both;
-}
-
 @keyframes papu-fruit-arrival {
   from { transform: translate(calc(-50% - var(--arrival-leading)), calc(-50% - var(--arrival-lift))); }
   to { transform: translate(-50%, -50%) scale(var(--arrival-settled-scale)); }
@@ -36,9 +22,4 @@
     --arrival-lift: 5px;
     --arrival-settled-scale: 0.565;
   }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .papu-welcome-art { display: none; }
-  .papu-welcome[data-playing="true"] > svg { opacity: 1; }
 }

@@ -36,7 +36,7 @@ struct VenueGuestLink: Hashable {
       guard (2...3).contains(path.count), ["v", "go"].contains(path[0]),
         path[1].range(of: "^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$", options: .regularExpression) != nil
       else { return nil }
-      slug = path[1] == "maka-maslo" ? "sweeto" : path[1]
+      slug = path[1]
       switch (path[0], path.count == 3 ? path[2] : nil) {
       case ("go", "table"), ("v", nil): screen = nil
       case ("go", "counter"): screen = .checkout
@@ -118,22 +118,6 @@ struct VenueGuestWiFi: Decodable {
   let password: String?
 }
 
-struct VenueGuestPhotoDrip: Decodable, Sendable {
-  let x: Double
-  let color: String
-  /// Photo row that sits flush with the card's bottom edge.
-  var y: Double? = nil
-  /// Fraction of the fitted photo occupied by its sauce outlet.
-  var width: Double? = nil
-
-  var isValid: Bool {
-    (0.1...0.9).contains(x)
-      && color.range(of: #"^#[0-9a-fA-F]{6}$"#, options: .regularExpression) != nil
-      && (y.map { (0.8...1).contains($0) } ?? true)
-      && (width.map { (0.01...0.20).contains($0) } ?? true)
-  }
-}
-
 struct VenueGuestConfig: Decodable {
   let id: String?
   let name: String?
@@ -141,20 +125,11 @@ struct VenueGuestConfig: Decodable {
   let logoUrl: String?
   let logoWhiteUrl: String?
   let photoUrl: String?
-  let photoMotion: String?
-  let photoDrip: VenueGuestPhotoDrip?
-  let menuFallback: String?
-  let menuImageUrl: String?
-  let dessertKcalPerServing: [String: Int]?
   let theme: VenueGuestTheme?
   let reviewUrl: URL?
   let mapUrl: URL?
   let menuPdf: [String: String?]?
   let wifi: VenueGuestWiFi?
-
-  var animatesMenuSauce: Bool {
-    photoMotion == "sauce-drip" || photoMotion == "chocolate-drip"
-  }
 }
 
 struct VenueLoyaltyCard: Codable, Equatable {

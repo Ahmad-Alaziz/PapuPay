@@ -266,21 +266,6 @@
   height: 100%;
 }
 
-.papu-imprint-guide,
-.papu-imprint-press {
-  position: absolute;
-  inset: 0;
-}
-
-.papu-imprint-guide {
-  border: 1px dashed #123c2d88;
-  border-radius: 50%;
-}
-
-.papu-imprint-press {
-  animation: papu-ink-contact 520ms both;
-}
-
 @keyframes papu-ink-contact {
   0% {
     opacity: 0;
@@ -294,12 +279,6 @@
   100% {
     opacity: 1;
     transform: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .papu-imprint-press {
-    animation: none;
   }
 }
 

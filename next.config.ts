@@ -38,24 +38,6 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
-      {
-        source: "/go/:venue(sweeto|maka-maslo)/table",
-        destination: "/v/sweeto",
-      },
-      {
-        source: "/go/:venue(sweeto|maka-maslo)/menu",
-        destination: "/v/sweeto/menu",
-      },
-      {
-        source: "/go/:venue(sweeto|maka-maslo)/counter",
-        destination: "/v/sweeto/card",
-      },
-      { source: "/v/maka-maslo", destination: "/v/sweeto" },
-      {
-        source:
-          "/v/maka-maslo/:screen(menu|card|reviews|wifi|wallet|test|restore)",
-        destination: "/v/sweeto/:screen",
-      },
       { source: "/go/:venue/table", destination: "/v/:venue" },
       { source: "/go/:venue/menu", destination: "/v/:venue/menu" },
       { source: "/go/:venue/counter", destination: "/v/:venue/card" },

@@ -3,7 +3,7 @@
 // so anything saved here is something the App Clip and web app can show.
 
 export const themePresets = {
-  sweeto: { background: "#fffcf7", ink: "#0c477b", accent: "#1765a8", muted: "#647382", surface: "#e8f0f8", font: "bricolage" },
+  default: { background: "#fffcf7", ink: "#0c477b", accent: "#1765a8", muted: "#647382", surface: "#e8f0f8", font: "bricolage" },
   berry: { background: "#fff8fb", ink: "#64344e", accent: "#98546d", muted: "#7c5970", surface: "#f1dde7", font: "serif" },
   forest: { background: "#f7faf4", ink: "#173c2b", accent: "#3d735a", muted: "#5c7060", surface: "#e2ede4", font: "system" },
 } as const;

@@ -1,5 +1,7 @@
 # Cloud builds and TestFlight
 
+> **Current architecture:** see the [architecture guide](architecture/README.md) for current guest data, API and Wallet behavior. This document covers the iOS build/TestFlight workflow and dated release observations.
+
 PapuPay can be built, signed and uploaded entirely on GitHub-hosted macOS runners. Local Xcode stays signed out. No signing certificate is installed on the managed development Mac.
 
 ## Live venue data — 30 November 2026
@@ -55,7 +57,7 @@ Set these App Clip invocations in TestFlight for Sweeto builds (the Koszyki tabl
 | Sweeto · menu | https://papupay.com/go/sweeto/menu |
 | Sweeto · counter | https://papupay.com/go/sweeto/counter |
 
-On the iPhone, install TestFlight and accept the invitation to the personal App Store Connect account. Choose the full app or the Clip, then select an invocation. Apple permits one of the full app and Clip on a device at a time. See the [Sweeto demo walkthrough](NATIVE-DEMO.md) for what to test.
+On the iPhone, install TestFlight and accept the invitation to the personal App Store Connect account. Choose the full app or the Clip, then select an invocation. Apple permits one of the full app and Clip on a device at a time. See the [guest-flow guide](architecture/02-guest-flows.md) for the current product paths to exercise.
 
 App Clip launch inside TestFlight differs from a public Camera QR launch; public domain invocation still needs Apple's released experience. Physical-device visual/performance verification is separate from Apple reporting an installation.
 

@@ -6,7 +6,7 @@ Built with Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS v
 
 ## Getting started
 
-Requires Node.js 22.
+Requires Node.js 24 (see `.nvmrc` and `package.json`).
 
 ```bash
 npm install
@@ -78,11 +78,13 @@ scripts/               iOS project generation, font preparation, CI and test hel
 
 The [full app link](https://papupay.com/app) opens the installed iPhone app or the browser guest page. Guests can open Sweeto through the App Clip, or in a browser at `/go/sweeto/table` and `/v/sweeto`. Direct menu and counter links open their destination immediately. Guests can browse dessert details, see the Polish name when ordering at the counter, and present their loyalty QR. Venues can offer Apple Wallet and Google Wallet passes when their issuer credentials are configured. Staff record stamps and rewards at the Counter in the merchant dashboard.
 
-Next.js serves the venue API and the merchant dashboard, both on one PostgreSQL database (Prisma). Set `DATABASE_URL` and `DIRECT_URL` in `.env.local`, run `npm run db:deploy`, then `npm run dev`. The marketing pages can run without a database. Set `PAPUPAY_CARDS_TEST_DATABASE_URL` to a throwaway PostgreSQL database with the migrations applied to include the card, Counter and Wallet integration tests. [Venues and Wallet](docs/VENUES-AND-WALLET.md) · [Merchant dashboard](docs/MERCHANT-DASHBOARD.md)
+Next.js serves the venue API and the merchant dashboard, both on one PostgreSQL database (Prisma). Set `DATABASE_URL` and `DIRECT_URL` in `.env.local`, run `npm run db:deploy`, then `npm run dev`. The marketing pages can run without a database. Set `PAPUPAY_CARDS_TEST_DATABASE_URL` to a throwaway PostgreSQL database with the migrations applied to include the card, Counter and Wallet integration tests. [Venues and Wallet](docs/venues-and-wallet.md) · [Merchant dashboard](docs/merchant-dashboard.md)
 
-The App Clip preview, matched homepage comparison and independent design scores are available in the [Sweeto review](docs/verification/sweeto/Sweeto-design-review.md).
+For the end-to-end system map, guest and staff flows, API, database, Wallet, security and operations, start at the [architecture documentation](docs/architecture/README.md).
 
-The iOS project lives in `apps/ios`. Regenerate it with `ruby scripts/generate-ios.rb` (needs the `xcodeproj` gem) after adding or removing Swift files or resources. Builds, signing and TestFlight run on GitHub Actions: see [docs/CLOUD-BUILDS.md](docs/CLOUD-BUILDS.md). The app and App Clip read each venue live from the merchant dashboard through `https://papupay.com/api/v/<slug>/…`; there is no offline demo, so a venue must be live in the dashboard to open.
+The App Clip preview, matched homepage comparison and independent design scores are available in the [Sweeto review](docs/verification/sweeto/sweeto-design-review.md).
+
+The iOS project lives in `apps/ios`. Regenerate it with `ruby scripts/generate-ios.rb` (needs the `xcodeproj` gem) after adding or removing Swift files or resources. Builds, signing and TestFlight run on GitHub Actions: see [docs/cloud-builds.md](docs/cloud-builds.md). The app and App Clip read each venue live from the merchant dashboard through `https://papupay.com/api/v/<slug>/…`; there is no offline demo, so a venue must be live in the dashboard to open.
 
 ### Editing copy
 
@@ -105,7 +107,7 @@ Edit `src/content/pricing.ts`. Every value marked `PLACEHOLDER` (names, prices, 
 
 ## Deploying
 
-The repository is connected to the `papupay` Vercel project, and pushes to `main` deploy https://papupay.com/. `vercel.json` sets the Next.js framework, redirects `www.papupay.com` to the apex domain, and skips deploys for commits that only change iOS, packages, scripts, workflows or docs. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) for the project settings, environment variables and DNS.
+The repository is connected to the `papupay` Vercel project, and pushes to `main` deploy https://papupay.com/. `vercel.json` sets the Next.js framework, redirects `www.papupay.com` to the apex domain, and skips deploys for commits that only change iOS, packages, scripts, workflows or docs. See [docs/deployment.md](docs/deployment.md) for the project settings, environment variables and DNS.
 
 1. Under **Settings → Environment Variables**, add `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `MAILJET_SENDER_EMAIL` and `CONTACT_RECIPIENTS` for Production (and Preview if you want the form to work there). Canonical and Open Graph URLs use the production domain unless `NEXT_PUBLIC_SITE_URL` is set.
 2. In Mailjet, validate the sender address or domain, and set up SPF and DKIM for the domain so messages aren't marked as spam.

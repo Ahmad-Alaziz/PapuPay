@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { guestPath, guestRoute, venueId } from "./route";
 
-describe("Sweeto signage", () => {
+describe("Venue signage", () => {
   it("opens the right guest surface for every printed placement", () => {
     expect(guestRoute("/go/sweeto/table")).toEqual({
       view: "home",
@@ -14,17 +14,18 @@ describe("Sweeto signage", () => {
     expect(guestRoute("/go/sweeto/menu")).toEqual({ view: "menu" });
   });
 
-  it("keeps direct guest links stable and never takes an unrelated sign to Sweeto", () => {
+  it("keeps direct guest links stable and rejects unknown signs", () => {
     for (const view of ["home", "menu", "card", "reviews", "wifi"] as const) {
-      expect(guestRoute(guestPath(view))).toEqual({ view });
+      expect(guestRoute(guestPath(view, "sweeto"))).toEqual({ view });
     }
-    expect(guestRoute("/v/maka-maslo")).toEqual({ view: "home" });
+    expect(venueId("/")).toBeNull();
+    expect(guestRoute("/")).toEqual({ view: "missing" });
     expect(guestRoute("/go/sweeto/typo")).toEqual({ view: "missing" });
     expect(guestRoute("/go/koszyki/24")).toEqual({ view: "missing" });
   });
 
   it("keeps the venue identity through guest and printed routes", () => {
-    for (const id of ["a", "counter-two", "maka-maslo-two"]) {
+    for (const id of ["a", "counter-two", "cafe-lumi"]) {
       for (const view of [
         "home",
         "menu",

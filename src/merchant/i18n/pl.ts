@@ -135,7 +135,7 @@ export const pl: DashboardDictionary = {
       themeTitle: "Kolory i czcionka",
       themeBody: "Wybierz motyw kolorystyczny ekranów dla gości.",
       themeLabel: "Motyw kolorystyczny",
-      presets: { sweeto: "Niebieski", berry: "Jagodowy", forest: "Leśny" },
+      presets: { default: "Niebieski", berry: "Jagodowy", forest: "Leśny" },
       fontLabel: "Czcionka",
       fontDefault: "Domyślna dla motywu",
       fonts: { bricolage: "Bricolage", "dm-sans": "DM Sans", manrope: "Manrope", serif: "Szeryfowa", system: "Czcionka telefonu" },

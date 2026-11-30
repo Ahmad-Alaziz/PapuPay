@@ -92,11 +92,7 @@ export type VenueSettings = {
   logoUrl?: string | null;
   logoWhiteUrl?: string | null;
   photoUrl?: string | null;
-  photoMotion?: string | null;
-  photoDrip?: { x: number; y?: number; width?: number; color: string };
   walletLocation?: { latitude: number; longitude: number } | null;
-  menuFallback?: string;
-  menuImageUrl?: string;
   theme?: { motionTheme?: string; font?: string } & Partial<Record<"background" | "ink" | "accent" | "muted" | "surface", string>>;
   reviewUrl?: string | null;
   menuPdf?: Partial<Record<"pl" | "en" | "ru" | "uk", string | null>>;

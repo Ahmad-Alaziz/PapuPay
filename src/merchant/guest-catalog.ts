@@ -37,8 +37,6 @@ export async function liveGuestVenue(slug: string): Promise<LiveVenue | null> {
     logoUrl: draft.logo?.url ?? null,
     logoWhiteUrl: draft.logoWhite?.url ?? null,
     photoUrl: draft.banner?.url ?? null,
-    // No Sweeto-style photo animation for dashboard venues.
-    photoMotion: null,
     theme: { motionTheme: draft.themePreset, ...(draft.font ? { font: draft.font } : {}) },
     reviewUrl: draft.reviewUrl || null,
     menuPdf: Object.fromEntries(Object.entries(draft.menuPdf).map(([language, pdf]) => [language, pdf?.url ?? null])),

@@ -137,18 +137,9 @@ struct PapupayGuestView: View {
     guard guestWiFiDetails == nil, config != nil || configFailed else { return nil }
     return t("Zapytaj obsługę", "Ask staff for access", "Уточните у сотрудников", "Запитайте в персоналу")
   }
-  private var standardSweetoMenu: Bool {
-    let fallback = config?.menuFallback
-    return isSweeto && (fallback == nil || fallback == "/assets/sweeto/menu.pdf")
-  }
   private var translatedMenuURL: URL? { link.imageURL(config?.menuPdf?[language.rawValue] ?? nil) }
   private var venueMenuPDF: URL? {
     translatedMenuURL ?? link.imageURL(config?.menuPdf?["pl"] ?? nil)
-      ?? (standardSweetoMenu ? nil : link.imageURL(config?.menuFallback))
-  }
-  private var showsDessertCatalog: Bool {
-    let image = config?.menuImageUrl
-    return standardSweetoMenu && venueMenuPDF == nil && (image == nil || image == "/assets/sweeto/menu-original.jpg")
   }
 
   private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String) -> String { language.text(pl, en, ru, uk) }
@@ -795,16 +786,8 @@ struct PapupayGuestView: View {
   @ViewBuilder private func destination(_ screen: VenueGuestScreen) -> some View {
     switch screen {
     case .menu:
-      let backup = standardSweetoMenu ? Bundle.main.url(forResource: "menu", withExtension: "pdf") : nil
-      if showsDessertCatalog {
-        VenueDessertMenu(original: backup, language: language, palette: palette,
-                         kcalPerServing: config?.dessertKcalPerServing ?? [:])
-      } else if venueMenuPDF == nil, let imageURL = link.imageURL(config?.menuImageUrl) {
-        VenueImageMenu(image: imageURL, language: language, palette: palette)
-      } else {
-        VenuePDFMenu(url: venueMenuPDF, fallback: backup, language: language,
-                     isPolish: translatedMenuURL == nil, palette: palette)
-      }
+      VenuePDFMenu(url: venueMenuPDF, fallback: nil, language: language,
+                   isPolish: translatedMenuURL == nil, palette: palette)
     case .card, .checkout:
       if let recovery = walletRecovery, recovery.venue == link {
         VenueWalletRecoveryView(link: recovery, palette: palette) {

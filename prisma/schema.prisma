@@ -1,6 +1,5 @@
-// Merchant dashboard data: who can sign in, which organisation they belong to,
-// the venues that organisation runs, and an audit trail of changes. Settings,
-// loyalty programmes and published releases are added in later migrations.
+// Shared PapuPay data: merchant accounts and venues, guest loyalty activity,
+// venue assets and settings, and Wallet pass state. Later migrations extend it.
 
 generator client {
   provider = "prisma-client"
@@ -212,8 +211,8 @@ model AuditLog {
   @@map("audit_logs")
 }
 
-/// The venue's draft configuration, one row per venue. Guests only see what's
-/// published, so editing here changes nothing in the App Clip until Publish.
+/// Current guest-facing configuration, one row per venue. Saves are served
+/// immediately for LIVE venues; DRAFT venues aren't returned by the catalog.
 model VenueSettings {
   venueId               String        @id @map("venue_id") @db.Uuid
   address               String?
@@ -221,13 +220,13 @@ model VenueSettings {
   logoAssetId           String?       @map("logo_asset_id") @db.Uuid
   logoWhiteAssetId      String?       @map("logo_white_asset_id") @db.Uuid
   bannerAssetId         String?       @map("banner_asset_id") @db.Uuid
-  /// One of the guest apps' theme presets: sweeto, berry or forest.
-  themePreset           String        @default("sweeto") @map("theme_preset")
+  /// One of the guest apps' theme presets: default, berry or forest.
+  themePreset           String        @default("default") @map("theme_preset")
   /// Overrides the preset's font: bricolage, dm-sans, manrope, serif or system.
   font                  String?
   wifiSsid              String?       @map("wifi_ssid")
   wifiSecurity          WifiSecurity? @map("wifi_security")
-  /// AES-256-GCM, see src/merchant/secrets.ts. Never sent to the browser except in the test QR.
+  /// AES-256-GCM, see src/merchant/secrets.ts. Returned only by the dedicated guest Wi-Fi endpoint.
   wifiPasswordEncrypted String?       @map("wifi_password_encrypted")
   wifiHidden            Boolean       @default(false) @map("wifi_hidden")
   reviewUrl             String?       @map("review_url")
@@ -243,8 +242,8 @@ model VenueSettings {
   @@map("venue_settings")
 }
 
-/// An uploaded file in Supabase Storage. Replaced files are kept, because
-/// published releases may still point at them.
+/// An uploaded file in Supabase Storage. Replaced files are retained after
+/// detachment from venue settings.
 model Asset {
   id          String        @id @default(uuid()) @db.Uuid
   venueId     String        @map("venue_id") @db.Uuid
@@ -266,9 +265,8 @@ model Asset {
   @@map("assets")
 }
 
-/// A venue's loyalty programme: the draft the merchant edits in the wizard.
-/// Contractual rules are frozen into LoyaltyProgramVersion when the venue is
-/// published; cards stay on the version they joined under.
+/// A venue's editable loyalty programme, maintained by the wizard. Contractual
+/// rule changes are frozen into a version at review; cards retain their version.
 model LoyaltyProgram {
   id                  String                  @id @default(uuid()) @db.Uuid
   venueId             String                  @unique @map("venue_id") @db.Uuid
@@ -370,7 +368,8 @@ model LoyaltyGuestSession {
   @@map("loyalty_guest_sessions")
 }
 
-/// The card's history, append-only: a correction is a REVERSAL of an earlier event.
+/// The card's event history; corrections are REVERSAL rows. The database
+/// trigger blocks updates, but does not prevent deleting event rows.
 model LoyaltyCardEvent {
   id          String             @id @default(uuid()) @db.Uuid
   venueId     String             @map("venue_id") @db.Uuid

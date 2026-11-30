@@ -1,0 +1,76 @@
+# 06 — Wallet passes
+
+Apple Wallet is a signed snapshot that can be refreshed after a loyalty event; the guest API remains the source of the live balance. Google Wallet uses a separate signed save-link flow. A guest must first have a card session to issue either pass. ([API handlers](../../src/guest-api/api.ts), [Apple issuer](../../src/guest-api/wallet.ts), [Google signer](../../src/guest-api/google-wallet.ts))
+
+## Apple pass creation
+
+The Apple issuer requires a Pass Type ID, Apple team ID, P12 signing credential and WWDR G4 certificate. It creates `pass.json` and required artwork/localization assets, hashes pass files into the manifest, signs the manifest with OpenSSL using detached S/MIME, and packages the pass as a ZIP with `.pkpass` MIME type. Credentials may be supplied by file path or base64 environment variable; do not put their contents in source control or documentation. ([issuer implementation](../../src/guest-api/wallet.ts))
+
+The pass serial is stable for the venue/card. When update service is enabled, the server stores a pass record and includes its service URL, authentication token, serial/revision headers and recovery link in the signed pass profile. ([issuer](../../src/guest-api/wallet.ts), [PassKit protocol](../../src/guest-api/wallet-protocol.ts), [schema](../../prisma/schema.prisma))
+
+## PassKit update protocol
+
+Apple registers the device and its push token against a pass serial, asks which serials changed since a revision tag, then fetches the updated pass. The API checks the Pass Type ID and the per-pass `ApplePass` authorization token; update responses use ETag and Last-Modified validators. ([PassKit protocol](../../src/guest-api/wallet-protocol.ts))
+
+```mermaid
+sequenceDiagram
+  participant Wallet as Apple Wallet
+  participant API as PassKit endpoint
+  participant DB as PostgreSQL
+  Wallet->>API: POST registration with pushToken
+  API->>DB: Save device and pass registration
+  DB-->>API: Registered / already registered
+  API-->>Wallet: 201 created or 200 existing
+  Wallet->>API: GET changed serials since revision
+  API->>DB: Find newer registered passes
+  DB-->>API: Serial list / unchanged
+  API-->>Wallet: 200 serials or 204
+  Wallet->>API: GET pass with ApplePass token
+  API->>DB: Read current card and pass revision
+  DB-->>API: Current state
+  API-->>Wallet: Signed replacement / 304
+```
+
+**What to notice:** APNs is only the prompt to fetch; Wallet obtains the current signed pass from the web service. ([protocol](../../src/guest-api/wallet-protocol.ts), [APNs sender](../../src/guest-api/wallet-apns.ts))
+
+## Notification queue and APNs
+
+The `wallet_card_changed` database trigger increments the relevant revision and upserts one notification per device, coalescing multiple changes. A drain claims jobs under a lease, processes up to 16 in one drain, retries transient failures with exponential backoff (up to six hours, honoring `Retry-After`), and removes invalid device tokens. `pushWalletUpdates()` runs the drain in Next.js `after()` after Counter responses. There is no separate scheduled worker in the repository. ([trigger migration](../../prisma/migrations/20261130200000_guest_activity/migration.sql), [APNs queue](../../src/guest-api/wallet-apns.ts), [push integration](../../src/merchant/cards/wallet-push.ts))
+
+APNs delivery uses the production HTTP/2 endpoint and the Wallet pass certificate; it is not the Apple development push channel. A failed queue item can remain due until a subsequent Counter response triggers another drain, which is an operational follow-up item. ([APNs sender](../../src/guest-api/wallet-apns.ts), [Counter integration](../../src/merchant/cards/wallet-push.ts))
+
+## Google Wallet
+
+The service-account private key signs an RS256 JWT save URL for a configured loyalty class. Each venue needs its own class ID in `PAPUPAY_VENUE_<ID>_GOOGLE_WALLET_CLASS_ID` (for example `PAPUPAY_VENUE_SWEETO_GOOGLE_WALLET_CLASS_ID`); there is no shared default. The object carries the checkout identifier; the live balance is looked up at the Counter. ([Google signer](../../src/guest-api/google-wallet.ts), [API handler](../../src/guest-api/api.ts))
+
+## Recovery links
+
+When recovery is configured, an Apple pass includes a signed link. Its token identifies a reference, version and expiry; the server verifies its HMAC, applies invalid-attempt limits and requires an explicit confirmation to create a new guest session. The default issuance window is one year; revocation increments a version and prevents future restoration without removing sessions already issued. ([recovery implementation](../../src/guest-api/wallet-recovery.ts), [API handler](../../src/guest-api/api.ts), [recovery UI](../../src/guest/RestoreCard.tsx))
+
+## End-to-end update
+
+The diagram traces a Counter stamp through the database trigger, post-response APNs push and Apple fetch. The sequence is the same when the event is a reward, reversal or recovery-version change. ([Counter actions](../../src/merchant/actions/counter.ts), [trigger migration](../../prisma/migrations/20261130200000_guest_activity/migration.sql), [push integration](../../src/merchant/cards/wallet-push.ts))
+
+```mermaid
+sequenceDiagram
+  actor Staff
+  participant Counter
+  participant DB as PostgreSQL
+  participant Next as Next.js after()
+  participant APNS
+  participant Wallet as Apple Wallet
+  Staff->>Counter: Record stamp
+  Counter->>DB: Insert card event
+  DB->>DB: Trigger advances pass revision
+  DB->>DB: Queue device notification
+  Counter-->>Staff: Return updated balance
+  Next->>DB: Claim due notification under lease
+  Next->>APNS: Send push token notification
+  APNS-->>Wallet: Prompt pass refresh
+  Wallet->>Next: GET changed serials and pass
+  Next->>DB: Read latest card/pass
+  DB-->>Next: Current revision and balance
+  Next-->>Wallet: Signed updated pass
+```
+
+**What to notice:** card state changes before the push; the pass gets its new balance only when Wallet fetches the replacement from the API. ([store](../../src/merchant/cards/store.ts), [protocol](../../src/guest-api/wallet-protocol.ts))

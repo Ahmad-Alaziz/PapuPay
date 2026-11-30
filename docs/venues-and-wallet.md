@@ -1,28 +1,16 @@
 # Venue configuration and Wallet passes
 
-Venues are set up in the merchant dashboard (`/dashboard`, see [MERCHANT-DASHBOARD.md](MERCHANT-DASHBOARD.md)). Once a venue is switched to live, the guest API at `/api/v/<slug>/…` serves its name, address, logos, banner, theme, menu PDFs, Google review link, Wi-Fi and loyalty programme from the dashboard's tables, and every save there reaches guests on the next request. The older unscoped `/api/*` routes resolve to Sweeto. Each venue has its own guest cookie.
+> **Current architecture:** [the architecture guide](architecture/README.md) supersedes this document for live venue/API behavior, Counter and card rules, Apple PassKit routes, notification retries, recovery, security and operations. Treat the remaining Sweeto motion, visual and location notes as historical product-specific guidance, not a complete runtime contract.
 
-Sweeto (slug `sweeto`) is a dashboard merchant like any other. For anything its dashboard settings don't have yet (logos, the photo and its sauce-drip animation, the dessert menu), the guest apps fall back to the artwork bundled in `public/assets/sweeto` (defaults in `src/guest-api/venues.ts`). Uploading files in the dashboard replaces them.
+Venues are set up in the merchant dashboard (`/dashboard`, see [merchant dashboard](merchant-dashboard.md)). Once a venue is switched to live, the guest API at `/api/v/<slug>/…` serves its name, address, logos, banner, theme, menu PDFs, Google review link, Wi-Fi and loyalty programme from the dashboard's tables, and every save there reaches guests on the next request. Each venue has its own guest cookie.
+
+Sweeto (slug `sweeto`) is a dashboard merchant like any other. Everything guests see comes from its dashboard settings; nothing is bundled as a fallback.
 
 The `theme.font` setting accepts `bricolage`, `dm-sans`, `manrope`, `serif` or `system`, with language-appropriate fallbacks. Photos and logos may use local assets or HTTPS URLs. Keep the full product inside the source frame: the homepage fits the entire image instead of cropping it. Each motion preset includes matching animated colors and reduced-motion stills. Additional custom motion palettes need corresponding Rive instance colors and fallback artwork.
 
-`photoMotion: "sauce-drip"` enables one shared motion preset on the web and iOS. Use a transparent square WebP with the food resting in a horizontal sauce pool. Leave clear space above the food and let the pool reach near the bottom edge. Set `photoDrip.x` to the spill center (0.10–0.90), `y` to the image row that meets the card edge (0.80–1.00, default 1), and `width` to the lip width (0.01–0.20, default 0.04). These values are fractions of the source image dimensions. Set `color` to the six-digit hex color sampled at that lip. Both clients align the source row to the card edge and crop only the small portion below it. A shallow meniscus, slow pinch and dense settling drop share a 6.4-second loop; only the small sauce layer moves. Here is a burger example:
-
-```json
-{
-  "photoUrl": "/assets/burger-shop/sauce-burger.webp",
-  "photoMotion": "sauce-drip",
-  "photoDrip": { "x": 0.74, "y": 0.99, "width": 0.07, "color": "#d48938" }
-}
-```
-
-Changing these values changes the picture and the drop without editing animation code. A different motion sequence can be added as a separate preset. Leave the preset out for a still photo or set `photoMotion` to `null` to disable Sweeto’s default. The browser and iOS show the still artwork with Reduce Motion.
-
-The dashboard doesn't offer the sauce-drip settings or palette overrides yet; Sweeto's are built in.
-
 ## PostgreSQL
 
-Cards, stamps, Wallet passes and recovery links live in the dashboard's database (Prisma, `prisma/migrations`), next to the venues; see "Cards, stamps and the Counter" in [MERCHANT-DASHBOARD.md](MERCHANT-DASHBOARD.md). Set `DATABASE_URL` and `DIRECT_URL` and run `npm run db:deploy`. Staff stamp cards at the dashboard's Counter with their own accounts.
+Cards, stamps, Wallet passes and recovery links live in the dashboard's database (Prisma, `prisma/migrations`), next to the venues; see "Cards, stamps and the Counter" in [merchant dashboard](merchant-dashboard.md). Set `DATABASE_URL` and `DIRECT_URL` and run `npm run db:deploy`. Staff stamp cards at the dashboard's Counter with their own accounts.
 
 When the database is unreachable, guest requests return a retryable `503`. Hosted on Vercel, recovery limits key off Vercel's client IP header. For other hosting, set `PAPUPAY_TRUSTED_CLIENT_IP_HEADER` only when your reverse proxy overwrites that header and is the only public path to Next.js.
 
@@ -59,27 +47,26 @@ In the Google Wallet Business Console, authorize a Google Cloud service account 
 | --- | --- |
 | `PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_PATH` | Path to the private service account JSON key on the server |
 | `PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_JSON` | Service account JSON supplied as an environment secret |
-| `PAPUPAY_GOOGLE_WALLET_CLASS_ID` | Sweeto’s approved class ID, including the numeric issuer prefix |
-| `PAPUPAY_VENUE_<ID>_GOOGLE_WALLET_CLASS_ID` | Another venue’s approved class ID for the same service account |
+| `PAPUPAY_VENUE_<ID>_GOOGLE_WALLET_CLASS_ID` | A venue’s approved class ID, including the numeric issuer prefix (for Sweeto: `PAPUPAY_VENUE_SWEETO_GOOGLE_WALLET_CLASS_ID`) |
 | `PAPUPAY_GOOGLE_WALLET_ORIGIN` | Optional HTTPS web origin for signed links. Defaults to `https://papupay.com`. |
 
 Keep the service account key outside source control and restart the Node service after changing credentials. The Wallet status reports Google availability separately from Apple based on the local configuration. An authenticated card owner can request a signed Google save link with `POST /api/v/<id>/loyalty/google-wallet`. The pass has a stable object ID and carries the existing checkout QR code and membership number. Staff see the live balance when they scan it at the Counter. Guests check stamp balances in PapuPay. [Google save-link flow](https://developers.google.com/wallet/retail/loyalty-cards/web)
 
-The App Clip and web open Google’s save flow so the guest can choose a Google account. On Android the web checkout offers Google Wallet first. Apple devices get the Apple action first and can choose Google Wallet on the Wallet page when both are available. Save the pass with an authorized account, then use an Android device to show the pass QR at the counter. The offline TestFlight demo uses its bundled Apple Wallet passes.
+The App Clip and web open Google’s save flow so the guest can choose a Google account. On Android the web checkout offers Google Wallet first. Apple devices get the Apple action first and can choose Google Wallet on the Wallet page when both are available. Save the pass with an authorized account, then use an Android device to show the pass QR at the counter.
 
 ## Finding a saved card at the counter
 
-A venue can set `walletLocation` to its public entrance coordinates. Sweeto’s default is `{"latitude":52.1720425,"longitude":21.0185431}` at Puławska 246, Pawilon 8. The pin matches the venue’s Google Maps place record. Every other venue supplies its own pin. [Sweeto storefront](https://www.google.com/maps?cid=12629433022150019195)
+A venue can set `walletLocation` to its public entrance coordinates (for Sweeto, `{"latitude":52.1720425,"longitude":21.0185431}` at Puławska 246, Pawilon 8). No venue has a built-in pin.
 
-Both values must be JSON numbers. Latitude ranges from −90 to 90 and longitude from −180 to 180. Set `walletLocation` to `null` to turn off nearby suggestions on newly issued passes. An invalid pin also omits location relevance. When changing Sweeto’s address or map link, include the new pin to enable suggestions at the new storefront.
+Both values must be JSON numbers. Latitude ranges from −90 to 90 and longitude from −180 to 180. Set `walletLocation` to `null` to turn off nearby suggestions on newly issued passes. An invalid pin also omits location relevance.
 
 Apple Wallet can surface the saved card on the Lock Screen when the guest is nearby. Google Wallet can show a nearby notification if its notification and precise background location settings allow it. The operating system chooses when to surface the card. PapuPay provides the merchant’s coordinates. The guest’s location stays with their Wallet provider. Staff record the visit by scanning the QR at the dashboard's Counter. [Apple Wallet relevance](https://developer.apple.com/documentation/walletpasses/showing-a-pass-on-the-lock-screen) · [Google Wallet nearby notifications](https://developers.google.com/wallet/retail/loyalty-cards/use-cases/trigger-push-notifications)
 
-The pin is included in newly signed Apple passes and new Google Wallet objects after the venue service is updated. An existing Apple pass receives it on a subsequent signed update or download. An existing Google object needs an issuer update. Offline TestFlight passes keep their original signed contents until the seven demo passes are regenerated and installed. Verify nearby presentation on a physical device at the venue.
+The pin is included in newly signed Apple passes and new Google Wallet objects after the venue service is updated. An existing Apple pass receives it on a subsequent signed update or download. An existing Google object needs an issuer update. Verify nearby presentation on a physical device at the venue.
 
 ## Live Wallet updates
 
-Set `PAPUPAY_WALLET_WEBSERVICE_ORIGIN` after the Next.js endpoint is reachable there by HTTPS. A new download includes that venue’s `/api/v/<slug>/wallet` base URL and an authentication token generated for the pass. Apple Wallet registers the device with this route. A stamp, reward or correction updates the pass revision and queues a notification in the same transaction (a database trigger). Right after the Counter's response, the server sends that venue's queued notifications through production APNs (`pushWalletUpdates`), and the device fetches the signed replacement from Next.js. A failed push is retried with the venue's next one; invalid tokens are removed. Stamps that only expire don't trigger an update. [Apple pass update service](https://developer.apple.com/documentation/walletpasses/adding-a-web-service-to-update-passes)
+Set `PAPUPAY_WALLET_WEBSERVICE_ORIGIN` after the Next.js endpoint is reachable there by HTTPS. A new download includes that venue’s `/api/v/<slug>/wallet` base URL and an authentication token generated for the pass. Apple Wallet registers the device with this route. A stamp, reward or correction updates the pass revision and queues a notification in the same transaction (a database trigger). Right after the Counter's response, the server drains due notifications through production APNs (`pushWalletUpdates`), and the device fetches the signed replacement from Next.js. A failed push is eligible for retry with a later drain; there is no separate scheduled worker in the repository, so retry timing depends on another Counter-triggered drain. Invalid tokens are removed. Stamps that only expire don't trigger an update. [Apple pass update service](https://developer.apple.com/documentation/walletpasses/adding-a-web-service-to-update-passes)
 
 A pass downloaded before updates were enabled must be downloaded once more to register. Verify installation, successful registration and a change in Wallet after a real stamp on an iPhone. Automated tests verify the HTTP protocol, durable queue, authentication and APNs request shape with a test transport. They do not send notifications to real devices.
 

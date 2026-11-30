@@ -24,26 +24,15 @@ const brand = { id: "berry-counter", name: "Berry Counter", theme: { ink: "#6434
 const card = { checkout: "pp_fixture_checkout_identifier", code: "TESTCARD", stamps: 2, goal: 6 };
 const config = { passTypeId: "pass.test.papupay", teamId: "TESTTEAM01", origin: "https://example.test" };
 
-test("only a venue's own valid storefront pin is attached to its pass", () => {
-  const sweeto = { id: "sweeto", name: "Sweeto" };
-  const sweetoPin = { latitude: 52.1720425, longitude: 21.0185431 };
-  const otherPin = { latitude: 0, longitude: -1.2 };
-  const locations = (entry?: Record<string, unknown>) => {
-    const brand = guestBrand((entry ?? { id: "sweeto", name: "Sweeto" }) as VenueSettings);
-    return passDocument(brand, card, config).locations;
-  };
-  assert.deepEqual(locations(), [{ ...sweetoPin, relevantText: "You can collect stamps here." }]);
-  assert.deepEqual(locations(sweeto), locations());
-  assert.equal(locations(brand), undefined);
-  assert.equal(locations({ ...sweeto, address: "New address" }), undefined);
-  assert.equal(locations({ ...sweeto, mapUrl: "https://example.test/new" }), undefined);
+test("a pass carries the venue's storefront pin only when the dashboard has a valid one", () => {
+  const pin = { latitude: 52.1720425, longitude: 21.0185431 };
+  const locations = (entry: Record<string, unknown>) =>
+    passDocument(guestBrand({ id: "sweeto", name: "Sweeto", ...entry } as VenueSettings), card, config).locations;
+  assert.equal(locations({}), undefined, "no built-in pin for any venue, Sweeto included");
+  assert.deepEqual(locations({ walletLocation: pin }), [{ ...pin, relevantText: "You can collect stamps here." }]);
   for (const walletLocation of [null, {}, { latitude: "0", longitude: 10 },
     { latitude: NaN, longitude: 1 }, { latitude: 91, longitude: 0 }, { latitude: 0, longitude: -181 }]) {
-    assert.equal(locations({ ...sweeto, walletLocation }), undefined);
-  }
-  for (const venue of [sweeto, brand]) {
-    assert.deepEqual(locations({ ...venue, address: "New address", walletLocation: otherPin }),
-      [{ ...otherPin, relevantText: "You can collect stamps here." }]);
+    assert.equal(locations({ walletLocation }), undefined);
   }
 });
 
@@ -243,7 +232,7 @@ test("the Wallet signature independently verifies as detached DER against its ma
     "/CN=PapuPay Signing Test", "-keyout", keyPath, "-out", certPath]);
   const certificate = new X509Certificate(await readFile(certPath));
   const key = await readFile(keyPath);
-  const files = await passFiles(guestBrand({ id: "sweeto", name: "Sweeto" }), card, config);
+  const files = await passFiles(guestBrand({ id: "sweeto", name: "Sweeto", walletLocation: { latitude: 52.1720425, longitude: 21.0185431 } }), card, config);
   const pass = JSON.parse(files.get("pass.json"));
   assert.deepEqual(pass.locations, [{ latitude: 52.1720425, longitude: 21.0185431, relevantText: "You can collect stamps here." }]);
   assert.match(files.get("pl.lproj/pass.strings").toString("utf16le"), /Tu możesz zbierać pieczątki/);

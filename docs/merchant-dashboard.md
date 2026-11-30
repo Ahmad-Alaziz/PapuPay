@@ -1,5 +1,7 @@
 # Merchant dashboard
 
+> **Current architecture:** use the [architecture guide](architecture/README.md) for current behavior, especially live venue data, Counter permissions, database integrity and guest API behavior. The setup, role, fallback and publish statements below were reconciled against current code; the new guide supersedes this document's end-to-end architecture coverage.
+
 `/dashboard` is where merchants (the cafés and restaurants using PapuPay) configure what their guests see in the App Clip and the Android web app. PapuPay onboards each merchant by hand, so there's no public sign-up. The code calls a merchant an *organization*; the interface says *merchant*.
 
 ## Setup
@@ -52,7 +54,7 @@ The dashboard and its emails are in Polish, English, Ukrainian and Russian (`src
 | Platform admin | PapuPay team. Adds merchants (with their first venue), invites the owner, and can open any merchant as an owner. |
 | Owner | Everything in their merchant, including adding and removing owners. A merchant always keeps at least one owner. |
 | Manager | All venue settings, including whether the venue is live for guests. Invites and removes staff. |
-| Staff | No dashboard settings. Signs in for the counter screen (not built yet). |
+| Staff | No venue settings. Can use the implemented Counter to stamp and redeem; reversals require owner/manager access. |
 
 Nobody can change their own role or remove themselves.
 
@@ -67,15 +69,15 @@ Owners and managers edit each venue under `/dashboard/<merchant>/<venue>/`:
 | Google reviews | Review link | `reviewUrl` |
 | Menu | PDF per language: Polish, English, Russian, Ukrainian | `menuPdf` |
 
-Saves are live: there's no publish step. A venue is shown to guests once an owner or manager switches it to live on Overview (`venues.status = LIVE`); from then on every save reaches the App Clip and the Android web app on the next request. Review, map and Wi-Fi values follow the same rules as `src/guest-api/api.ts` and `src/guest-api/venues.ts`, so the guest apps accept anything the dashboard saves.
+Saves are live: there's no publish step. A venue is shown to guests once an owner or manager switches it to live on Overview (`venues.status = LIVE`); from then on every save reaches the App Clip and the Android web app on the next request. Guest-facing URLs are filtered by `src/guest-api/api.ts` and `src/guest-api/venues.ts`; Wi-Fi passwords are served separately from other venue data.
 
 ### How the guest apps get it
 
-`src/app/api/[...venue]/route.ts` passes `liveGuestVenue()` (`src/merchant/guest-catalog.ts`) to the guest API (`src/guest-api/api.ts`) as `options.catalog`. For each request to `/api/v/<slug>/…` the API asks the catalog for that venue; a live dashboard venue is served from `venue_settings`, its assets, its Wi-Fi (decrypted for `/venue/wifi` only) and its latest loyalty version (as `loyalty` in `/venue`). Venues that aren't live fall back to the built-in ones in `src/guest-api/venues.ts` (Sweeto), or 404. A live dashboard venue with the same slug as a built-in one takes precedence.
+`src/app/api/[...venue]/route.ts` passes `liveGuestVenue()` (`src/merchant/guest-catalog.ts`) to the guest API (`src/guest-api/api.ts`) as `options.catalog`. For each request to `/api/v/<slug>/…` the API asks the catalog for that venue; a live dashboard venue is served from `venue_settings`, its assets, its Wi-Fi (decrypted for `/venue/wifi` only) and its latest loyalty version (as `loyalty` in `/venue`). A venue that is not live or does not exist returns `404 venue_not_found`; there is no built-in guest API fallback. Sweeto's bundled artwork can still fill particular branding defaults, but that is not a fallback venue or card-data path.
 
 ### Cards, stamps and the Counter
 
-Guest activity for dashboard venues lives in this database: `loyalty_cards` (each on the loyalty version the guest joined), `loyalty_guest_sessions`, the append-only `loyalty_card_events` (stamps, rewards, reversals, with the staff member who did it), `loyalty_receipts`, and the Apple Wallet tables (`wallet_*`, per venue). One store, `src/merchant/cards/store.ts`, writes them for both callers:
+Guest activity for dashboard venues lives in this database: `loyalty_cards` (each on the loyalty version the guest joined), `loyalty_guest_sessions`, `loyalty_card_events` (stamps, rewards, reversals, with the staff member who did it; corrections use reversals, while the database trigger blocks updates but not deletes), `loyalty_receipts`, and the Apple Wallet tables (`wallet_*`, per venue). One store, `src/merchant/cards/store.ts`, writes them for both callers:
 
 - the guest API (`options.openStore` in `route.ts`): guest cards, Wallet passes and recovery, with the same methods and card shape as the API's original per-venue store, so the App Clip and web app are unchanged;
 - the dashboard's Counter (`/dashboard/<merchant>/<venue>/counter`, every role; undo for owners and managers).
@@ -84,7 +86,7 @@ Balances are replayed from the history (`src/merchant/cards/balance.ts`): stamps
 
 The QR reader is `barcode-detector`: the browser's own detector where available, otherwise WebAssembly served from `/dashboard/scanner/zxing_reader.wasm`.
 
-Sweeto is a dashboard merchant like any other; the guest apps fall back to its bundled artwork for files its dashboard settings don't have yet (`guestBrand()` in `src/guest-api/venues.ts`).
+Sweeto is a dashboard merchant like any other: everything guests see comes from its dashboard settings, with no bundled fallbacks (`guestBrand()` in `src/guest-api/venues.ts`).
 
 Card store tests need PostgreSQL: `PAPUPAY_CARDS_TEST_DATABASE_URL=postgresql://… npx vitest run src/merchant/cards` (a throwaway database with the Prisma migrations applied; never one with real data).
 
@@ -104,9 +106,9 @@ Each venue has one programme, set up in a five-step wizard at `/dashboard/<merch
 
 The wizard edits a draft in `loyalty_programs`. The contractual rules are the reward, threshold, earning method, amount, limits, expiry and receipt rule. Pressing Done at the end of the wizard calls `freezeLoyaltyVersion()`, which creates a `loyalty_program_versions` row only if those rules differ from the latest version. Renaming the programme or changing its description doesn't create a version. Cards stay on the version they joined under, and a database trigger blocks updates and deletes on versions.
 
-The rule logic lives in `src/merchant/loyalty-rules.ts` and is unit-tested in `npm run test:merchant`. That includes `stampsForPurchase()`, which the counter screen will use.
+The rule logic lives in `src/merchant/loyalty-rules.ts` and is unit-tested in `npm run test:merchant`; the implemented Counter applies these rules through the card store.
 
-To delete test data that has versions, disable the trigger inside one transaction: `ALTER TABLE loyalty_program_versions DISABLE TRIGGER loyalty_program_versions_immutable;`, delete, then enable it again before `COMMIT`.
+The loyalty-version trigger blocks updates and deletes. Avoid disabling it for routine cleanup; discard and recreate the isolated test database when test data must be reset.
 
 ## Sign-in
 

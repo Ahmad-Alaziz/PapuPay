@@ -3,7 +3,7 @@ import { isIP } from "node:net";
 import { ApiError } from "./api-error.ts";
 import { createGoogleWalletSigner } from "./google-wallet.ts";
 import type { GuestStore, LiveVenue } from "./types.ts";
-import { defaultVenueId, guestBrand, venueIdPattern, type Brand } from "./venues.ts";
+import { guestBrand, venueIdPattern, type Brand } from "./venues.ts";
 import { createWalletSigner } from "./wallet.ts";
 import { createWalletProtocol } from "./wallet-protocol.ts";
 import { createWalletRecovery } from "./wallet-recovery.ts";
@@ -149,7 +149,7 @@ type VenueApiOptions = {
   loyaltyProgram?: unknown;
 };
 
-type VenueHandler = (request: Request, url: URL, path: string, canonical: boolean, clientIP: string) => Promise<Response>;
+type VenueHandler = (request: Request, url: URL, path: string, clientIP: string) => Promise<Response>;
 
 function createVenueApi({
   brand, store, secureCookies, reviewLink, englishMenu, polishMenu, russianMenu, ukrainianMenu,
@@ -168,18 +168,18 @@ function createVenueApi({
 
   const guest = (request: Request) => store.guest(readCookie(request, guestCookie));
 
-  return async function handle(request, url, path, canonical, clientIP) {
+  return async function handle(request, url, path, clientIP) {
     const { method } = request;
     const secure = secureCookies || url.protocol === "https:";
 
     if (path === "/api/venue" && method === "GET") {
       return respond(200, {
-        ...(canonical ? brand : {}),
+        ...brand,
         reviewUrl,
         ...(Object.values(menuPdf).some(Boolean) ? { menuPdf } : {}),
         ...(wifi ? { wifi: wifi.settings } : {}),
         // The loyalty programme set up in the merchant dashboard: the rules new members join under.
-        ...(canonical && loyaltyProgram ? { loyalty: loyaltyProgram } : {}),
+        ...(loyaltyProgram ? { loyalty: loyaltyProgram } : {}),
       });
     }
     if (path === "/api/venue/wifi" && method === "GET") {
@@ -223,7 +223,7 @@ function createVenueApi({
       return respond(200, { url });
     }
 
-    if (canonical && path.startsWith("/api/wallet/v1/")) return walletProtocol.handle(request, path);
+    if (path.startsWith("/api/wallet/v1/")) return walletProtocol.handle(request, path);
 
     if (method === "POST" && ["/api/loyalty/restore", "/api/loyalty/restore/preview", "/api/loyalty/restore/revoke"].includes(path)) {
       if (!recovery.enabled) throw new ApiError(503, "recovery_unavailable");
@@ -271,8 +271,7 @@ export function createPapupayApi(options: GuestApiOptions) {
   if (!catalog || !openStore) throw new Error("The guest API needs the dashboard's venue catalog and card store.");
   const wallet = options.wallet ?? createWalletSigner(env);
   const googleWallet = createGoogleWalletSigner(env);
-  const googleClassId = (id: string) => env[`PAPUPAY_VENUE_${id.toUpperCase().replaceAll("-", "_")}_GOOGLE_WALLET_CLASS_ID`]
-    ?? (id === defaultVenueId ? env.PAPUPAY_GOOGLE_WALLET_CLASS_ID : undefined);
+  const googleClassId = (id: string) => env[`PAPUPAY_VENUE_${id.toUpperCase().replaceAll("-", "_")}_GOOGLE_WALLET_CLASS_ID`];
 
   // The catalog is asked on every request, so a save in the dashboard reaches
   // guests straight away; a venue's handler is rebuilt only when what guests
@@ -315,12 +314,11 @@ export function createPapupayApi(options: GuestApiOptions) {
       if (!["GET", "HEAD"].includes(request.method) && !validOrigin(request, url)) {
         return respond(403, { error: "invalid_origin" });
       }
-      // /api/v/<venue>/…; the older unscoped /api/… paths mean Sweeto.
-      const scoped = path.startsWith("/api/v/");
-      const parts = scoped ? /^\/api\/v\/([^/]+)(\/.*)$/.exec(path) : null;
-      const id = scoped ? parts?.[1] : defaultVenueId;
+      // Every guest request names its live dashboard venue explicitly.
+      const parts = /^\/api\/v\/([^/]+)(\/.*)$/.exec(path);
+      const id = parts?.[1];
       if (!id || !venueIdPattern.test(id)) return respond(404, { error: "venue_not_found" });
-      const endpoint = scoped ? `/api${parts![2]}` : path;
+      const endpoint = `/api${parts![2]}`;
       if (!resources.has(endpoint.split("/")[2])) return respond(404, { error: "not_found" });
       // Only a trusted ingress may provide this header. Local requests and
       // self-hosted requests without one use a shared fallback bucket.
@@ -328,7 +326,7 @@ export function createPapupayApi(options: GuestApiOptions) {
       try {
         const handle = await service(id);
         if (!handle) return respond(404, { error: "venue_not_found" });
-        return await handle(request, url, endpoint, scoped, address && isIP(address) ? address : "unknown");
+        return await handle(request, url, endpoint, address && isIP(address) ? address : "unknown");
       } catch (caught) {
         if (caught instanceof ApiError) return respond(caught.status, { error: caught.message });
         const error = caught as { code?: string; name?: string; message?: string };

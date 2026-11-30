@@ -17,12 +17,7 @@ export interface VenueStatus {
   logoUrl: string;
   logoWhiteUrl?: string;
   photoUrl: string;
-  photoMotion?: "sauce-drip" | "chocolate-drip" | null;
-  photoDrip?: { x: number; y?: number; width?: number; color: string };
   mapUrl?: string;
-  menuImageUrl?: string;
-  dessertKcalPerServing?: Record<string, number>;
-  menuFallback?: string;
   theme: {
     background: string;
     ink: string;
@@ -30,7 +25,7 @@ export interface VenueStatus {
     muted: string;
     surface: string;
     font: string;
-    motionTheme?: "sweeto" | "berry" | "forest";
+    motionTheme?: "default" | "berry" | "forest";
   };
   wifi?: { ssid: string; security: "WPA" | "WEP" | "nopass"; hidden: boolean };
   reviewUrl: string | null;

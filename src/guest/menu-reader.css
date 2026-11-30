@@ -99,44 +99,9 @@
   opacity: 0.45;
 }
 
-.sweeto-reader-image-preview {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  aspect-ratio: 1120 / 1588;
-  max-block-size: calc(88svh - 134px);
-  min-block-size: 140px;
-  background: var(--paper);
-}
-
-.sweeto-menu-reader .sweeto-reader-image-preview .sweeto-menu-pan {
-  position: absolute;
-  inset: 0;
-  overflow: auto;
-  max-height: none;
-  overscroll-behavior: contain;
-  touch-action: pan-x pan-y pinch-zoom;
-}
-
-.sweeto-menu-reader .sweeto-menu-pan:focus-visible,
 .sweeto-reader-pdf-preview:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: -3px;
-}
-
-.sweeto-menu-reader .sweeto-menu-pan .sweeto-menu-artwork {
-  display: block;
-  width: 100%;
-  height: auto;
-  max-width: none;
-}
-
-.sweeto-menu-reader .sweeto-menu-pan .sweeto-menu-artwork.is-zoomed {
-  width: 200%;
-}
-
-.sweeto-reader-image-preview:not([data-status="ready"]) .sweeto-menu-artwork {
-  visibility: hidden;
 }
 
 .sweeto-reader-native-pdf,
@@ -248,12 +213,6 @@
   line-height: 1.4;
 }
 
-@media (max-width: 700px) {
-  .sweeto-reader-image-preview {
-    max-block-size: calc(100svh - 126px - env(safe-area-inset-bottom));
-  }
-}
-
 @media (max-width: 560px) {
   .sweeto-menu-reader .sweeto-reader-toolbar {
     display: block;
@@ -316,13 +275,11 @@
   overflow-wrap: anywhere;
 }
 
-.guest-destination .sweeto-reader-image-preview,
 .guest-destination .sweeto-reader-pdf-preview {
   max-block-size: calc(88svh - 192px);
 }
 
 @media (max-width: 780px) {
-  .guest-destination .sweeto-reader-image-preview,
   .guest-destination .sweeto-reader-pdf-preview {
     max-block-size: calc(100svh - 183px - env(safe-area-inset-bottom));
   }

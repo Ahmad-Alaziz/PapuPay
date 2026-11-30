@@ -50,7 +50,6 @@ test("venue QR and page links render the browser fallback while the app loads", 
     ["/v/sweeto", "PapuPay"],
     ["/v/sweeto/reviews", "PapuPay"],
     ["/v/sweeto/wifi", "PapuPay"],
-    ["/go/maka-maslo/menu", "PapuPay"],
     ["/v/another-venue", "PapuPay"],
   ]) {
     const response = await request(path, {

@@ -12,13 +12,6 @@ const GuestAnimation = lazy(() =>
   import("./GuestAnimation").catch(() => ({ default: () => <></> })),
 );
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
-const sweetoStamp = {
-  src: "/assets/sweeto/sweeto-imprint-web.riv",
-  poster: "/assets/sweeto/sweeto-pass.webp",
-  artboard: "SweetoPass",
-  stateMachine: "State Machine 1",
-  durationMs: 900,
-};
 const guestStamp = {
   src: "/assets/guest-feedback.riv",
   poster: "/assets/guest-loyalty-seal.webp",
@@ -37,18 +30,6 @@ function prefersReducedMotion() {
   return window.matchMedia(reducedMotionQuery).matches;
 }
 
-function subscribeToVisibilityAndMotion(update: () => void) {
-  const unsubscribe = subscribeToMotionPreference(update);
-  document.addEventListener("visibilitychange", update);
-  return () => {
-    unsubscribe();
-    document.removeEventListener("visibilitychange", update);
-  };
-}
-function needsStillImprint() {
-  return document.hidden || prefersReducedMotion();
-}
-
 function MotionStill({ src }: { src: string }) {
   return (
     <img
@@ -59,74 +40,7 @@ function MotionStill({ src }: { src: string }) {
   );
 }
 
-function SweetoImprint() {
-  const staticOnly = useSyncExternalStore(
-    subscribeToVisibilityAndMotion,
-    needsStillImprint,
-    () => true,
-  );
-  const [phase, setPhase] = useState<"waiting" | "rive" | "press" | "done">(
-    "waiting",
-  );
-  const [readyToStart, setReadyToStart] = useState(false);
-  const start = useCallback(
-    () => setPhase((p) => (p === "waiting" ? "rive" : p)),
-    [],
-  );
-  const press = useCallback(
-    () => setPhase((p) => (p === "waiting" ? "press" : p)),
-    [],
-  );
-  const finish = useCallback(() => setPhase("done"), []);
-  const { poster, ...runtime } = sweetoStamp;
-  const still = <MotionStill src={poster} />;
-
-  useEffect(() => {
-    if (staticOnly) {
-      finish();
-      return;
-    }
-    const finalImage = new Image();
-    finalImage.src = sweetoStamp.poster;
-    const guide = window.setTimeout(() => setReadyToStart(true), 220);
-    const deadline = window.setTimeout(press, 540);
-    return () => {
-      clearTimeout(guide);
-      clearTimeout(deadline);
-    };
-  }, [staticOnly, press, finish]);
-
-  useEffect(() => {
-    if (phase !== "press" || !readyToStart) return;
-    const timeout = window.setTimeout(finish, 540);
-    return () => window.clearTimeout(timeout);
-  }, [phase, readyToStart, finish]);
-
-  if (staticOnly || phase === "done") return still;
-  return (
-    <>
-      {(phase === "waiting" || (phase === "press" && !readyToStart)) && (
-        <span className="papu-imprint-guide" />
-      )}
-      {phase === "press" ? (
-        readyToStart && <span className="papu-imprint-press">{still}</span>
-      ) : (
-        <Suspense fallback={null}>
-          <GuestAnimation
-            {...runtime}
-            allowVerticalOverflow
-            readyToStart={readyToStart}
-            onStart={start}
-            onFinish={finish}
-            onError={press}
-          />
-        </Suspense>
-      )}
-    </>
-  );
-}
-
-function MotionPlayback({ animation }: { animation: typeof sweetoStamp }) {
+function MotionPlayback({ animation }: { animation: typeof guestStamp }) {
   const reducedMotion = useSyncExternalStore(
     subscribeToMotionPreference,
     prefersReducedMotion,
@@ -162,12 +76,10 @@ function MotionPlayback({ animation }: { animation: typeof sweetoStamp }) {
 
 export default function GuestMotion({ playKey }: { playKey?: string }) {
   const { venue } = useVenue();
-  const animation = venue.id === "sweeto" ? sweetoStamp : guestStamp;
+  const animation = guestStamp;
   return (
     <span className="papu-stamp-motion" aria-hidden="true">
-      {playKey && venue.id === "sweeto" ? (
-        <SweetoImprint key={playKey} />
-      ) : playKey ? (
+      {playKey ? (
         <MotionPlayback key={`${venue.id}-${playKey}`} animation={animation} />
       ) : (
         <MotionStill src={animation.poster} />

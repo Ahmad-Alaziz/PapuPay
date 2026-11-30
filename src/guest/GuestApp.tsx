@@ -48,7 +48,7 @@ function initialLanguage(): Language {
   const requested = new URLSearchParams(location.search).get("lang");
   if (isGuestLanguage(requested)) return requested;
   try {
-    const saved = localStorage.getItem("sweeto-language");
+    const saved = localStorage.getItem("papupay-language");
     if (isGuestLanguage(saved)) return saved;
   } catch {
     /* Optional storage. */
@@ -229,10 +229,10 @@ function VenueMark({ venue, onPhoto = false }: { venue: VenueStatus; onPhoto?: b
   );
 }
 
-function FooterBrand({ welcome }: { welcome: boolean }) {
+function FooterBrand() {
   return (
     <span className="papu-footer-brand">
-      <PapuWelcomeMark eligible={welcome} />
+      <PapuWelcomeMark />
       <img
         src="/assets/papupay-wordmark.svg"
         alt="Papupay"
@@ -324,7 +324,7 @@ export default function GuestApp() {
     };
   }, []);
   const id = venueId(location.pathname);
-  const apiBase = `/api/v/${id}`;
+  const apiBase = id ? `/api/v/${id}` : null;
   // Everything about the venue comes from the merchant dashboard, via the guest API.
   const [venue, setVenue] = useState<VenueStatus | null>(null);
   const [venueError, setVenueError] = useState(false);
@@ -347,15 +347,17 @@ export default function GuestApp() {
   const screenTitle = titles[view];
   const reviewUrl = venue?.reviewUrl;
   const photo = venue?.photoUrl;
-  const parentView: View | undefined = history.state?.sweetoParentView;
+  const parentView: View | undefined = history.state?.papupayParentView;
   const path = (next: Exclude<View, "missing">) => {
-    const base = guestPath(next, id);
+    const base = id ? guestPath(next, id) : location.pathname;
     const params = new URLSearchParams();
     if (new URLSearchParams(location.search).has("lang")) params.set("lang", language);
     const query = params.toString();
     return query ? `${base}?${query}` : base;
   };
   useEffect(() => {
+    // No venue in the address: the render shows the "venue not found" screen.
+    if (!apiBase) return;
     const controller = new AbortController();
     void guestRequest<VenueStatus>(`${apiBase}/venue`, { signal: controller.signal })
       .then(setVenue)
@@ -369,13 +371,13 @@ export default function GuestApp() {
     document.title =
       view === "home" ? venueName : `${screenTitle} · ${venueName}`;
     try {
-      localStorage.setItem("sweeto-language", language);
+      localStorage.setItem("papupay-language", language);
     } catch {
       /* Optional storage. */
     }
   }, [language, screenTitle, venueName, view]);
   useEffect(() => {
-    if (view !== "home") return;
+    if (view !== "home" || !apiBase) return;
     const controller = new AbortController();
     void guestRequest<{ card: LoyaltyCard | null }>(`${apiBase}/loyalty/card`, {
       signal: controller.signal,
@@ -404,7 +406,7 @@ export default function GuestApp() {
   function closeSheet() {
     if (closing.current) return;
     closing.current = true;
-    if (history.state?.sweetoSheet) history.back();
+    if (history.state?.papupaySheet) history.back();
     else {
       history.replaceState({}, "", path("home"));
       setRestoreLink(null);
@@ -417,13 +419,13 @@ export default function GuestApp() {
       return;
     }
     if (next === view) return;
-    if (history.state?.sweetoSheet && next === parentView) {
+    if (history.state?.papupaySheet && next === parentView) {
       closeSheet();
       return;
     }
     setRestoreLink(null);
     history.pushState(
-      { sweetoSheet: true, sweetoParentView: view },
+      { papupaySheet: true, papupayParentView: view },
       "",
       path(next),
     );
@@ -457,7 +459,7 @@ export default function GuestApp() {
     event.preventDefault();
     navigate(next);
   }
-  if (!venue || venueError)
+  if (!id || !apiBase || !venue || venueError)
     return (
       <main className="sweeto-venue-status">
         <h1>
@@ -579,7 +581,7 @@ export default function GuestApp() {
                 )}
               </div>
             )}
-            <FooterBrand welcome={view === "home"} />
+            <FooterBrand />
           </footer>
           <AnimatePresence mode="wait">
             {view !== "home" && (

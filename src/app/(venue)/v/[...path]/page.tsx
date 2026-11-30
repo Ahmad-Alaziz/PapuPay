@@ -7,9 +7,13 @@ import VenueBootstrap, {
 
 const slug = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
 
+// Cache Components needs at least one param to prerender the route's shell.
+// The page is the same for every venue (the browser loads the venue from the
+// guest API), so a placeholder slug is enough; real slugs render on their
+// first request and are cached.
 export function generateStaticParams() {
   return venueScreens.map((screen) => ({
-    path: screen === "home" ? ["sweeto"] : ["sweeto", screen],
+    path: screen === "home" ? ["example"] : ["example", screen],
   }));
 }
 

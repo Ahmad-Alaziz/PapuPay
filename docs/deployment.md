@@ -1,5 +1,7 @@
 # GitHub and Vercel
 
+> **Current architecture:** see the [architecture guide](architecture/README.md) for the current deployable system, environment-variable inventory, migration process and Wallet queue behavior. This guide retains project-specific Vercel settings; it does not supersede the architecture guide's live-data and security descriptions.
+
 Source: https://github.com/Ahmad-Alaziz/PapuPay
 
 ## Project settings
@@ -31,7 +33,7 @@ This is a standard Next.js deployment. `src/proxy.ts` sends `/` to `/en` or `/pl
 
 `public/.well-known/apple-app-site-association` associates `papupay.com` with the App Clip (`5W4JVD497D.com.papupay.app.Clip`) and lists `/app`, `/go/*` and `/v/*` for the installed full app. `next.config.ts` serves it as `application/json`. These URLs bypass the marketing locale redirect.
 
-`/app` opens the installed full app or its guest web experience. The Sweeto table, menu and counter links retain their original QR and NFC destinations. Next.js handles guest, staff and Wallet requests under `/api/v/<id>`. Set `DATABASE_URL` for the deployment, apply the schema from the release checkout, and run the separate Wallet worker when live pass updates are enabled. [Database and Wallet setup](VENUES-AND-WALLET.md)
+`/app` opens the installed full app or its guest web experience. The Sweeto table, menu and counter links retain their original QR and NFC destinations. Next.js handles guest, staff and Wallet requests under `/api/v/<id>`. Set `DATABASE_URL` for the deployment and apply migrations with `npm run db:deploy`. There is no separate Wallet worker in the repository; the post-response drain is triggered by Counter actions. [Architecture and Wallet setup](architecture/README.md) · [Database and Wallet setup](venues-and-wallet.md)
 
 The Vercel build copies shared motion assets and Wallet badges into its temporary public directory before packaging. Sweeto's images, menu PDF and Rive files are served from `/assets/sweeto/` and also bundled into the iOS app.
 

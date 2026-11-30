@@ -314,7 +314,7 @@ export default function Wallet({ language }: { language: Language }) {
           </p>
         )
       )}
-      {status !== "loading" && (!canSave || !card || venue.id !== "sweeto") && (
+      {status !== "loading" && (
         <GuestLink
           view="card"
           className={

@@ -22,7 +22,7 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
   const slugs: Record<string, string> = {};
   const organizationIds: string[] = [];
 
-  async function venue(name: string, { slug, theme = "sweeto", loyalty = true }: { slug?: string; theme?: string; loyalty?: boolean } = {}) {
+  async function venue(name: string, { slug, theme = "default", loyalty = true }: { slug?: string; theme?: string; loyalty?: boolean } = {}) {
     const id = slug ?? `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${randomBytes(3).toString("hex")}`;
     const organization = await db.organization.create({ data: { name, slug: id } });
     organizationIds.push(organization.id);
@@ -149,7 +149,7 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
       const forestVar = `PAPUPAY_VENUE_${slugs.forest.toUpperCase().replaceAll("-", "_")}_GOOGLE_WALLET_CLASS_ID`;
       const request = start({
         env: {
-          PAPUPAY_GOOGLE_WALLET_CLASS_ID: "123456789012345.sweeto",
+          PAPUPAY_VENUE_SWEETO_GOOGLE_WALLET_CLASS_ID: "123456789012345.sweeto",
           [forestVar]: "123456789012345.forest",
           PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_PATH: credentialPath,
         },

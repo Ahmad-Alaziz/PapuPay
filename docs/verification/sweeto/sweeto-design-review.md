@@ -1,6 +1,6 @@
 # Sweeto App Clip design review
 
-[Watch the 18-second simulator recording](Sweeto-App-Clip.mp4) · [Compare the original and refined home](Sweeto-home-comparison.png)
+[Watch the 18-second simulator recording](sweeto-app-clip.mp4) · [Compare the original and refined home](sweeto-home-comparison.png)
 
 Two independent reviewers assessed the running App Clip on an iPhone 17e simulator. They reviewed stills, accessibility layouts, real-time recordings and individual frames. The scores below are their design judgments. They apply to the App Clip.
 

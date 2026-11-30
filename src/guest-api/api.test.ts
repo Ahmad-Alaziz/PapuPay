@@ -19,7 +19,6 @@ const live = (overrides: Partial<Omit<LiveVenue, "stamp">> = {}): LiveVenue => {
       logoUrl: "https://example.supabase.co/storage/v1/object/public/venue-assets/logo.png",
       logoWhiteUrl: null,
       photoUrl: "https://example.supabase.co/storage/v1/object/public/venue-assets/banner.jpg",
-      photoMotion: null,
       theme: { motionTheme: "berry" },
       reviewUrl: "https://g.page/r/CQAexample123/review",
       menuPdf: { pl: "https://example.supabase.co/menu-pl.pdf", en: null, ru: null, uk: null },
@@ -81,7 +80,7 @@ test("venues that aren't live are not found, Sweeto included", async () => {
   assert.equal((await get(service, "/api/v/sweeto/venue")).status, 404);
 });
 
-test("Sweeto keeps its built-in artwork for anything the dashboard doesn't have yet", async () => {
+test("Sweeto is an ordinary dashboard venue with no built-in fallbacks", async () => {
   const sweeto = live({
     settings: {
       ...live().settings, id: "sweeto", name: "Sweeto", address: "Puławska 246 / 8, Warszawa",
@@ -90,12 +89,14 @@ test("Sweeto keeps its built-in artwork for anything the dashboard doesn't have 
   });
   const service = api(async (id) => (id === "sweeto" ? sweeto : null));
   const { body } = await get(service, "/api/v/sweeto/venue");
-  assert.equal(body.logoUrl, "/assets/sweeto/logo-blue.png");
-  assert.equal(body.photoUrl, "/assets/sweeto/matylda-puddle.webp");
-  assert.equal(body.photoMotion, "sauce-drip");
-  assert.deepEqual(body.walletLocation, { latitude: 52.1720425, longitude: 21.0185431 });
-  // The older unscoped paths mean Sweeto.
-  assert.equal((await get(service, "/api/venue")).status, 200);
+  assert.equal(body.logoUrl, null);
+  assert.equal(body.photoUrl, null);
+  assert.equal(body.photoMotion, undefined);
+  assert.equal(body.walletLocation, undefined);
+  // An unknown theme name falls back to the default palette.
+  assert.equal(body.theme.motionTheme, "default");
+  // Every request names its venue; the old unscoped paths are gone.
+  assert.equal((await get(service, "/api/venue")).status, 404);
 });
 
 test("malformed venue addresses never reach the catalog", async () => {
