@@ -92,6 +92,7 @@ model User {
   uploads         Asset[]
   loyaltyEdits    LoyaltyProgram[]
   loyaltyVersions LoyaltyProgramVersion[]
+  cardEvents      LoyaltyCardEvent[]
   loginTokens     LoginToken[]
   invitationsSent Invitation[]            @relation("InvitedBy")
   auditLogs       AuditLog[]
@@ -129,6 +130,8 @@ model Venue {
   settings       VenueSettings?
   assets         Asset[]
   loyalty        LoyaltyProgram?
+  cards          LoyaltyCard[]
+  cardEvents     LoyaltyCardEvent[]
 
   @@index([organizationId])
   @@map("venues")
@@ -314,7 +317,202 @@ model LoyaltyProgramVersion {
   createdById         String?        @map("created_by_id") @db.Uuid
   program             LoyaltyProgram @relation(fields: [programId], references: [id], onDelete: Restrict)
   createdBy           User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+  cards               LoyaltyCard[]
 
   @@unique([programId, version])
   @@map("loyalty_program_versions")
+}
+
+// Guest activity: loyalty cards, stamps and Wallet passes. The guest API
+// (server/api.mjs) and the dashboard's Counter both go through
+// src/merchant/cards/store.ts, which writes these tables with SQL: the stamp
+// history is locked and checked per card, and Wallet passes follow it through
+// a trigger (see the guest_activity migration). Column names match the guest
+// API's original tables, so its Wallet code reads these rows unchanged.
+
+enum CardEventKind {
+  STAMP
+  REDEEM
+  REVERSAL
+}
+
+/// A guest's card at one venue. Guests are anonymous: their app holds a session cookie.
+model LoyaltyCard {
+  id        String                @id @default(uuid()) @db.Uuid
+  venueId   String                @map("venue_id") @db.Uuid
+  /// The rules this guest joined under. Later versions don't change them.
+  versionId String                @map("version_id") @db.Uuid
+  /// Eight characters under the QR code, for typing in at the counter.
+  code      String
+  /// What the QR code and the Wallet pass barcode hold ("pp_…").
+  checkout  String                @unique
+  createdAt DateTime              @default(now()) @map("created_at") @db.Timestamptz(3)
+  venue     Venue                 @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  version   LoyaltyProgramVersion @relation(fields: [versionId], references: [id], onDelete: Restrict)
+  sessions  LoyaltyGuestSession[]
+  events    LoyaltyCardEvent[]
+  passes    WalletPass[]
+  recovery  WalletRecovery?
+
+  @@unique([venueId, code])
+  @@map("loyalty_cards")
+}
+
+/// A guest app holding a card. The cookie has a random token; only its hash is stored.
+model LoyaltyGuestSession {
+  tokenHash String      @id @map("token_hash")
+  cardId    String      @map("card_id") @db.Uuid
+  /// Milliseconds since the epoch, as the guest API compares them.
+  expiresAt BigInt      @map("expires_at")
+  card      LoyaltyCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@index([cardId])
+  @@map("loyalty_guest_sessions")
+}
+
+/// The card's history, append-only: a correction is a REVERSAL of an earlier event.
+model LoyaltyCardEvent {
+  id          String             @id @default(uuid()) @db.Uuid
+  venueId     String             @map("venue_id") @db.Uuid
+  cardId      String             @map("card_id") @db.Uuid
+  /// Made by the counter when an action starts, so retries and double taps count once.
+  actionId    String             @map("action_id")
+  kind        CardEventKind
+  /// Stamps added (STAMP); 0 otherwise.
+  stamps      Int                @default(0)
+  items       Int?
+  amountMinor Int?               @map("amount_minor")
+  receipt     String?
+  reversesId  String?            @unique @map("reverses_id") @db.Uuid
+  reason      String?
+  actorId     String?            @map("actor_id") @db.Uuid
+  actorRole   String             @map("actor_role")
+  /// When these stamps expire, if the card's rules say they do.
+  expiresAt   DateTime?          @map("expires_at") @db.Timestamptz(3)
+  createdAt   DateTime           @default(now()) @map("created_at") @db.Timestamptz(3)
+  sequence    BigInt             @unique @default(autoincrement())
+  venue       Venue              @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  card        LoyaltyCard        @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  reverses    LoyaltyCardEvent?  @relation("Reversal", fields: [reversesId], references: [id], onDelete: Restrict)
+  reversedBy  LoyaltyCardEvent?  @relation("Reversal")
+  actor       User?              @relation(fields: [actorId], references: [id], onDelete: SetNull)
+  receiptUse  LoyaltyReceipt?
+
+  @@unique([venueId, actionId])
+  @@index([cardId, sequence(sort: Desc)])
+  @@map("loyalty_card_events")
+}
+
+/// A receipt number used for a stamp; each counts once per venue.
+model LoyaltyReceipt {
+  venueId String           @map("venue_id") @db.Uuid
+  receipt String
+  eventId String           @unique @map("event_id") @db.Uuid
+  event   LoyaltyCardEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@id([venueId, receipt])
+  @@map("loyalty_receipts")
+}
+
+model LoyaltyReviewClick {
+  venueId String @map("venue_id") @db.Uuid
+  day     String
+  clicks  BigInt
+
+  @@id([venueId, day])
+  @@map("loyalty_review_clicks")
+}
+
+/// Failed attempts per client, e.g. for card recovery links.
+model LoyaltyRateLimit {
+  venueId    String @map("venue_id") @db.Uuid
+  scope      String
+  clientHash String @map("client_hash")
+  attempts   Int
+  expiresAt  BigInt @map("expires_at")
+
+  @@id([venueId, scope, clientHash])
+  @@index([venueId, scope, expiresAt])
+  @@map("loyalty_rate_limits")
+}
+
+/// Apple Wallet: each venue has its own web service, so everything is per venue.
+model WalletRevision {
+  venueId  String @id @map("venue_id") @db.Uuid
+  revision BigInt
+
+  @@map("wallet_revisions")
+}
+
+model WalletPass {
+  venueId         String               @map("venue_id") @db.Uuid
+  passType        String               @map("pass_type")
+  serial          String
+  cardId          String               @map("card_id") @db.Uuid
+  authToken       String               @map("auth_token")
+  revision        BigInt
+  updatedAt       String               @map("updated_at")
+  issuedRevision  BigInt               @map("issued_revision")
+  recoveryVersion BigInt?              @map("recovery_version")
+  card            LoyaltyCard          @relation(fields: [cardId], references: [id], onDelete: Cascade)
+  registrations   WalletRegistration[]
+
+  @@id([venueId, passType, serial])
+  @@unique([venueId, passType, cardId])
+  @@index([cardId])
+  @@map("wallet_passes")
+}
+
+model WalletDevice {
+  venueId       String               @map("venue_id") @db.Uuid
+  passType      String               @map("pass_type")
+  deviceHash    String               @map("device_hash")
+  pushToken     String               @map("push_token")
+  registration  BigInt               @default(1)
+  registrations WalletRegistration[]
+  notification  WalletNotification?
+
+  @@id([venueId, passType, deviceHash])
+  @@map("wallet_devices")
+}
+
+model WalletRegistration {
+  venueId    String       @map("venue_id") @db.Uuid
+  passType   String       @map("pass_type")
+  deviceHash String       @map("device_hash")
+  serial     String
+  device     WalletDevice @relation(fields: [venueId, passType, deviceHash], references: [venueId, passType, deviceHash], onDelete: Cascade)
+  pass       WalletPass   @relation(fields: [venueId, passType, serial], references: [venueId, passType, serial], onDelete: Cascade)
+
+  @@id([venueId, passType, deviceHash, serial])
+  @@index([venueId, passType, serial])
+  @@map("wallet_registrations")
+}
+
+model WalletNotification {
+  venueId     String       @map("venue_id") @db.Uuid
+  passType    String       @map("pass_type")
+  deviceHash  String       @map("device_hash")
+  revision    BigInt
+  dueAt       BigInt       @default(0) @map("due_at")
+  attempts    Int          @default(0)
+  leaseId     String?      @map("lease_id")
+  leasedUntil BigInt       @default(0) @map("leased_until")
+  device      WalletDevice @relation(fields: [venueId, passType, deviceHash], references: [venueId, passType, deviceHash], onDelete: Cascade)
+
+  @@id([venueId, passType, deviceHash])
+  @@index([venueId, passType, dueAt])
+  @@map("wallet_notifications")
+}
+
+/// A signed link that restores a card on a new phone (from the Wallet pass).
+model WalletRecovery {
+  cardId    String      @id @map("card_id") @db.Uuid
+  venueId   String      @map("venue_id") @db.Uuid
+  reference String      @unique
+  expiresAt BigInt      @map("expires_at")
+  version   BigInt      @default(1)
+  card      LoyaltyCard @relation(fields: [cardId], references: [id], onDelete: Cascade)
+
+  @@map("wallet_recovery")
 }

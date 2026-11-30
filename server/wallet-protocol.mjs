@@ -1,5 +1,5 @@
 import { timingSafeEqual } from "node:crypto";
-import { ApiError } from "./loyalty.mjs";
+import { ApiError } from "./api-error.mjs";
 import { walletSerial } from "./wallet.mjs";
 
 const devicePart = (value) => {

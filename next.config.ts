@@ -11,8 +11,9 @@ const nextConfig: NextConfig = {
     staleTimes: { dynamic: 60 },
   },
   outputFileTracingIncludes: {
-    // Wallet images, and the SQL that creates a live dashboard venue's loyalty tables on first use.
-    "/api/\\[...venue\\]": ["./server/wallet-assets/*.png", "./server/migrations/*.sql"],
+    "/api/\\[...venue\\]": ["./server/wallet-assets/*.png"],
+    // The Counter's QR reader for Safari (src/app/dashboard/scanner).
+    "/dashboard/scanner/zxing_reader.wasm": ["./node_modules/zxing-wasm/dist/reader/zxing_reader.wasm"],
   },
   outputFileTracingExcludes: {
     "/api/\\[...venue\\]": ["./build/**/*", "./.env*", "./**/*.{p8,p12}"],
@@ -52,7 +53,7 @@ const nextConfig: NextConfig = {
       { source: "/v/maka-maslo", destination: "/v/sweeto" },
       {
         source:
-          "/v/maka-maslo/:screen(menu|card|reviews|wifi|wallet|test|restore|staff)",
+          "/v/maka-maslo/:screen(menu|card|reviews|wifi|wallet|test|restore)",
         destination: "/v/sweeto/:screen",
       },
       { source: "/go/:venue/table", destination: "/v/:venue" },

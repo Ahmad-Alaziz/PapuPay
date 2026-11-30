@@ -1,4 +1,3 @@
-import { readFileSync } from "node:fs";
 import sweetoDesserts from "../public/assets/sweeto/desserts.json" with { type: "json" };
 
 export const defaultVenueId = "sweeto";
@@ -89,26 +88,23 @@ function cleanBrand(venue) {
   };
 }
 
-export function loadVenues(venueFile, inlineJson) {
-  if (inlineJson) return JSON.parse(inlineJson);
-  return venueFile ? JSON.parse(readFileSync(/* turbopackIgnore: true */ venueFile, "utf8")) : [];
-}
-
-export function venueRegistry(configured = []) {
-  if (!Array.isArray(configured)) throw new Error("PAPUPAY_VENUES_FILE must contain an array of venues.");
-  const venues = new Map([[defaultVenueId, { brand: cleanBrand(sweeto), settings: sweeto }]]);
-  const seen = new Set();
-  for (const venue of configured) {
-    if (!venue || typeof venue.id !== "string" || !venueIdPattern.test(venue.id) || seen.has(venue.id)
-      || typeof venue.name !== "string" || !venue.name.trim() || venue.name.length > 80) {
-      throw new Error("Venue IDs and names must be valid and unique.");
-    }
-    seen.add(venue.id);
-    venues.set(venue.id, { brand: cleanBrand(venue), settings: venue.id === defaultVenueId ? { ...sweeto, ...venue } : venue });
+/**
+ * The brand the guest apps show for a venue from the merchant dashboard
+ * (src/merchant/guest-catalog.ts). For Sweeto, anything the dashboard doesn't
+ * have yet (logos, the photo and its animation, the menu) falls back to the
+ * artwork above, so its App Clip looks the same until real files are uploaded.
+ */
+export function guestBrand(venue) {
+  if (!venue || typeof venue.id !== "string" || !venueIdPattern.test(venue.id)
+    || typeof venue.name !== "string" || !venue.name.trim() || venue.name.length > 80) {
+    throw new Error("A venue needs a valid ID and name.");
   }
-  return venues;
+  // cleanBrand falls back to Sweeto's values field by field.
+  return cleanBrand(venue.id === defaultVenueId ? stripEmpty(venue) : venue);
 }
 
-export function venueEnvironment(id, env) {
-  return (key) => env[`PAPUPAY_VENUE_${id.toUpperCase().replaceAll("-", "_")}_${key}`];
+/** Files and links the dashboard sends as null until they're set; left out so Sweeto's defaults apply. */
+const dashboardOptional = new Set(["logoUrl", "logoWhiteUrl", "photoUrl", "photoMotion", "mapUrl"]);
+function stripEmpty(venue) {
+  return Object.fromEntries(Object.entries(venue).filter(([key, value]) => !(dashboardOptional.has(key) && value == null)));
 }

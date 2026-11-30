@@ -25,6 +25,26 @@ export async function requireVenueById(venueId: unknown) {
   return venue ? { context, venue } : null;
 }
 
+/**
+ * A venue for the Counter: everyone in the merchant may stamp, staff included.
+ * Undoing an event is checked separately (owners and managers).
+ */
+export async function requireCounterVenue(organizationSlug: string, venueSlug: string) {
+  const context = await requireOrganization(organizationSlug);
+  const venue = context.organization.venues.find((v) => v.slug === venueSlug);
+  if (!venue) notFound();
+  return { context, venue };
+}
+
+export async function requireCounterVenueById(venueId: unknown) {
+  if (typeof venueId !== "string" || !/^[0-9a-f-]{36}$/.test(venueId)) return null;
+  const owner = await db.venue.findUnique({ where: { id: venueId }, select: { organizationId: true } });
+  if (!owner) return null;
+  const context = await requireOrganizationById(owner.organizationId);
+  const venue = context.organization.venues.find((v) => v.id === venueId);
+  return venue ? { context, venue } : null;
+}
+
 /** The draft settings with file URLs resolved. Missing rows read as defaults. */
 export const getVenueDraft = cache(async (venueId: string) => {
   const settings = await db.venueSettings.findUnique({ where: { venueId } });

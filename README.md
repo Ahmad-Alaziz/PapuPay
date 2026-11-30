@@ -73,9 +73,9 @@ scripts/               iOS project generation, font preparation, CI and test hel
 
 ## The App Clip and native app
 
-The [full app link](https://papupay.com/app) opens the installed iPhone app or the browser guest page. Guests can open Sweeto through the App Clip, or in a browser at `/go/sweeto/table` and `/v/sweeto`. Direct menu and counter links open their destination immediately. Guests can browse dessert details, see the Polish name when ordering at the counter, and present their loyalty QR. Venues can offer Apple Wallet and Google Wallet passes when their issuer credentials are configured. Staff use the venue checkout to record stamps and redemptions.
+The [full app link](https://papupay.com/app) opens the installed iPhone app or the browser guest page. Guests can open Sweeto through the App Clip, or in a browser at `/go/sweeto/table` and `/v/sweeto`. Direct menu and counter links open their destination immediately. Guests can browse dessert details, see the Polish name when ordering at the counter, and present their loyalty QR. Venues can offer Apple Wallet and Google Wallet passes when their issuer credentials are configured. Staff record stamps and rewards at the Counter in the merchant dashboard.
 
-Next.js serves the venue API and connects to PostgreSQL. Set `DATABASE_URL` in `.env.local`, run `npm run db:migrate`, then `npm run dev`. The marketing pages, menu and contact form can run without a database. Set `PAPUPAY_TEST_DATABASE_URL` to a separate PostgreSQL test database before `npm test` to include the persistence, checkout concurrency and Wallet integration tests. [Venue setup and SQLite import](docs/VENUES-AND-WALLET.md)
+Next.js serves the venue API and the merchant dashboard, both on one PostgreSQL database (Prisma). Set `DATABASE_URL` and `DIRECT_URL` in `.env.local`, run `npm run db:deploy`, then `npm run dev`. The marketing pages can run without a database. Set `PAPUPAY_CARDS_TEST_DATABASE_URL` to a throwaway PostgreSQL database with the migrations applied to include the card, Counter and Wallet integration tests. [Venues and Wallet](docs/VENUES-AND-WALLET.md) · [Merchant dashboard](docs/MERCHANT-DASHBOARD.md)
 
 The App Clip preview, matched homepage comparison and independent design scores are available in the [Sweeto review](docs/verification/sweeto/Sweeto-design-review.md).
 

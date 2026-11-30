@@ -11,7 +11,7 @@
 
 Without Mailjet keys, `npm run dev` prints sign-in and invitation links to the server console instead of emailing them. Production refuses to send without them.
 
-Prisma manages only the `public` schema. The venue API keeps its own per-venue schemas in the same database, migrated by `npm run db:migrate`.
+Prisma manages the whole app database: dashboard, venues, and guest cards and Wallet passes. (The guest API's old per-venue `papupay_*` schemas from before the dashboard are no longer used.)
 
 ## Addresses
 
@@ -71,9 +71,22 @@ Saves are live: there's no publish step. A venue is shown to guests once an owne
 
 ### How the guest apps get it
 
-`src/app/api/[...venue]/route.ts` passes `liveGuestVenue()` (`src/merchant/guest-catalog.ts`) to Ahmad's API as `options.catalog`. For each request to `/api/v/<slug>/…` the API asks the catalog for that venue; a live dashboard venue is served from `venue_settings`, its assets, its Wi-Fi (decrypted for `/venue/wifi` only) and its latest loyalty version (as `loyalty` in `/venue`). Venues that aren't live fall back to the built-in ones in `server/venues.mjs` (Sweeto), or 404. A live dashboard venue with the same slug as a built-in one takes precedence. The loyalty tables for a live venue (Ahmad's per-venue schema) are created on first use; `npm run db:migrate` also covers live venues.
+`src/app/api/[...venue]/route.ts` passes `liveGuestVenue()` (`src/merchant/guest-catalog.ts`) to Ahmad's API as `options.catalog`. For each request to `/api/v/<slug>/…` the API asks the catalog for that venue; a live dashboard venue is served from `venue_settings`, its assets, its Wi-Fi (decrypted for `/venue/wifi` only) and its latest loyalty version (as `loyalty` in `/venue`). Venues that aren't live fall back to the built-in ones in `server/venues.mjs` (Sweeto), or 404. A live dashboard venue with the same slug as a built-in one takes precedence.
 
-Not yet connected: stamping still uses Ahmad's fixed goal of 6 and none of the dashboard's earning rules, limits or expiry. That moves with guest activity (cards, stamps, counter screen) into this database.
+### Cards, stamps and the Counter
+
+Guest activity for dashboard venues lives in this database: `loyalty_cards` (each on the loyalty version the guest joined), `loyalty_guest_sessions`, the append-only `loyalty_card_events` (stamps, rewards, reversals, with the staff member who did it), `loyalty_receipts`, and the Apple Wallet tables (`wallet_*`, per venue). One store, `src/merchant/cards/store.ts`, writes them for both callers:
+
+- the guest API (`options.openStore` in `route.ts`): guest cards, Wallet passes and recovery, with the same methods and card shape as the API's original per-venue store, so the App Clip and web app are unchanged;
+- the dashboard's Counter (`/dashboard/<merchant>/<venue>/counter`, every role; undo for owners and managers).
+
+Balances are replayed from the history (`src/merchant/cards/balance.ts`): stamps per purchase, item or amount, per-transaction and daily limits (venue time zone), receipts used once, per-stamp expiry with oldest stamps used first, and earned rewards that never expire. Each counter action carries an ID made when it starts, so retries count once. A database trigger queues Wallet pushes when a card changes; `pushWalletUpdates()` sends them right after the response.
+
+The QR reader is `barcode-detector`: the browser's own detector where available, otherwise WebAssembly served from `/dashboard/scanner/zxing_reader.wasm`.
+
+Sweeto is a dashboard merchant like any other; the guest apps fall back to its bundled artwork for files its dashboard settings don't have yet (`guestBrand()` in `server/venues.mjs`).
+
+Card store tests need PostgreSQL: `PAPUPAY_CARDS_TEST_DATABASE_URL=postgresql://… npx vitest run src/merchant/cards` (a throwaway database with the Prisma migrations applied; never one with real data).
 
 - Wi-Fi passwords are encrypted with AES-256-GCM using `PAPUPAY_SECRETS_KEY`, bound to the venue. Changing the key makes saved passwords unreadable.
 - Files go from the browser straight to the public `venue-assets` bucket with a signed upload URL. The server then checks the stored size, type and file signature before attaching the file, and deletes files that fail. Images up to 5 MB, PDFs up to 15 MB.

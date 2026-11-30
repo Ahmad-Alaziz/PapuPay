@@ -7,6 +7,7 @@ import {
   BookOpen,
   LayoutDashboard,
   Palette,
+  ScanLine,
   Stamp,
   Star,
   Users,
@@ -33,12 +34,12 @@ export type NavMerchant = {
   slug: string;
   name: string;
   venues: { slug: string; name: string }[];
-  /** Owners and managers see the settings sections; staff only the overview. */
+  /** Owners and managers see the settings sections; staff only the overview and the Counter. */
   canEdit: boolean;
 };
 
 export type MerchantNavLabels = {
-  nav: Record<"overview" | "branding" | "wifi" | "reviews" | "menu" | "loyalty" | "team", string>;
+  nav: Record<"overview" | "counter" | "branding" | "wifi" | "reviews" | "menu" | "loyalty" | "team", string>;
   soon: string;
   venue: string;
   navLabel: string;
@@ -46,6 +47,8 @@ export type MerchantNavLabels = {
 
 const sections: { key: keyof MerchantNavLabels["nav"]; icon: LucideIcon; settings?: boolean; later?: boolean }[] = [
   { key: "overview", icon: LayoutDashboard },
+  // Everyone stamps; staff see only these two.
+  { key: "counter", icon: ScanLine },
   { key: "branding", icon: Palette, settings: true },
   { key: "wifi", icon: Wifi, settings: true },
   { key: "reviews", icon: Star, settings: true },
@@ -69,6 +72,9 @@ export function MerchantNav({ merchant, labels }: { merchant: NavMerchant; label
   const pathname = usePathname();
   const params = useParams<{ venue?: string }>();
   const venue = merchant.venues.find((v) => v.slug === params.venue) ?? merchant.venues[0];
+  // Switching venue keeps the section open; staff land on the Counter.
+  const openSection = pathname.split("/")[4];
+  const switchTo: VenueSection = isVenueSection(openSection) ? openSection : merchant.canEdit ? "branding" : "counter";
 
   const hrefFor = (key: keyof MerchantNavLabels["nav"]) => {
     if (key === "overview") return paths.organization(merchant.slug);
@@ -80,14 +86,14 @@ export function MerchantNav({ merchant, labels }: { merchant: NavMerchant; label
   return (
     // minmax(0, 1fr): grid cells may shrink, so the nav row scrolls on phones instead of widening the page.
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
-      {merchant.canEdit && merchant.venues.length > 1 ? (
+      {merchant.venues.length > 1 ? (
         <nav aria-label={labels.venue} className="rounded-2xl bg-muted/70 p-3 lg:group-data-[collapsed=true]/sidebar:hidden">
           <p className="px-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">{labels.venue}</p>
           <ul className="mt-1.5 grid gap-1">
             {merchant.venues.map((option) => (
               <li key={option.slug}>
                 <Link
-                  href={paths.venue(merchant.slug, option.slug)}
+                  href={paths.venue(merchant.slug, option.slug, switchTo)}
                   aria-current={option.slug === venue?.slug ? "true" : undefined}
                   className="block truncate rounded-lg px-2 py-1 text-sm font-semibold hover:bg-leaf/[0.07] aria-[current=true]:bg-leaf aria-[current=true]:text-cream"
                 >

@@ -1,12 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createPapupayApi } from "./api.mjs";
+import { configuredReviewLink, createPapupayApi } from "./api.mjs";
 
-// Venues from the merchant dashboard reach the guest API through options.catalog.
-// No database here: venue information doesn't need one.
+// The guest API serves venues from the merchant dashboard: `catalog` gives a
+// live venue's settings, `openStore` its card store. No database here: venue
+// information doesn't need one. Cards, Wallet and recovery are tested against
+// PostgreSQL in src/merchant/cards/guest-api.db.test.ts.
 
 const live = (overrides = {}) => {
   const value = {
+    venueId: "00000000-0000-4000-8000-000000000001",
     settings: {
       id: "cafe-lumi",
       name: "Café Lumi",
@@ -27,8 +30,15 @@ const live = (overrides = {}) => {
   return { ...value, stamp: JSON.stringify(value) };
 };
 
+const storeStub = { wallet: {}, rateLimit: async () => true, guest: async () => null, countReviewClick: async () => {} };
+
 function api(catalog) {
-  return createPapupayApi({ env: { NODE_ENV: "test" }, catalog, wallet: { available: async () => false, close() {} } });
+  return createPapupayApi({
+    env: { NODE_ENV: "test" },
+    catalog,
+    openStore: () => storeStub,
+    wallet: { available: async () => false, close() {} },
+  });
 }
 
 const get = async (service, path) => {
@@ -43,6 +53,7 @@ test("a live dashboard venue is served from the catalog", async () => {
   assert.equal(body.name, "Café Lumi");
   assert.equal(body.photoUrl.endsWith("/banner.jpg"), true);
   assert.equal(body.theme.motionTheme, "berry");
+  assert.equal(body.theme.ink, "#64344e");
   assert.equal(body.reviewUrl, "https://g.page/r/CQAexample123/review");
   assert.equal(body.menuPdf.pl, "https://example.supabase.co/menu-pl.pdf");
   assert.deepEqual(body.wifi, { ssid: "Lumi Guests", security: "WPA", hidden: false });
@@ -63,18 +74,66 @@ test("saves show up on the next request", async () => {
   assert.equal(body.wifi, undefined);
 });
 
-test("venues that aren't live are not found, built-in venues still work", async () => {
+test("venues that aren't live are not found, Sweeto included", async () => {
   const service = api(async () => null);
   assert.equal((await get(service, "/api/v/cafe-lumi/venue")).status, 404);
-  const sweeto = await get(service, "/api/v/sweeto/venue");
-  assert.equal(sweeto.status, 200);
-  assert.equal(sweeto.body.name, "Sweeto");
+  assert.equal((await get(service, "/api/v/sweeto/venue")).status, 404);
 });
 
-test("if the dashboard's database is down, built-in venues still load", async () => {
+test("Sweeto keeps its built-in artwork for anything the dashboard doesn't have yet", async () => {
+  const sweeto = live({
+    settings: {
+      ...live().settings, id: "sweeto", name: "Sweeto", address: "Puławska 246 / 8, Warszawa",
+      mapUrl: "https://www.google.com/maps?cid=12629433022150019195", logoUrl: null, photoUrl: null, theme: { motionTheme: "sweeto" },
+    },
+  });
+  const service = api(async (id) => (id === "sweeto" ? sweeto : null));
+  const { body } = await get(service, "/api/v/sweeto/venue");
+  assert.equal(body.logoUrl, "/assets/sweeto/logo-blue.png");
+  assert.equal(body.photoUrl, "/assets/sweeto/matylda-puddle.webp");
+  assert.equal(body.photoMotion, "sauce-drip");
+  assert.deepEqual(body.walletLocation, { latitude: 52.1720425, longitude: 21.0185431 });
+  // The older unscoped paths mean Sweeto.
+  assert.equal((await get(service, "/api/venue")).status, 200);
+});
+
+test("malformed venue addresses never reach the catalog", async () => {
+  const asked = [];
+  const service = api(async (id) => {
+    asked.push(id);
+    return null;
+  });
+  for (const id of ["-", "sweeto-", "%73weeto", "sweeto%2f..", "a".repeat(33)]) {
+    assert.equal((await get(service, `/api/v/${id}/loyalty/card`)).status, 404, id);
+  }
+  assert.deepEqual(asked, []);
+});
+
+test("if the dashboard's database is down, guests get a 503", async () => {
   const service = api(async () => {
     throw Object.assign(new Error("down"), { code: "ECONNREFUSED" });
   });
-  assert.equal((await get(service, "/api/v/sweeto/venue")).status, 200);
   assert.equal((await get(service, "/api/v/cafe-lumi/venue")).status, 503);
+});
+
+test("the web app's checkout simulation and staff endpoints are gone", async () => {
+  const service = api(async () => live());
+  assert.deepEqual((await get(service, "/api/v/cafe-lumi/test")).body, { enabled: false });
+  assert.equal((await get(service, "/api/v/cafe-lumi/test/stamp")).status, 404);
+  assert.equal((await get(service, "/api/v/cafe-lumi/staff/session")).status, 404);
+});
+
+test("only Google review links and valid Wi-Fi settings reach guests", async () => {
+  assert.equal(configuredReviewLink("https://g.page/r/example/review"), "https://g.page/r/example/review");
+  assert.equal(configuredReviewLink("https://g.page/r/example/review@fraud.test"), null);
+  assert.equal(configuredReviewLink("https://g.page@fraud.test/r/example/review"), null);
+  assert.equal(configuredReviewLink("http://g.page/r/example/review"), null);
+
+  const wifi = (settings) => api(async () => live({ wifi: settings }));
+  assert.deepEqual((await get(wifi({ ssid: "ż".repeat(17), security: "WPA", password: "example-pass" }), "/api/v/cafe-lumi/venue/wifi")).body, { wifi: null });
+  assert.deepEqual((await get(wifi({ ssid: "Test", security: "WPA", password: "secret\ntext" }), "/api/v/cafe-lumi/venue/wifi")).body, { wifi: null });
+  assert.deepEqual((await get(wifi({ ssid: "Test", security: "WPA", password: "abc" }), "/api/v/cafe-lumi/venue/wifi")).body, { wifi: null });
+  assert.deepEqual((await get(wifi({ ssid: "Open", security: "NOPASS", password: "", hidden: "false" }), "/api/v/cafe-lumi/venue/wifi")).body, {
+    wifi: { ssid: "Open", security: "nopass", hidden: false, password: "" },
+  });
 });

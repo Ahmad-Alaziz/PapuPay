@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { promisify } from "node:util";
 import { crc32, gzipSync } from "node:zlib";
 import { buildPassArchive, buildStorePassFiles, signManifest, storePassDocument } from "./wallet.mjs";
-import { venueRegistry } from "./venues.mjs";
+import { guestBrand } from "./venues.mjs";
 
 const openssl = promisify(execFile);
 const brand = { id: "berry-counter", name: "Berry Counter", theme: { ink: "#64344e", background: "#fff8fb", accent: "#98546d" } };
@@ -21,7 +21,7 @@ test("only a venue's own valid storefront pin is attached to its pass", () => {
   const sweetoPin = { latitude: 52.1720425, longitude: 21.0185431 };
   const otherPin = { latitude: 0, longitude: -1.2 };
   const locations = (entry) => {
-    const { brand } = venueRegistry(entry ? [entry] : []).get(entry?.id ?? "sweeto");
+    const brand = guestBrand(entry ?? { id: "sweeto", name: "Sweeto" });
     return storePassDocument(brand, card, config).locations;
   };
   assert.deepEqual(locations(), [{ ...sweetoPin, relevantText: "You can collect stamps here." }]);
@@ -263,7 +263,7 @@ test("the Wallet signature independently verifies as detached DER against its ma
     "/CN=PapuPay Signing Test", "-keyout", keyPath, "-out", certPath]);
   const certificate = new X509Certificate(await readFile(certPath));
   const key = await readFile(keyPath);
-  const files = await buildStorePassFiles(venueRegistry().get("sweeto").brand, card, config);
+  const files = await buildStorePassFiles(guestBrand({ id: "sweeto", name: "Sweeto" }), card, config);
   const pass = JSON.parse(files.get("pass.json"));
   assert.deepEqual(pass.locations, [{ latitude: 52.1720425, longitude: 21.0185431, relevantText: "You can collect stamps here." }]);
   assert.match(files.get("pl.lproj/pass.strings").toString("utf16le"), /Tu możesz zbierać pieczątki/);

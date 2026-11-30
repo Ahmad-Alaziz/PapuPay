@@ -28,7 +28,9 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      PAPUPAY_TEST_DATABASE_URL: postgresql://papupay:postgres-ci-only@127.0.0.1:5432/papupay_ci
+      # A throwaway database for the card, Counter and Wallet tests (src/merchant/cards/*.db.test.ts).
+      PAPUPAY_CARDS_TEST_DATABASE_URL: postgresql://papupay:postgres-ci-only@127.0.0.1:5432/papupay_ci
+      DIRECT_URL: postgresql://papupay:postgres-ci-only@127.0.0.1:5432/papupay_ci
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
@@ -37,6 +39,7 @@ jobs:
         with:
           node-version-file: .nvmrc
       - run: npm ci
+      - run: npx prisma migrate deploy
       - run: npm test
       - run: npm run build
       - run: npm run typecheck

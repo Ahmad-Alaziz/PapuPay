@@ -1,7 +1,7 @@
 // Dashboard addresses. The organisation (and venue) are always in the path, so
 // a page never depends on hidden state and several can be open side by side.
 
-export const venueSections = ["branding", "wifi", "reviews", "menu", "loyalty"] as const;
+export const venueSections = ["counter", "branding", "wifi", "reviews", "menu", "loyalty"] as const;
 export type VenueSection = (typeof venueSections)[number];
 
 export const paths = {

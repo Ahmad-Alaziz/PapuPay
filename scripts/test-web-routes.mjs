@@ -66,8 +66,6 @@ test("Sweeto QR and venue links render the matching browser fallback", async () 
     "/v/sweeto/wallet",
     "/v/sweeto/restore",
     "/v/sweeto/test",
-    "/v/sweeto/staff",
-    "/staff",
   ]) {
     const response = await request(path);
     assert.equal(response.status, 200, path);

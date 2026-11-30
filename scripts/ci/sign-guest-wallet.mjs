@@ -1,7 +1,7 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { buildPassArchive, buildStorePassFiles, createWalletSigner } from "../../server/wallet.mjs";
-import { loadVenues, venueRegistry } from "../../server/venues.mjs";
+import { guestBrand } from "../../server/venues.mjs";
 
 async function main() {
   const directory = process.argv[2];
@@ -22,7 +22,7 @@ async function main() {
     if (signer && serialNumber && (passTypeIdentifier !== signer.passTypeId || teamIdentifier !== process.env.PAPUPAY_WALLET_TEAM_ID)) {
       throw new Error("The signing certificate must match the existing demo pass identity.");
     }
-    const { brand } = venueRegistry(loadVenues()).get("sweeto");
+    const brand = guestBrand({ id: "sweeto", name: "Sweeto" });
     for (let stamps = 0; stamps <= 6; stamps += 1) {
       const card = { code: cardCode, checkout, stamps, goal: 6 };
       const profile = {

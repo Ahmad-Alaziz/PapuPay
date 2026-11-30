@@ -66,6 +66,8 @@ export async function liveGuestVenue(slug: string) {
     : null;
 
   const result = {
+    /** The venue's ID in the dashboard, for its card store. */
+    venueId: venue.id,
     settings,
     wifi: wifi
       ? { ssid: wifi.ssid, security: wifi.security, password, hidden: wifi.hidden ? "true" : "false" }
