@@ -86,6 +86,8 @@ struct PapupayGuestView: View {
   @State private var ticketPull: CGFloat = 0
   @State private var footerArrival = PapuGuestArrival()
   @State private var showLaunchHandoff = true
+  /// When the launch animation started, so a venue link arriving mid-way doesn't restart its clock.
+  @State private var launchStarted: ContinuousClock.Instant?
   @State private var config: VenueGuestConfig?
   @State private var configFailed = false
   @State private var badLink = false
@@ -179,7 +181,9 @@ struct PapupayGuestView: View {
     .tint(palette.ink)
     .preferredColorScheme(path.isEmpty ? .dark : .light)
     .overlay {
-      if showLaunchHandoff && isSweeto && path.isEmpty && !reduceMotion {
+      // PapuPay's arrival plays for Sweeto, from any of its links (table, menu, counter), and
+      // while the App Clip waits for the link that names its venue.
+      if showLaunchHandoff && (isSweeto || link == nil) && !reduceMotion {
         PapuLaunchHandoff()
           .transition(.opacity)
       }
@@ -193,14 +197,18 @@ struct PapupayGuestView: View {
       if let url = activity.webpageURL { follow(url) }
     }
     .task(id: link) { await load() }
-    .task(id: scenePhase) {
+    .task(id: LaunchStage(active: scenePhase == .active, venue: link?.slug)) {
       guard scenePhase == .active, showLaunchHandoff else { return }
-      if reduceMotion || !path.isEmpty || !isSweeto {
+      if reduceMotion || (link != nil && !isSweeto) {
         showLaunchHandoff = false
-      } else {
-        do { try await Task.sleep(for: .milliseconds(970)) } catch { return }
-        withAnimation(.easeOut(duration: 0.16)) { showLaunchHandoff = false }
+        return
       }
+      let started = launchStarted ?? .now
+      launchStarted = started
+      // Without a venue link (a fresh full app) the animation plays once, then the scan prompt shows.
+      let length: Duration = .milliseconds(link == nil ? 1500 : 970)
+      do { try await Task.sleep(until: started + length) } catch { return }
+      withAnimation(.easeOut(duration: 0.16)) { showLaunchHandoff = false }
     }
     .task(
       id: path.isEmpty && scenePhase == .active && isSweeto && !reduceMotion && !showLaunchHandoff
@@ -1021,9 +1029,7 @@ struct PapupayGuestView: View {
       return
     }
     walletRecovery = nil
-    if screen != nil || location.slug != "sweeto" {
-      showLaunchHandoff = false
-    }
+    if location.slug != "sweeto" { showLaunchHandoff = false }
     #if !PAPUPAY_APP_CLIP
       handledInvocation = true
     #endif
@@ -1100,6 +1106,12 @@ struct PapupayGuestView: View {
       if path.last != .wifi { path.append(.wifi) }
     }
   }
+}
+
+/// What the launch animation waits on: the app being active and the venue its link names.
+private struct LaunchStage: Equatable {
+  let active: Bool
+  let venue: String?
 }
 
 struct VenueIdentityMark: View {
