@@ -55,23 +55,21 @@ const text = {
 type ReaderText = (typeof text)[Language];
 type LoadStatus = "loading" | "ready" | "error";
 
-function retrySource(source: string, attempt: number) {
+const retrySource = (source: string, attempt: number) => {
   if (!attempt) return source;
   const url = new URL(source, location.href);
   if (url.origin !== location.origin || url.search) return source;
   url.searchParams.set("menu-retry", String(attempt));
   return url.href;
-}
+};
 
-function PdfLink({
-  source,
-  strings,
-  compact = false,
-}: {
+interface PdfLinkProps {
   source: string;
   strings: ReaderText;
   compact?: boolean;
-}) {
+}
+
+const PdfLink = ({ source, strings, compact = false }: PdfLinkProps) => {
   const linkText = compact ? "PDF" : strings.open;
   return (
     <a
@@ -85,17 +83,15 @@ function PdfLink({
       <ArrowUpRight size={16} aria-hidden="true" />
     </a>
   );
-}
+};
 
-function PdfPreview({
-  source,
-  label,
-  strings,
-}: {
+interface PdfPreviewProps {
   source: string;
   label: string;
   strings: ReaderText;
-}) {
+}
+
+const PdfPreview = ({ source, label, strings }: PdfPreviewProps) => {
   const region = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<LoadStatus>("loading");
   const [attempt, setAttempt] = useState(0);
@@ -171,21 +167,17 @@ function PdfPreview({
       )}
     </div>
   );
-}
+};
 
-function MenuDocument({
-  pdf,
-  label,
-  strings,
-  venueName,
-  polishOnly,
-}: {
+interface MenuDocumentProps {
   pdf?: string;
   label: string;
   strings: ReaderText;
   venueName: string;
   polishOnly: boolean;
-}) {
+}
+
+const MenuDocument = ({ pdf, label, strings, venueName, polishOnly }: MenuDocumentProps) => {
   const [nativePdf] = useState(
     () =>
       window.matchMedia("(max-width: 700px), (pointer: coarse)").matches ||
@@ -231,17 +223,21 @@ function MenuDocument({
       )}
     </section>
   );
-}
+};
 
-export function venueMenu(venue: VenueStatus, language: Language) {
+export const venueMenu = (venue: VenueStatus, language: Language) => {
   const preferred = venue.menuPdf?.[language];
   const polish = venue.menuPdf?.pl;
   const pdf = preferred || polish || undefined;
   const polishOnly = language !== "pl" && !preferred && Boolean(polish);
   return { pdf, polishOnly };
+};
+
+export interface MenuReaderProps {
+  language: Language;
 }
 
-export default function MenuReader({ language }: { language: Language }) {
+export const MenuReader = ({ language }: MenuReaderProps) => {
   const { venue } = useVenue();
   const strings = text[language];
   const { pdf, polishOnly } = venueMenu(venue, language);
@@ -255,4 +251,4 @@ export default function MenuReader({ language }: { language: Language }) {
       polishOnly={polishOnly}
     />
   );
-}
+};

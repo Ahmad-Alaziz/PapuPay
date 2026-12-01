@@ -13,15 +13,17 @@ import {
 } from "@/merchant/loyalty-rules";
 import { getVenueDraft, requireVenue } from "@/merchant/venues";
 
-export default function LoyaltyPage(props: PageProps<"/dashboard/[org]/[venue]/loyalty">) {
+const LoyaltyPage = (props: PageProps<"/dashboard/[org]/[venue]/loyalty">) => {
   return (
     <Suspense fallback={<ContentSkeleton wide />}>
       <Loyalty {...props} />
     </Suspense>
   );
-}
+};
 
-async function Loyalty({ params, searchParams }: PageProps<"/dashboard/[org]/[venue]/loyalty">) {
+export default LoyaltyPage;
+
+const Loyalty = async ({ params, searchParams }: PageProps<"/dashboard/[org]/[venue]/loyalty">) => {
   const { org, venue: venueSlug } = await params;
   const { context, venue } = await requireVenue(org, venueSlug);
   const [{ locale, t }, query, draft, loyalty] = await Promise.all([
@@ -117,4 +119,4 @@ async function Loyalty({ params, searchParams }: PageProps<"/dashboard/[org]/[ve
       />
     </VenueSettingsPage>
   );
-}
+};

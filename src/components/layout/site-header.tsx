@@ -13,12 +13,12 @@ import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-type Props = {
+interface Props {
   locale: Locale;
   nav: Dictionary["nav"];
-};
+}
 
-export function SiteHeader({ locale, nav }: Props) {
+export const SiteHeader = ({ locale, nav }: Props) => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -133,4 +133,4 @@ export function SiteHeader({ locale, nav }: Props) {
       </AnimatePresence>
     </header>
   );
-}
+};

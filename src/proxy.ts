@@ -10,7 +10,7 @@ const venuePath = new RegExp(
   `^/v/[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?(?:/(?:${venueScreens.filter((screen) => screen !== "home").join("|")}))?/?$`,
 );
 
-export function proxy(request: NextRequest) {
+export const proxy = (request: NextRequest) => {
   const { pathname } = request.nextUrl;
   if (pathname === "/v" || pathname.startsWith("/v/")) {
     if (venuePath.test(pathname)) return;
@@ -29,7 +29,7 @@ export function proxy(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.pathname = `/${locale}${pathname === "/" ? "" : pathname}`;
   return NextResponse.redirect(url);
-}
+};
 
 export const config = {
   // Keep the full app, venue invocation URLs and the merchant dashboard outside

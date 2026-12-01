@@ -18,7 +18,7 @@ type Status = "idle" | "sending" | "success" | "error";
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function validate(values: Record<Field, string>, copy: Copy): Partial<Record<Field, string>> {
+const validate = (values: Record<Field, string>, copy: Copy): Partial<Record<Field, string>> => {
   const errors: Partial<Record<Field, string>> = {};
   if (values.name.length > contactLimits.name) errors.name = copy.errors.tooLong;
   if (!EMAIL_PATTERN.test(values.email) || values.email.length > contactLimits.email) {
@@ -27,18 +27,23 @@ function validate(values: Record<Field, string>, copy: Copy): Partial<Record<Fie
   if (values.message.length < contactLimits.messageMin) errors.message = copy.errors.message;
   else if (values.message.length > contactLimits.messageMax) errors.message = copy.errors.tooLong;
   return errors;
-}
+};
 
 const inputClass =
   "h-12 rounded-2xl border-input bg-white px-4 text-base text-leaf focus-visible:border-leaf focus-visible:ring-leaf/25 md:text-base";
 
-export function ContactForm({ copy, locale }: { copy: Copy; locale: Locale }) {
+export interface ContactFormProps {
+  copy: Copy;
+  locale: Locale;
+}
+
+export const ContactForm = ({ copy, locale }: ContactFormProps) => {
   const id = useId();
   const [status, setStatus] = useState<Status>("idle");
   const [serverError, setServerError] = useState<string | null>(null);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
 
-  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
@@ -82,7 +87,7 @@ export function ContactForm({ copy, locale }: { copy: Copy; locale: Locale }) {
       setServerError(copy.errors.server);
       setStatus("error");
     }
-  }
+  };
 
   const fieldProps = (field: Field) => ({
     id: `${id}-${field}`,
@@ -195,4 +200,4 @@ export function ContactForm({ copy, locale }: { copy: Copy; locale: Locale }) {
       </div>
     </form>
   );
-}
+};

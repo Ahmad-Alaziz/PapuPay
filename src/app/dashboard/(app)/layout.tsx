@@ -8,15 +8,25 @@ import { getDashboardDictionary } from "@/merchant/i18n";
 
 // Signed-in pages share this shell. Layouts stay mounted between pages, so the
 // sidebar doesn't reload; each page streams its own content with a skeleton.
-export default function SignedInLayout({ children }: { children: ReactNode }) {
+interface SignedInLayoutProps {
+  children: ReactNode;
+}
+
+const SignedInLayout = ({ children }: SignedInLayoutProps) => {
   return (
     <Suspense fallback={<AppShellSkeleton />}>
       <Shell>{children}</Shell>
     </Suspense>
   );
+};
+
+export default SignedInLayout;
+
+interface ShellProps {
+  children: ReactNode;
 }
 
-async function Shell({ children }: { children: ReactNode }) {
+const Shell = async ({ children }: ShellProps) => {
   const user = await requireUser();
   const [{ locale, t }, cookieStore] = await Promise.all([getDashboardDictionary(), cookies()]);
   const collapsed = cookieStore.get(sidebarCookie.primary)?.value === "collapsed";
@@ -43,4 +53,4 @@ async function Shell({ children }: { children: ReactNode }) {
       {children}
     </AppShell>
   );
-}
+};

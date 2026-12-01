@@ -54,7 +54,7 @@ const extensions: Record<string, string> = {
 export const extensionFor = (contentType: string) => extensions[contentType];
 
 /** Google review links the guest apps open. Same rules as configuredReviewLink in src/guest-api/api.ts. */
-export function validReviewLink(value: string) {
+export const validReviewLink = (value: string) => {
   try {
     const url = new URL(value);
     if (url.protocol !== "https:" || url.port || url.username || url.password) return null;
@@ -78,10 +78,10 @@ export function validReviewLink(value: string) {
   } catch {
     return null;
   }
-}
+};
 
 /** Google Maps links for the venue's address. */
-export function validMapLink(value: string) {
+export const validMapLink = (value: string) => {
   try {
     const url = new URL(value);
     if (url.protocol !== "https:" || url.port || url.username || url.password) return null;
@@ -95,13 +95,13 @@ export function validMapLink(value: string) {
   } catch {
     return null;
   }
-}
+};
 
 const byteLength = (value: string) => new TextEncoder().encode(value).length;
 const hasControlCharacters = (value: string) => /[\u0000-\u001f\u007f-\u009f]/.test(value);
 
 /** Wi-Fi credentials the guest apps can join. Same rules as configuredWifi in src/guest-api/api.ts. */
-export function wifiProblem(ssid: string, security: "WPA" | "WEP" | "NOPASS", password: string) {
+export const wifiProblem = (ssid: string, security: "WPA" | "WEP" | "NOPASS", password: string) => {
   if (!ssid || byteLength(ssid) > 32 || hasControlCharacters(ssid)) return "ssid" as const;
   if (security === "NOPASS") return null;
   if (!password || byteLength(password) > 64 || hasControlCharacters(password))
@@ -111,16 +111,16 @@ export function wifiProblem(ssid: string, security: "WPA" | "WEP" | "NOPASS", pa
     if (bytes < 8 || (bytes > 63 && !/^[\da-f]{64}$/i.test(password))) return "password" as const;
   }
   return null;
-}
+};
 
 /** Escapes a value for the WIFI: QR format phones understand. */
-export function wifiQrPayload(
+export const wifiQrPayload = (
   ssid: string,
   security: "WPA" | "WEP" | "NOPASS",
   password: string,
   hidden: boolean,
-) {
+) => {
   const escape = (value: string) => value.replace(/([\\;,:"])/g, "\\$1");
   const type = security === "NOPASS" ? "nopass" : security;
   return `WIFI:T:${type};S:${escape(ssid)};${security === "NOPASS" ? "" : `P:${escape(password)};`}${hidden ? "H:true;" : ""};`;
-}
+};

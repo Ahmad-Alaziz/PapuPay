@@ -10,25 +10,27 @@ import { sendInvitationEmail } from "./email";
 
 const invitationLifetime = days(7);
 
-/**
- * Replaces any pending invitation for the same address, stores a new one and
- * emails it. Shared by the team page and the platform admin page.
- */
-export async function issueInvitation({
-  organizationId,
-  organizationName,
-  email,
-  role,
-  locale,
-  invitedById,
-}: {
+export interface IssueInvitationOptions {
   organizationId: string;
   organizationName: string;
   email: string;
   role: Role;
   locale: Locale;
   invitedById: string;
-}) {
+}
+
+/**
+ * Replaces any pending invitation for the same address, stores a new one and
+ * emails it. Shared by the team page and the platform admin page.
+ */
+export const issueInvitation = async ({
+  organizationId,
+  organizationName,
+  email,
+  role,
+  locale,
+  invitedById,
+}: IssueInvitationOptions) => {
   const { token, hash } = newToken();
   const invitation = await db.$transaction(async (tx) => {
     await tx.invitation.updateMany({
@@ -67,7 +69,7 @@ export async function issueInvitation({
     role,
   );
   return invitation;
-}
+};
 
 export type InvitationLinkState = "usable" | "accepted" | "withdrawn" | "expired" | "unknown";
 
@@ -75,7 +77,7 @@ export type InvitationLinkState = "usable" | "accepted" | "withdrawn" | "expired
  * The invitation behind an emailed link and whether it can still be accepted,
  * so the page can say exactly why an old link no longer works.
  */
-export async function inspectInvitationLink(token: string) {
+export const inspectInvitationLink = async (token: string) => {
   const invitation = await db.invitation.findUnique({
     where: { tokenHash: hashToken(token) },
     select: {
@@ -97,4 +99,4 @@ export async function inspectInvitationLink(token: string) {
           ? "expired"
           : "usable";
   return { state, invitation };
-}
+};

@@ -6,9 +6,9 @@ import { preferredLanguages } from "@/i18n/negotiate";
 import { isDashboardLocale, type DashboardLocale } from "./config";
 import { dictionaries, type DashboardDictionary } from "./dictionaries";
 
-export function dictionaryFor(locale: DashboardLocale) {
+export const dictionaryFor = (locale: DashboardLocale) => {
   return dictionaries[locale];
-}
+};
 
 /**
  * The saved language (cookie shared with the landing page), then the browser's
@@ -21,9 +21,9 @@ export const getDashboardLocale = cache(async (): Promise<DashboardLocale> => {
   return preferredLanguages(headerList.get("accept-language")).find(isDashboardLocale) ?? "pl";
 });
 
-export async function getDashboardDictionary() {
+export const getDashboardDictionary = async () => {
   const locale = await getDashboardLocale();
   return { locale, t: dictionaries[locale] };
-}
+};
 
 export type { DashboardDictionary, DashboardLocale };

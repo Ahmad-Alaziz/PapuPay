@@ -10,7 +10,7 @@ export { wizardSteps, type WizardStep } from "./loyalty-rules";
 type ProgramRow = NonNullable<Awaited<ReturnType<typeof db.loyaltyProgram.findUnique>>>;
 type VersionRow = Awaited<ReturnType<typeof db.loyaltyProgramVersion.findFirst>>;
 
-export function rulesOfProgram(program: ProgramRow): LoyaltyRules {
+export const rulesOfProgram = (program: ProgramRow): LoyaltyRules => {
   return {
     reward: rewardOf(program.copy as ProgramCopy),
     stampsRequired: program.stampsRequired,
@@ -22,9 +22,9 @@ export function rulesOfProgram(program: ProgramRow): LoyaltyRules {
     expiryMonths: program.expiryMonths,
     requireReceipt: program.requireReceipt,
   };
-}
+};
 
-function rulesOfVersion(version: NonNullable<VersionRow>): LoyaltyRules {
+const rulesOfVersion = (version: NonNullable<VersionRow>): LoyaltyRules => {
   return {
     reward: version.reward as LoyaltyRules["reward"],
     stampsRequired: version.stampsRequired,
@@ -36,7 +36,7 @@ function rulesOfVersion(version: NonNullable<VersionRow>): LoyaltyRules {
     expiryMonths: version.expiryMonths,
     requireReceipt: version.requireReceipt,
   };
-}
+};
 
 /** The venue's programme draft, its published versions, and whether the draft differs from the latest. */
 export const getLoyalty = cache(async (venueId: string) => {
@@ -63,11 +63,11 @@ export type LoyaltyDraft = NonNullable<Awaited<ReturnType<typeof getLoyalty>>>;
  * one, and returns the version new members should join. Call inside the
  * publish transaction (step 4), so the release and its version land together.
  */
-export async function freezeLoyaltyVersion(
+export const freezeLoyaltyVersion = async (
   tx: Prisma.TransactionClient,
   venueId: string,
   actorId: string,
-) {
+) => {
   const program = await tx.loyaltyProgram.findUnique({ where: { venueId } });
   if (!program) return null;
   const latest = await tx.loyaltyProgramVersion.findFirst({
@@ -104,4 +104,4 @@ export async function freezeLoyaltyVersion(
     tx,
   );
   return created;
-}
+};

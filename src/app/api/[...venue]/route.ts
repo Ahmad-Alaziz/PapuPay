@@ -4,7 +4,7 @@ import { liveGuestVenue } from "@/merchant/guest-catalog";
 
 let api: ReturnType<typeof createPapupayApi> | undefined;
 
-function handle(request: Request) {
+const handle = (request: Request) => {
   // Access request data before preparing the backend so prerendering never
   // resolves deployment configuration or initializes a database pool.
   void request.url;
@@ -30,6 +30,6 @@ function handle(request: Request) {
     );
   }
   return api.handle(request);
-}
+};
 
 export { handle as GET, handle as HEAD, handle as POST, handle as DELETE };

@@ -12,15 +12,17 @@ import { paths } from "@/merchant/paths";
 import { draftChecklist, getVenueDraft } from "@/merchant/venues";
 import { cn } from "@/lib/utils";
 
-export default function OrganizationOverviewPage({ params }: PageProps<"/dashboard/[org]">) {
+const OrganizationOverviewPage = ({ params }: PageProps<"/dashboard/[org]">) => {
   return (
     <Suspense fallback={<ContentSkeleton />}>
       <Overview params={params} />
     </Suspense>
   );
-}
+};
 
-async function Overview({ params }: Pick<PageProps<"/dashboard/[org]">, "params">) {
+export default OrganizationOverviewPage;
+
+const Overview = async ({ params }: Pick<PageProps<"/dashboard/[org]">, "params">) => {
   const context = await requireOrganization((await params).org);
   const { t } = await getDashboardDictionary();
   const { home } = t;
@@ -154,4 +156,4 @@ async function Overview({ params }: Pick<PageProps<"/dashboard/[org]">, "params"
       )}
     </ContentArea>
   );
-}
+};

@@ -38,7 +38,7 @@ import { refreshDashboard } from "@/merchant/refresh";
 type SettingsColumns = Omit<Prisma.VenueSettingsUncheckedCreateInput, "venueId" | "updatedAt">;
 
 /** Saves draft fields and records who changed which ones. */
-async function saveDraft(
+const saveDraft = async (
   venueId: string,
   organizationId: string,
   actorId: string,
@@ -46,7 +46,7 @@ async function saveDraft(
   action: string,
   data: SettingsColumns,
   extra?: (tx: Prisma.TransactionClient) => Promise<unknown>,
-) {
+) => {
   await db.$transaction(async (tx) => {
     await tx.venueSettings.upsert({
       where: { venueId },
@@ -66,7 +66,7 @@ async function saveDraft(
       tx,
     );
   });
-}
+};
 
 const forbidden = { ok: false, error: "forbidden" } as const satisfies ActionResult;
 
@@ -74,7 +74,10 @@ const forbidden = { ok: false, error: "forbidden" } as const satisfies ActionRes
 // refreshes the server-rendered parts (the phone preview, the checklist)
 // without a full reload, and errors come back to show under the right field.
 
-export async function saveBranding(venueId: string, values: BrandingValues): Promise<ActionResult> {
+export const saveBranding = async (
+  venueId: string,
+  values: BrandingValues,
+): Promise<ActionResult> => {
   const access = await requireVenueById(venueId);
   if (!access) return forbidden;
   const parsed = brandingSchema.safeParse(values);
@@ -97,9 +100,9 @@ export async function saveBranding(venueId: string, values: BrandingValues): Pro
   );
   refreshDashboard();
   return { ok: true };
-}
+};
 
-export async function saveWifi(venueId: string, values: WifiValues): Promise<ActionResult> {
+export const saveWifi = async (venueId: string, values: WifiValues): Promise<ActionResult> => {
   const access = await requireVenueById(venueId);
   if (!access) return forbidden;
   const { context, venue } = access;
@@ -129,9 +132,9 @@ export async function saveWifi(venueId: string, values: WifiValues): Promise<Act
   });
   refreshDashboard();
   return { ok: true };
-}
+};
 
-export async function clearWifi(venueId: string): Promise<ActionResult> {
+export const clearWifi = async (venueId: string): Promise<ActionResult> => {
   const access = await requireVenueById(venueId);
   if (!access) return forbidden;
   const { context, venue } = access;
@@ -143,9 +146,12 @@ export async function clearWifi(venueId: string): Promise<ActionResult> {
   });
   refreshDashboard();
   return { ok: true };
-}
+};
 
-export async function saveReviews(venueId: string, values: ReviewsValues): Promise<ActionResult> {
+export const saveReviews = async (
+  venueId: string,
+  values: ReviewsValues,
+): Promise<ActionResult> => {
   const access = await requireVenueById(venueId);
   if (!access) return forbidden;
   const parsed = reviewsSchema.safeParse(values);
@@ -157,10 +163,10 @@ export async function saveReviews(venueId: string, values: ReviewsValues): Promi
   });
   refreshDashboard();
   return { ok: true };
-}
+};
 
 /** Removes the review link, which hides the review button for guests. */
-export async function clearReviews(venueId: string): Promise<ActionResult> {
+export const clearReviews = async (venueId: string): Promise<ActionResult> => {
   const access = await requireVenueById(venueId);
   if (!access) return forbidden;
   const { context, venue } = access;
@@ -169,7 +175,7 @@ export async function clearReviews(venueId: string): Promise<ActionResult> {
   });
   refreshDashboard();
   return { ok: true };
-}
+};
 
 // File uploads. The browser asks for a signed URL, uploads the file straight
 // to Storage, then asks the server to check it and attach it to the draft.
@@ -180,7 +186,7 @@ export type UploadResult = { ok: true } | { ok: false; error: UploadError };
 const uploadKind = z.enum(["LOGO", "LOGO_WHITE", "BANNER", "MENU_PDF"]);
 const menuLanguage = z.enum(menuLanguages);
 
-function column(kind: UploadKind, language?: MenuLanguage) {
+const column = (kind: UploadKind, language?: MenuLanguage) => {
   if (kind === "MENU_PDF") {
     return (
       {
@@ -194,18 +200,22 @@ function column(kind: UploadKind, language?: MenuLanguage) {
   return (
     { LOGO: "logoAssetId", LOGO_WHITE: "logoWhiteAssetId", BANNER: "bannerAssetId" } as const
   )[kind];
-}
+};
 
-function pathPattern(venueId: string, kind: UploadKind) {
+const pathPattern = (venueId: string, kind: UploadKind) => {
   return new RegExp(`^venues/${venueId}/${kind.toLowerCase()}/[0-9a-f-]{36}\\.(png|jpg|webp|pdf)$`);
-}
+};
 
-export async function prepareUpload(input: {
+export interface PrepareUploadInput {
   venueId: string;
   kind: UploadKind;
   contentType: string;
   size: number;
-}): Promise<{ ok: true; uploadUrl: string; path: string } | { ok: false; error: UploadError }> {
+}
+
+export const prepareUpload = async (
+  input: PrepareUploadInput,
+): Promise<{ ok: true; uploadUrl: string; path: string } | { ok: false; error: UploadError }> => {
   const access = await requireVenueById(input.venueId);
   const kind = uploadKind.safeParse(input.kind);
   if (!access || !kind.success) return { ok: false, error: "forbidden" };
@@ -223,16 +233,18 @@ export async function prepareUpload(input: {
     console.error("Upload signing failed", error instanceof Error ? error.message : error);
     return { ok: false, error: "failed" };
   }
-}
+};
 
-export async function confirmUpload(input: {
+export interface ConfirmUploadInput {
   venueId: string;
   kind: UploadKind;
   language?: MenuLanguage;
   path: string;
   width?: number;
   height?: number;
-}): Promise<UploadResult> {
+}
+
+export const confirmUpload = async (input: ConfirmUploadInput): Promise<UploadResult> => {
   const access = await requireVenueById(input.venueId);
   const kind = uploadKind.safeParse(input.kind);
   const language = input.kind === "MENU_PDF" ? menuLanguage.safeParse(input.language) : null;
@@ -299,14 +311,16 @@ export async function confirmUpload(input: {
   });
   refreshDashboard();
   return { ok: true };
-}
+};
 
-/** Detaches a file from the draft. The file stays, in case a published release uses it. */
-export async function removeUpload(input: {
+export interface RemoveUploadInput {
   venueId: string;
   kind: UploadKind;
   language?: MenuLanguage;
-}): Promise<UploadResult> {
+}
+
+/** Detaches a file from the draft. The file stays, in case a published release uses it. */
+export const removeUpload = async (input: RemoveUploadInput): Promise<UploadResult> => {
   const access = await requireVenueById(input.venueId);
   const kind = uploadKind.safeParse(input.kind);
   const language = input.kind === "MENU_PDF" ? menuLanguage.safeParse(input.language) : null;
@@ -319,13 +333,13 @@ export async function removeUpload(input: {
   });
   refreshDashboard();
   return { ok: true };
-}
+};
 
 /**
  * Shows the venue to guests, or hides it. Saves are live, so this is what
  * keeps a café that's still being set up out of the App Clip and web app.
  */
-export async function setVenueLive(venueId: string, live: boolean): Promise<ActionResult> {
+export const setVenueLive = async (venueId: string, live: boolean): Promise<ActionResult> => {
   const access = await requireVenueById(venueId);
   if (!access || typeof live !== "boolean") return forbidden;
   const { context, venue } = access;
@@ -343,4 +357,4 @@ export async function setVenueLive(venueId: string, live: boolean): Promise<Acti
   ]);
   refreshDashboard();
   return { ok: true };
-}
+};

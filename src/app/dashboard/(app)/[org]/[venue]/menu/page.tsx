@@ -7,15 +7,17 @@ import { getDashboardDictionary } from "@/merchant/i18n";
 import { menuLanguages } from "@/merchant/venue-rules";
 import { getVenueDraft, requireVenue } from "@/merchant/venues";
 
-export default function MenuPage(props: PageProps<"/dashboard/[org]/[venue]/menu">) {
+const MenuPage = (props: PageProps<"/dashboard/[org]/[venue]/menu">) => {
   return (
     <Suspense fallback={<ContentSkeleton wide />}>
       <Menu {...props} />
     </Suspense>
   );
-}
+};
 
-async function Menu({ params, searchParams }: PageProps<"/dashboard/[org]/[venue]/menu">) {
+export default MenuPage;
+
+const Menu = async ({ params, searchParams }: PageProps<"/dashboard/[org]/[venue]/menu">) => {
   const { org, venue: venueSlug } = await params;
   const { context, venue } = await requireVenue(org, venueSlug);
   const [{ locale, t }, query, draft] = await Promise.all([
@@ -58,4 +60,4 @@ async function Menu({ params, searchParams }: PageProps<"/dashboard/[org]/[venue
       ))}
     </VenueSettingsPage>
   );
-}
+};

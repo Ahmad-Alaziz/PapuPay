@@ -13,10 +13,10 @@ const programNames: Record<string, string> = {
 };
 const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString("base64url");
 
-function signingMaterial(
+const signingMaterial = (
   json: string | undefined,
   path: string | undefined,
-): { key: KeyObject; email: string } | null {
+): { key: KeyObject; email: string } | null => {
   if (!json && !path) return null;
   try {
     const account = JSON.parse(json || readFileSync(/* turbopackIgnore: true */ path!, "utf8"));
@@ -33,9 +33,9 @@ function signingMaterial(
   } catch {
     return null;
   }
-}
+};
 
-type GoogleClass = {
+interface GoogleClass {
   id: string;
   issuerName: string;
   programName: string;
@@ -49,10 +49,10 @@ type GoogleClass = {
   };
   hexBackgroundColor: string;
   reviewStatus: string;
-};
+}
 
 /** Each venue's Google Wallet class: its name, logo and colour, under PapuPay's single issuer account. */
-export function googleClassFor(issuer: string, brand: PassBrand, origin: string): GoogleClass {
+export const googleClassFor = (issuer: string, brand: PassBrand, origin: string): GoogleClass => {
   const logo = brand.logoUrl
     ? new URL(brand.logoUrl, origin).href
     : new URL("/apple-icon.png", origin).href;
@@ -78,9 +78,9 @@ export function googleClassFor(issuer: string, brand: PassBrand, origin: string)
     // status in the Google Pay & Wallet console.
     reviewStatus: "UNDER_REVIEW",
   };
-}
+};
 
-function outdated(current: Partial<GoogleClass>, wanted: GoogleClass) {
+const outdated = (current: Partial<GoogleClass>, wanted: GoogleClass) => {
   return (
     current.issuerName !== wanted.issuerName ||
     current.programName !== wanted.programName ||
@@ -99,17 +99,17 @@ function outdated(current: Partial<GoogleClass>, wanted: GoogleClass) {
         ]),
       )
   );
-}
+};
 
 /**
  * "Add to Google Wallet" links: a signed JWT with the venue's loyalty object, carrying the card's checkout QR.
  * Before signing, the venue's class is created or brought up to date through the Google Wallet API,
  * so a new venue needs no setup: one issuer ID and one service account serve every venue.
  */
-export function createGoogleWalletSigner(
+export const createGoogleWalletSigner = (
   env: Record<string, string | undefined>,
   fetchImpl: typeof fetch = fetch,
-) {
+) => {
   const origin = publicHttpsOrigin(env.PAPUPAY_GOOGLE_WALLET_ORIGIN ?? "https://papupay.com");
   const material = signingMaterial(
     env.PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_JSON,
@@ -122,12 +122,12 @@ export function createGoogleWalletSigner(
   // Classes already in sync, by ID and content, so most saves make no API calls.
   const synced = new Map<string, string>();
 
-  function signed(claims: Record<string, unknown>) {
+  const signed = (claims: Record<string, unknown>) => {
     const content = `${encode({ alg: "RS256", typ: "JWT" })}.${encode(claims)}`;
     return `${content}.${sign("RSA-SHA256", Buffer.from(content), material!.key).toString("base64url")}`;
-  }
+  };
 
-  async function accessToken() {
+  const accessToken = async () => {
     if (token && token.expires > Date.now() + 60_000) return token.value;
     const now = Math.floor(Date.now() / 1000);
     const assertion = signed({
@@ -150,9 +150,9 @@ export function createGoogleWalletSigner(
     const body = (await response.json()) as { access_token: string; expires_in: number };
     token = { value: body.access_token, expires: Date.now() + body.expires_in * 1000 };
     return token.value;
-  }
+  };
 
-  async function ensureClass(brand: PassBrand) {
+  const ensureClass = async (brand: PassBrand) => {
     const wanted = googleClassFor(issuer!, brand, origin!);
     const fingerprint = JSON.stringify(wanted);
     if (synced.get(wanted.id) === fingerprint) return wanted.id;
@@ -185,7 +185,7 @@ export function createGoogleWalletSigner(
     if (write && !write.ok) throw new Error(`Google Wallet class update failed (${write.status})`);
     synced.set(wanted.id, fingerprint);
     return wanted.id;
-  }
+  };
 
   return {
     available() {
@@ -218,4 +218,4 @@ export function createGoogleWalletSigner(
       return jwt.length <= 1800 ? `https://pay.google.com/gp/v/save/${jwt}` : null;
     },
   };
-}
+};

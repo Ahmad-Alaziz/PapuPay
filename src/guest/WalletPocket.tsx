@@ -2,17 +2,24 @@ import { lazy, Suspense, useSyncExternalStore } from "react";
 import "./wallet-pocket.css";
 
 const PocketPlayer = lazy(() =>
-  import("./WalletPocketPlayer").catch(() => ({ default: () => <></> })),
+  import("./WalletPocketPlayer").then(
+    ({ WalletPocketPlayer }) => ({ default: WalletPocketPlayer }),
+    () => ({ default: () => <></> }),
+  ),
 );
 const motionPreference = "(prefers-reduced-motion: no-preference)";
 
-function subscribe(update: () => void) {
+const subscribe = (update: () => void) => {
   const preference = window.matchMedia(motionPreference);
   preference.addEventListener("change", update);
   return () => preference.removeEventListener("change", update);
+};
+
+export interface WalletPocketProps {
+  handoff: boolean;
 }
 
-export default function WalletPocket({ handoff }: { handoff: boolean }) {
+export const WalletPocket = ({ handoff }: WalletPocketProps) => {
   const canAnimate = useSyncExternalStore(
     subscribe,
     () => window.matchMedia(motionPreference).matches,
@@ -28,4 +35,4 @@ export default function WalletPocket({ handoff }: { handoff: boolean }) {
       )}
     </span>
   );
-}
+};

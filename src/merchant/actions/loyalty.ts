@@ -31,11 +31,11 @@ import { refreshDashboard } from "@/merchant/refresh";
  * step passes the browser's checks and saves in the background; the same
  * schemas run here, and a failure sends the wizard back to that step.
  */
-export async function saveLoyaltyStep(
+export const saveLoyaltyStep = async (
   venueId: string,
   step: WizardStep,
   values: unknown,
-): Promise<ActionResult> {
+): Promise<ActionResult> => {
   const access = await requireVenueById(venueId);
   if (!access) return { ok: false, error: "forbidden" };
   if (!wizardSteps.includes(step)) return { ok: false, error: "invalid" };
@@ -140,4 +140,4 @@ export async function saveLoyaltyStep(
   });
   refreshDashboard();
   return { ok: true };
-}
+};

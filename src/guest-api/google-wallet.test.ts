@@ -22,9 +22,13 @@ const venue = {
 };
 const card = { code: "TESTCARD", checkout: "pp_fixture_checkout", stamps: 2, goal: 6 };
 
-type Call = { method: string; url: string; body?: unknown };
+interface Call {
+  method: string;
+  url: string;
+  body?: unknown;
+}
 /** A stand-in for Google: OAuth tokens plus an in-memory store of loyalty classes. */
-function fakeGoogle() {
+const fakeGoogle = () => {
   const classes = new Map<string, Record<string, unknown>>();
   const calls: Call[] = [];
   const fetchImpl = (async (input: string | URL, init: RequestInit = {}) => {
@@ -69,7 +73,7 @@ function fakeGoogle() {
     return json(400, {});
   }) as typeof fetch;
   return { classes, calls, fetchImpl };
-}
+};
 
 test("a venue's Google Wallet class carries its own name, logo and colour", () => {
   const wanted = googleClassFor("3388000000012345", venue, "https://papupay.com");

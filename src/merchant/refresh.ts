@@ -11,6 +11,6 @@ import { revalidatePath } from "next/cache";
  * and language changes call it too, so a kept page never shows the previous
  * account or language.
  */
-export function refreshDashboard() {
+export const refreshDashboard = () => {
   revalidatePath("/dashboard", "layout");
-}
+};

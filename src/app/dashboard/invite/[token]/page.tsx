@@ -12,15 +12,17 @@ import { inspectInvitationLink } from "@/merchant/invitations";
 export const metadata = { referrer: "no-referrer" as const };
 
 // Like sign-in links, opening an invitation only shows it; accepting is a POST.
-export default function InvitePage({ params }: PageProps<"/dashboard/invite/[token]">) {
+const InvitePage = ({ params }: PageProps<"/dashboard/invite/[token]">) => {
   return (
     <Suspense fallback={<AuthFrameFallback />}>
       <Invite params={params} />
     </Suspense>
   );
-}
+};
 
-async function Invite({ params }: Pick<PageProps<"/dashboard/invite/[token]">, "params">) {
+export default InvitePage;
+
+const Invite = async ({ params }: Pick<PageProps<"/dashboard/invite/[token]">, "params">) => {
   // The expiry check compares against the current time, so render at request time.
   await connection();
   const [{ locale, t }, { token }] = await Promise.all([getDashboardDictionary(), params]);
@@ -70,4 +72,4 @@ async function Invite({ params }: Pick<PageProps<"/dashboard/invite/[token]">, "
       )}
     </AuthFrame>
   );
-}
+};

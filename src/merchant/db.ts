@@ -3,7 +3,7 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "@/generated/prisma/client";
 import { supabaseRootCa } from "./supabase-ca";
 
-function createClient() {
+const createClient = () => {
   const configured = process.env.DATABASE_URL;
   if (!configured) throw new Error("DATABASE_URL is not set.");
 
@@ -24,7 +24,7 @@ function createClient() {
     max: 3,
   });
   return new PrismaClient({ adapter });
-}
+};
 
 // One client per copy of the PrismaClient class, kept across requests and hot
 // reloads. Next.js can load this module more than once (one copy per bundle
@@ -35,7 +35,7 @@ function createClient() {
 // new tables.
 const globalForPrisma = globalThis as unknown as { papupayDbs?: WeakMap<object, PrismaClient> };
 
-function client() {
+const client = () => {
   const clients = (globalForPrisma.papupayDbs ??= new WeakMap());
   let existing = clients.get(PrismaClient);
   if (!existing) {
@@ -43,7 +43,7 @@ function client() {
     clients.set(PrismaClient, existing);
   }
   return existing;
-}
+};
 
 /**
  * The database client, created on first use rather than on import: `next build`

@@ -20,19 +20,19 @@ const contactSchema = z.object({
   [honeypotField]: z.string().max(500).optional(),
 });
 
-function reply(body: ContactResponse, status: number, headers?: HeadersInit) {
+const reply = (body: ContactResponse, status: number, headers?: HeadersInit) => {
   return NextResponse.json(body, { status, headers });
-}
+};
 
-function clientIp(request: NextRequest): string {
+const clientIp = (request: NextRequest): string => {
   return (
     request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
     request.headers.get("x-real-ip") ||
     "unknown"
   );
-}
+};
 
-export async function POST(request: NextRequest) {
+export const POST = async (request: NextRequest) => {
   const { allowed, retryAfterSeconds } = rateLimit(clientIp(request));
   if (!allowed) {
     return reply({ ok: false, error: "rate_limited" }, 429, {
@@ -74,4 +74,4 @@ export async function POST(request: NextRequest) {
     );
     return reply({ ok: false, error: "server" }, 500);
   }
-}
+};

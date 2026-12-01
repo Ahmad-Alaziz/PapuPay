@@ -21,8 +21,13 @@ import { cn } from "@/lib/utils";
 export const fieldInputClass =
   "h-12 rounded-2xl border-border bg-white/70 px-4 text-base shadow-none md:text-base focus-visible:border-leaf focus-visible:ring-3 focus-visible:ring-leaf/20 aria-invalid:border-destructive aria-invalid:ring-destructive/15";
 
+export interface FieldMessageProps {
+  id: string;
+  message?: string;
+}
+
 /** The error under a field, sliding in and out instead of jumping the layout. */
-export function FieldMessage({ id, message }: { id: string; message?: string }) {
+export const FieldMessage = ({ id, message }: FieldMessageProps) => {
   return (
     <AnimatePresence initial={false}>
       {message ? (
@@ -41,27 +46,30 @@ export function FieldMessage({ id, message }: { id: string; message?: string }) 
       ) : null}
     </AnimatePresence>
   );
-}
+};
 
 type Messages = Record<string, string>;
 
 /** Looks up an error code ("name", "map"…) in the form's localized messages. */
-export function messageFor(code: string | undefined, messages: Messages, fallback?: string) {
+export const messageFor = (code: string | undefined, messages: Messages, fallback?: string) => {
   if (!code) return undefined;
   return Object.hasOwn(messages, code) ? messages[code] : (fallback ?? messages.invalid ?? code);
-}
+};
 
-type TextFieldProps<T extends FieldValues> = {
+interface TextFieldProps<T extends FieldValues> extends Omit<
+  ComponentProps<"input">,
+  "name" | "defaultValue" | "value" | "onChange" | "onBlur"
+> {
   control: Control<T>;
   name: FieldPath<T>;
   label: string;
   description?: string;
   messages: Messages;
   className?: string;
-} & Omit<ComponentProps<"input">, "name" | "defaultValue" | "value" | "onChange" | "onBlur">;
+}
 
 /** A text input wired to react-hook-form, with its hint and error underneath. */
-export function TextField<T extends FieldValues>({
+export const TextField = <T extends FieldValues>({
   control,
   name,
   label,
@@ -69,7 +77,7 @@ export function TextField<T extends FieldValues>({
   messages,
   className,
   ...input
-}: TextFieldProps<T>) {
+}: TextFieldProps<T>) => {
   return (
     <Controller
       control={control}
@@ -105,22 +113,24 @@ export function TextField<T extends FieldValues>({
       }}
     />
   );
-}
+};
 
-/** A select (shadcn/Radix) wired to react-hook-form. */
-export function SelectField<T extends FieldValues>({
-  control,
-  name,
-  label,
-  options,
-  className,
-}: {
+export interface SelectFieldProps<T extends FieldValues> {
   control: Control<T>;
   name: FieldPath<T>;
   label: string;
   options: { value: string; label: string }[];
   className?: string;
-}) {
+}
+
+/** A select (shadcn/Radix) wired to react-hook-form. */
+export const SelectField = <T extends FieldValues>({
+  control,
+  name,
+  label,
+  options,
+  className,
+}: SelectFieldProps<T>) => {
   return (
     <Controller
       control={control}
@@ -152,15 +162,15 @@ export function SelectField<T extends FieldValues>({
       }}
     />
   );
-}
+};
 
 /** A submit button that shows progress and can't be pressed twice while waiting. */
-export function SubmitButton({
+export const SubmitButton = ({
   pending,
   children,
   className,
   ...props
-}: { pending: boolean; children: ReactNode } & ComponentProps<typeof Button>) {
+}: { pending: boolean; children: ReactNode } & ComponentProps<typeof Button>) => {
   // Spread first: a caller's disabled={false} must not cancel "disabled while pending".
   return (
     <Button
@@ -178,14 +188,19 @@ export function SubmitButton({
       {children}
     </Button>
   );
+};
+
+export interface FormSubmitProps {
+  children: ReactNode;
+  className?: string;
 }
 
 /** For server-action forms (sign-in, invitations): spinner and disabled while the form is sending. */
-export function FormSubmit({ children, className }: { children: ReactNode; className?: string }) {
+export const FormSubmit = ({ children, className }: FormSubmitProps) => {
   const { pending } = useFormStatus();
   return (
     <SubmitButton pending={pending} className={className}>
       {children}
     </SubmitButton>
   );
-}
+};

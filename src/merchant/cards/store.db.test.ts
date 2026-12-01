@@ -40,7 +40,7 @@ describe.skipIf(!url)("card store (PostgreSQL)", () => {
   });
 
   /** A venue with a loyalty programme on the given rules, and a guest card on it. */
-  async function venueWithCard(rules: Rules = {}) {
+  const venueWithCard = async (rules: Rules = {}) => {
     const slug = `cards-${randomBytes(4).toString("hex")}`;
     const organization = await db.organization.create({ data: { name: slug, slug } });
     organizationIds.push(organization.id);
@@ -74,7 +74,7 @@ describe.skipIf(!url)("card store (PostgreSQL)", () => {
     const token = randomBytes(32).toString("base64url");
     const card = (await store.createGuest(token, Date.now() + 60_000))!;
     return { venue, store, token, card };
-  }
+  };
 
   const stamp = (
     store: Store,

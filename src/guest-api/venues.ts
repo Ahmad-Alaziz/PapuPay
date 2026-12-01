@@ -34,7 +34,7 @@ const themePalette = {
 type ThemeName = keyof typeof themePalette;
 const fonts = ["bricolage", "dm-sans", "manrope", "serif", "system"];
 
-function publicAsset(value: unknown) {
+const publicAsset = (value: unknown) => {
   if (typeof value !== "string") return null;
   if (/^\/(?![\\/])[\w./@%-]+$/.test(value)) return value;
   try {
@@ -43,9 +43,9 @@ function publicAsset(value: unknown) {
   } catch {
     return null;
   }
-}
+};
 
-function cleanBrand(venue: VenueSettings) {
+const cleanBrand = (venue: VenueSettings) => {
   const address = typeof venue.address === "string" ? venue.address.slice(0, 160) : "";
   const pin = venue.walletLocation;
   const hasPin =
@@ -78,12 +78,12 @@ function cleanBrand(venue: VenueSettings) {
     ...(hasPin ? { walletLocation: { latitude: pin!.latitude, longitude: pin!.longitude } } : {}),
     theme: { ...theme, motionTheme },
   };
-}
+};
 
 /** What the guest apps show for a live venue, entirely from dashboard settings. */
 export type Brand = ReturnType<typeof cleanBrand>;
 
-export function guestBrand(venue: VenueSettings): Brand {
+export const guestBrand = (venue: VenueSettings): Brand => {
   if (
     !venue ||
     typeof venue.id !== "string" ||
@@ -95,4 +95,4 @@ export function guestBrand(venue: VenueSettings): Brand {
     throw new Error("A venue needs a valid ID and name.");
   }
   return cleanBrand(venue);
-}
+};

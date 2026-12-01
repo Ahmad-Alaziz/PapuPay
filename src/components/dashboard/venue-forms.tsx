@@ -42,7 +42,10 @@ import { usePreviewUpdate, type PreviewPart } from "./preview-swap";
  * spinner meanwhile, then swipe to whatever changed when the refreshed page
  * arrives.
  */
-function useSave<T extends FieldValues>(form: UseFormReturn<T>, messages: Record<string, string>) {
+const useSave = <T extends FieldValues>(
+  form: UseFormReturn<T>,
+  messages: Record<string, string>,
+) => {
   const [pending, startTransition] = useTransition();
   const { t } = useDictionary();
   const updating = usePreviewUpdate(pending);
@@ -66,9 +69,14 @@ function useSave<T extends FieldValues>(form: UseFormReturn<T>, messages: Record
   };
 
   return { pending, run };
+};
+
+export interface BrandingFormProps {
+  venueId: string;
+  defaults: BrandingValues;
 }
 
-export function BrandingForm({ venueId, defaults }: { venueId: string; defaults: BrandingValues }) {
+export const BrandingForm = ({ venueId, defaults }: BrandingFormProps) => {
   const { t } = useDictionary();
   const copy = t.venue.branding;
   const form = useForm<BrandingValues>({
@@ -188,19 +196,16 @@ export function BrandingForm({ venueId, defaults }: { venueId: string; defaults:
       </div>
     </form>
   );
-}
+};
 
-export function WifiForm({
-  venueId,
-  defaults,
-  savedSecurity,
-  hasWifi,
-}: {
+export interface WifiFormProps {
   venueId: string;
   defaults: WifiValues;
   savedSecurity: string | null;
   hasWifi: boolean;
-}) {
+}
+
+export const WifiForm = ({ venueId, defaults, savedSecurity, hasWifi }: WifiFormProps) => {
   const { t } = useDictionary();
   const copy = t.venue.wifi;
   const form = useForm<WifiValues>({
@@ -285,17 +290,15 @@ export function WifiForm({
       </form>
     </Panel>
   );
-}
+};
 
-export function ReviewsForm({
-  venueId,
-  defaults,
-  testLabel,
-}: {
+export interface ReviewsFormProps {
   venueId: string;
   defaults: ReviewsValues;
   testLabel: string;
-}) {
+}
+
+export const ReviewsForm = ({ venueId, defaults, testLabel }: ReviewsFormProps) => {
   const { t } = useDictionary();
   const copy = t.venue.reviews;
   const form = useForm<ReviewsValues>({
@@ -370,4 +373,4 @@ export function ReviewsForm({
       </form>
     </Panel>
   );
-}
+};

@@ -4,20 +4,18 @@ import { merchantNavLabels } from "./app-shell";
 import { MerchantNav } from "./merchant-nav";
 import { AdminModeAnnouncer, CollapsibleSidebar, SidebarLabel } from "./shell-client";
 
+export interface MerchantPanelProps {
+  context: OrganizationContext;
+  t: DashboardDictionary;
+  collapsed: boolean;
+}
+
 /**
  * The second panel a platform admin gets inside a merchant: the merchant's own
  * sections, beside the admin's main sidebar, which doesn't change. It also
  * turns on the admin strip across the top of the page.
  */
-export function MerchantPanel({
-  context,
-  t,
-  collapsed,
-}: {
-  context: OrganizationContext;
-  t: DashboardDictionary;
-  collapsed: boolean;
-}) {
+export const MerchantPanel = ({ context, t, collapsed }: MerchantPanelProps) => {
   const { organization } = context;
   return (
     <CollapsibleSidebar
@@ -50,4 +48,4 @@ export function MerchantPanel({
       />
     </CollapsibleSidebar>
   );
-}
+};

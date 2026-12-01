@@ -60,16 +60,16 @@ const actionSchema = z.discriminatedUnion("kind", [
 ]);
 export type CounterInput = z.input<typeof actionSchema>;
 
-function failure(error: unknown): { ok: false; error: CounterError } {
+const failure = (error: unknown): { ok: false; error: CounterError } => {
   if (error instanceof ApiError) return { ok: false, error: error.message as CounterError };
   console.error("Counter action failed", error instanceof Error ? error.message : error);
   return { ok: false, error: "failed" };
-}
+};
 
-export async function lookupCard(
+export const lookupCard = async (
   venueId: string,
   presented: string,
-): Promise<Outcome<{ card: CounterCard }>> {
+): Promise<Outcome<{ card: CounterCard }>> => {
   const access = await requireCounterVenueById(venueId);
   if (!access) return { ok: false, error: "forbidden" };
   const code = presentedCode.safeParse(presented);
@@ -79,14 +79,14 @@ export async function lookupCard(
   } catch (error) {
     return failure(error);
   }
-}
+};
 
-export async function cardAction(
+export const cardAction = async (
   venueId: string,
   presented: string,
   actionId: string,
   input: CounterInput,
-): Promise<Outcome<CounterResult>> {
+): Promise<Outcome<CounterResult>> => {
   const access = await requireCounterVenueById(venueId);
   if (!access) return { ok: false, error: "forbidden" };
   const code = presentedCode.safeParse(presented);
@@ -122,4 +122,4 @@ export async function cardAction(
   } catch (error) {
     return failure(error);
   }
-}
+};

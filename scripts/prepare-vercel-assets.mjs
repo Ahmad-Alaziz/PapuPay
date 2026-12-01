@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 // Vercel packages public/ separately. Copy shared artwork into its disposable
 // checkout so its packager does not follow a link back onto the original file.
 const root = fileURLToPath(new URL("../", import.meta.url));
-async function prepare(directory) {
+const prepare = async (directory) => {
   for (const entry of await readdir(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
     if (entry.isDirectory()) {
@@ -22,6 +22,6 @@ async function prepare(directory) {
       }
     }
   }
-}
+};
 
 await prepare(join(root, "public"));

@@ -11,7 +11,7 @@ import type { CardStore } from "./store";
 
 let signer: ReturnType<typeof createWalletSigner> | undefined;
 
-export function pushWalletUpdates(store: CardStore) {
+export const pushWalletUpdates = (store: CardStore) => {
   signer ??= createWalletSigner(process.env);
   const wallet = signer;
   if (!wallet.updateOrigin || !wallet.passTypeId) return;
@@ -27,4 +27,4 @@ export function pushWalletUpdates(store: CardStore) {
       console.error("Wallet update push failed", error instanceof Error ? error.name : error);
     }
   });
-}
+};

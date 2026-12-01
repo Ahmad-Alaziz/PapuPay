@@ -25,18 +25,20 @@ import { getDashboardDictionary } from "@/merchant/i18n";
 import { intlLocale } from "@/merchant/i18n/config";
 import { cn } from "@/lib/utils";
 
-export default function TeamPage(props: PageProps<"/dashboard/[org]/team">) {
+const TeamPage = (props: PageProps<"/dashboard/[org]/team">) => {
   return (
     <Suspense fallback={<ContentSkeleton />}>
       <Team {...props} />
     </Suspense>
   );
-}
+};
+
+export default TeamPage;
 
 /** Outside the component: reading the clock isn't part of rendering. */
-function hasExpired(expiresAt: Date) {
+const hasExpired = (expiresAt: Date) => {
   return expiresAt.getTime() <= Date.now();
-}
+};
 
 const statusStyle = {
   active: "bg-secondary text-leaf",
@@ -44,7 +46,7 @@ const statusStyle = {
   expired: "bg-leaf/[0.07] text-leaf/60",
 } as const;
 
-async function Team({ params }: PageProps<"/dashboard/[org]/team">) {
+const Team = async ({ params }: PageProps<"/dashboard/[org]/team">) => {
   const context = await requireOrganization((await params).org, canEditSettings);
   const organizationId = context.organization.id;
   const [{ locale, t }, members, invitations] = await Promise.all([
@@ -205,4 +207,4 @@ async function Team({ params }: PageProps<"/dashboard/[org]/team">) {
       )}
     </ContentArea>
   );
-}
+};

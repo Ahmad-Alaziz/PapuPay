@@ -58,20 +58,24 @@ const copy = {
       "У цьому браузері збережено іншу картку. Якщо продовжити, відкриється картка, показана нижче.",
   },
 };
-type Preview = { code: string; stamps: number; goal: number };
+interface Preview {
+  code: string;
+  stamps: number;
+  goal: number;
+}
 type RestoreCheck =
   | { status: "loading" | "invalid" | "error" }
   | { status: "ready"; preview: Preview; currentCode?: string };
 
-function invalidStatus(status: number) {
+const invalidStatus = (status: number) => {
   return [400, 401, 403, 404, 410].includes(status);
-}
+};
 
-export async function checkRestore(
+export const checkRestore = async (
   apiBase: string,
   token: string,
   signal: AbortSignal,
-): Promise<RestoreCheck> {
+): Promise<RestoreCheck> => {
   const [target, session] = await Promise.allSettled([
     fetch(`${apiBase}/loyalty/restore/preview`, {
       method: "POST",
@@ -112,9 +116,14 @@ export async function checkRestore(
   )
     return { status: "error" };
   return { status: "ready", preview, currentCode: session.value.card?.code };
+};
+
+interface CardSummaryProps {
+  preview: Preview;
+  language: Language;
 }
 
-function CardSummary({ preview, language }: { preview: Preview; language: Language }) {
+const CardSummary = ({ preview, language }: CardSummaryProps) => {
   const t = copy[language];
   return (
     <dl className="papu-restore-summary">
@@ -132,16 +141,16 @@ function CardSummary({ preview, language }: { preview: Preview; language: Langua
       </div>
     </dl>
   );
-}
+};
 
 type ReadyCheck = Extract<RestoreCheck, { status: "ready" }>;
 
-export async function openMembership(
+export const openMembership = async (
   apiBase: string,
   token: string,
   checked: ReadyCheck,
   signal: AbortSignal,
-) {
+) => {
   if (checked.currentCode === checked.preview.code) return;
   const response = await fetch(`${apiBase}/loyalty/restore`, {
     method: "POST",
@@ -160,17 +169,15 @@ export async function openMembership(
     signal,
   });
   if (session.card?.code !== checked.preview.code) throw new Error("unavailable");
-}
+};
 
-export default function RestoreCard({
-  language,
-  token,
-  onRestored,
-}: {
+export interface RestoreCardProps {
   language: Language;
   token: string;
   onRestored: () => void;
-}) {
+}
+
+export const RestoreCard = ({ language, token, onRestored }: RestoreCardProps) => {
   const { apiBase } = useVenue();
   const [attempt, setAttempt] = useState(0);
   const [approvedCode, setApprovedCode] = useState<string | null>(null);
@@ -184,13 +191,15 @@ export default function RestoreCard({
 
   useEffect(() => {
     if (!token) {
+      // Each recovery link is checked afresh: no token means an invalid link.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCheck({ status: "invalid" });
       return;
     }
     const controller = new AbortController();
     const { signal } = controller;
     setCheck({ status: "loading" });
-    async function enter() {
+    const enter = async () => {
       try {
         const checked = await checkRestore(apiBase, token, signal);
         if (signal.aborted) return;
@@ -216,7 +225,7 @@ export default function RestoreCard({
             status: error instanceof Error && error.message === "invalid" ? "invalid" : "error",
           });
       }
-    }
+    };
     void enter();
     return () => controller.abort();
   }, [apiBase, token, attempt, approvedCode]);
@@ -271,4 +280,4 @@ export default function RestoreCard({
       )}
     </section>
   );
-}
+};

@@ -20,23 +20,20 @@ const sideButtons = [
   { side: "right", top: "8.5rem", height: "4rem" },
 ] as const;
 
-/**
- * A rough sketch of the guest home screen from the draft, using the theme's
- * colours. It helps merchants see their changes; it isn't the real app. Each
- * part swipes to its new content when a save changes it.
- */
-export function PhonePreview({
-  name,
-  draft,
-  loyalty,
-  t,
-}: {
+export interface PhonePreviewProps {
   name: string;
   draft: VenueDraft;
   /** The programme's goal and reward in the guest's language, once set up. */
   loyalty: { stampsRequired: number; reward: string } | null;
   t: DashboardDictionary["venue"];
-}) {
+}
+
+/**
+ * A rough sketch of the guest home screen from the draft, using the theme's
+ * colours. It helps merchants see their changes; it isn't the real app. Each
+ * part swipes to its new content when a save changes it.
+ */
+export const PhonePreview = ({ name, draft, loyalty, t }: PhonePreviewProps) => {
   const theme = themePresets[draft.themePreset];
   const ready = draftChecklist(draft);
   const loyaltyDetail = loyalty
@@ -222,4 +219,4 @@ export function PhonePreview({
       </figcaption>
     </figure>
   );
-}
+};

@@ -41,13 +41,13 @@ type Props = { organizationId: string; who: string } & (
 );
 
 /** The "…" menu on a team row. The table refreshes in place; a toast says what happened. */
-export function TeamRowActions(props: Props) {
+export const TeamRowActions = (props: Props) => {
   const { t } = useDictionary();
   const copy = t.team;
   const [pending, startTransition] = useTransition();
   const [confirming, setConfirming] = useState(false);
 
-  function run(action: () => Promise<ActionResult>, success: string) {
+  const run = (action: () => Promise<ActionResult>, success: string) => {
     startTransition(async () => {
       const result: ActionResult = await action().catch(() => ({ ok: false, error: "invalid" }));
       if (result.ok) toast.success(success);
@@ -55,7 +55,7 @@ export function TeamRowActions(props: Props) {
         toast.error(copy.errors[result.error as keyof typeof copy.errors] ?? copy.errors.invalid);
       setConfirming(false);
     });
-  }
+  };
 
   const resend = () =>
     props.kind === "invitation" &&
@@ -173,4 +173,4 @@ export function TeamRowActions(props: Props) {
       ) : null}
     </div>
   );
-}
+};

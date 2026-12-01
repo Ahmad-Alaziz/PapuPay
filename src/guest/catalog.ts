@@ -7,6 +7,6 @@ export const guestLanguages = {
 
 export type Language = keyof typeof guestLanguages;
 
-export function isGuestLanguage(value: string | null): value is Language {
+export const isGuestLanguage = (value: string | null): value is Language => {
   return value !== null && Object.hasOwn(guestLanguages, value);
-}
+};

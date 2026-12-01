@@ -32,15 +32,17 @@ const pageSize = 20;
  * /dashboard is home. For the PapuPay team it's the merchant list. Café members
  * go straight to their merchant, or choose when they belong to several.
  */
-export default function DashboardHomePage({ searchParams }: PageProps<"/dashboard">) {
+const DashboardHomePage = ({ searchParams }: PageProps<"/dashboard">) => {
   return (
     <Suspense fallback={<ContentSkeleton />}>
       <Home searchParams={searchParams} />
     </Suspense>
   );
-}
+};
 
-async function Home({ searchParams }: Pick<PageProps<"/dashboard">, "searchParams">) {
+export default DashboardHomePage;
+
+const Home = async ({ searchParams }: Pick<PageProps<"/dashboard">, "searchParams">) => {
   const user = await requireUser();
   const { locale, t } = await getDashboardDictionary();
 
@@ -77,17 +79,15 @@ async function Home({ searchParams }: Pick<PageProps<"/dashboard">, "searchParam
       )}
     </ContentArea>
   );
-}
+};
 
-async function Merchants({
-  locale,
-  t,
-  query,
-}: {
+interface MerchantsProps {
   locale: DashboardLocale;
   t: DashboardDictionary;
   query: Record<string, string | string[] | undefined>;
-}) {
+}
+
+const Merchants = async ({ locale, t, query }: MerchantsProps) => {
   const copy = t.admin;
   const search = typeof query.q === "string" ? query.q.trim().slice(0, 80) : "";
   const page = Math.max(
@@ -255,4 +255,4 @@ async function Merchants({
       ) : null}
     </ContentArea>
   );
-}
+};

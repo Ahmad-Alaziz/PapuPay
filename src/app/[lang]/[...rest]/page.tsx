@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 
-export default function CatchAll() {
+const CatchAll = () => {
   notFound();
-}
+};
+
+export default CatchAll;

@@ -1,13 +1,8 @@
 import type { DashboardDictionary } from "./en";
+import { pluralCount } from "./plural";
 
 /** "1 pieczątka", "3 pieczątki", "5 pieczątek", "22 pieczątki", "12 pieczątek". */
-function stamps(count: number) {
-  const tens = count % 100;
-  const ones = count % 10;
-  if (count === 1) return `${count} pieczątka`;
-  if (ones >= 2 && ones <= 4 && (tens < 12 || tens > 14)) return `${count} pieczątki`;
-  return `${count} pieczątek`;
-}
+const stamps = pluralCount("pl", { one: "pieczątka", few: "pieczątki", many: "pieczątek" });
 
 export const pl: DashboardDictionary = {
   meta: {

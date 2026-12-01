@@ -1,10 +1,10 @@
 import "server-only";
 
-type Options = {
+interface Options {
   /** Maximum number of requests allowed per window. */
   limit: number;
   windowMs: number;
-};
+}
 
 /**
  * Fixed-window, in-memory rate limiter.
@@ -13,7 +13,7 @@ type Options = {
  * platforms each instance keeps its own memory, so the limit is per instance.
  * Use a shared store (e.g. Upstash Redis / Vercel KV) if you need a global limit.
  */
-export function createRateLimiter({ limit, windowMs }: Options) {
+export const createRateLimiter = ({ limit, windowMs }: Options) => {
   const hits = new Map<string, { count: number; resetAt: number }>();
 
   return function check(key: string): { allowed: boolean; retryAfterSeconds: number } {
@@ -35,4 +35,4 @@ export function createRateLimiter({ limit, windowMs }: Options) {
       retryAfterSeconds: Math.ceil((entry.resetAt - now) / 1000),
     };
   };
-}
+};

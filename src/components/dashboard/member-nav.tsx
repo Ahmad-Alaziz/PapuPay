@@ -14,23 +14,25 @@ import {
 } from "./merchant-nav";
 import { SidebarLabel } from "./shell-client";
 
-/**
- * Main sidebar for café members: the merchant in the address with its sections,
- * and links to their other merchants. On the home page, just the list.
- */
-export function MemberNav({
-  merchants,
-  labels,
-  roleNames,
-  merchantLabel,
-  yourMerchantsLabel,
-}: {
+export interface MemberNavProps {
   merchants: (NavMerchant & { role: string })[];
   labels: MerchantNavLabels;
   roleNames: Record<string, string>;
   merchantLabel: string;
   yourMerchantsLabel: string;
-}) {
+}
+
+/**
+ * Main sidebar for café members: the merchant in the address with its sections,
+ * and links to their other merchants. On the home page, just the list.
+ */
+export const MemberNav = ({
+  merchants,
+  labels,
+  roleNames,
+  merchantLabel,
+  yourMerchantsLabel,
+}: MemberNavProps) => {
   const params = useParams<{ org?: string }>();
   const current = merchants.find((merchant) => merchant.slug === params.org);
   const others = merchants.filter((merchant) => merchant !== current);
@@ -77,10 +79,15 @@ export function MemberNav({
       ) : null}
     </div>
   );
+};
+
+export interface AdminNavProps {
+  label: string;
+  navLabel: string;
 }
 
 /** Main sidebar for the PapuPay team. "Merchants" stays highlighted while inside one. */
-export function AdminNav({ label, navLabel }: { label: string; navLabel: string }) {
+export const AdminNav = ({ label, navLabel }: AdminNavProps) => {
   const pathname = usePathname();
   const atHome = pathname === paths.home();
   return (
@@ -104,4 +111,4 @@ export function AdminNav({ label, navLabel }: { label: string; navLabel: string 
       </ul>
     </nav>
   );
-}
+};

@@ -13,29 +13,29 @@ import {
 import { cn } from "@/lib/utils";
 import { localeCookie, localeNames, locales, type Locale } from "@/i18n/config";
 
-type Props = {
+interface Props {
   locale: Locale;
   label: string;
   className?: string;
-};
-
-function rememberLocale(locale: Locale) {
-  document.cookie = `${localeCookie}=${locale}; path=/; max-age=31536000; samesite=lax`;
 }
+
+const rememberLocale = (locale: Locale) => {
+  document.cookie = `${localeCookie}=${locale}; path=/; max-age=31536000; samesite=lax`;
+};
 
 /**
  * The same picker as the dashboard: each language in its own script, no flags.
  * The landing page is in Polish and English; the language is in the address.
  */
-export function LanguageSwitcher({ locale, label, className }: Props) {
+export const LanguageSwitcher = ({ locale, label, className }: Props) => {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
 
-  function choose(next: Locale) {
+  const choose = (next: Locale) => {
     if (next === locale) return;
     rememberLocale(next);
     startTransition(() => router.push(`/${next}`));
-  }
+  };
 
   return (
     <DropdownMenu>
@@ -75,4 +75,4 @@ export function LanguageSwitcher({ locale, label, className }: Props) {
       </DropdownMenuContent>
     </DropdownMenu>
   );
-}
+};

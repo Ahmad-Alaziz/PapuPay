@@ -3,7 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { Language } from "./catalog";
 import { guestRequest, isGuestServiceUnavailable, type LoyaltyCard } from "./api";
 import { GuestLink, useVenue } from "./VenueContext";
-import WalletPocket from "./WalletPocket";
+import { WalletPocket } from "./WalletPocket";
 import { AppleWalletLink, GoogleWalletButton } from "./WalletActions";
 import {
   canOpenAppleWallet,
@@ -13,7 +13,7 @@ import {
 import "./guest-flow.css";
 import "./wallet.css";
 
-const QRCode = lazy(() => import("./QRCode"));
+const QRCode = lazy(() => import("./QRCode").then(({ QRCode }) => ({ default: QRCode })));
 
 const copy = {
   en: {
@@ -95,7 +95,11 @@ const copy = {
   },
 } satisfies Record<Language, object>;
 
-export default function Wallet({ language }: { language: Language }) {
+export interface WalletProps {
+  language: Language;
+}
+
+export const Wallet = ({ language }: WalletProps) => {
   const { venue, apiBase } = useVenue();
   const t = copy[language];
   const [wallet, setWallet] = useState<{
@@ -115,6 +119,8 @@ export default function Wallet({ language }: { language: Language }) {
   useEffect(() => {
     const controller = new AbortController();
     const signal = controller.signal;
+    // Another venue's Wallet status is reloaded rather than shown stale.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setWallet({ apiBase, result: "loading" });
 
     void guestRequest<unknown>(`${apiBase}/loyalty/wallet`, { signal })
@@ -158,11 +164,11 @@ export default function Wallet({ language }: { language: Language }) {
     !requiresCard &&
     (status === "error" || status === "unavailable" || providers?.googleStatus === "error");
 
-  function showHandoff() {
+  const showHandoff = () => {
     window.clearTimeout(handoffTimeout.current);
     setHandoff(true);
     handoffTimeout.current = window.setTimeout(() => setHandoff(false), 880);
-  }
+  };
 
   return (
     <section className="guest-wallet papu-wallet" aria-labelledby="wallet-title">
@@ -282,4 +288,4 @@ export default function Wallet({ language }: { language: Language }) {
       )}
     </section>
   );
-}
+};

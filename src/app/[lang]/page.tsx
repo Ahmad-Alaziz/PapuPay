@@ -11,7 +11,7 @@ import { PageBackground } from "@/components/illustrations/page-background";
 import { hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 
-export default async function HomePage({ params }: PageProps<"/[lang]">) {
+const HomePage = async ({ params }: PageProps<"/[lang]">) => {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = getDictionary(lang);
@@ -29,4 +29,6 @@ export default async function HomePage({ params }: PageProps<"/[lang]">) {
       <Contact locale={lang} contact={dict.contact} />
     </div>
   );
-}
+};
+
+export default HomePage;

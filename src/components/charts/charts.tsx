@@ -9,8 +9,13 @@ import type { Stat } from "@/content/stats";
 const ease = [0.22, 1, 0.36, 1] as const;
 const viewport = { once: true, margin: "0px 0px -12% 0px" } as const;
 
+export interface CountUpProps {
+  stat: Stat;
+  className?: string;
+}
+
 /** Counts up to the stat's value the first time it scrolls into view. */
-export function CountUp({ stat, className }: { stat: Stat; className?: string }) {
+export const CountUp = ({ stat, className }: CountUpProps) => {
   const ref = useRef<HTMLSpanElement>(null);
   const inView = useInView(ref, viewport);
   const reduce = useReducedMotion();
@@ -33,16 +38,16 @@ export function CountUp({ stat, className }: { stat: Stat; className?: string })
       {stat.suffix}
     </span>
   );
-}
+};
 
-type AreaChartProps = {
+interface AreaChartProps {
   series: number[];
   beforeCount: number;
   labels: { before: string; after: string };
-};
+}
 
 /** Smooth rising line with a soft fill that stretches to its container. Decorative; the value is stated in text. */
-export function AreaChart({ series, beforeCount, labels }: AreaChartProps) {
+export const AreaChart = ({ series, beforeCount, labels }: AreaChartProps) => {
   const gradientId = useId();
   const width = 300;
   const height = 200;
@@ -139,15 +144,15 @@ export function AreaChart({ series, beforeCount, labels }: AreaChartProps) {
       </div>
     </div>
   );
-}
+};
 
-type RisingBarsProps = {
+interface RisingBarsProps {
   bars: number[];
   beforeCount: number;
   labels: { before: string; after: string };
-};
+}
 
-export function RisingBars({ bars, beforeCount, labels }: RisingBarsProps) {
+export const RisingBars = ({ bars, beforeCount, labels }: RisingBarsProps) => {
   const max = Math.max(...bars);
   return (
     <div aria-hidden="true">
@@ -173,10 +178,14 @@ export function RisingBars({ bars, beforeCount, labels }: RisingBarsProps) {
       </div>
     </div>
   );
+};
+
+export interface ProgressRingProps {
+  stat: Stat;
 }
 
 /** Ring showing how much of the original effort remains (1 − reduction). */
-export function ProgressRing({ stat }: { stat: Stat }) {
+export const ProgressRing = ({ stat }: ProgressRingProps) => {
   const remaining = 1 - stat.value / 100;
   return (
     <div className="relative size-32 shrink-0">
@@ -210,10 +219,14 @@ export function ProgressRing({ stat }: { stat: Stat }) {
       />
     </div>
   );
+};
+
+export interface FeatureTogglesProps {
+  features: string[];
 }
 
 /** Feature switches that flip on one after another when scrolled into view. */
-export function FeatureToggles({ features }: { features: string[] }) {
+export const FeatureToggles = ({ features }: FeatureTogglesProps) => {
   return (
     <ul aria-hidden="true" className="flex flex-1 flex-col justify-evenly gap-3">
       {features.map((feature, index) => (
@@ -246,4 +259,4 @@ export function FeatureToggles({ features }: { features: string[] }) {
       ))}
     </ul>
   );
-}
+};

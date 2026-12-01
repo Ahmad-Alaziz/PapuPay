@@ -19,6 +19,8 @@ const devicePart = (value: string) => {
   }
 };
 
+// TypeScript only allows assertion signatures (`asserts …`) on function declarations.
+// eslint-disable-next-line func-style
 function passAuth(
   request: Request,
   record: WalletPassRow | null | undefined,
@@ -34,16 +36,16 @@ function passAuth(
   }
 }
 
-function emptyWalletResponse(status: number, headers: Record<string, string> = {}) {
+const emptyWalletResponse = (status: number, headers: Record<string, string> = {}) => {
   return new Response(null, { status, headers: { "Cache-Control": "no-store", ...headers } });
-}
+};
 
-function sendWalletPass(
+const sendWalletPass = (
   method: string,
   bytes: Buffer | null,
   brand: PassBrand,
   updateHeaders: Record<string, string> = {},
-) {
+) => {
   if (!bytes) throw new ApiError(503, "wallet_unconfigured");
   return new Response(method === "HEAD" ? null : new Uint8Array(bytes), {
     headers: {
@@ -55,36 +57,38 @@ function sendWalletPass(
       ...updateHeaders,
     },
   });
-}
+};
 
-/** Issuing Apple passes and Apple's web service for updating them (registrations, update tags, fresh passes). */
-export function createWalletProtocol({
-  brand,
-  store,
-  wallet,
-  recovery,
-  readBody,
-  respond,
-}: {
+export interface CreateWalletProtocolOptions {
   brand: PassBrand;
   store: WalletStore;
   wallet: Wallet;
   recovery: Recovery;
   readBody: (request: Request) => Promise<Record<string, unknown>>;
   respond: (status: number, payload?: unknown) => Response;
-}) {
+}
+
+/** Issuing Apple passes and Apple's web service for updating them (registrations, update tags, fresh passes). */
+export const createWalletProtocol = ({
+  brand,
+  store,
+  wallet,
+  recovery,
+  readBody,
+  respond,
+}: CreateWalletProtocolOptions) => {
   const serviceURL = wallet.updateOrigin
     ? new URL(`/api/v/${brand.id}/wallet`, wallet.updateOrigin).href
     : null;
 
-  async function profile(card: GuestCard, entry?: WalletPassRow) {
+  const profile = async (card: GuestCard, entry?: WalletPassRow) => {
     return {
       recoveryUrl: entry ? await recovery.boundUrl(entry) : await recovery.url(card.checkout),
       ...(serviceURL && entry
         ? { webServiceURL: serviceURL, authenticationToken: entry.auth_token }
         : {}),
     };
-  }
+  };
 
   const updateHeaders = (entry: WalletPassRow) => ({
     "Last-Modified": new Date(entry.updated_at).toUTCString(),
@@ -195,4 +199,4 @@ export function createWalletProtocol({
       throw new ApiError(404, "not_found");
     },
   };
-}
+};

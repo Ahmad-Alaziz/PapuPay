@@ -15,13 +15,13 @@ import type { Dictionary } from "@/i18n/dictionaries";
 
 const guestIcons = [BookOpen, Stamp, Wallet, Star];
 
-type CardProps = {
+interface CardProps {
   tag: string;
   Icon: LucideIcon;
   tone: "leaf" | "papaya" | "white" | "lime";
   className?: string;
   children: React.ReactNode;
-};
+}
 
 const tones = {
   leaf: { card: "bg-leaf text-cream", chip: "bg-lime text-leaf", icon: "text-lime" },
@@ -31,7 +31,7 @@ const tones = {
 };
 
 /** Bento card with a tilted tag chip and an icon, as in the style reference. */
-function BentoCard({ tag, Icon, tone, className, children }: CardProps) {
+const BentoCard = ({ tag, Icon, tone, className, children }: CardProps) => {
   const style = tones[tone];
   return (
     <StaggerItem
@@ -55,9 +55,15 @@ function BentoCard({ tag, Icon, tone, className, children }: CardProps) {
       {children}
     </StaggerItem>
   );
+};
+
+interface MetricProps {
+  stat: Stat;
+  label: string;
+  className?: string;
 }
 
-function Metric({ stat, label, className }: { stat: Stat; label: string; className?: string }) {
+const Metric = ({ stat, label, className }: MetricProps) => {
   return (
     <p className={cn("flex flex-wrap items-baseline gap-x-2", className)}>
       <CountUp
@@ -70,9 +76,13 @@ function Metric({ stat, label, className }: { stat: Stat; label: string; classNa
       </span>
     </p>
   );
+};
+
+export interface BenefitsProps {
+  benefits: Dictionary["benefits"];
 }
 
-export function Benefits({ benefits }: { benefits: Dictionary["benefits"] }) {
+export const Benefits = ({ benefits }: BenefitsProps) => {
   const { owners, chart } = benefits;
   const chartLabels = { before: chart.before, after: chart.after };
 
@@ -191,4 +201,4 @@ export function Benefits({ benefits }: { benefits: Dictionary["benefits"] }) {
       </Container>
     </section>
   );
-}
+};

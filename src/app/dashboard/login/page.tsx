@@ -10,15 +10,17 @@ import { pendingSignInEmail } from "@/merchant/auth/pending-email";
 import { getCurrentUser } from "@/merchant/auth/session";
 import { getDashboardDictionary } from "@/merchant/i18n";
 
-export default function LoginPage({ searchParams }: PageProps<"/dashboard/login">) {
+const LoginPage = ({ searchParams }: PageProps<"/dashboard/login">) => {
   return (
     <Suspense fallback={<AuthFrameFallback />}>
       <Login searchParams={searchParams} />
     </Suspense>
   );
-}
+};
 
-async function Login({ searchParams }: Pick<PageProps<"/dashboard/login">, "searchParams">) {
+export default LoginPage;
+
+const Login = async ({ searchParams }: Pick<PageProps<"/dashboard/login">, "searchParams">) => {
   if (await getCurrentUser()) redirect("/dashboard");
   const [{ locale, t }, query, pendingEmail] = await Promise.all([
     getDashboardDictionary(),
@@ -107,4 +109,4 @@ async function Login({ searchParams }: Pick<PageProps<"/dashboard/login">, "sear
       )}
     </AuthFrame>
   );
-}
+};

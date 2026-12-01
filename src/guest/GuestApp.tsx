@@ -25,21 +25,21 @@ import {
 import { guestLanguages, isGuestLanguage, type Language } from "./catalog";
 import { copy } from "./copy";
 import { guestRequest, type LoyaltyCard, type VenueStatus } from "./api";
-import Loyalty from "./Loyalty";
+import { Loyalty } from "./Loyalty";
 import { VenueContext } from "./VenueContext";
-import Wallet from "./Wallet";
-import MenuReader from "./MenuReader";
-import RestoreCard from "./RestoreCard";
+import { Wallet } from "./Wallet";
+import { MenuReader } from "./MenuReader";
+import { RestoreCard } from "./RestoreCard";
 import { parseRecoveryLink } from "./recovery-link";
-import Wifi from "./Wifi";
-import PapuWelcomeMark from "./PapuWelcomeMark";
+import { Wifi } from "./Wifi";
+import { PapuWelcomeMark } from "./PapuWelcomeMark";
 import { guestPath, guestRoute, venueId, type View } from "./route";
 import { attachTicketPull } from "./ticketPull";
 import "./guest.css";
 import "./destination-nav.css";
 
 const ease = [0.22, 1, 0.36, 1] as const;
-function initialLanguage(): Language {
+const initialLanguage = (): Language => {
   const requested = new URLSearchParams(location.search).get("lang");
   if (isGuestLanguage(requested)) return requested;
   try {
@@ -49,20 +49,19 @@ function initialLanguage(): Language {
     /* Optional storage. */
   }
   return "pl";
-}
-function reviewClick(apiBase: string) {
+};
+const reviewClick = (apiBase: string) => {
   void fetch(`${apiBase}/venue/review-click`, {
     method: "POST",
     keepalive: true,
   }).catch(() => {});
-}
-function VenueLanguage({
-  language,
-  onChange,
-}: {
+};
+interface VenueLanguageProps {
   language: Language;
   onChange: (next: Language) => void;
-}) {
+}
+
+const VenueLanguage = ({ language, onChange }: VenueLanguageProps) => {
   return (
     <label className="papu-language">
       <Globe2 size={16} aria-hidden="true" />
@@ -81,18 +80,9 @@ function VenueLanguage({
       </select>
     </label>
   );
-}
+};
 
-function Sheet({
-  children,
-  onClose,
-  label,
-  closeLabel,
-  view,
-  returnsToSheet = false,
-  navigation,
-  onArrow,
-}: {
+interface SheetProps {
   children: ReactNode;
   onClose: () => void;
   label: string;
@@ -101,7 +91,18 @@ function Sheet({
   returnsToSheet?: boolean;
   navigation?: ReactNode;
   onArrow?: (direction: number) => void;
-}) {
+}
+
+const Sheet = ({
+  children,
+  onClose,
+  label,
+  closeLabel,
+  view,
+  returnsToSheet = false,
+  navigation,
+  onArrow,
+}: SheetProps) => {
   const ref = useRef<HTMLDialogElement>(null);
   const reduced = useReducedMotion();
   useEffect(() => {
@@ -158,8 +159,8 @@ function Sheet({
       {children}
     </motion.dialog>
   );
-}
-function GoogleMark() {
+};
+const GoogleMark = () => {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
       <path
@@ -180,13 +181,13 @@ function GoogleMark() {
       />
     </svg>
   );
-}
+};
 /** The venue's colours and font from the merchant dashboard, as the guest CSS variables. */
 const fontStacks: Record<string, string> = {
   serif: 'Georgia, "Times New Roman", serif',
   system: 'system-ui, -apple-system, "Segoe UI", sans-serif',
 };
-function themeStyle(theme: VenueStatus["theme"]): CSSProperties {
+const themeStyle = (theme: VenueStatus["theme"]): CSSProperties => {
   const font = fontStacks[theme.font];
   return {
     "--ink": theme.ink,
@@ -198,9 +199,14 @@ function themeStyle(theme: VenueStatus["theme"]): CSSProperties {
     "--muted": theme.muted,
     ...(font ? { fontFamily: font, "--headline": font, "--display": font } : {}),
   } as CSSProperties;
+};
+
+interface VenueMarkProps {
+  venue: VenueStatus;
+  onPhoto?: boolean;
 }
 
-function VenueMark({ venue, onPhoto = false }: { venue: VenueStatus; onPhoto?: boolean }) {
+const VenueMark = ({ venue, onPhoto = false }: VenueMarkProps) => {
   const [unavailable, setUnavailable] = useState<string>();
   const logo = onPhoto ? venue.logoWhiteUrl || venue.logoUrl : venue.logoUrl;
   return logo && unavailable !== logo ? (
@@ -216,28 +222,18 @@ function VenueMark({ venue, onPhoto = false }: { venue: VenueStatus; onPhoto?: b
   ) : (
     <span className="guest-venue-wordmark">{venue.name}</span>
   );
-}
+};
 
-function FooterBrand() {
+const FooterBrand = () => {
   return (
     <span className="papu-footer-brand">
       <PapuWelcomeMark />
       <img src="/assets/papupay-wordmark.svg" alt="Papupay" width="115" height="29" />
     </span>
   );
-}
+};
 
-function HomeAction({
-  icon: Icon,
-  label,
-  detail,
-  destination,
-  href,
-  onClick,
-  external = false,
-  pullable = false,
-  primary = false,
-}: {
+interface HomeActionProps {
   icon: LucideIcon;
   label: string;
   detail?: string;
@@ -247,7 +243,19 @@ function HomeAction({
   external?: boolean;
   pullable?: boolean;
   primary?: boolean;
-}) {
+}
+
+const HomeAction = ({
+  icon: Icon,
+  label,
+  detail,
+  destination,
+  href,
+  onClick,
+  external = false,
+  pullable = false,
+  primary = false,
+}: HomeActionProps) => {
   const Direction = external ? ArrowUpRight : ArrowRight;
   return (
     <a
@@ -276,16 +284,16 @@ function HomeAction({
       </span>
     </a>
   );
-}
+};
 
-export default function GuestApp() {
+export const GuestApp = () => {
   const [language, setLanguage] = useState(initialLanguage);
   const [view, setView] = useState<View>(() => guestRoute(location.pathname).view);
   const [restoreLink, setRestoreLink] = useState(() =>
     parseRecoveryLink(location.pathname, location.hash),
   );
   useLayoutEffect(() => {
-    function resolveLocation(initial = false) {
+    const resolveLocation = (initial = false) => {
       const { pathname, hash, search } = location;
       const route = guestRoute(pathname);
       const link = parseRecoveryLink(pathname, hash);
@@ -294,7 +302,7 @@ export default function GuestApp() {
       // Strict Mode may repeat this effect after the bearer fragment was removed.
       if (!initial || hash || route.view !== "restore") setRestoreLink(link);
       setView(route.view);
-    }
+    };
     const sync = () => {
       setLanguage(initialLanguage());
       resolveLocation();
@@ -386,7 +394,7 @@ export default function GuestApp() {
   useEffect(() => {
     closing.current = false;
   }, [view]);
-  function closeSheet() {
+  const closeSheet = () => {
     if (closing.current) return;
     closing.current = true;
     if (history.state?.papupaySheet) history.back();
@@ -395,8 +403,8 @@ export default function GuestApp() {
       setRestoreLink(null);
       setView("home");
     }
-  }
-  function navigate(next: Exclude<View, "missing">) {
+  };
+  const navigate = (next: Exclude<View, "missing">) => {
     if (next === "home" && view !== "home") {
       closeSheet();
       return;
@@ -409,26 +417,26 @@ export default function GuestApp() {
     setRestoreLink(null);
     history.pushState({ papupaySheet: true, papupayParentView: view }, "", path(next));
     setView(next);
-  }
-  function enterRecoveredCard() {
+  };
+  const enterRecoveredCard = () => {
     history.replaceState(history.state, "", path("card"));
     setRestoreLink(null);
     setView("card");
-  }
-  function changeLanguage(next: Language) {
+  };
+  const changeLanguage = (next: Language) => {
     setLanguage(next);
     const url = new URL(location.href);
     if (url.searchParams.has("lang")) {
       url.searchParams.set("lang", next);
       history.replaceState(history.state, "", url);
     }
-  }
-  function route(event: MouseEvent<HTMLAnchorElement>, next: Exclude<View, "missing">) {
+  };
+  const route = (event: MouseEvent<HTMLAnchorElement>, next: Exclude<View, "missing">) => {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
       return;
     event.preventDefault();
     navigate(next);
-  }
+  };
   if (!id || !apiBase || !venue || venueError)
     return (
       <main className="guest-venue-status">
@@ -624,4 +632,4 @@ export default function GuestApp() {
       </MotionConfig>
     </VenueContext.Provider>
   );
-}
+};

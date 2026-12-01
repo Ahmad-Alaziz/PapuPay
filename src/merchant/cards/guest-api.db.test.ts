@@ -11,7 +11,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const url = process.env.PAPUPAY_CARDS_TEST_DATABASE_URL;
 if (url) process.env.DATABASE_URL = url;
 
-type Reply = {
+interface Reply {
   status: number;
   // The assertions read JSON replies freely.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -20,7 +20,21 @@ type Reply = {
   etag: string | null;
   contentType: string | null;
   setCookie: string | null;
-};
+}
+
+interface VenueOptions {
+  slug?: string;
+  theme?: string;
+  loyalty?: boolean;
+}
+
+interface RequestOptions {
+  body?: unknown;
+  method?: string;
+  cookie?: string;
+  origin?: string;
+  headers?: Record<string, string>;
+}
 
 describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
   let db: typeof import("@/merchant/db").db;
@@ -31,14 +45,10 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
   const slugs: Record<string, string> = {};
   const organizationIds: string[] = [];
 
-  async function venue(
+  const venue = async (
     name: string,
-    {
-      slug,
-      theme = "default",
-      loyalty = true,
-    }: { slug?: string; theme?: string; loyalty?: boolean } = {},
-  ) {
+    { slug, theme = "default", loyalty = true }: VenueOptions = {},
+  ) => {
     const id =
       slug ?? `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${randomBytes(3).toString("hex")}`;
     const organization = await db.organization.create({ data: { name, slug: id } });
@@ -69,7 +79,7 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
       });
     }
     return { id: created.id, slug: id };
-  }
+  };
 
   beforeAll(async () => {
     ({ db } = await import("@/merchant/db"));
@@ -98,7 +108,7 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
     await db.$disconnect();
   });
 
-  function start(options: Partial<Parameters<typeof createPapupayApi>[0]> = {}) {
+  const start = (options: Partial<Parameters<typeof createPapupayApi>[0]> = {}) => {
     const api = createPapupayApi({
       env: {},
       catalog: liveGuestVenue,
@@ -107,19 +117,7 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
     });
     return async function request(
       path: string,
-      {
-        body,
-        method,
-        cookie,
-        origin,
-        headers = {},
-      }: {
-        body?: unknown;
-        method?: string;
-        cookie?: string;
-        origin?: string;
-        headers?: Record<string, string>;
-      } = {},
+      { body, method, cookie, origin, headers = {} }: RequestOptions = {},
     ): Promise<Reply> {
       const sent = new Headers(headers);
       if (cookie) sent.set("cookie", cookie);
@@ -143,7 +141,7 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
         setCookie: result.headers.get("set-cookie"),
       };
     };
-  }
+  };
 
   const stampCard = async (slug: string, checkout: string) => {
     const row = await db.venue.findUniqueOrThrow({ where: { slug } });

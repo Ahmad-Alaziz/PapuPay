@@ -11,13 +11,20 @@ export type EarnMethod = (typeof earnMethods)[number];
 export const programLanguages = ["pl", "en", "ru", "uk"] as const;
 export type ProgramLanguage = (typeof programLanguages)[number];
 
-export type ProgramText = { name: string; description: string; reward: string };
+// Stored as JSON (Prisma's InputJsonValue): a `type` alias keeps the implicit index
+// signature JSON values need, which an interface doesn't have.
+// eslint-disable-next-line @typescript-eslint/consistent-type-definitions
+export type ProgramText = {
+  name: string;
+  description: string;
+  reward: string;
+};
 export type ProgramCopy = { pl: ProgramText } & Partial<
   Record<Exclude<ProgramLanguage, "pl">, ProgramText>
 >;
 
 /** The contractual part: what a customer was promised when they joined. */
-export type LoyaltyRules = {
+export interface LoyaltyRules {
   reward: Partial<Record<ProgramLanguage, string>>;
   stampsRequired: number;
   earnMethod: EarnMethod;
@@ -27,7 +34,7 @@ export type LoyaltyRules = {
   maxPerDay: number | null;
   expiryMonths: number | null;
   requireReceipt: boolean;
-};
+}
 
 export const limits = {
   stamps: { min: 2, max: 50 },
@@ -55,8 +62,13 @@ export const defaultRules = {
 
 const hasControlCharacters = (value: string) => /[\u0000-\u001f\u007f]/.test(value);
 
+export interface CountRange {
+  min: number;
+  max: number;
+}
+
 /** Whole numbers only, within a range. Empty means "no value". */
-export function parseCount(raw: unknown, range: { min: number; max: number }) {
+export const parseCount = (raw: unknown, range: CountRange) => {
   const value = typeof raw === "string" ? raw.trim() : "";
   if (!value) return { ok: true as const, value: null };
   if (!/^\d{1,6}$/.test(value)) return { ok: false as const };
@@ -64,24 +76,29 @@ export function parseCount(raw: unknown, range: { min: number; max: number }) {
   return number >= range.min && number <= range.max
     ? { ok: true as const, value: number }
     : { ok: false as const };
-}
+};
 
 /** Parses "20", "20,50" or "20.5" into minor units (2000, 2050, 2050). */
-export function parseAmountMinor(raw: unknown) {
+export const parseAmountMinor = (raw: unknown) => {
   const value = typeof raw === "string" ? raw.trim().replace(/\s/g, "") : "";
   const match = /^(\d{1,7})(?:[.,](\d{1,2}))?$/.exec(value);
   if (!match) return null;
   const minor = Number(match[1]) * 100 + Number((match[2] ?? "").padEnd(2, "0"));
   return minor >= limits.amountMinor.min && minor <= limits.amountMinor.max ? minor : null;
-}
+};
 
-export type TextProblem = { language: ProgramLanguage; field: keyof ProgramText };
+export interface TextProblem {
+  language: ProgramLanguage;
+  field: keyof ProgramText;
+}
 
 /**
  * Polish is required: it's what every guest falls back to. Other languages are
  * optional, but a language that's started needs a name and a reward.
  */
-export function parseCopy(read: (language: ProgramLanguage, field: keyof ProgramText) => string) {
+export const parseCopy = (
+  read: (language: ProgramLanguage, field: keyof ProgramText) => string,
+) => {
   const copy: Partial<Record<ProgramLanguage, ProgramText>> = {};
   for (const language of programLanguages) {
     const text = {
@@ -113,36 +130,39 @@ export function parseCopy(read: (language: ProgramLanguage, field: keyof Program
     copy[language] = text;
   }
   return { ok: true as const, copy: copy as ProgramCopy };
-}
+};
 
 /**
  * The per-transaction limit for the earning method. One stamp per purchase
  * always gives exactly one stamp, so its limit is fixed at 1.
  */
-export function effectivePerTransaction(earnMethod: EarnMethod, maxPerTransaction: number | null) {
+export const effectivePerTransaction = (
+  earnMethod: EarnMethod,
+  maxPerTransaction: number | null,
+) => {
   return earnMethod === "PER_PURCHASE" ? 1 : maxPerTransaction;
-}
+};
 
 /** A daily limit below the per-transaction limit would make the latter meaningless. */
-export function limitsConflict(
+export const limitsConflict = (
   earnMethod: EarnMethod,
   maxPerTransaction: number | null,
   maxPerDay: number | null,
-) {
+) => {
   const perTransaction = effectivePerTransaction(earnMethod, maxPerTransaction);
   return perTransaction !== null && maxPerDay !== null && maxPerDay < perTransaction;
-}
+};
 
-export function rewardOf(copy: ProgramCopy): LoyaltyRules["reward"] {
+export const rewardOf = (copy: ProgramCopy): LoyaltyRules["reward"] => {
   return Object.fromEntries(
     programLanguages
       .filter((language) => copy[language])
       .map((language) => [language, copy[language]!.reward]),
   );
-}
+};
 
 /** Normalises rules so equal promises compare equal (key order, irrelevant fields). */
-export function canonicalRules(rules: LoyaltyRules): LoyaltyRules {
+export const canonicalRules = (rules: LoyaltyRules): LoyaltyRules => {
   return {
     reward: Object.fromEntries(
       programLanguages
@@ -158,23 +178,28 @@ export function canonicalRules(rules: LoyaltyRules): LoyaltyRules {
     expiryMonths: rules.expiryMonths,
     requireReceipt: rules.requireReceipt,
   };
-}
+};
 
 /**
  * Whether publishing these rules needs a new version. Any change to the reward,
  * threshold, earning, limits, expiry or receipt rule does; wording such as the
  * programme name or description does not.
  */
-export function needsNewVersion(draft: LoyaltyRules, latest: LoyaltyRules | null) {
+export const needsNewVersion = (draft: LoyaltyRules, latest: LoyaltyRules | null) => {
   if (!latest) return true;
   return JSON.stringify(canonicalRules(draft)) !== JSON.stringify(canonicalRules(latest));
+};
+
+export interface Purchase {
+  items?: number;
+  amountMinor?: number;
 }
 
 /** Stamps earned from one purchase under the rules, before the daily limit. */
-export function stampsForPurchase(
+export const stampsForPurchase = (
   rules: Pick<LoyaltyRules, "earnMethod" | "amountPerStampMinor" | "maxPerTransaction">,
-  purchase: { items?: number; amountMinor?: number },
-) {
+  purchase: Purchase,
+) => {
   const raw =
     rules.earnMethod === "PER_PURCHASE"
       ? 1
@@ -185,4 +210,4 @@ export function stampsForPurchase(
           : 0;
   const cap = effectivePerTransaction(rules.earnMethod, rules.maxPerTransaction);
   return cap === null ? raw : Math.min(raw, cap);
-}
+};

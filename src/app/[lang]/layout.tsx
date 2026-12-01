@@ -23,16 +23,16 @@ const manrope = Manrope({
   display: "swap",
 });
 
-export function generateStaticParams() {
+export const generateStaticParams = () => {
   return locales.map((lang) => ({ lang }));
-}
+};
 
 export const viewport: Viewport = {
   themeColor: "#fff5e7",
   colorScheme: "light",
 };
 
-export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Promise<Metadata> {
+export const generateMetadata = async ({ params }: LayoutProps<"/[lang]">): Promise<Metadata> => {
   const { lang } = await params;
   if (!hasLocale(lang)) return {};
   const { meta } = getDictionary(lang);
@@ -67,9 +67,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
     },
     robots: { index: true, follow: true },
   };
-}
+};
 
-export default async function RootLayout({ children, params }: LayoutProps<"/[lang]">) {
+const RootLayout = async ({ children, params }: LayoutProps<"/[lang]">) => {
   const { lang } = await params;
   if (!hasLocale(lang)) notFound();
   const dict = getDictionary(lang);
@@ -94,4 +94,6 @@ export default async function RootLayout({ children, params }: LayoutProps<"/[la
       </body>
     </html>
   );
-}
+};
+
+export default RootLayout;

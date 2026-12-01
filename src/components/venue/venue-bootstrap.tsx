@@ -2,12 +2,17 @@ import { launchBrand } from "./launch-brand-data";
 import type { VenueScreen } from "./venue-screens";
 export { venueScreens, type VenueScreen } from "./venue-screens";
 
+export interface VenueBootstrapProps {
+  screen: VenueScreen;
+  venue?: string;
+}
+
 /**
  * What the browser shows before the guest app loads. It's the same for every
  * venue: the app fetches the venue's name, artwork and theme from the guest
  * API, which reads them from the merchant dashboard.
  */
-export default function VenueBootstrap({ screen }: { screen: VenueScreen; venue?: string }) {
+export const VenueBootstrap = ({ screen }: VenueBootstrapProps) => {
   const home = screen === "home";
   return (
     <main className="venue-bootstrap" data-home={home ? "true" : undefined}>
@@ -37,4 +42,4 @@ export default function VenueBootstrap({ screen }: { screen: VenueScreen; venue?
       </div>
     </main>
   );
-}
+};

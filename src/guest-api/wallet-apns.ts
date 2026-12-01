@@ -5,16 +5,16 @@ import type { NotificationJob, PushResult, WalletStore } from "./types.ts";
 // Apple Wallet update pushes through production APNs, authenticated with the
 // Pass Type ID certificate.
 
-export type SigningMaterial = {
+export interface SigningMaterial {
   certificate: X509Certificate;
   key: Buffer | string;
   wwdr: X509Certificate;
-};
+}
 
 const retryable: PushResult = { outcome: "retry" };
 const invalidTokens = new Set(["BadDeviceToken", "DeviceTokenNotForTopic", "Unregistered"]);
 
-function retryAfter(header: unknown) {
+const retryAfter = (header: unknown) => {
   if (typeof header !== "string") return 0;
   const milliseconds = /^\d+$/.test(header)
     ? Number(header) * 1000
@@ -22,13 +22,13 @@ function retryAfter(header: unknown) {
   return Number.isFinite(milliseconds)
     ? Math.min(24 * 60 * 60 * 1000, Math.max(0, milliseconds))
     : 0;
-}
+};
 
-export function classifyAPNsResponse(
+export const classifyAPNsResponse = (
   status: number | undefined,
   headers: Record<string, unknown>,
   body: string,
-): PushResult {
+): PushResult => {
   if (status === 200) return { outcome: "sent" };
   let reason: string | undefined;
   try {
@@ -39,22 +39,24 @@ export function classifyAPNsResponse(
   if (status === 410 || (status === 400 && invalidTokens.has(reason ?? "")))
     return { outcome: "unregistered" };
   return { outcome: "retry", status, afterMs: retryAfter(headers["retry-after"]) };
+};
+
+interface TlsOptions {
+  cert: string;
+  key: Buffer | string;
 }
 
-type Connect = (
-  authority: string,
-  options: { cert: string; key: Buffer | string },
-) => ClientHttp2Session;
+type Connect = (authority: string, options: TlsOptions) => ClientHttp2Session;
 
-export function createApnsSender(
+export const createApnsSender = (
   credentials: () => Promise<SigningMaterial | null>,
   connectSession: Connect = connect,
-) {
+) => {
   let active: ClientHttp2Session | undefined;
   let closed = false;
   const sockets = new Set<ClientHttp2Session>();
 
-  async function session() {
+  const session = async () => {
     if (closed) return null;
     if (active && !active.destroyed && !active.closed) return active;
     const material = await credentials();
@@ -85,7 +87,7 @@ export function createApnsSender(
     socket.setTimeout(60 * 60 * 1000, () => socket.close());
     socket.unref?.();
     return socket;
-  }
+  };
 
   return {
     async send(token: string, topic: string): Promise<PushResult> {
@@ -134,26 +136,28 @@ export function createApnsSender(
       for (const socket of sockets) socket.destroy();
     },
   };
-}
+};
 
 const leaseMs = 90_000;
 
-/** Sends a venue's queued Wallet pushes (up to 16), with backoff for the ones that fail. */
-export async function drainWalletNotifications({
-  store,
-  passType,
-  send,
-  clock = Date.now,
-  random = Math.random,
-  stopped = () => false,
-}: {
+export interface DrainWalletNotificationsOptions {
   store: Pick<WalletStore, "claim" | "settle">;
   passType: string;
   send: (token: string, topic: string) => Promise<PushResult> | PushResult;
   clock?: () => number;
   random?: () => number;
   stopped?: () => boolean;
-}) {
+}
+
+/** Sends a venue's queued Wallet pushes (up to 16), with backoff for the ones that fail. */
+export const drainWalletNotifications = async ({
+  store,
+  passType,
+  send,
+  clock = Date.now,
+  random = Math.random,
+  stopped = () => false,
+}: DrainWalletNotificationsOptions) => {
   for (let count = 0; count < 16 && !stopped(); count += 1) {
     const job: NotificationJob | null = await store.claim(passType, clock(), leaseMs);
     if (!job) break;
@@ -165,4 +169,4 @@ export async function drainWalletNotifications({
     const delay = Math.max(backoff + Math.floor(backoff * 0.2 * random()), result.afterMs || 0);
     await store.settle(job, result.outcome, clock() + delay);
   }
-}
+};

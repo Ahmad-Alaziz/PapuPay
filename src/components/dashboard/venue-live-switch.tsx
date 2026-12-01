@@ -8,22 +8,20 @@ import { setVenueLive } from "@/merchant/actions/venue-settings";
 import { cn } from "@/lib/utils";
 import { useDictionary } from "./dictionary-context";
 
-/** Shows a venue to guests or hides it. Everything saved is live once it's on. */
-export function VenueLiveSwitch({
-  venueId,
-  venueName,
-  live,
-}: {
+export interface VenueLiveSwitchProps {
   venueId: string;
   venueName: string;
   live: boolean;
-}) {
+}
+
+/** Shows a venue to guests or hides it. Everything saved is live once it's on. */
+export const VenueLiveSwitch = ({ venueId, venueName, live }: VenueLiveSwitchProps) => {
   const { t } = useDictionary();
   const copy = t.home;
   const [pending, startTransition] = useTransition();
   const [shown, setShown] = useOptimistic(live);
 
-  function change(next: boolean) {
+  const change = (next: boolean) => {
     startTransition(async () => {
       setShown(next);
       const result = await setVenueLive(venueId, next).catch(() => ({ ok: false }) as const);
@@ -31,7 +29,7 @@ export function VenueLiveSwitch({
         toast.success(next ? copy.notices.live(venueName) : copy.notices.offline(venueName));
       else toast.error(t.team.errors.invalid);
     });
-  }
+  };
 
   return (
     <label
@@ -53,4 +51,4 @@ export function VenueLiveSwitch({
       </span>
     </label>
   );
-}
+};

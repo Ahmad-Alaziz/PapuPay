@@ -8,18 +8,7 @@ import { Notice, PageHeading } from "./form";
 import { PhonePreview } from "./phone-preview";
 import { PreviewProvider } from "./preview-swap";
 
-/** Frame for each venue settings page: heading, result message, forms and the phone preview. */
-export async function VenueSettingsPage({
-  locale,
-  t,
-  venue,
-  title,
-  body,
-  notice,
-  error,
-  draft,
-  children,
-}: {
+export interface VenueSettingsPageProps {
   locale: DashboardLocale;
   t: DashboardDictionary;
   /** Accepted for the callers' convenience; the layout already frames the page. */
@@ -32,7 +21,20 @@ export async function VenueSettingsPage({
   error?: string;
   draft: VenueDraft;
   children: ReactNode;
-}) {
+}
+
+/** Frame for each venue settings page: heading, result message, forms and the phone preview. */
+export const VenueSettingsPage = async ({
+  locale,
+  t,
+  venue,
+  title,
+  body,
+  notice,
+  error,
+  draft,
+  children,
+}: VenueSettingsPageProps) => {
   const loyalty = await getLoyalty(venue.id);
   const loyaltyPreview =
     loyalty && loyalty.completed.has("reward")
@@ -64,4 +66,4 @@ export async function VenueSettingsPage({
       </PreviewProvider>
     </ContentArea>
   );
-}
+};

@@ -5,7 +5,9 @@ import type { ClientHttp2Session } from "node:http2";
 import { classifyAPNsResponse, createApnsSender, type SigningMaterial } from "./wallet-apns.ts";
 
 // Fakes for the HTTP/2 session and stream: just the parts the sender uses.
-type FakeEmitter = EventEmitter & Record<string, unknown>;
+interface FakeEmitter extends EventEmitter {
+  [key: string]: unknown;
+}
 
 test("Wallet push uses certificate-authenticated production APNs and the Pass Type ID", async ({
   onTestFinished,

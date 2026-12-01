@@ -13,7 +13,7 @@ import { idSchema, roleSchema } from "@/merchant/validation";
 import { refreshDashboard } from "@/merchant/refresh";
 
 /** A member of the organisation that the signed-in user may manage. */
-async function manageableMember(organizationId: string, membershipId: string) {
+const manageableMember = async (organizationId: string, membershipId: string) => {
   const context = await requireOrganizationById(organizationId, canEditSettings);
   const id = idSchema.safeParse(membershipId);
   if (!id.success) return { context, error: "invalid" as const };
@@ -25,19 +25,19 @@ async function manageableMember(organizationId: string, membershipId: string) {
   if (member.userId === context.user.id) return { context, error: "self" as const };
   if (!canManageMember(context.role, member.role)) return { context, error: "forbidden" as const };
   return { context, member };
-}
+};
 
 /** An organisation always keeps at least one owner. */
-async function isLastOwner(organizationId: string, role: string) {
+const isLastOwner = async (organizationId: string, role: string) => {
   if (role !== "OWNER") return false;
   return (await db.membership.count({ where: { organizationId, role: "OWNER" } })) <= 1;
-}
+};
 
-export async function changeMemberRole(
+export const changeMemberRole = async (
   organizationId: string,
   membershipId: string,
   role: string,
-): Promise<ActionResult> {
+): Promise<ActionResult> => {
   const found = await manageableMember(organizationId, membershipId);
   if (!found.member) return { ok: false, error: found.error };
   const { context, member } = found;
@@ -64,12 +64,12 @@ export async function changeMemberRole(
   });
   refreshDashboard();
   return { ok: true };
-}
+};
 
-export async function removeMember(
+export const removeMember = async (
   organizationId: string,
   membershipId: string,
-): Promise<ActionResult> {
+): Promise<ActionResult> => {
   const found = await manageableMember(organizationId, membershipId);
   if (!found.member) return { ok: false, error: found.error };
   const { context, member } = found;
@@ -92,4 +92,4 @@ export async function removeMember(
   });
   refreshDashboard();
   return { ok: true };
-}
+};

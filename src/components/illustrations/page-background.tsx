@@ -9,7 +9,12 @@ const blobs = {
 
 type Fill = "peach" | "papaya" | "amber";
 
-function Blob({ shape, fill }: { shape: keyof typeof blobs; fill: Fill }) {
+interface BlobProps {
+  shape: keyof typeof blobs;
+  fill: Fill;
+}
+
+const Blob = ({ shape, fill }: BlobProps) => {
   const id = useId();
   return (
     <svg viewBox="-100 -100 200 200" className="size-full">
@@ -24,17 +29,21 @@ function Blob({ shape, fill }: { shape: keyof typeof blobs; fill: Fill }) {
       <path d={blobs[shape]} fill={fill === "peach" ? "var(--peach)" : `url(#${id})`} />
     </svg>
   );
-}
+};
 
-function Leaf() {
+const Leaf = () => {
   return (
     <svg viewBox="0 0 100 100" className="size-full">
       <path d="M6 94C6 46 40 8 94 6C94 56 58 94 6 94Z" fill="var(--leaf)" />
     </svg>
   );
+};
+
+interface SeedsProps {
+  fill: "papaya" | "leaf";
 }
 
-function Seeds({ fill }: { fill: "papaya" | "leaf" }) {
+const Seeds = ({ fill }: SeedsProps) => {
   const color = fill === "papaya" ? "var(--papaya)" : "var(--leaf)";
   return (
     <svg viewBox="0 0 60 80" className="size-full">
@@ -43,9 +52,9 @@ function Seeds({ fill }: { fill: "papaya" | "leaf" }) {
       <ellipse cx="20" cy="62" rx="5" ry="8" transform="rotate(40 20 62)" fill={color} />
     </svg>
   );
-}
+};
 
-type Item = {
+interface Item {
   /** Vertical position as a share of the page height, or a CSS length. */
   top: string;
   /** Horizontal placement (e.g. `{ left: "-14rem" }`). */
@@ -58,7 +67,7 @@ type Item = {
   wideOnly?: boolean;
   drift?: boolean;
   shape: React.ReactNode;
-};
+}
 
 const items: Item[] = [
   {
@@ -191,7 +200,11 @@ const items: Item[] = [
   },
 ];
 
-function Shape({ item }: { item: Item }) {
+interface ShapeProps {
+  item: Item;
+}
+
+const Shape = ({ item }: ShapeProps) => {
   return (
     <div
       className={cn("bg-parallax absolute", item.wideOnly && "hidden xl:block")}
@@ -213,13 +226,13 @@ function Shape({ item }: { item: Item }) {
       </div>
     </div>
   );
-}
+};
 
 /**
  * Decorative organic shapes behind the whole page. Parallax uses CSS
  * scroll-driven animations (see `.bg-parallax` in globals.css), so no JS runs on scroll.
  */
-export function PageBackground() {
+export const PageBackground = () => {
   return (
     <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       {items.map((item, index) => (
@@ -227,4 +240,4 @@ export function PageBackground() {
       ))}
     </div>
   );
-}
+};

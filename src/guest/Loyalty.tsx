@@ -3,7 +3,7 @@ import { motion } from "papu-guest-motion/react";
 import { ArrowRight, Check, Gift, MoreHorizontal, RefreshCw, WalletCards } from "papu-guest-icons";
 import type { Language } from "./catalog";
 import { copy } from "./copy";
-import GuestMotion from "../GuestMotion";
+import { GuestMotion } from "../GuestMotion";
 import { observeStampBalance } from "./stampObservation";
 import { guestRequest, isGuestServiceUnavailable, type LoyaltyCard } from "./api";
 import { GuestLink, useVenue } from "./VenueContext";
@@ -16,11 +16,13 @@ import {
 import "./wallet.css";
 import "./loyalty-card.css";
 
-type CardResponse = { card: LoyaltyCard | null };
-type CodeRenderer = (typeof import("./QRCode"))["default"];
+interface CardResponse {
+  card: LoyaltyCard | null;
+}
+type CodeRenderer = (typeof import("./QRCode"))["QRCode"];
 // Keep creation shared when the guest closes and reopens the sheet mid-request.
 const pendingJoins = new Map<string, Promise<CardResponse>>();
-function joinCard(cardPath: string) {
+const joinCard = (cardPath: string) => {
   const pending = pendingJoins.get(cardPath);
   if (pending) return pending;
   const request = guestRequest<CardResponse>(cardPath, {
@@ -30,7 +32,7 @@ function joinCard(cardPath: string) {
   });
   pendingJoins.set(cardPath, request);
   return request;
-}
+};
 const cardLinks = {
   en: {
     walletOptions: "Wallet options",
@@ -98,24 +100,33 @@ const cardLinks = {
   },
 };
 
-function rewardProgress(card: LoyaltyCard, language: Language) {
+const rewardProgress = (card: LoyaltyCard, language: Language) => {
   const labels = cardLinks[language];
   if (card.rewardAvailable) return labels.rewardReady;
   const remaining = Math.max(0, card.goal - card.stamps);
   const plural = new Intl.PluralRules(language).select(remaining);
   const noun = labels.nouns[plural === "one" || plural === "few" ? plural : "other"];
   return labels.untilReward(remaining, noun);
+};
+
+interface PassIdentityProps {
+  name: string;
+  logo?: string;
 }
 
-function PassIdentity({ name, logo }: { name: string; logo?: string }) {
+const PassIdentity = ({ name, logo }: PassIdentityProps) => {
   return logo ? (
     <img className="papu-pass-identity" src={logo} alt={name} />
   ) : (
     <span className="papu-pass-identity">{name}</span>
   );
+};
+
+export interface LoyaltyProps {
+  language: Language;
 }
 
-export default function Loyalty({ language }: { language: Language }) {
+export const Loyalty = ({ language }: LoyaltyProps) => {
   const { venue, apiBase } = useVenue();
   const cardPath = `${apiBase}/loyalty/card`;
   const [card, setCard] = useState<LoyaltyCard | null>(null);
@@ -158,7 +169,7 @@ export default function Loyalty({ language }: { language: Language }) {
   useEffect(() => {
     let active = true;
     void import("./QRCode").then(
-      ({ default: Code }) => {
+      ({ QRCode: Code }) => {
         if (active) setQRCode(() => Code);
       },
       () => {
@@ -239,19 +250,21 @@ export default function Loyalty({ language }: { language: Language }) {
   );
   useEffect(() => {
     current.current = null;
+    // A different venue starts from an empty card, then loads its own.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setCard(null);
     setStatus("loading");
     setReceipt(null);
     setSaving(false);
     setError(false);
     void load();
-    function poll() {
+    const poll = () => {
       if (current.current && !document.hidden) void load(true);
-    }
-    function visibilityChanged() {
+    };
+    const visibilityChanged = () => {
       if (document.hidden) setReceipt(null);
       else void load();
-    }
+    };
     document.addEventListener("visibilitychange", visibilityChanged);
     const id = window.setInterval(poll, 3000);
     return () => {
@@ -295,7 +308,7 @@ export default function Loyalty({ language }: { language: Language }) {
     }, 4200);
     return () => window.clearTimeout(id);
   }, [receipt]);
-  async function join() {
+  const join = async () => {
     const id = ++request.current;
     setSaving(true);
     setError(false);
@@ -316,7 +329,7 @@ export default function Loyalty({ language }: { language: Language }) {
     } finally {
       if (id === request.current) setSaving(false);
     }
-  }
+  };
   const qr =
     card &&
     (typeof QRCode === "function" ? (
@@ -504,4 +517,4 @@ export default function Loyalty({ language }: { language: Language }) {
       )}
     </section>
   );
-}
+};

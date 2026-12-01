@@ -2,7 +2,10 @@ import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore 
 import { useVenue } from "./guest/VenueContext";
 
 const GuestAnimation = lazy(() =>
-  import("./GuestAnimation").catch(() => ({ default: () => <></> })),
+  import("./GuestAnimation").then(
+    ({ GuestAnimation }) => ({ default: GuestAnimation }),
+    () => ({ default: () => <></> }),
+  ),
 );
 const reducedMotionQuery = "(prefers-reduced-motion: reduce)";
 const guestStamp = {
@@ -13,21 +16,29 @@ const guestStamp = {
   durationMs: 630,
 };
 
-function subscribeToMotionPreference(update: () => void) {
+const subscribeToMotionPreference = (update: () => void) => {
   const media = window.matchMedia(reducedMotionQuery);
   media.addEventListener("change", update);
   return () => media.removeEventListener("change", update);
-}
+};
 
-function prefersReducedMotion() {
+const prefersReducedMotion = () => {
   return window.matchMedia(reducedMotionQuery).matches;
+};
+
+interface MotionStillProps {
+  src: string;
 }
 
-function MotionStill({ src }: { src: string }) {
+const MotionStill = ({ src }: MotionStillProps) => {
   return <img src={src} alt="" style={{ width: "100%", height: "100%", display: "block" }} />;
+};
+
+interface MotionPlaybackProps {
+  animation: typeof guestStamp;
 }
 
-function MotionPlayback({ animation }: { animation: typeof guestStamp }) {
+const MotionPlayback = ({ animation }: MotionPlaybackProps) => {
   const reducedMotion = useSyncExternalStore(
     subscribeToMotionPreference,
     prefersReducedMotion,
@@ -41,6 +52,8 @@ function MotionPlayback({ animation }: { animation: typeof guestStamp }) {
 
   useEffect(() => {
     if (reducedMotion) {
+      // Settles on the still when Reduce Motion switches on mid-animation.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       finish();
       return;
     }
@@ -59,9 +72,13 @@ function MotionPlayback({ animation }: { animation: typeof guestStamp }) {
       </Suspense>
     </>
   );
+};
+
+export interface GuestMotionProps {
+  playKey?: string;
 }
 
-export default function GuestMotion({ playKey }: { playKey?: string }) {
+export const GuestMotion = ({ playKey }: GuestMotionProps) => {
   const { venue } = useVenue();
   const animation = guestStamp;
   return (
@@ -73,4 +90,4 @@ export default function GuestMotion({ playKey }: { playKey?: string }) {
       )}
     </span>
   );
-}
+};

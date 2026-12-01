@@ -18,15 +18,19 @@ import { cn } from "@/lib/utils";
 /** Parts of the phone preview that a save or upload can change. */
 export type PreviewPart = "theme" | "banner" | "identity" | "menu" | "loyalty" | "reviews" | "wifi";
 
-type PendingContextValue = {
+interface PendingContextValue {
   pending: ReadonlySet<PreviewPart>;
   begin: (parts: PreviewPart[]) => () => void;
-};
+}
 
 const PendingContext = createContext<PendingContextValue>({
   pending: new Set(),
   begin: () => () => {},
 });
+
+export interface PreviewProviderProps {
+  children: ReactNode;
+}
 
 /**
  * Shared by a settings page's forms and its phone preview: forms say which
@@ -34,7 +38,7 @@ const PendingContext = createContext<PendingContextValue>({
  * save is done. Counts, so overlapping saves of the same part don't clear
  * each other's spinner.
  */
-export function PreviewProvider({ children }: { children: ReactNode }) {
+export const PreviewProvider = ({ children }: PreviewProviderProps) => {
   const [counts, setCounts] = useState<Partial<Record<PreviewPart, number>>>({});
 
   const begin = useCallback((parts: PreviewPart[]) => {
@@ -63,7 +67,7 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
     [counts, begin],
   );
   return <PendingContext value={value}>{children}</PendingContext>;
-}
+};
 
 /**
  * Marks parts of the phone preview as updating for as long as a transition is
@@ -72,7 +76,7 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
  * transition, which includes the refreshed page arriving, so it hands over
  * straight to the swipe instead of leaving a gap.
  */
-export function usePreviewUpdate(pending: boolean) {
+export const usePreviewUpdate = (pending: boolean) => {
   const { begin } = useContext(PendingContext);
   const ends = useRef<(() => void)[]>([]);
   useEffect(() => {
@@ -90,6 +94,17 @@ export function usePreviewUpdate(pending: boolean) {
     },
     [begin],
   );
+};
+
+export interface SwapTargetProps {
+  part: PreviewPart;
+  /** What this part shows, e.g. the banner URL; a different value swipes. */
+  value: string;
+  className?: string;
+  style?: CSSProperties;
+  /** Classes for the clipping frame around it (rounding, aspect ratio…). */
+  frameClassName?: string;
+  children: ReactNode;
 }
 
 /**
@@ -102,23 +117,14 @@ export function usePreviewUpdate(pending: boolean) {
  * always the saved one, and parts a save didn't change stay still. Nothing
  * moves on the first render.
  */
-export function SwapTarget({
+export const SwapTarget = ({
   part,
   value,
   className,
   style,
   frameClassName,
   children,
-}: {
-  part: PreviewPart;
-  /** What this part shows, e.g. the banner URL; a different value swipes. */
-  value: string;
-  className?: string;
-  style?: CSSProperties;
-  /** Classes for the clipping frame around it (rounding, aspect ratio…). */
-  frameClassName?: string;
-  children: ReactNode;
-}) {
+}: SwapTargetProps) => {
   const reduceMotion = useReducedMotion();
   const { pending } = useContext(PendingContext);
   // While the whole screen is updating (a new theme), one spinner is enough.
@@ -163,4 +169,4 @@ export function SwapTarget({
       </AnimatePresence>
     </div>
   );
-}
+};

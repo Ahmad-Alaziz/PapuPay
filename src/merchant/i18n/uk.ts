@@ -1,21 +1,10 @@
 import type { DashboardDictionary } from "./en";
+import { pluralCount } from "./plural";
 
 /** "1 штамп", "3 штампи", "5 штампів", "22 штампи", "12 штампів". */
-function stamps(count: number) {
-  const tens = count % 100;
-  const ones = count % 10;
-  if (ones === 1 && tens !== 11) return `${count} штамп`;
-  if (ones >= 2 && ones <= 4 && (tens < 12 || tens > 14)) return `${count} штампи`;
-  return `${count} штампів`;
-}
+const stamps = pluralCount("uk", { one: "штамп", few: "штампи", many: "штампів" });
 
-function months(count: number) {
-  const tens = count % 100;
-  const ones = count % 10;
-  if (ones === 1 && tens !== 11) return `${count} місяць`;
-  if (ones >= 2 && ones <= 4 && (tens < 12 || tens > 14)) return `${count} місяці`;
-  return `${count} місяців`;
-}
+const months = pluralCount("uk", { one: "місяць", few: "місяці", many: "місяців" });
 
 export const uk: DashboardDictionary = {
   meta: {

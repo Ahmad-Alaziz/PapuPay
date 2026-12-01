@@ -1,14 +1,17 @@
 export type View = "home" | "menu" | "card" | "reviews" | "wifi" | "wallet" | "restore" | "missing";
-export type GuestRoute = { view: View; placement?: "table" | "counter" };
-export function venueId(pathname: string) {
+export interface GuestRoute {
+  view: View;
+  placement?: "table" | "counter";
+}
+export const venueId = (pathname: string) => {
   const match = pathname.match(/^\/(?:v|go)\/([a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?)(?:\/|$)/);
   return match?.[1] ?? null;
-}
-export function guestPath(view: Exclude<View, "missing">, id: string) {
+};
+export const guestPath = (view: Exclude<View, "missing">, id: string) => {
   const base = `/v/${id}`;
   return view === "home" ? base : `${base}/${view}`;
-}
-export function guestRoute(pathname: string): GuestRoute {
+};
+export const guestRoute = (pathname: string): GuestRoute => {
   const path = pathname.replace(/\/$/, "") || "/";
   const venue = path.match(
     /^\/v\/([a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?)(?:\/(menu|card|reviews|wifi|wallet|restore))?$/,
@@ -25,4 +28,4 @@ export function guestRoute(pathname: string): GuestRoute {
           placement: placement[1] as "table" | "counter",
         };
   return { view: "missing" };
-}
+};

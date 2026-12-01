@@ -6,14 +6,14 @@ import { sectionIds } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-type Props = {
+interface Props {
   hero: Dictionary["hero"];
   mockup: Dictionary["mockup"];
-};
+}
 
 const lineColors = ["text-leaf", "text-papaya-ink", "text-leaf"];
 
-export function Hero({ hero, mockup }: Props) {
+export const Hero = ({ hero, mockup }: Props) => {
   return (
     <section aria-labelledby="hero-title" className="relative pt-8 pb-12 sm:pt-14 sm:pb-16">
       <Container className="grid items-center gap-14 lg:grid-cols-12 lg:gap-8">
@@ -73,4 +73,4 @@ export function Hero({ hero, mockup }: Props) {
       </Container>
     </section>
   );
-}
+};

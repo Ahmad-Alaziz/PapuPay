@@ -6,12 +6,12 @@ import { sectionIds } from "@/lib/site";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-type Props = {
+interface Props {
   locale: Locale;
   contact: Dictionary["contact"];
-};
+}
 
-export function Contact({ locale, contact }: Props) {
+export const Contact = ({ locale, contact }: Props) => {
   return (
     <section id={sectionIds.contact} aria-labelledby="contact-title" className="py-16 sm:py-24">
       <Container>
@@ -55,4 +55,4 @@ export function Contact({ locale, contact }: Props) {
       </Container>
     </section>
   );
-}
+};

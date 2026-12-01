@@ -11,7 +11,7 @@ import { refreshDashboard } from "@/merchant/refresh";
  * Saves the dashboard language in the cookie shared with the landing page, and
  * on the account when signed in so emails use the same language.
  */
-export async function setDashboardLocale(formData: FormData) {
+export const setDashboardLocale = async (formData: FormData) => {
   const locale = formData.get("locale");
   if (!isDashboardLocale(locale)) return;
   (await cookies()).set(localeCookie, locale, {
@@ -24,4 +24,4 @@ export async function setDashboardLocale(formData: FormData) {
     await db.user.update({ where: { id: user.id }, data: { locale } });
   // Redraws this page in the new language and drops pages kept in the old one.
   refreshDashboard();
-}
+};

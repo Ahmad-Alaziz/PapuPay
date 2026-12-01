@@ -4,14 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { Camera, Flashlight, FlashlightOff, SwitchCamera } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-type Detector = { detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]> };
+interface Detector {
+  detect(source: HTMLVideoElement): Promise<{ rawValue: string }[]>;
+}
 
 /**
  * The browser's own QR detector where there is one (Chrome on Android), and
  * otherwise the WebAssembly reader from barcode-detector (Safari, Firefox),
  * whose .wasm is served from our domain (src/app/dashboard/scanner).
  */
-async function createDetector(): Promise<Detector> {
+const createDetector = async (): Promise<Detector> => {
   const Native = (
     globalThis as {
       BarcodeDetector?: {
@@ -39,11 +41,11 @@ async function createDetector(): Promise<Detector> {
     },
   });
   return new BarcodeDetector({ formats: ["qr_code"] });
-}
+};
 
 type CameraState = "starting" | "on" | "denied" | "unavailable";
 
-export type ScannerLabels = {
+export interface ScannerLabels {
   scanHint: string;
   startCamera: string;
   cameraDenied: string;
@@ -51,24 +53,21 @@ export type ScannerLabels = {
   torchOn: string;
   torchOff: string;
   switchCamera: string;
-};
+}
+
+export interface QrScannerProps {
+  active: boolean;
+  accept: (value: string) => boolean;
+  onCode: (value: string) => void;
+  labels: ScannerLabels;
+}
 
 /**
  * The rear camera with a QR reader. Calls `onCode` with each value that
  * `accept` lets through, while `active`; the camera stays on in between, so
  * the next guest scans straight away.
  */
-export function QrScanner({
-  active,
-  accept,
-  onCode,
-  labels,
-}: {
-  active: boolean;
-  accept: (value: string) => boolean;
-  onCode: (value: string) => void;
-  labels: ScannerLabels;
-}) {
+export const QrScanner = ({ active, accept, onCode, labels }: QrScannerProps) => {
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const [state, setState] = useState<CameraState>("starting");
@@ -91,7 +90,7 @@ export function QrScanner({
 
   useEffect(() => {
     let cancelled = false;
-    async function start() {
+    const start = async () => {
       if (!navigator.mediaDevices?.getUserMedia) return setState("unavailable");
       setState("starting");
       try {
@@ -131,7 +130,7 @@ export function QrScanner({
               : "unavailable",
           );
       }
-    }
+    };
     void start();
     return () => {
       cancelled = true;
@@ -150,7 +149,7 @@ export function QrScanner({
     // The window starts when scanning resumes, not when the card was first read.
     if (lastRead.current.value) lastRead.current.at = Date.now();
     const detector = createDetector();
-    async function scan() {
+    const scan = async () => {
       if (stopped) return;
       const element = video.current;
       try {
@@ -172,7 +171,7 @@ export function QrScanner({
         // A frame that can't be read; try the next one.
       }
       timer = setTimeout(scan, 150);
-    }
+    };
     void scan();
     return () => {
       stopped = true;
@@ -180,7 +179,7 @@ export function QrScanner({
     };
   }, [state, active]);
 
-  async function toggleTorch() {
+  const toggleTorch = async () => {
     const track = stream.current?.getVideoTracks()[0];
     if (!track) return;
     const on = !torch.on;
@@ -190,7 +189,7 @@ export function QrScanner({
     } catch {
       setTorch({ supported: false, on: false });
     }
-  }
+  };
 
   return (
     <div className="relative aspect-[4/5] max-h-[62dvh] w-full overflow-hidden rounded-[1.75rem] bg-leaf sm:aspect-[4/3]">
@@ -267,4 +266,4 @@ export function QrScanner({
       )}
     </div>
   );
-}
+};

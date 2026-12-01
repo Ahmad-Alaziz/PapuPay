@@ -7,7 +7,7 @@ const MARK_ID = "papupay-mark";
  * and referenced by every `PapayaMark` with `<use>`, which keeps the DOM small.
  * `src/app/icon.svg` (the favicon) is the same papaya without the waves, which blur at 16px.
  */
-export function PapayaMarkSymbol() {
+export const PapayaMarkSymbol = () => {
   return (
     <svg aria-hidden="true" width="0" height="0" className="absolute">
       <symbol id={MARK_ID} viewBox="0 0 64 64">
@@ -37,12 +37,14 @@ export function PapayaMarkSymbol() {
       </symbol>
     </svg>
   );
+};
+
+interface MarkProps extends React.ComponentProps<"svg"> {
+  title?: string;
 }
 
-type MarkProps = React.ComponentProps<"svg"> & { title?: string };
-
 /** The papaya mark with NFC waves. Requires `PapayaMarkSymbol` on the page. */
-export function PapayaMark({ className, title, ...props }: MarkProps) {
+export const PapayaMark = ({ className, title, ...props }: MarkProps) => {
   return (
     <svg
       viewBox="0 0 64 64"
@@ -55,15 +57,15 @@ export function PapayaMark({ className, title, ...props }: MarkProps) {
       <use href={`#${MARK_ID}`} />
     </svg>
   );
-}
+};
 
-type LogoProps = {
+interface LogoProps {
   className?: string;
   /** Use on dark backgrounds. */
   inverted?: boolean;
-};
+}
 
-export function Logo({ className, inverted = false }: LogoProps) {
+export const Logo = ({ className, inverted = false }: LogoProps) => {
   return (
     <span className={cn("inline-flex items-center gap-1.5", className)}>
       <PapayaMark className="size-9" />
@@ -77,4 +79,4 @@ export function Logo({ className, inverted = false }: LogoProps) {
       </span>
     </span>
   );
-}
+};

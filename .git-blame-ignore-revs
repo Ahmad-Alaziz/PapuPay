@@ -4,3 +4,6 @@
 
 # Prettier: format the codebase
 6d752f4513358ea5d235d46dd303684378d7fcb2
+
+# swift-format and ruff: format the iOS app and Python scripts
+ee6a782204d53ae8aa86dfe84cc3139b9e6833ae

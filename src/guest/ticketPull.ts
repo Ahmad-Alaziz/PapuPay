@@ -1,5 +1,5 @@
 // The anchor owns activation. The optional paper gesture simply clicks that same link.
-export function attachTicketPull(ticket: HTMLAnchorElement | null) {
+export const attachTicketPull = (ticket: HTMLAnchorElement | null) => {
   const stub = ticket?.querySelector<HTMLElement>(".papu-ticket-stub");
   if (!ticket || !stub) return;
   const link = ticket;
@@ -7,19 +7,19 @@ export function attachTicketPull(ticket: HTMLAnchorElement | null) {
   let pull: { id: number; x: number; y: number; threshold: number; dragging: boolean } | undefined;
   let blockPointerClick = false;
 
-  function modified(event: MouseEvent) {
+  const modified = (event: MouseEvent) => {
     return event.metaKey || event.ctrlKey || event.altKey || event.shiftKey;
-  }
+  };
 
-  function reset() {
+  const reset = () => {
     const id = pull?.id;
     pull = undefined;
     delete link.dataset.pulling;
     link.style.removeProperty("--ticket-pull");
     if (id !== undefined && handle.hasPointerCapture(id)) handle.releasePointerCapture(id);
-  }
+  };
 
-  function down(event: PointerEvent) {
+  const down = (event: PointerEvent) => {
     if (!event.isPrimary) return;
     blockPointerClick = false;
     if (event.button !== 0 || modified(event) || !event.composedPath().includes(handle)) return;
@@ -32,9 +32,9 @@ export function attachTicketPull(ticket: HTMLAnchorElement | null) {
       dragging: false,
     };
     handle.setPointerCapture(event.pointerId);
-  }
+  };
 
-  function move(event: PointerEvent) {
+  const move = (event: PointerEvent) => {
     if (!pull || pull.id !== event.pointerId) return 0;
     const dx = event.clientX - pull.x;
     const dy = Math.abs(event.clientY - pull.y);
@@ -52,9 +52,9 @@ export function attachTicketPull(ticket: HTMLAnchorElement | null) {
     const progress = Math.max(0, Math.min(1, dx / pull.threshold));
     link.style.setProperty("--ticket-pull", String(progress));
     return progress;
-  }
+  };
 
-  function up(event: PointerEvent) {
+  const up = (event: PointerEvent) => {
     if (!pull || pull.id !== event.pointerId) return;
     const open = move(event) === 1 && !modified(event);
     reset();
@@ -62,25 +62,25 @@ export function attachTicketPull(ticket: HTMLAnchorElement | null) {
       link.focus({ preventScroll: true });
       link.click();
     }
-  }
+  };
 
-  function cancel(event: PointerEvent) {
+  const cancel = (event: PointerEvent) => {
     if (pull?.id !== event.pointerId) return;
     blockPointerClick = true;
     reset();
-  }
+  };
 
-  function click(event: MouseEvent) {
+  const click = (event: MouseEvent) => {
     // Keyboard, assistive activation and the call above all have zero click detail.
     if (!blockPointerClick || event.detail === 0 || modified(event) || event.button !== 0) return;
     blockPointerClick = false;
     event.preventDefault();
     event.stopPropagation();
-  }
+  };
 
-  function drag(event: DragEvent) {
+  const drag = (event: DragEvent) => {
     if (pull) event.preventDefault();
-  }
+  };
 
   link.addEventListener("pointerdown", down);
   // Keep an in-flight tear coherent even once the finger or mouse leaves the
@@ -102,4 +102,4 @@ export function attachTicketPull(ticket: HTMLAnchorElement | null) {
     link.removeEventListener("dragstart", drag);
     reset();
   };
-}
+};

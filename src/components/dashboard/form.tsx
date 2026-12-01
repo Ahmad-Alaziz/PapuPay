@@ -3,13 +3,13 @@ import { CircleAlert, CircleCheck, Info } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 /** Text input with a visible label and an optional hint, all wired up for screen readers. */
-export function Field({
+export const Field = ({
   id,
   label,
   hint,
   className,
   ...input
-}: { id: string; label: string; hint?: string } & ComponentProps<"input">) {
+}: { id: string; label: string; hint?: string } & ComponentProps<"input">) => {
   return (
     <div className={cn("grid gap-2", className)}>
       <label htmlFor={id} className="text-sm font-semibold">
@@ -28,16 +28,15 @@ export function Field({
       ) : null}
     </div>
   );
+};
+
+export interface NoticeProps {
+  tone: "success" | "error" | "warning";
+  children: ReactNode;
 }
 
 /** Result of the last action, read from the URL after a redirect. */
-export function Notice({
-  tone,
-  children,
-}: {
-  tone: "success" | "error" | "warning";
-  children: ReactNode;
-}) {
+export const Notice = ({ tone, children }: NoticeProps) => {
   const Icon = tone === "success" ? CircleCheck : tone === "warning" ? Info : CircleAlert;
   return (
     <p
@@ -53,21 +52,17 @@ export function Notice({
       <span>{children}</span>
     </p>
   );
-}
+};
 
-export function Panel({
-  title,
-  description,
-  children,
-  className,
-  id,
-}: {
+export interface PanelProps {
   title: string;
   description?: string;
   children: ReactNode;
   className?: string;
   id: string;
-}) {
+}
+
+export const Panel = ({ title, description, children, className, id }: PanelProps) => {
   return (
     <section
       aria-labelledby={id}
@@ -82,17 +77,15 @@ export function Panel({
       <div className="mt-6">{children}</div>
     </section>
   );
-}
+};
 
-export function PageHeading({
-  eyebrow,
-  title,
-  body,
-}: {
+export interface PageHeadingProps {
   eyebrow?: string;
   title: string;
   body?: string;
-}) {
+}
+
+export const PageHeading = ({ eyebrow, title, body }: PageHeadingProps) => {
   return (
     <header className="mb-10">
       {eyebrow ? (
@@ -106,14 +99,14 @@ export function PageHeading({
       ) : null}
     </header>
   );
-}
+};
 
 /** Picks a known message for a ?notice= or ?error= value, ignoring anything else. */
-export function pickMessage<T extends Record<string, string>>(
+export const pickMessage = <T extends Record<string, string>>(
   messages: T,
   key: string | string[] | undefined,
-) {
+) => {
   return typeof key === "string" && Object.hasOwn(messages, key)
     ? messages[key as keyof T]
     : undefined;
-}
+};

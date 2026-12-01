@@ -1,4 +1,8 @@
-export default function PapayaMark({ className }: { className?: string }) {
+export interface PapayaMarkProps {
+  className?: string;
+}
+
+export const PapayaMark = ({ className }: PapayaMarkProps) => {
   return (
     <svg className={className} viewBox="0 0 100 104" fill="none" aria-hidden="true">
       <path d="M72 30C70 16 79 5 96 4C97 21 86 31 72 30Z" fill="#32754C" />
@@ -39,4 +43,4 @@ export default function PapayaMark({ className }: { className?: string }) {
       </g>
     </svg>
   );
-}
+};

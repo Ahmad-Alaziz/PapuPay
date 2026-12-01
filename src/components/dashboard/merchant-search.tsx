@@ -4,19 +4,17 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { LoaderCircle, Search } from "lucide-react";
 
+export interface MerchantSearchProps {
+  initial: string;
+  label: string;
+  placeholder: string;
+}
+
 /**
  * Filters the merchant list by name as you type (after a short pause). It's a
  * normal GET form underneath, so Enter works without JavaScript too.
  */
-export function MerchantSearch({
-  initial,
-  label,
-  placeholder,
-}: {
-  initial: string;
-  label: string;
-  placeholder: string;
-}) {
+export const MerchantSearch = ({ initial, label, placeholder }: MerchantSearchProps) => {
   const router = useRouter();
   const pathname = usePathname();
   const [value, setValue] = useState(initial);
@@ -72,4 +70,4 @@ export function MerchantSearch({
       />
     </form>
   );
-}
+};

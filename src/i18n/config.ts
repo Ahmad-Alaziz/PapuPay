@@ -16,6 +16,6 @@ export const ogLocales: Record<Locale, string> = {
   pl: "pl_PL",
 };
 
-export function hasLocale(value: string | undefined | null): value is Locale {
+export const hasLocale = (value: string | undefined | null): value is Locale => {
   return locales.includes(value as Locale);
-}
+};

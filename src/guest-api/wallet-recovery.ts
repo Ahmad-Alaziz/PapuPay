@@ -6,29 +6,31 @@ const year = 365 * 24 * 60 * 60 * 1000;
 const throttleWindow = 15 * 60 * 1000;
 const recoveryPattern = /^([\w-]{32})\.([1-9]\d{0,14})\.([\w-]{43})$/;
 
-/**
- * Signed links that restore a card on another phone or browser, carried in the
- * card's Wallet pass. A link names the card's recovery entry and version, so
- * revoking (a new version) or expiry ends it.
- */
-export function createWalletRecovery({
-  env,
-  brand,
-  store,
-  rateLimit,
-  clock = Date.now,
-}: {
+export interface CreateWalletRecoveryOptions {
   env: Record<string, string | undefined>;
   brand: { id: string };
   store: Pick<WalletStore, "restore" | "restoreBound" | "restoreLink">;
   rateLimit: RateLimit;
   clock?: () => number;
-}) {
+}
+
+/**
+ * Signed links that restore a card on another phone or browser, carried in the
+ * card's Wallet pass. A link names the card's recovery entry and version, so
+ * revoking (a new version) or expiry ends it.
+ */
+export const createWalletRecovery = ({
+  env,
+  brand,
+  store,
+  rateLimit,
+  clock = Date.now,
+}: CreateWalletRecoveryOptions) => {
   const input = env.PAPUPAY_RECOVERY_SECRET;
   const secret = typeof input === "string" && Buffer.byteLength(input) >= 32 ? input : null;
   const origin = secret ? publicHttpsOrigin(env.PAPUPAY_WALLET_RECOVERY_ORIGIN) : null;
 
-  function signature(entry: RecoveryEntry) {
+  const signature = (entry: RecoveryEntry) => {
     const material = JSON.stringify([
       "wallet-recovery",
       brand.id,
@@ -38,31 +40,31 @@ export function createWalletRecovery({
       entry.expires_at,
     ]);
     return createHmac("sha256", secret!).update(material).digest("base64url");
-  }
+  };
 
-  function window() {
+  const window = () => {
     const now = clock();
     return { now, expiresAt: now + year };
-  }
+  };
 
-  async function current(checkout: string) {
+  const current = async (checkout: string) => {
     const { now, expiresAt } = window();
     return (await store.restoreLink(checkout, now, expiresAt))!;
-  }
+  };
 
-  function pathFor(entry: RecoveryEntry) {
+  const pathFor = (entry: RecoveryEntry) => {
     const token = `${entry.reference}.${entry.version}.${signature(entry)}`;
     return `/v/${brand.id}/restore#token=${token}`;
-  }
+  };
 
   const urlFor = (entry: RecoveryEntry) => new URL(pathFor(entry), origin!).href;
 
-  async function validate(
+  const validate = async (
     input: unknown,
     remote?: string,
   ): Promise<
     { entry: RecoveryEntry | null; limited?: false } | { entry?: undefined; limited: true }
-  > {
+  > => {
     const now = clock();
     const match = typeof input === "string" ? recoveryPattern.exec(input) : null;
     const entry = match ? await store.restore(match[1]) : null;
@@ -78,7 +80,7 @@ export function createWalletRecovery({
       now,
     });
     return allowed ? { entry: valid ? entry : null } : { limited: true };
-  }
+  };
 
   return {
     enabled: Boolean(secret),
@@ -93,4 +95,4 @@ export function createWalletRecovery({
     path: async (checkout: string) => pathFor(await current(checkout)),
     validate,
   };
-}
+};

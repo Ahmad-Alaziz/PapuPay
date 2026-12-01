@@ -5,8 +5,12 @@ import { Reveal } from "@/components/motion/reveal";
 import { sectionIds } from "@/lib/site";
 import type { Dictionary } from "@/i18n/dictionaries";
 
+export interface EnrollProps {
+  enroll: Dictionary["enroll"];
+}
+
 /** Call to action between the features and the benefits; jumps to the contact form. */
-export function Enroll({ enroll }: { enroll: Dictionary["enroll"] }) {
+export const Enroll = ({ enroll }: EnrollProps) => {
   return (
     <section aria-labelledby="enroll-title" className="py-8 sm:py-12">
       <Container>
@@ -42,4 +46,4 @@ export function Enroll({ enroll }: { enroll: Dictionary["enroll"] }) {
       </Container>
     </section>
   );
-}
+};

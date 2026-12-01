@@ -8,15 +8,20 @@ import { getDashboardDictionary } from "@/merchant/i18n";
 import { wifiQrPayload } from "@/merchant/venue-rules";
 import { getVenueDraft, getWifiPassword, requireVenue } from "@/merchant/venues";
 
-export default function WifiPage(props: PageProps<"/dashboard/[org]/[venue]/wifi">) {
+const WifiPage = (props: PageProps<"/dashboard/[org]/[venue]/wifi">) => {
   return (
     <Suspense fallback={<ContentSkeleton wide />}>
       <WifiSettings {...props} />
     </Suspense>
   );
-}
+};
 
-async function WifiSettings({ params, searchParams }: PageProps<"/dashboard/[org]/[venue]/wifi">) {
+export default WifiPage;
+
+const WifiSettings = async ({
+  params,
+  searchParams,
+}: PageProps<"/dashboard/[org]/[venue]/wifi">) => {
   const { org, venue: venueSlug } = await params;
   const { context, venue } = await requireVenue(org, venueSlug);
   const [{ locale, t }, query, draft] = await Promise.all([
@@ -83,4 +88,4 @@ async function WifiSettings({ params, searchParams }: PageProps<"/dashboard/[org
       ) : null}
     </VenueSettingsPage>
   );
-}
+};

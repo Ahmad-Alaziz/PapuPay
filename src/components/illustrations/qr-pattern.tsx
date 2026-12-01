@@ -2,10 +2,10 @@ import { cn } from "@/lib/utils";
 
 const SIZE = 21;
 
-function isFinder(x: number, y: number) {
+const isFinder = (x: number, y: number) => {
   const inBox = (bx: number, by: number) => x >= bx && x < bx + 7 && y >= by && y < by + 7;
   return inBox(0, 0) || inBox(SIZE - 7, 0) || inBox(0, SIZE - 7);
-}
+};
 
 /** Deterministic, decorative QR-like grid. Not scannable. */
 const modules: [number, number][] = [];
@@ -20,7 +20,12 @@ for (let y = 0; y < SIZE; y++) {
 /** All modules as one path, to keep the DOM small. */
 const modulesPath = modules.map(([x, y]) => `M${x + 0.1} ${y + 0.1}h0.8v0.8h-0.8z`).join("");
 
-function Finder({ x, y }: { x: number; y: number }) {
+interface FinderProps {
+  x: number;
+  y: number;
+}
+
+const Finder = ({ x, y }: FinderProps) => {
   return (
     <>
       <rect
@@ -36,9 +41,13 @@ function Finder({ x, y }: { x: number; y: number }) {
       <rect x={x + 2} y={y + 2} width={3} height={3} rx={0.15} fill="currentColor" />
     </>
   );
+};
+
+export interface QrPatternProps {
+  className?: string;
 }
 
-export function QrPattern({ className }: { className?: string }) {
+export const QrPattern = ({ className }: QrPatternProps) => {
   return (
     <svg viewBox={`0 0 ${SIZE} ${SIZE}`} className={cn("text-leaf", className)} aria-hidden="true">
       <Finder x={0} y={0} />
@@ -47,4 +56,4 @@ export function QrPattern({ className }: { className?: string }) {
       <path d={modulesPath} fill="currentColor" />
     </svg>
   );
-}
+};

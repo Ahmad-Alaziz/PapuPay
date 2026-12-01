@@ -32,20 +32,7 @@ const languageOptions = dashboardLocales.map((code) => ({
   label: dashboardLocaleNames[code],
 }));
 
-/** A form in a drawer from the right. Success closes it; errors stay with their field. */
-function FormDrawer<T extends FieldValues>({
-  trigger,
-  title,
-  description,
-  form,
-  submitLabel,
-  messages,
-  successMessage,
-  save,
-  children,
-  open,
-  onOpenChange,
-}: {
+interface FormDrawerProps<T extends FieldValues> {
   trigger: ReactNode;
   title: string;
   description?: string;
@@ -57,7 +44,22 @@ function FormDrawer<T extends FieldValues>({
   children: ReactNode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
-}) {
+}
+
+/** A form in a drawer from the right. Success closes it; errors stay with their field. */
+const FormDrawer = <T extends FieldValues>({
+  trigger,
+  title,
+  description,
+  form,
+  submitLabel,
+  messages,
+  successMessage,
+  save,
+  children,
+  open,
+  onOpenChange,
+}: FormDrawerProps<T>) => {
   const [pending, startTransition] = useTransition();
 
   const submit = form.handleSubmit((values) =>
@@ -108,9 +110,9 @@ function FormDrawer<T extends FieldValues>({
       </SheetContent>
     </Sheet>
   );
-}
+};
 
-export function AddMerchantDrawer() {
+export const AddMerchantDrawer = () => {
   const { t } = useDictionary();
   const copy = t.admin;
   const [open, setOpen] = useState(false);
@@ -163,19 +165,21 @@ export function AddMerchantDrawer() {
       />
     </FormDrawer>
   );
-}
+};
 
-export function InviteMemberDrawer({
-  organizationId,
-  roles,
-  roleHelp,
-  defaultLocale,
-}: {
+export interface InviteMemberDrawerProps {
   organizationId: string;
   roles: { value: InvitationValues["role"]; label: string }[];
   roleHelp: { role: string; body: string }[];
   defaultLocale: InvitationValues["locale"];
-}) {
+}
+
+export const InviteMemberDrawer = ({
+  organizationId,
+  roles,
+  roleHelp,
+  defaultLocale,
+}: InviteMemberDrawerProps) => {
   const { t } = useDictionary();
   const copy = t.team;
   const [open, setOpen] = useState(false);
@@ -228,4 +232,4 @@ export function InviteMemberDrawer({
       />
     </FormDrawer>
   );
-}
+};

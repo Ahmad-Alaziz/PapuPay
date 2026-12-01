@@ -7,6 +7,7 @@ import { ApiError } from "@/guest-api/api-error";
 import type {
   GuestStore,
   NotificationJob,
+  RateLimitOptions,
   RecoveryEntry,
   WalletPassRow,
   WalletStore,
@@ -33,25 +34,27 @@ const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 // returns them, which the Wallet code expects.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
-type Client = {
+interface Client {
   query(sql: string, params?: unknown[]): Promise<{ rows: Row[]; rowCount: number }>;
-};
-type Database = Client & {
-  transaction<T>(
-    work: (client: Client) => Promise<T>,
-    options?: { isolation?: "repeatable read"; readOnly?: boolean },
-  ): Promise<T>;
-};
+}
+interface TransactionOptions {
+  isolation?: "repeatable read";
+  readOnly?: boolean;
+}
+
+interface Database extends Client {
+  transaction<T>(work: (client: Client) => Promise<T>, options?: TransactionOptions): Promise<T>;
+}
 
 const returnsRows = /^\s*(select|with)\b|\breturning\b/i;
 
-function normalise(row: Row): Row {
+const normalise = (row: Row): Row => {
   for (const key of Object.keys(row))
     if (typeof row[key] === "bigint") row[key] = row[key].toString();
   return row;
-}
+};
 
-function sqlClient(runner: Prisma.TransactionClient | typeof db): Client {
+const sqlClient = (runner: Prisma.TransactionClient | typeof db): Client => {
   return {
     async query(sql, params = []) {
       if (returnsRows.test(sql)) {
@@ -61,7 +64,7 @@ function sqlClient(runner: Prisma.TransactionClient | typeof db): Client {
       return { rows: [], rowCount: await runner.$executeRawUnsafe(sql, ...params) };
     },
   };
-}
+};
 
 const database: Database = {
   ...sqlClient(db),
@@ -80,7 +83,7 @@ const first = async <T = Row>(client: Client, sql: string, params?: unknown[]) =
 
 // ——— Cards ———
 
-type CardRow = {
+interface CardRow {
   id: string;
   venue_id: string;
   code: string;
@@ -97,9 +100,9 @@ type CardRow = {
   require_receipt: boolean;
   reward: Record<string, string>;
   timezone: string;
-};
+}
 
-export type CardEvent = BalanceEvent & {
+export interface CardEvent extends BalanceEvent {
   items: number | null;
   amountMinor: number | null;
   receipt: string | null;
@@ -107,14 +110,14 @@ export type CardEvent = BalanceEvent & {
   actorId: string | null;
   actorRole: string;
   actorName: string | null;
-};
+}
 
 const cardColumns = `c.id, c.venue_id, c.code, c.checkout, c.created_at, v.version, v.stamps_required,
   v.earn_method::text AS earn_method, v.amount_per_stamp_minor, v.currency, v.max_per_transaction, v.max_per_day,
   v.expiry_months, v.require_receipt, v.reward, ve.timezone
   FROM loyalty_cards c JOIN loyalty_program_versions v ON v.id = c.version_id JOIN venues ve ON ve.id = c.venue_id`;
 
-async function cardEvents(client: Client, cardId: string): Promise<CardEvent[]> {
+const cardEvents = async (client: Client, cardId: string): Promise<CardEvent[]> => {
   const { rows } = await client.query(
     `SELECT e.id, e.kind::text AS kind, e.stamps, e.items, e.amount_minor, e.receipt, e.reverses_id, e.reason,
        e.actor_id, e.actor_role, e.expires_at, e.created_at, u.email AS actor_email, u.name AS actor_name
@@ -137,7 +140,7 @@ async function cardEvents(client: Client, cardId: string): Promise<CardEvent[]> 
     expiresAt: row.expires_at,
     createdAt: row.created_at,
   }));
-}
+};
 
 /**
  * The card as the guest apps and Wallet passes show it. The apps draw at most
@@ -146,7 +149,7 @@ async function cardEvents(client: Client, cardId: string): Promise<CardEvent[]> 
  * shows full; stamps beyond it appear once the reward is given. The Counter
  * sees the exact numbers (counterView).
  */
-function publicCard(card: CardRow, events: CardEvent[], now = new Date()) {
+const publicCard = (card: CardRow, events: CardEvent[], now = new Date()) => {
   const balance = cardBalance(events, card.stamps_required, now);
   const last = events.at(-1)?.createdAt ?? card.created_at;
   const rewardReady = balance.rewardsAvailable > 0;
@@ -161,12 +164,12 @@ function publicCard(card: CardRow, events: CardEvent[], now = new Date()) {
     stampsExpireAt: balance.nextExpiry?.toISOString() ?? null,
     updatedAt: new Date(last).toISOString(),
   };
-}
+};
 
 export type PublicCard = ReturnType<typeof publicCard>;
 
 /** Everything the Counter needs about a card: balance, the rules it joined under and recent history. */
-function counterView(card: CardRow, events: CardEvent[], now = new Date()) {
+const counterView = (card: CardRow, events: CardEvent[], now = new Date()) => {
   const balance = cardBalance(events, card.stamps_required, now);
   const reversed = new Set(
     events.filter((event) => event.kind === "REVERSAL").map((event) => event.reversesId),
@@ -205,18 +208,28 @@ function counterView(card: CardRow, events: CardEvent[], now = new Date()) {
         reversed: reversed.has(event.id),
       })),
   };
-}
+};
 
 export type CounterCard = ReturnType<typeof counterView>;
+
+/** Who is acting at the Counter: the signed-in staff member and their role. */
+export interface CounterActor {
+  id: string;
+  role: string;
+}
 
 export type CounterAction =
   | { kind: "stamp"; items?: number; amountMinor?: number; receipt?: string | null }
   | { kind: "redeem" }
   | { kind: "reverse"; eventId: string; reason: string };
 
-export type CounterResult = { card: CounterCard; stampsAdded: number; limitedByDay: boolean };
+export interface CounterResult {
+  card: CounterCard;
+  stampsAdded: number;
+  limitedByDay: boolean;
+}
 
-export function openCardStore(venueId: string) {
+export const openCardStore = (venueId: string) => {
   const readCard = async (client: Client, cardId: string) =>
     (await first(client, `SELECT ${cardColumns} WHERE c.id = $1::uuid`, [
       cardId,
@@ -230,10 +243,10 @@ export function openCardStore(venueId: string) {
       [venueId, presented, presented.replace(/[\s-]/g, "").toUpperCase()],
     );
 
-  async function cardForMember(client: Client, cardId: string) {
+  const cardForMember = async (client: Client, cardId: string) => {
     const card = await readCard(client, cardId);
     return card ? publicCard(card, await cardEvents(client, cardId)) : null;
-  }
+  };
 
   const wallet = walletStore(database, venueId, cardForMember);
 
@@ -302,7 +315,7 @@ export function openCardStore(venueId: string) {
         windowMs,
         maxKeys = scope === "recovery" ? 4096 : 10_000,
         now = Date.now(),
-      }: { limit: number; windowMs: number; maxKeys?: number; now?: number },
+      }: RateLimitOptions,
     ) {
       return database.transaction(async (client) => {
         // One bucket per venue and scope, shared by every server instance.
@@ -373,7 +386,7 @@ export function openCardStore(venueId: string) {
       presented: string,
       actionId: string,
       action: CounterAction,
-      actor: { id: string; role: string },
+      actor: CounterActor,
     ): Promise<CounterResult> {
       return database.transaction(async (client) => {
         // Lock the card, then read: a second till waits and sees this one's stamp.
@@ -516,7 +529,7 @@ export function openCardStore(venueId: string) {
       });
     },
   };
-}
+};
 
 export type CardStore = ReturnType<typeof openCardStore>;
 
@@ -529,11 +542,11 @@ openCardStore satisfies (venueId: string) => GuestStore;
 // its passes, devices and revision counter stay separate, as they were in the
 // per-venue schemas.
 
-function walletStore(
+const walletStore = (
   database: Database,
   venueId: string,
   cardForMember: (client: Client, cardId: string) => Promise<PublicCard | null>,
-): WalletStore {
+): WalletStore => {
   const hashDevice = (device: string) => createHash("sha256").update(device).digest("hex");
   const pass = (client: Client, type: string, serial: string) =>
     first<WalletPassRow>(
@@ -574,7 +587,7 @@ function walletStore(
         } as RecoveryEntry)
       : null;
 
-  async function currentRecovery(client: Client, id: string, now: number, expiresAt: number) {
+  const currentRecovery = async (client: Client, id: string, now: number, expiresAt: number) => {
     const prior = await first(client, "SELECT * FROM wallet_recovery WHERE card_id = $1::uuid", [
       id,
     ]);
@@ -595,7 +608,7 @@ function walletStore(
         [id, venueId, randomBytes(24).toString("base64url"), expiresAt],
       ),
     );
-  }
+  };
 
   return {
     pass: (type: string, serial: string) => pass(database, type, serial),
@@ -811,4 +824,4 @@ function walletStore(
       });
     },
   };
-}
+};

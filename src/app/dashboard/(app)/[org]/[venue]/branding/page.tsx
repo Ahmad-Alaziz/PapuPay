@@ -9,15 +9,20 @@ import { getDashboardDictionary } from "@/merchant/i18n";
 import { uploadRules } from "@/merchant/venue-rules";
 import { getVenueDraft, requireVenue } from "@/merchant/venues";
 
-export default function BrandingPage(props: PageProps<"/dashboard/[org]/[venue]/branding">) {
+const BrandingPage = (props: PageProps<"/dashboard/[org]/[venue]/branding">) => {
   return (
     <Suspense fallback={<ContentSkeleton wide />}>
       <Branding {...props} />
     </Suspense>
   );
-}
+};
 
-async function Branding({ params, searchParams }: PageProps<"/dashboard/[org]/[venue]/branding">) {
+export default BrandingPage;
+
+const Branding = async ({
+  params,
+  searchParams,
+}: PageProps<"/dashboard/[org]/[venue]/branding">) => {
   const { org, venue: venueSlug } = await params;
   const { context, venue } = await requireVenue(org, venueSlug);
   const [{ locale, t }, query, draft] = await Promise.all([
@@ -93,4 +98,4 @@ async function Branding({ params, searchParams }: PageProps<"/dashboard/[org]/[v
       />
     </VenueSettingsPage>
   );
-}
+};

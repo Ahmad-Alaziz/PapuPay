@@ -19,7 +19,7 @@ import { cn } from "@/lib/utils";
 import { SidebarLabel } from "./shell-client";
 
 /** A small spinner on the link being opened, until its page starts showing. */
-export function LinkPending() {
+export const LinkPending = () => {
   const { pending } = useLinkStatus();
   // In a collapsed sidebar there's no room beside the icon, so it sits in the corner.
   return pending ? (
@@ -28,17 +28,17 @@ export function LinkPending() {
       className="ml-auto size-3.5 shrink-0 animate-spin opacity-70 lg:group-data-[collapsed=true]/sidebar:absolute lg:group-data-[collapsed=true]/sidebar:top-0.5 lg:group-data-[collapsed=true]/sidebar:right-0.5 lg:group-data-[collapsed=true]/sidebar:size-3"
     />
   ) : null;
-}
+};
 
-export type NavMerchant = {
+export interface NavMerchant {
   slug: string;
   name: string;
   venues: { slug: string; name: string }[];
   /** Owners and managers see the settings sections; staff only the overview and the Counter. */
   canEdit: boolean;
-};
+}
 
-export type MerchantNavLabels = {
+export interface MerchantNavLabels {
   nav: Record<
     "overview" | "counter" | "branding" | "wifi" | "reviews" | "menu" | "loyalty" | "team",
     string
@@ -46,7 +46,7 @@ export type MerchantNavLabels = {
   soon: string;
   venue: string;
   navLabel: string;
-};
+}
 
 const sections: {
   key: keyof MerchantNavLabels["nav"];
@@ -72,18 +72,17 @@ const isVenueSection = (key: string): key is VenueSection =>
 export const navItemClass =
   "relative flex shrink-0 items-center gap-3 rounded-2xl px-3.5 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:outline-3 focus-visible:outline-leaf lg:whitespace-normal lg:group-data-[collapsed=true]/sidebar:mx-auto lg:group-data-[collapsed=true]/sidebar:size-11 lg:group-data-[collapsed=true]/sidebar:justify-center lg:group-data-[collapsed=true]/sidebar:p-0";
 
+export interface MerchantNavProps {
+  merchant: NavMerchant;
+  labels: MerchantNavLabels;
+}
+
 /**
  * A merchant's sections. Venue settings open the venue in the address, or the
  * first venue when none is selected yet. Stays mounted between pages, so only
  * the highlighted item changes.
  */
-export function MerchantNav({
-  merchant,
-  labels,
-}: {
-  merchant: NavMerchant;
-  labels: MerchantNavLabels;
-}) {
+export const MerchantNav = ({ merchant, labels }: MerchantNavProps) => {
   const pathname = usePathname();
   const params = useParams<{ venue?: string }>();
   const venue = merchant.venues.find((v) => v.slug === params.venue) ?? merchant.venues[0];
@@ -173,4 +172,4 @@ export function MerchantNav({
       </nav>
     </div>
   );
-}
+};

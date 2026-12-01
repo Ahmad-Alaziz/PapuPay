@@ -7,7 +7,7 @@ import { wifiQrPayload, type WifiSettings } from "./wifiPayload";
 
 import "./wifi.css";
 
-const QRCode = lazy(() => import("./QRCode"));
+const QRCode = lazy(() => import("./QRCode").then(({ QRCode }) => ({ default: QRCode })));
 
 const copy = {
   pl: {
@@ -108,7 +108,11 @@ const copy = {
   },
 } satisfies Record<Language, object>;
 
-export default function Wifi({ language }: { language: Language }) {
+export interface WifiProps {
+  language: Language;
+}
+
+export const Wifi = ({ language }: WifiProps) => {
   const { apiBase } = useVenue();
   const t = copy[language];
   const headingId = useId();
@@ -142,7 +146,7 @@ export default function Wifi({ language }: { language: Language }) {
     passwordField.current?.select();
   }, [copyStatus]);
 
-  async function copyPassword(password: string) {
+  const copyPassword = async (password: string) => {
     setCopyStatus(undefined);
     try {
       await navigator.clipboard.writeText(password);
@@ -151,7 +155,7 @@ export default function Wifi({ language }: { language: Language }) {
       setRevealed(true);
       setCopyStatus("manual");
     }
-  }
+  };
 
   const secured = result && result.security !== "nopass";
   return (
@@ -288,4 +292,4 @@ export default function Wifi({ language }: { language: Language }) {
       )}
     </section>
   );
-}
+};

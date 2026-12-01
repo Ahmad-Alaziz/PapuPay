@@ -13,7 +13,11 @@ type Features = Dictionary["features"];
 
 /* ---------------- Digital menu: edit a price in the dashboard ---------------- */
 
-export function MenuEditorMockup({ copy }: { copy: Features["menu"]["mock"] }) {
+export interface MenuEditorMockupProps {
+  copy: Features["menu"]["mock"];
+}
+
+export const MenuEditorMockup = ({ copy }: MenuEditorMockupProps) => {
   // 0: idle · 1: editing · 2: saved and live
   const { ref, phase } = usePhaseLoop<HTMLDivElement>([1400, 1600, 2600]);
   const editIndex = 0;
@@ -112,11 +116,15 @@ export function MenuEditorMockup({ copy }: { copy: Features["menu"]["mock"] }) {
       </PhoneFrame>
     </div>
   );
-}
+};
 
 /* ---------------- Google reviews: rate, then jump to Google ---------------- */
 
-export function ReviewMockup({ copy }: { copy: Features["reviews"]["mock"] }) {
+export interface ReviewMockupProps {
+  copy: Features["reviews"]["mock"];
+}
+
+export const ReviewMockup = ({ copy }: ReviewMockupProps) => {
   // 0: empty · 1–5: stars fill · 6: button pressed · 7: thank you
   const { ref, phase } = usePhaseLoop<HTMLDivElement>([1000, 260, 260, 260, 260, 700, 700, 2400]);
   const stars = Math.min(phase, 5);
@@ -184,13 +192,17 @@ export function ReviewMockup({ copy }: { copy: Features["reviews"]["mock"] }) {
       </PhoneFrame>
     </div>
   );
-}
+};
 
 /* ---------------- Loyalty: tap the NFC tag, a stamp lands ---------------- */
 
 const cardTones = ["bg-leaf text-cream", "bg-papaya text-leaf", "bg-lime text-leaf"];
 
-export function LoyaltyMockup({ copy }: { copy: Features["loyalty"]["mock"] }) {
+export interface LoyaltyMockupProps {
+  copy: Features["loyalty"]["mock"];
+}
+
+export const LoyaltyMockup = ({ copy }: LoyaltyMockupProps) => {
   // 0: idle · 1: tap · 2: stamp added
   const { ref, phase } = usePhaseLoop<HTMLDivElement>([1400, 900, 2800]);
   const [first, ...others] = copy.cards;
@@ -281,4 +293,4 @@ export function LoyaltyMockup({ copy }: { copy: Features["loyalty"]["mock"] }) {
       </m.div>
     </div>
   );
-}
+};

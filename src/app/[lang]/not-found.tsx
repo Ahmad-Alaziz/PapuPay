@@ -8,7 +8,7 @@ import { defaultLocale, hasLocale } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import papaya from "@/assets/papaya-illustration.png";
 
-export default async function NotFound() {
+const NotFound = async () => {
   const current = await lang();
   const locale = hasLocale(current) ? current : defaultLocale;
   const { notFound } = getDictionary(locale);
@@ -27,4 +27,6 @@ export default async function NotFound() {
       </Button>
     </Container>
   );
-}
+};
+
+export default NotFound;

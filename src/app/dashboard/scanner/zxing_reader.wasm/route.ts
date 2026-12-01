@@ -4,7 +4,7 @@ import { join } from "node:path";
 // The QR reader's WebAssembly, for browsers without a built-in QR detector
 // (Safari). Served from our own domain instead of the package's default CDN.
 // The Counter asks for it with ?v=<version>, so it can be cached for good.
-export async function GET() {
+export const GET = async () => {
   const file = join(
     process.cwd(),
     "node_modules",
@@ -20,4 +20,4 @@ export async function GET() {
       "Cache-Control": "public, max-age=31536000, immutable",
     },
   });
-}
+};

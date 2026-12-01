@@ -9,19 +9,18 @@ const DictionaryContext = createContext<{ locale: DashboardLocale; t: DashboardD
   t: dictionaries.pl,
 });
 
-/** Gives client components the dashboard's text in the current language. */
-export function DictionaryProvider({
-  locale,
-  children,
-}: {
+export interface DictionaryProviderProps {
   locale: DashboardLocale;
   children: ReactNode;
-}) {
+}
+
+/** Gives client components the dashboard's text in the current language. */
+export const DictionaryProvider = ({ locale, children }: DictionaryProviderProps) => {
   return (
     <DictionaryContext value={{ locale, t: dictionaries[locale] }}>{children}</DictionaryContext>
   );
-}
+};
 
-export function useDictionary() {
+export const useDictionary = () => {
   return useContext(DictionaryContext);
-}
+};

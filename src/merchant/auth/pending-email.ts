@@ -13,16 +13,16 @@ const options = {
   path: "/dashboard/login",
 } as const;
 
-export async function rememberPendingEmail(email: string, maxAgeSeconds: number) {
+export const rememberPendingEmail = async (email: string, maxAgeSeconds: number) => {
   (await cookies()).set(name, email, { ...options, maxAge: maxAgeSeconds });
-}
+};
 
-export async function forgetPendingEmail() {
+export const forgetPendingEmail = async () => {
   (await cookies()).delete({ name, ...options });
-}
+};
 
 /** The address a code was just requested for, if any. */
-export async function pendingSignInEmail() {
+export const pendingSignInEmail = async () => {
   const parsed = emailSchema.safeParse((await cookies()).get(name)?.value);
   return parsed.success ? parsed.data : null;
-}
+};

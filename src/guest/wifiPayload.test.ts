@@ -3,7 +3,7 @@ import { create } from "qrcode";
 import { describe, expect, it } from "vitest";
 import { wifiQrPayload, type WifiSettings } from "./wifiPayload";
 
-function readNetworkCode(settings: WifiSettings) {
+const readNetworkCode = (settings: WifiSettings) => {
   const { modules } = create(wifiQrPayload(settings), { errorCorrectionLevel: "M" });
   const padding = 4;
   const scale = 4;
@@ -28,7 +28,7 @@ function readNetworkCode(settings: WifiSettings) {
       value.replace(/\\(.)/gu, "$1"),
     ]),
   );
-}
+};
 
 describe("Wi-Fi QR payload", () => {
   it("round-trips Unicode credentials and literal reserved characters through a scanned QR", () => {

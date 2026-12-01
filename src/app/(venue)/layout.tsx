@@ -25,10 +25,16 @@ export const viewport: Viewport = {
 
 // A distinct root layout intentionally excludes the marketing site's header,
 // footer, Tailwind reset, and font/global styles.
-export default function VenueLayout({ children }: { children: ReactNode }) {
+interface VenueLayoutProps {
+  children: ReactNode;
+}
+
+const VenueLayout = ({ children }: VenueLayoutProps) => {
   return (
     <html lang="pl" suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );
-}
+};
+
+export default VenueLayout;

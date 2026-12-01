@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { locales } from "@/i18n/config";
 import { siteConfig } from "@/lib/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+const sitemap = (): MetadataRoute.Sitemap => {
   const languages = Object.fromEntries(
     locales.map((locale) => [locale, `${siteConfig.url}/${locale}`]),
   );
@@ -13,4 +13,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 1,
     alternates: { languages },
   }));
-}
+};
+
+export default sitemap;

@@ -9,7 +9,7 @@ import type { Locale } from "@/i18n/config";
 
 type Localized<T> = Record<Locale, T>;
 
-export type PricingTier = {
+export interface PricingTier {
   id: string;
   /** Highlights the card and shows the "Most popular" badge. */
   featured?: boolean;
@@ -26,7 +26,7 @@ export type PricingTier = {
     label: Localized<string>;
     href: string;
   };
-};
+}
 
 export const pricingTiers: PricingTier[] = [
   {

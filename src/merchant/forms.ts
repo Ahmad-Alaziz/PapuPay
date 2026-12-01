@@ -28,7 +28,7 @@ export type BrandingValues = z.infer<typeof brandingSchema>;
  * Wi-Fi. An empty password keeps the saved one, but only when the security
  * type hasn't changed (a WEP password isn't necessarily valid for WPA).
  */
-export function wifiSchema(savedSecurity: string | null) {
+export const wifiSchema = (savedSecurity: string | null) => {
   return z
     .object({
       ssid: z.string(),
@@ -45,7 +45,7 @@ export function wifiSchema(savedSecurity: string | null) {
       );
       if (problem) context.addIssue({ code: "custom", path: [problem], message: problem });
     });
-}
+};
 export type WifiValues = z.infer<ReturnType<typeof wifiSchema>>;
 
 export const reviewsSchema = z.object({
@@ -122,7 +122,7 @@ export const earningStepSchema = z
     }
   });
 
-export function limitsStepSchema(earnMethod: EarnMethod) {
+export const limitsStepSchema = (earnMethod: EarnMethod) => {
   return z
     .object({ maxPerTransaction: z.string(), maxPerDay: z.string() })
     .superRefine((value, context) => {
@@ -145,7 +145,7 @@ export function limitsStepSchema(earnMethod: EarnMethod) {
         }
       }
     });
-}
+};
 
 export const expiryStepSchema = z
   .object({ expiry: z.enum(["never", "months"]), expiryMonths: z.string() })
@@ -161,14 +161,14 @@ export const expiryStepSchema = z
 export type ActionResult = { ok: true } | { ok: false; error: string; field?: string };
 
 /** Turns the first schema issue into an action result. */
-export function firstIssue(error: z.ZodError): ActionResult {
+export const firstIssue = (error: z.ZodError): ActionResult => {
   const issue = error.issues[0];
   return {
     ok: false,
     error: issue?.message ?? "invalid",
     field: issue?.path.join(".") || undefined,
   };
-}
+};
 
 export type RewardValues = z.infer<typeof rewardStepSchema>;
 export type EarningValues = z.infer<typeof earningStepSchema>;

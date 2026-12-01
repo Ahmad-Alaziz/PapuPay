@@ -9,7 +9,11 @@ import { Reveal } from "@/components/motion/reveal";
 import { sectionIds } from "@/lib/site";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-export function Faq({ faq }: { faq: Dictionary["faq"] }) {
+export interface FaqProps {
+  faq: Dictionary["faq"];
+}
+
+export const Faq = ({ faq }: FaqProps) => {
   return (
     <Section id={sectionIds.faq} aria-labelledby="faq-title">
       <div className="grid gap-10 lg:grid-cols-12">
@@ -40,4 +44,4 @@ export function Faq({ faq }: { faq: Dictionary["faq"] }) {
       </div>
     </Section>
   );
-}
+};

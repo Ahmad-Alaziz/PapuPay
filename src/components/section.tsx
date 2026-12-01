@@ -1,24 +1,24 @@
 import { cn } from "@/lib/utils";
 import { Reveal } from "@/components/motion/reveal";
 
-export function Container({ className, ...props }: React.ComponentProps<"div">) {
+export const Container = ({ className, ...props }: React.ComponentProps<"div">) => {
   return <div className={cn("mx-auto w-full max-w-6xl px-4 sm:px-6", className)} {...props} />;
-}
+};
 
-export function Section({ className, children, ...props }: React.ComponentProps<"section">) {
+export const Section = ({ className, children, ...props }: React.ComponentProps<"section">) => {
   return (
     <section className={cn("py-16 sm:py-24", className)} {...props}>
       <Container>{children}</Container>
     </section>
   );
-}
+};
 
 /** Small tilted label, borrowed from the tag chips in the style reference. */
-export function Eyebrow({
+export const Eyebrow = ({
   className,
   tone = "leaf",
   ...props
-}: React.ComponentProps<"p"> & { tone?: "leaf" | "cream" }) {
+}: React.ComponentProps<"p"> & { tone?: "leaf" | "cream" }) => {
   return (
     <p
       className={cn(
@@ -29,9 +29,9 @@ export function Eyebrow({
       {...props}
     />
   );
-}
+};
 
-type SectionHeadingProps = {
+interface SectionHeadingProps {
   id: string;
   eyebrow: string;
   title: string;
@@ -39,9 +39,9 @@ type SectionHeadingProps = {
   align?: "left" | "center";
   tone?: "light" | "dark";
   className?: string;
-};
+}
 
-export function SectionHeading({
+export const SectionHeading = ({
   id,
   eyebrow,
   title,
@@ -49,7 +49,7 @@ export function SectionHeading({
   align = "left",
   tone = "light",
   className,
-}: SectionHeadingProps) {
+}: SectionHeadingProps) => {
   const dark = tone === "dark";
   return (
     <Reveal className={cn("max-w-2xl", align === "center" && "mx-auto text-center", className)}>
@@ -75,4 +75,4 @@ export function SectionHeading({
       ) : null}
     </Reveal>
   );
-}
+};

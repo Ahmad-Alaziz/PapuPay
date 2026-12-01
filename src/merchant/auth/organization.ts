@@ -12,22 +12,22 @@ import { requireUser, type CurrentUser } from "./session";
  * - STAFF: no dashboard settings; signs in only for the counter screen (later).
  * PapuPay platform admins act as an owner in every organisation.
  */
-export function canEditSettings(role: Role) {
+export const canEditSettings = (role: Role) => {
   return role === "OWNER" || role === "MANAGER";
-}
+};
 
-export function invitableRoles(role: Role): Role[] {
+export const invitableRoles = (role: Role): Role[] => {
   if (role === "OWNER") return ["OWNER", "MANAGER", "STAFF"];
   if (role === "MANAGER") return ["STAFF"];
   return [];
-}
+};
 
 /** Whether `actor` may change or remove a member who currently has `target`. */
-export function canManageMember(actor: Role, target: Role) {
+export const canManageMember = (actor: Role, target: Role) => {
   return actor === "OWNER" || (actor === "MANAGER" && target === "STAFF");
-}
+};
 
-export type OrganizationContext = {
+export interface OrganizationContext {
   user: CurrentUser;
   organization: {
     id: string;
@@ -38,7 +38,7 @@ export type OrganizationContext = {
   role: Role;
   /** True when a platform admin is working in an organisation they don't belong to. */
   viaPlatformAdmin: boolean;
-};
+}
 
 const organizationSelect = {
   id: true,
@@ -71,29 +71,29 @@ const loadOrganization = cache(
 );
 
 /** For pages: the organisation in the URL, or a 404 if it doesn't exist or isn't the user's. */
-export async function requireOrganization(
+export const requireOrganization = async (
   slug: string,
   check: (role: Role) => boolean = () => true,
-) {
+) => {
   const context = await loadOrganization("slug", slug);
   if (!context) notFound();
   if (!check(context.role)) redirect(`/dashboard/${context.organization.slug}`);
   return context;
-}
+};
 
 /** For actions, which receive the organisation's ID in a hidden field. */
-export async function requireOrganizationById(
+export const requireOrganizationById = async (
   id: unknown,
   check: (role: Role) => boolean = () => true,
-) {
+) => {
   if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) redirect("/dashboard");
   const context = await loadOrganization("id", id);
   if (!context || !check(context.role)) redirect("/dashboard");
   return context;
-}
+};
 
-export async function requirePlatformAdmin() {
+export const requirePlatformAdmin = async () => {
   const user = await requireUser();
   if (!user.isPlatformAdmin) redirect("/dashboard");
   return user;
-}
+};

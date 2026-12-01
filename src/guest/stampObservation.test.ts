@@ -6,12 +6,12 @@ const shown = () => true;
 const storage = new Map<string, string>();
 let venue: string;
 let scope = 0;
-function card(
+const card = (
   stamps: number,
   visits = stamps,
   sequence = visits,
   checkout = "counter-secret",
-): LoyaltyCard {
+): LoyaltyCard => {
   return {
     checkout,
     code: "MANUAL123",
@@ -21,7 +21,7 @@ function card(
     rewardAvailable: stamps === 6,
     updatedAt: new Date(1_800_000_000_000 + sequence * 1000).toISOString(),
   };
-}
+};
 beforeEach(() => {
   storage.clear();
   venue = "/api/v/fixture-" + ++scope;

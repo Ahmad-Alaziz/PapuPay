@@ -3,19 +3,18 @@ import { PapayaMark } from "@/components/brand/logo";
 import { cn } from "@/lib/utils";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-type Props = {
+interface Props {
   copy: Dictionary["mockup"];
   className?: string;
-};
+}
 
-/** Phone frame with a status bar. Content is decorative unless the caller labels it. */
-export function PhoneFrame({
-  className,
-  children,
-}: {
+export interface PhoneFrameProps {
   className?: string;
   children: React.ReactNode;
-}) {
+}
+
+/** Phone frame with a status bar. Content is decorative unless the caller labels it. */
+export const PhoneFrame = ({ className, children }: PhoneFrameProps) => {
   return (
     <div
       className={cn(
@@ -37,18 +36,16 @@ export function PhoneFrame({
       </div>
     </div>
   );
-}
+};
 
-/** Row of loyalty stamps; filled ones show a check. */
-export function StampRow({
-  filled,
-  total,
-  className,
-}: {
+export interface StampRowProps {
   filled: number;
   total: number;
   className?: string;
-}) {
+}
+
+/** Row of loyalty stamps; filled ones show a check. */
+export const StampRow = ({ filled, total, className }: StampRowProps) => {
   return (
     <span className={cn("grid grid-cols-5 gap-1.5", className)}>
       {Array.from({ length: total }, (_, index) => (
@@ -64,10 +61,10 @@ export function StampRow({
       ))}
     </span>
   );
-}
+};
 
 /** Venue page as guests see it after a tap or scan: menu, review and loyalty card. */
-export function PhoneMockup({ copy, className }: Props) {
+export const PhoneMockup = ({ copy, className }: Props) => {
   return (
     <div role="img" aria-label={copy.label} className={className}>
       <PhoneFrame>
@@ -124,4 +121,4 @@ export function PhoneMockup({ copy, className }: Props) {
       </PhoneFrame>
     </div>
   );
-}
+};

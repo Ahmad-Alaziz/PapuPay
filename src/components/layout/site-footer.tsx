@@ -6,13 +6,13 @@ import { sectionIds } from "@/lib/site";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-type Props = {
+interface Props {
   locale: Locale;
   nav: Dictionary["nav"];
   footer: Dictionary["footer"];
-};
+}
 
-export function SiteFooter({ locale, nav, footer }: Props) {
+export const SiteFooter = ({ locale, nav, footer }: Props) => {
   const links = [
     { href: `#${sectionIds.features}`, label: nav.links.features },
     { href: `#${sectionIds.benefits}`, label: nav.links.benefits },
@@ -53,4 +53,4 @@ export function SiteFooter({ locale, nav, footer }: Props) {
       </Container>
     </footer>
   );
-}
+};

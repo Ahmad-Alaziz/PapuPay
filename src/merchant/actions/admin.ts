@@ -14,21 +14,21 @@ import { slugify, venueSlugSchema } from "@/merchant/validation";
 import { refreshDashboard } from "@/merchant/refresh";
 
 /** A web name made from the merchant's name, with -2, -3… when it's taken or reserved (e.g. "team"). */
-async function freeSlug(name: string, taken: (slug: string) => Promise<boolean>) {
+const freeSlug = async (name: string, taken: (slug: string) => Promise<boolean>) => {
   const base = slugify(name);
   for (let attempt = 1; attempt < 100; attempt++) {
     const candidate = attempt === 1 ? base : `${base.slice(0, 28)}-${attempt}`;
     if (venueSlugSchema.safeParse(candidate).success && !(await taken(candidate))) return candidate;
   }
   throw new Error("No free web name");
-}
+};
 
 /**
  * PapuPay onboards each merchant: one name gives the merchant, its first venue
  * and both web names; then the owner gets an invitation. The venue can be
  * renamed later in Branding.
  */
-export async function createOrganization(values: MerchantValues): Promise<ActionResult> {
+export const createOrganization = async (values: MerchantValues): Promise<ActionResult> => {
   const admin = await requirePlatformAdmin();
   const parsed = merchantFormSchema.safeParse(values);
   if (!parsed.success) return firstIssue(parsed.error);
@@ -88,4 +88,4 @@ export async function createOrganization(values: MerchantValues): Promise<Action
   }
   refreshDashboard();
   return { ok: true };
-}
+};

@@ -2,23 +2,23 @@ import "server-only";
 
 const MAILJET_SEND_URL = "https://api.mailjet.com/v3.1/send";
 
-type ContactEmail = {
+interface ContactEmail {
   name?: string;
   email: string;
   message: string;
   locale: string;
-};
+}
 
-type MailjetConfig = {
+interface MailjetConfig {
   apiKey: string;
   secretKey: string;
   sender: string;
   recipients: string[];
-};
+}
 
 export class MailjetConfigError extends Error {}
 
-function readConfig(): MailjetConfig {
+const readConfig = (): MailjetConfig => {
   const apiKey = process.env.MAILJET_API_KEY;
   const secretKey = process.env.MAILJET_SECRET_KEY;
   const sender = process.env.MAILJET_SENDER_EMAIL;
@@ -33,24 +33,24 @@ function readConfig(): MailjetConfig {
     );
   }
   return { apiKey, secretKey, sender, recipients };
-}
+};
 
-function escapeHtml(value: string): string {
+const escapeHtml = (value: string): string => {
   return value
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
     .replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;")
     .replaceAll("'", "&#39;");
-}
+};
 
 /** Sends a contact form submission to CONTACT_RECIPIENTS via the Mailjet Send API v3.1. */
-export async function sendContactEmail({
+export const sendContactEmail = async ({
   name,
   email,
   message,
   locale,
-}: ContactEmail): Promise<void> {
+}: ContactEmail): Promise<void> => {
   const config = readConfig();
   const from = name ? `${name} <${email}>` : email;
   const subject = `PapuPay contact form: ${name || email}`;
@@ -92,37 +92,37 @@ export async function sendContactEmail({
   if (!response.ok || result?.Messages?.[0]?.Status !== "success") {
     throw new Error(`Mailjet send failed with HTTP ${response.status}`);
   }
-}
+};
 
-type TransactionalEmail = {
+interface TransactionalEmail {
   to: string;
   subject: string;
   text: string;
   html: string;
   /** Mailjet campaign name, for grouping stats in the Mailjet dashboard. */
   campaign: string;
-};
+}
 
 /** Whether account emails (sign-in links, invitations) can be sent. */
-export function transactionalEmailConfigured() {
+export const transactionalEmailConfigured = () => {
   return Boolean(
     process.env.MAILJET_API_KEY &&
     process.env.MAILJET_SECRET_KEY &&
     (process.env.MAILJET_ACCOUNT_SENDER_EMAIL || process.env.MAILJET_SENDER_EMAIL),
   );
-}
+};
 
 /**
  * Sends one email to one recipient, such as a sign-in link or an invitation.
  * Uses MAILJET_ACCOUNT_SENDER_EMAIL when set, otherwise MAILJET_SENDER_EMAIL.
  */
-export async function sendTransactionalEmail({
+export const sendTransactionalEmail = async ({
   to,
   subject,
   text,
   html,
   campaign,
-}: TransactionalEmail) {
+}: TransactionalEmail) => {
   const apiKey = process.env.MAILJET_API_KEY;
   const secretKey = process.env.MAILJET_SECRET_KEY;
   const sender = process.env.MAILJET_ACCOUNT_SENDER_EMAIL || process.env.MAILJET_SENDER_EMAIL;
@@ -162,6 +162,6 @@ export async function sendTransactionalEmail({
   if (!response.ok || result?.Messages?.[0]?.Status !== "success") {
     throw new Error(`Mailjet send failed with HTTP ${response.status}`);
   }
-}
+};
 
 export { escapeHtml };

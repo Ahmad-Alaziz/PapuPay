@@ -10,23 +10,23 @@ import { sectionIds } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-type FeatureCopy = {
+interface FeatureCopy {
   tag: string;
   title: string;
   body: string;
   points: string[];
-};
+}
 
-type RowProps = {
+interface RowProps {
   feature: FeatureCopy;
   Icon: LucideIcon;
   panel: string;
   reverse?: boolean;
   badge?: string;
   children: React.ReactNode;
-};
+}
 
-function FeatureRow({ feature, Icon, panel, reverse, badge, children }: RowProps) {
+const FeatureRow = ({ feature, Icon, panel, reverse, badge, children }: RowProps) => {
   return (
     <li className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
       <Reveal className={cn(reverse && "lg:order-last")}>
@@ -65,9 +65,13 @@ function FeatureRow({ feature, Icon, panel, reverse, badge, children }: RowProps
       </Reveal>
     </li>
   );
+};
+
+export interface FeaturesProps {
+  features: Dictionary["features"];
 }
 
-export function Features({ features }: { features: Dictionary["features"] }) {
+export const Features = ({ features }: FeaturesProps) => {
   return (
     <Section id={sectionIds.features} aria-labelledby="features-title">
       <SectionHeading
@@ -95,4 +99,4 @@ export function Features({ features }: { features: Dictionary["features"] }) {
       </ul>
     </Section>
   );
-}
+};

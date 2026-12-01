@@ -31,7 +31,7 @@ const maxOriginalBytes = 25 * 1024 * 1024;
 type Current = { url: string; contentType: string; byteSize: number } | null;
 type ErrorCode = keyof DashboardDictionary["venue"]["upload"]["errors"];
 
-async function imageSize(file: File) {
+const imageSize = async (file: File) => {
   try {
     const bitmap = await createImageBitmap(file);
     const size = { width: bitmap.width, height: bitmap.height };
@@ -40,23 +40,9 @@ async function imageSize(file: File) {
   } catch {
     return {};
   }
-}
+};
 
-/**
- * Uploads one file straight to Storage with a signed URL, then asks the server
- * to verify it and attach it to the venue's draft.
- */
-export function AssetUpload({
-  venueId,
-  kind,
-  language,
-  current,
-  accept,
-  hint,
-  labels,
-  title,
-  surface = "light",
-}: {
+export interface AssetUploadProps {
   venueId: string;
   kind: UploadKind;
   language?: MenuLanguage;
@@ -67,7 +53,23 @@ export function AssetUpload({
   title: string;
   /** Background behind image thumbnails: "dark" for white logos. */
   surface?: "light" | "dark";
-}) {
+}
+
+/**
+ * Uploads one file straight to Storage with a signed URL, then asks the server
+ * to verify it and attach it to the venue's draft.
+ */
+export const AssetUpload = ({
+  venueId,
+  kind,
+  language,
+  current,
+  accept,
+  hint,
+  labels,
+  title,
+  surface = "light",
+}: AssetUploadProps) => {
   const inputId = useId();
   const [error, setError] = useState<ErrorCode | null>(null);
   // Transitions, so they last until the refreshed page (with the new file) has arrived.
@@ -86,16 +88,16 @@ export function AssetUpload({
     [picked],
   );
 
-  function pick(file: File) {
+  const pick = (file: File) => {
     setError(null);
     if (!crop) return upload(file);
     if (!(uploadRules[kind].types as readonly string[]).includes(file.type))
       return setError("type");
     if (file.size > maxOriginalBytes) return setError("size");
     setPicked({ file, url: URL.createObjectURL(file) });
-  }
+  };
 
-  function upload(file: File) {
+  const upload = (file: File) => {
     setError(null);
     uploadingPreview([previewPart[kind]]);
     startUploading(async () => {
@@ -126,7 +128,7 @@ export function AssetUpload({
         setError("failed");
       }
     });
-  }
+  };
 
   const isPdf = current?.contentType === "application/pdf";
 
@@ -233,4 +235,4 @@ export function AssetUpload({
       </p>
     </div>
   );
-}
+};

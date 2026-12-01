@@ -18,14 +18,14 @@ import type { Dictionary } from "@/i18n/dictionaries";
 const guestIcons = [BookOpen, Stamp, Star, Layers];
 const ownerIcons = [Printer, MessageSquareHeart, UserX, Clock];
 
-type LossCardProps = {
+interface LossCardProps {
   title: string;
   items: string[];
   icons: LucideIcon[];
   variant: "guests" | "owners";
-};
+}
 
-function LossCard({ title, items, icons, variant }: LossCardProps) {
+const LossCard = ({ title, items, icons, variant }: LossCardProps) => {
   const owners = variant === "owners";
   return (
     <div
@@ -59,9 +59,13 @@ function LossCard({ title, items, icons, variant }: LossCardProps) {
       </ul>
     </div>
   );
+};
+
+export interface ProblemProps {
+  problem: Dictionary["problem"];
 }
 
-export function Problem({ problem }: { problem: Dictionary["problem"] }) {
+export const Problem = ({ problem }: ProblemProps) => {
   return (
     <Section id={sectionIds.problem} aria-labelledby="problem-title">
       <SectionHeading
@@ -90,4 +94,4 @@ export function Problem({ problem }: { problem: Dictionary["problem"] }) {
       </div>
     </Section>
   );
-}
+};

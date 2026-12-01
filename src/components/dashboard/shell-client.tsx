@@ -12,32 +12,34 @@ import { sidebarCookie } from "./sidebar-state";
 const CollapsedContext = createContext(false);
 
 /** Whether the surrounding sidebar is collapsed to icons. */
-export function useCollapsed() {
+export const useCollapsed = () => {
   return useContext(CollapsedContext);
-}
+};
 
-export function CollapsibleSidebar({
-  id,
-  initiallyCollapsed,
-  expandedWidth,
-  className,
-  children,
-}: {
+export interface CollapsibleSidebarProps {
   id: keyof typeof sidebarCookie;
   initiallyCollapsed: boolean;
   /** Tailwind width class when expanded, e.g. "lg:w-[16.5rem]". */
   expandedWidth: string;
   className?: string;
   children: ReactNode;
-}) {
+}
+
+export const CollapsibleSidebar = ({
+  id,
+  initiallyCollapsed,
+  expandedWidth,
+  className,
+  children,
+}: CollapsibleSidebarProps) => {
   const [collapsed, setCollapsed] = useState(initiallyCollapsed);
   const { t } = useDictionary();
 
-  function toggle() {
+  const toggle = () => {
     const next = !collapsed;
     setCollapsed(next);
     document.cookie = `${sidebarCookie[id]}=${next ? "collapsed" : "open"}; path=/dashboard; max-age=31536000; samesite=lax`;
-  }
+  };
 
   return (
     <CollapsedContext value={collapsed}>
@@ -69,10 +71,15 @@ export function CollapsibleSidebar({
       </aside>
     </CollapsedContext>
   );
+};
+
+export interface SidebarLabelProps {
+  children: ReactNode;
+  className?: string;
 }
 
 /** Text in a sidebar that gives way to icons when it's collapsed (still read by screen readers). */
-export function SidebarLabel({ children, className }: { children: ReactNode; className?: string }) {
+export const SidebarLabel = ({ children, className }: SidebarLabelProps) => {
   return (
     <span
       className={cn("min-w-0 truncate group-data-[collapsed=true]/sidebar:lg:sr-only", className)}
@@ -80,7 +87,7 @@ export function SidebarLabel({ children, className }: { children: ReactNode; cla
       {children}
     </span>
   );
-}
+};
 
 // The strip across the top of the page while a platform admin works inside a
 // merchant, like Stripe's test-mode banner. The merchant layout announces the
@@ -94,22 +101,31 @@ const AdminModeContext = createContext<{
   set: () => {},
 });
 
-export function AdminModeProvider({ children }: { children: ReactNode }) {
+export interface AdminModeProviderProps {
+  children: ReactNode;
+}
+
+export const AdminModeProvider = ({ children }: AdminModeProviderProps) => {
   const [merchant, set] = useState<{ slug: string; name: string } | null>(null);
   return <AdminModeContext value={{ merchant, set }}>{children}</AdminModeContext>;
+};
+
+export interface AdminModeAnnouncerProps {
+  slug: string;
+  name: string;
 }
 
 /** Rendered by a merchant's layout for platform admins: turns the strip on while it's mounted. */
-export function AdminModeAnnouncer({ slug, name }: { slug: string; name: string }) {
+export const AdminModeAnnouncer = ({ slug, name }: AdminModeAnnouncerProps) => {
   const { set } = useContext(AdminModeContext);
   useEffect(() => {
     set({ slug, name });
     return () => set(null);
   }, [slug, name, set]);
   return null;
-}
+};
 
-export function AdminStrip() {
+export const AdminStrip = () => {
   const { merchant } = useContext(AdminModeContext);
   const { t } = useDictionary();
   const [dismissed, setDismissed] = useState<string[]>([]);
@@ -134,4 +150,4 @@ export function AdminStrip() {
       </button>
     </div>
   );
-}
+};

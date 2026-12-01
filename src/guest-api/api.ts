@@ -23,7 +23,7 @@ const guestLifetime = 60 * 60 * 24 * 365;
 const privateToken = () => randomBytes(32).toString("base64url");
 const digest = (value: string) => createHash("sha256").update(value).digest("hex");
 
-export function configuredReviewLink(value: unknown) {
+export const configuredReviewLink = (value: unknown) => {
   try {
     const url = new URL(String(value));
     if (url.protocol !== "https:" || url.port || url.username || url.password) return null;
@@ -46,9 +46,9 @@ export function configuredReviewLink(value: unknown) {
   } catch {
     return null;
   }
-}
+};
 
-function configuredMenuPdf(value: unknown) {
+const configuredMenuPdf = (value: unknown) => {
   if (typeof value !== "string") return null;
   try {
     const url = new URL(value);
@@ -56,9 +56,9 @@ function configuredMenuPdf(value: unknown) {
   } catch {
     return null;
   }
-}
+};
 
-function configuredWifi(ssid: unknown, password: unknown, security: unknown, hidden: unknown) {
+const configuredWifi = (ssid: unknown, password: unknown, security: unknown, hidden: unknown) => {
   const validText = (value: unknown, maxBytes: number): value is string =>
     typeof value === "string" &&
     value.length > 0 &&
@@ -89,22 +89,22 @@ function configuredWifi(ssid: unknown, password: unknown, security: unknown, hid
     },
     password: type === "NOPASS" ? "" : (password as string),
   };
-}
+};
 
-function readCookie(request: Request, name: string) {
+const readCookie = (request: Request, name: string) => {
   const pair = request.headers
     .get("cookie")
     ?.split(";")
     .find((part) => part.trimStart().startsWith(`${name}=`));
   const value = pair?.trim().slice(name.length + 1);
   return value && /^[\w-]{43}$/.test(value) ? value : null;
-}
+};
 
-function cookie(name: string, token: string, age: number, secure: boolean) {
+const cookie = (name: string, token: string, age: number, secure: boolean) => {
   return `${name}=${token}; Path=/api; Max-Age=${age}; HttpOnly; SameSite=Strict${secure ? "; Secure" : ""}`;
-}
+};
 
-function respond(status: number, payload?: unknown, headers: Record<string, string> = {}) {
+const respond = (status: number, payload?: unknown, headers: Record<string, string> = {}) => {
   const baseHeaders = {
     "Cache-Control": "no-store",
     "X-Content-Type-Options": "nosniff",
@@ -115,17 +115,17 @@ function respond(status: number, payload?: unknown, headers: Record<string, stri
     status,
     headers: { ...baseHeaders, "Content-Type": "application/json; charset=utf-8" },
   });
-}
+};
 
-function validOrigin(request: Request, url: URL) {
+const validOrigin = (request: Request, url: URL) => {
   if (request.headers.get("sec-fetch-site") === "cross-site") return false;
   const origin = request.headers.get("origin");
   if (!origin) return true;
   // Next can normalize localhost in the URL while preserving the original Host.
   return origin === `${url.protocol}//${request.headers.get("host") || url.host}`;
-}
+};
 
-async function readBody(request: Request): Promise<Record<string, unknown>> {
+const readBody = async (request: Request): Promise<Record<string, unknown>> => {
   if (!/^application\/json(?:\s*;|$)/i.test(request.headers.get("content-type") ?? "")) {
     throw new ApiError(415, "invalid_request");
   }
@@ -160,9 +160,9 @@ async function readBody(request: Request): Promise<Record<string, unknown>> {
     // The endpoint returns the same error for malformed JSON and unusable fields.
   }
   throw new ApiError(400, "invalid_request");
-}
+};
 
-type VenueApiOptions = {
+interface VenueApiOptions {
   brand: Brand;
   store: GuestStore;
   secureCookies: boolean;
@@ -180,7 +180,7 @@ type VenueApiOptions = {
   env: Env;
   recoveryClock?: () => number;
   loyaltyProgram?: unknown;
-};
+}
 
 type VenueHandler = (
   request: Request,
@@ -189,7 +189,7 @@ type VenueHandler = (
   clientIP: string,
 ) => Promise<Response>;
 
-function createVenueApi({
+const createVenueApi = ({
   brand,
   store,
   secureCookies,
@@ -207,7 +207,7 @@ function createVenueApi({
   env,
   recoveryClock,
   loyaltyProgram = null,
-}: VenueApiOptions): VenueHandler {
+}: VenueApiOptions): VenueHandler => {
   const guestCookie = `papupay_${brand.id}_card`;
   const recovery = createWalletRecovery({
     env,
@@ -352,9 +352,9 @@ function createVenueApi({
 
     throw new ApiError(404, "not_found");
   };
-}
+};
 
-export type GuestApiOptions = {
+export interface GuestApiOptions {
   /** A live venue's settings from the merchant dashboard, or null (src/merchant/guest-catalog.ts). */
   catalog: (id: string) => Promise<LiveVenue | null>;
   /** That venue's card store (src/merchant/cards/store.ts). */
@@ -365,9 +365,9 @@ export type GuestApiOptions = {
   recoveryClock?: () => number;
   /** Google Wallet API requests (tests replace it). */
   googleFetch?: typeof fetch;
-};
+}
 
-export function createPapupayApi(options: GuestApiOptions) {
+export const createPapupayApi = (options: GuestApiOptions) => {
   const env = options.env ?? process.env;
   const { catalog, openStore } = options;
   if (!catalog || !openStore)
@@ -379,7 +379,7 @@ export function createPapupayApi(options: GuestApiOptions) {
   // guests straight away; a venue's handler is rebuilt only when what guests
   // see has changed (its stamp).
   const services = new Map<string, { stamp: string; handle: VenueHandler }>();
-  async function service(id: string) {
+  const service = async (id: string) => {
     const live = await catalog(id);
     if (!live) {
       services.delete(id);
@@ -409,7 +409,7 @@ export function createPapupayApi(options: GuestApiOptions) {
     });
     services.set(id, { stamp: live.stamp, handle });
     return handle;
-  }
+  };
 
   const resources = new Set(["venue", "loyalty", "wallet", "test"]);
   const clientIPHeader =
@@ -454,4 +454,4 @@ export function createPapupayApi(options: GuestApiOptions) {
       wallet.close();
     },
   };
-}
+};

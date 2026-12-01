@@ -16,23 +16,21 @@ import {
   type DashboardLocale,
 } from "@/merchant/i18n/config";
 
+export interface LanguageMenuProps {
+  locale: DashboardLocale;
+  label: string;
+  pendingLabel: string;
+}
+
 /**
  * Languages listed in their own script; no flags, since flags stand for
  * countries, not languages. Switching re-renders the page on the server in the
  * new language, so the page dims with a message until it arrives.
  */
-export function LanguageMenu({
-  locale,
-  label,
-  pendingLabel,
-}: {
-  locale: DashboardLocale;
-  label: string;
-  pendingLabel: string;
-}) {
+export const LanguageMenu = ({ locale, label, pendingLabel }: LanguageMenuProps) => {
   const [pending, startTransition] = useTransition();
 
-  function choose(next: DashboardLocale) {
+  const choose = (next: DashboardLocale) => {
     if (next === locale) return;
     const form = new FormData();
     form.set("locale", next);
@@ -40,7 +38,7 @@ export function LanguageMenu({
       // The action redraws the page in the new language; the overlay stays until it arrives.
       await setDashboardLocale(form);
     });
-  }
+  };
 
   return (
     <>
@@ -94,4 +92,4 @@ export function LanguageMenu({
       ) : null}
     </>
   );
-}
+};

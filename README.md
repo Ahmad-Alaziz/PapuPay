@@ -83,6 +83,14 @@ For the end-to-end system map, guest and staff flows, API, database, Wallet, sec
 
 The iOS project lives in `apps/ios`. Regenerate it with `ruby scripts/generate-ios.rb` (needs the `xcodeproj` gem) after adding or removing Swift files or resources. Builds, signing and TestFlight run on GitHub Actions: see [docs/cloud-builds.md](docs/cloud-builds.md). The app and App Clip read each venue live from the merchant dashboard through `https://papupay.com/api/v/<slug>/…`; there is no offline demo, so a venue must be live in the dashboard to open.
 
+### Code style
+
+- `npm run format` formats everything with Prettier (100 columns); `npm run format:check` and `npm run lint` run in CI. The Swift app uses `swift-format` (`apps/ios/.swift-format`) and the Python CI scripts use `ruff format` (`ruff.toml`).
+- Named exports only. Default exports are reserved for files Next.js or a tool requires them from (`page.tsx`, `layout.tsx`, `*.config.*`, …).
+- Functions are `const` arrow functions, components included: `export const VenueCard = ({ venue }: VenueCardProps) => …`.
+- Object shapes are `interface`s, kept next to the code that uses them (or in a directory's `types.ts` when they're shared, like `src/guest-api/types.ts`). An interface that builds on another `extends` it rather than using `&`. `type` is for unions, function types and derived types (`ReturnType<…>`, `z.infer<…>`).
+- Formatting-only commits are listed in `.git-blame-ignore-revs`; run `git config blame.ignoreRevsFile .git-blame-ignore-revs` once so `git blame` skips them.
+
 ### Editing copy
 
 All text is in `src/content/en.ts` and `src/content/pl.ts`. Both files share one TypeScript type, so a missing or misspelled key in Polish fails `tsc`.

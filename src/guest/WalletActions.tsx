@@ -37,17 +37,19 @@ const copy = {
   },
 } satisfies Record<Language, object>;
 
-export function AppleWalletLink({
-  language,
-  passUrl,
-  supported,
-  onHandoff,
-}: {
+export interface AppleWalletLinkProps {
   language: Language;
   passUrl: string;
   supported: boolean;
   onHandoff?: () => void;
-}) {
+}
+
+export const AppleWalletLink = ({
+  language,
+  passUrl,
+  supported,
+  onHandoff,
+}: AppleWalletLinkProps) => {
   const labels = copy[language];
   const badgeLanguage = appleBadgeLanguages.includes(language)
     ? language
@@ -76,17 +78,15 @@ export function AppleWalletLink({
       <ArrowDownToLine size={17} aria-hidden="true" />
     </a>
   );
-}
+};
 
-export function GoogleWalletButton({
-  apiBase,
-  language,
-  onHandoff,
-}: {
+export interface GoogleWalletButtonProps {
   apiBase: string;
   language: Language;
   onHandoff?: () => void;
-}) {
+}
+
+export const GoogleWalletButton = ({ apiBase, language, onHandoff }: GoogleWalletButtonProps) => {
   const labels = copy[language];
   const [phase, setPhase] = useState<"idle" | "opening" | "error">("idle");
   const active = useRef<AbortController | null>(null);
@@ -100,7 +100,7 @@ export function GoogleWalletButton({
     [apiBase],
   );
 
-  async function add() {
+  const add = async () => {
     if (active.current) return;
     const request = new AbortController();
     active.current = request;
@@ -123,7 +123,7 @@ export function GoogleWalletButton({
       window.clearTimeout(timeout);
       if (active.current === request) active.current = null;
     }
-  }
+  };
 
   return (
     <div className="papu-wallet-google">
@@ -147,4 +147,4 @@ export function GoogleWalletButton({
       )}
     </div>
   );
-}
+};

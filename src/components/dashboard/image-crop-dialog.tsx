@@ -17,20 +17,20 @@ import type { DashboardDictionary } from "@/merchant/i18n/en";
 
 const zoomRange = { min: 1, max: 3, step: 0.05 };
 
-function loadImage(src: string) {
+const loadImage = (src: string) => {
   return new Promise<HTMLImageElement>((resolve, reject) => {
     const image = new Image();
     image.onload = () => resolve(image);
     image.onerror = reject;
     image.src = src;
   });
-}
+};
 
 /**
  * Draws the chosen area into a JPEG no wider than `maxWidth`. Transparent
  * pixels become white, since JPEG has no transparency.
  */
-async function cropToFile(src: string, area: Area, maxWidth: number, name: string) {
+const cropToFile = async (src: string, area: Area, maxWidth: number, name: string) => {
   const image = await loadImage(src);
   const scale = Math.min(1, maxWidth / area.width);
   const canvas = document.createElement("canvas");
@@ -58,20 +58,9 @@ async function cropToFile(src: string, area: Area, maxWidth: number, name: strin
   return blob
     ? new File([blob], name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" })
     : null;
-}
+};
 
-/**
- * Lets the merchant drag and zoom a photo inside the shape guests will see,
- * then hands back the cropped image, ready to upload.
- */
-export function ImageCropDialog({
-  source,
-  aspect,
-  maxWidth,
-  labels,
-  onCancel,
-  onCropped,
-}: {
+export interface ImageCropDialogProps {
   /** The picked file and an object URL for it; null keeps the dialog closed. */
   source: { file: File; url: string } | null;
   aspect: number;
@@ -79,7 +68,20 @@ export function ImageCropDialog({
   labels: DashboardDictionary["venue"]["upload"];
   onCancel: () => void;
   onCropped: (file: File) => void;
-}) {
+}
+
+/**
+ * Lets the merchant drag and zoom a photo inside the shape guests will see,
+ * then hands back the cropped image, ready to upload.
+ */
+export const ImageCropDialog = ({
+  source,
+  aspect,
+  maxWidth,
+  labels,
+  onCancel,
+  onCropped,
+}: ImageCropDialogProps) => {
   const [crop, setCrop] = useState({ x: 0, y: 0 });
   const [zoom, setZoom] = useState(1);
   const [area, setArea] = useState<Area | null>(null);
@@ -87,7 +89,7 @@ export function ImageCropDialog({
 
   const clampZoom = (value: number) => Math.min(zoomRange.max, Math.max(zoomRange.min, value));
 
-  async function confirm() {
+  const confirm = async () => {
     if (!source || !area) return;
     setWorking(true);
     try {
@@ -96,7 +98,7 @@ export function ImageCropDialog({
     } finally {
       setWorking(false);
     }
-  }
+  };
 
   return (
     <Dialog
@@ -189,4 +191,4 @@ export function ImageCropDialog({
       </DialogContent>
     </Dialog>
   );
-}
+};

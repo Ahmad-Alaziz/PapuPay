@@ -15,28 +15,16 @@ import type { MerchantNavLabels } from "./merchant-nav";
 import { AdminNav, MemberNav } from "./member-nav";
 import { AdminModeProvider, AdminStrip, CollapsibleSidebar, SidebarLabel } from "./shell-client";
 
-export function merchantNavLabels(t: DashboardDictionary): MerchantNavLabels {
+export const merchantNavLabels = (t: DashboardDictionary): MerchantNavLabels => {
   return {
     nav: t.nav,
     soon: t.shell.soon,
     venue: t.venue.switchLabel,
     navLabel: t.shell.merchantNavLabel,
   };
-}
+};
 
-/**
- * The signed-in dashboard: the admin strip, the main sidebar and the content
- * column. Rendered by the (app) layout, so it stays mounted while people move
- * between pages; only the content column changes.
- */
-export function AppShell({
-  user,
-  merchants,
-  locale,
-  t,
-  collapsed,
-  children,
-}: {
+export interface AppShellProps {
   user: CurrentUser;
   merchants: {
     slug: string;
@@ -49,7 +37,14 @@ export function AppShell({
   /** The main sidebar's saved state. */
   collapsed: boolean;
   children: ReactNode;
-}) {
+}
+
+/**
+ * The signed-in dashboard: the admin strip, the main sidebar and the content
+ * column. Rendered by the (app) layout, so it stays mounted while people move
+ * between pages; only the content column changes.
+ */
+export const AppShell = ({ user, merchants, locale, t, collapsed, children }: AppShellProps) => {
   const roleNames = Object.fromEntries(
     Object.entries(t.roles).map(([role, copy]) => [role, copy.name]),
   );
@@ -130,10 +125,10 @@ export function AppShell({
       </AdminModeProvider>
     </DictionaryProvider>
   );
-}
+};
 
 /** Shown once, on the first load, while the session is read. Later navigations keep the shell. */
-export function AppShellSkeleton() {
+export const AppShellSkeleton = () => {
   return (
     <div className="min-h-dvh lg:flex" aria-busy="true">
       <div className="hidden w-[16.5rem] gap-3 border-r border-border bg-card/70 px-5 py-7 lg:grid lg:content-start">
@@ -147,10 +142,15 @@ export function AppShellSkeleton() {
       </div>
     </div>
   );
+};
+
+export interface ContentAreaProps {
+  children: ReactNode;
+  wide?: boolean;
 }
 
 /** The content column: one main landmark, a readable width, and a short fade-in. */
-export function ContentArea({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
+export const ContentArea = ({ children, wide = false }: ContentAreaProps) => {
   return (
     <main id="content" tabIndex={-1} className="px-4 py-8 outline-none sm:px-8 lg:px-12 lg:py-12">
       <div
@@ -160,10 +160,14 @@ export function ContentArea({ children, wide = false }: { children: ReactNode; w
       </div>
     </main>
   );
+};
+
+export interface ContentSkeletonProps {
+  wide?: boolean;
 }
 
 /** Placeholder for the content column while a page loads. */
-export function ContentSkeleton({ wide = false }: { wide?: boolean }) {
+export const ContentSkeleton = ({ wide = false }: ContentSkeletonProps) => {
   return (
     <div className="px-4 py-8 sm:px-8 lg:px-12 lg:py-12" aria-busy="true">
       <div className={`mx-auto grid gap-4 ${wide ? "max-w-6xl" : "max-w-4xl"}`}>
@@ -175,4 +179,4 @@ export function ContentSkeleton({ wide = false }: { wide?: boolean }) {
       </div>
     </div>
   );
-}
+};

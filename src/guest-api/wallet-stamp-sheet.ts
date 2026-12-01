@@ -21,15 +21,15 @@ export const classicInks: Inks = {
   edge: [16, 46, 36],
 };
 
-function shades(background: Rgb, foreground: Rgb) {
+const shades = (background: Rgb, foreground: Rgb) => {
   return [1 / 3, 2 / 3, 1].flatMap((coverage) =>
     background.map((channel, index) =>
       Math.round(channel + coverage * (foreground[index] - channel)),
     ),
   );
-}
+};
 
-function pngChunk(type: string, data: Buffer) {
+const pngChunk = (type: string, data: Buffer) => {
   const name = Buffer.from(type, "ascii");
   const chunk = Buffer.alloc(data.length + 12);
   chunk.writeUInt32BE(data.length);
@@ -37,15 +37,15 @@ function pngChunk(type: string, data: Buffer) {
   data.copy(chunk, 8);
   chunk.writeUInt32BE(crc32(chunk.subarray(4, -4)), chunk.length - 4);
   return chunk;
-}
+};
 
-export function encodePng(
+export const encodePng = (
   pixels: Buffer,
   pixelWidth: number,
   pixelHeight: number,
   palette: Buffer,
   subFilter = false,
-) {
+) => {
   const header = Buffer.alloc(13);
   header.writeUInt32BE(pixelWidth);
   header.writeUInt32BE(pixelHeight, 4);
@@ -71,28 +71,33 @@ export function encodePng(
     pngChunk("IDAT", deflateSync(rows, { level: 9 })),
     pngChunk("IEND", Buffer.alloc(0)),
   ]);
-}
+};
 
-function segmentDistance(
+const segmentDistance = (
   x: number,
   y: number,
   startX: number,
   startY: number,
   endX: number,
   endY: number,
-) {
+) => {
   const dx = endX - startX;
   const dy = endY - startY;
   const projection = ((x - startX) * dx + (y - startY) * dy) / (dx * dx + dy * dy);
   const t = Math.max(0, Math.min(1, projection));
   return Math.hypot(x - startX - t * dx, y - startY - t * dy);
+};
+
+export interface RenderStampSheetOptions {
+  stamps: number;
+  goal: number;
 }
 
-export function renderStampSheet(
-  { stamps, goal }: { stamps: number; goal: number },
+export const renderStampSheet = (
+  { stamps, goal }: RenderStampSheetOptions,
   scale = 1,
   inks: Inks = classicInks,
-) {
+) => {
   if (![1, 2, 3].includes(scale))
     throw new RangeError("Wallet artwork density must be 1x, 2x, or 3x.");
   const pixelWidth = width * scale;
@@ -118,21 +123,21 @@ export function renderStampSheet(
   colors.copy(palette);
   const invisible = Buffer.from([...paper, ...paper, ...paper]);
 
-  function slotColor(number: number, part: number, color: number, visible: boolean) {
+  const slotColor = (number: number, part: number, color: number, visible: boolean) => {
     const index = colors.length / 3 + (number - 1) * colorsPerSlot + part * 3;
     const shades = visible ? colors.subarray(color * 3, (color + 3) * 3) : invisible;
     shades.copy(palette, index * 3);
     return index;
-  }
+  };
 
-  function draw(
+  const draw = (
     color: number,
     left: number,
     top: number,
     right: number,
     bottom: number,
     distance: (x: number, y: number) => number,
-  ) {
+  ) => {
     const minX = Math.max(0, Math.floor(left * scale) - 1);
     const minY = Math.max(0, Math.floor(top * scale) - 1);
     const maxX = Math.min(pixelWidth, Math.ceil(right * scale) + 1);
@@ -144,9 +149,9 @@ export function renderStampSheet(
         if (shade > 0) pixels[y * pixelWidth + x] = color + shade - 1;
       }
     }
-  }
+  };
 
-  function circle(x: number, y: number, radius: number, color: number) {
+  const circle = (x: number, y: number, radius: number, color: number) => {
     draw(
       color,
       x - radius,
@@ -155,9 +160,16 @@ export function renderStampSheet(
       y + radius,
       (px, py) => Math.hypot(px - x, py - y) - radius,
     );
-  }
+  };
 
-  function line(x1: number, y1: number, x2: number, y2: number, thickness: number, color: number) {
+  const line = (
+    x1: number,
+    y1: number,
+    x2: number,
+    y2: number,
+    thickness: number,
+    color: number,
+  ) => {
     const r = thickness / 2;
     draw(
       color,
@@ -167,16 +179,16 @@ export function renderStampSheet(
       Math.max(y1, y2) + r,
       (x, y) => segmentDistance(x, y, x1, y1, x2, y2) - r,
     );
-  }
+  };
 
-  function ring(
+  const ring = (
     x: number,
     y: number,
     radius: number,
     color: number,
     dashed = false,
     thickness = 1.8,
-  ) {
+  ) => {
     const r = radius + 1;
     draw(color, x - r, y - r, x + r, y + r, (px, py) => {
       const dx = px - x;
@@ -186,9 +198,9 @@ export function renderStampSheet(
       const dash = (Math.abs(Math.atan2(dy, dx) * 5 + Math.PI) % Math.PI) - Math.PI * 0.77;
       return Math.max(stroke, (dash * radius) / 5);
     });
-  }
+  };
 
-  function papaya(x: number, y: number, unit: number, color: number) {
+  const papaya = (x: number, y: number, unit: number, color: number) => {
     const r = 11 * unit;
     draw(color, x - r, y - r, x + r, y + r, (px, py) => {
       const dx = (px - x) / unit;
@@ -206,9 +218,9 @@ export function renderStampSheet(
         ) - 1;
       return Math.max(Math.min(fruit, leaf), -seeds) * unit;
     });
-  }
+  };
 
-  function gift(x: number, y: number, unit: number, color: number) {
+  const gift = (x: number, y: number, unit: number, color: number) => {
     const r = 9 * unit;
     draw(color, x - r, y - r, x + r, y + r, (px, py) => {
       const dx = (px - x) / unit;
@@ -228,15 +240,15 @@ export function renderStampSheet(
       const bow = Math.abs(Math.hypot((bowX + 0.65 * bowY) / 2.2, bowY / 1.9) - 1) * 1.9;
       return (Math.min(box, bow) - 0.7) * unit;
     });
-  }
+  };
 
-  function stampRow(
+  const stampRow = (
     count: number,
     first: number,
     centerY: number,
     radius: number,
     spacing: number,
-  ) {
+  ) => {
     for (let index = 0; index < count; index += 1) {
       const centerX = width / 2 + (index - (count - 1) / 2) * spacing;
       const number = first + index + 1;
@@ -251,7 +263,7 @@ export function renderStampSheet(
       else papaya(centerX, centerY, unit, glyph);
       ring(centerX, centerY, radius, final ? goalRing : outline, !final);
     }
-  }
+  };
 
   for (const y of [26.5, 117.5]) {
     line(26, y, 72, y, 0.8, border);
@@ -276,4 +288,4 @@ export function renderStampSheet(
   }
 
   return encodePng(pixels, pixelWidth, pixelHeight, palette);
-}
+};

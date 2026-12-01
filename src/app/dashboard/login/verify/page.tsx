@@ -11,17 +11,19 @@ export const metadata = { referrer: "no-referrer" as const };
 
 // Opening the emailed link only shows this button. Signing in is a POST, so
 // mail scanners that open links ahead of the person can't use up the token.
-export default function VerifyPage({ searchParams }: PageProps<"/dashboard/login/verify">) {
+const VerifyPage = ({ searchParams }: PageProps<"/dashboard/login/verify">) => {
   return (
     <Suspense fallback={<AuthFrameFallback />}>
       <Verify searchParams={searchParams} />
     </Suspense>
   );
-}
+};
 
-async function Verify({
+export default VerifyPage;
+
+const Verify = async ({
   searchParams,
-}: Pick<PageProps<"/dashboard/login/verify">, "searchParams">) {
+}: Pick<PageProps<"/dashboard/login/verify">, "searchParams">) => {
   const [{ locale, t }, { token }] = await Promise.all([getDashboardDictionary(), searchParams]);
 
   return (
@@ -54,4 +56,4 @@ async function Verify({
       )}
     </AuthFrame>
   );
-}
+};

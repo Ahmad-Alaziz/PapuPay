@@ -32,7 +32,11 @@ export const viewport: Viewport = {
 // tokens but none of its header, footer or locale-prefixed routes. Everything
 // that depends on the request (language, and later the signed-in user) renders
 // inside <DashboardShell>'s Suspense boundary.
-export default function DashboardRootLayout({ children }: { children: ReactNode }) {
+interface DashboardRootLayoutProps {
+  children: ReactNode;
+}
+
+const DashboardRootLayout = ({ children }: DashboardRootLayoutProps) => {
   return (
     <html lang="pl" className={`${outfit.variable} ${manrope.variable}`}>
       <body className="min-h-dvh overflow-x-clip">
@@ -41,4 +45,6 @@ export default function DashboardRootLayout({ children }: { children: ReactNode 
       </body>
     </html>
   );
-}
+};
+
+export default DashboardRootLayout;

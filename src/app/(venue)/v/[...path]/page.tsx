@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
-import VenueEntry from "@/components/venue/venue-entry";
-import VenueBootstrap, { venueScreens, type VenueScreen } from "@/components/venue/venue-bootstrap";
+import { VenueEntry } from "@/components/venue/venue-entry";
+import { venueScreens, type VenueScreen, VenueBootstrap } from "@/components/venue/venue-bootstrap";
 
 const slug = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
 
@@ -8,13 +8,17 @@ const slug = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
 // The page is the same for every venue (the browser loads the venue from the
 // guest API), so a placeholder slug is enough; real slugs render on their
 // first request and are cached.
-export function generateStaticParams() {
+export const generateStaticParams = () => {
   return venueScreens.map((screen) => ({
     path: screen === "home" ? ["example"] : ["example", screen],
   }));
+};
+
+interface VenuePageProps {
+  params: Promise<{ path: string[] }>;
 }
 
-export default async function VenuePage({ params }: { params: Promise<{ path: string[] }> }) {
+const VenuePage = async ({ params }: VenuePageProps) => {
   const { path } = await params;
   const [venue, destination = "home"] = path;
   if (
@@ -30,4 +34,6 @@ export default async function VenuePage({ params }: { params: Promise<{ path: st
       <VenueBootstrap screen={destination as VenueScreen} venue={venue} />
     </VenueEntry>
   );
-}
+};
+
+export default VenuePage;

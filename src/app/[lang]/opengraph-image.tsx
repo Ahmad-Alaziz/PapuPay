@@ -9,11 +9,15 @@ export const alt = "PapuPay: menus, reviews and regulars from one tap.";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export function generateStaticParams() {
+export const generateStaticParams = () => {
   return locales.map((lang) => ({ lang }));
+};
+
+interface OpengraphImageProps {
+  params: Promise<{ lang: string }>;
 }
 
-export default async function OpengraphImage({ params }: { params: Promise<{ lang: string }> }) {
+const OpengraphImage = async ({ params }: OpengraphImageProps) => {
   const { lang } = await params;
   const dict = getDictionary(hasLocale(lang) ? lang : defaultLocale);
   const markSrc = `data:image/svg+xml;base64,${Buffer.from(papayaMarkSvg).toString("base64")}`;
@@ -117,4 +121,6 @@ export default async function OpengraphImage({ params }: { params: Promise<{ lan
       fonts: [{ name: "Outfit", data: outfit, weight: 800, style: "normal" }],
     },
   );
-}
+};
+
+export default OpengraphImage;

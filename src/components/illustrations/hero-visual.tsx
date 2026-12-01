@@ -8,7 +8,11 @@ import type { Dictionary } from "@/i18n/dictionaries";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-export function HeroVisual({ copy }: { copy: Dictionary["mockup"] }) {
+export interface HeroVisualProps {
+  copy: Dictionary["mockup"];
+}
+
+export const HeroVisual = ({ copy }: HeroVisualProps) => {
   return (
     <div className="relative mx-auto w-full max-w-[26rem] pt-6 pb-10 sm:pt-10">
       {/* Bento backdrop */}
@@ -75,4 +79,4 @@ export function HeroVisual({ copy }: { copy: Dictionary["mockup"] }) {
       </m.div>
     </div>
   );
-}
+};

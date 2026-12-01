@@ -33,10 +33,10 @@ const perAddress = { limit: 3, windowMs: minutes(15) };
 // Per server instance; the per-address limit below is enforced in the database.
 const perClient = createRateLimiter({ limit: 10, windowMs: minutes(15) });
 
-async function clientKey() {
+const clientKey = async () => {
   const list = await headers();
   return list.get("x-forwarded-for")?.split(",")[0]?.trim() || list.get("x-real-ip") || "unknown";
-}
+};
 
 /**
  * Emails a sign-in link and a six-digit code to anyone with dashboard access.
@@ -45,7 +45,7 @@ async function clientKey() {
  * links in a different browser. The response is the same whether or not the
  * address has an account, so it can't be used to find out.
  */
-export async function requestSignInLink(formData: FormData) {
+export const requestSignInLink = async (formData: FormData) => {
   const parsed = emailSchema.safeParse(formData.get("email"));
   if (!parsed.success) redirect("/dashboard/login?error=email");
   if (!perClient(await clientKey()).allowed) redirect("/dashboard/login?error=rate");
@@ -96,14 +96,14 @@ export async function requestSignInLink(formData: FormData) {
   }
   await rememberPendingEmail(parsed.data, linkLifetime / 1000);
   redirect("/dashboard/login?sent=1");
-}
+};
 
 /**
  * Signs in with the six-digit code from the email. Each code allows a few
  * wrong tries; with three emails per address every 15 minutes, guessing has
  * no realistic chance.
  */
-export async function verifySignInCode(formData: FormData) {
+export const verifySignInCode = async (formData: FormData) => {
   const code = String(formData.get("code") ?? "").replace(/\D/g, "");
   if (!isWellFormedCode(code)) redirect("/dashboard/login?sent=1&error=code");
   if (!perClient(await clientKey()).allowed) redirect("/dashboard/login?sent=1&error=rate");
@@ -150,13 +150,13 @@ export async function verifySignInCode(formData: FormData) {
   });
   refreshDashboard();
   redirect("/dashboard");
-}
+};
 
 /**
  * Uses a sign-in link. Opening the link only shows a button; signing in takes
  * this POST, so email scanners that prefetch links can't use up the token.
  */
-export async function completeSignIn(formData: FormData) {
+export const completeSignIn = async (formData: FormData) => {
   const token = formData.get("token");
   if (!isWellFormedToken(token)) redirect("/dashboard/login?error=expired");
   const tokenHash = hashToken(token);
@@ -181,9 +181,9 @@ export async function completeSignIn(formData: FormData) {
   });
   refreshDashboard();
   redirect("/dashboard");
-}
+};
 
-export async function signOut() {
+export const signOut = async () => {
   const user = await getCurrentUser();
   await endSession();
   if (user)
@@ -195,4 +195,4 @@ export async function signOut() {
     });
   refreshDashboard();
   redirect("/dashboard/login");
-}
+};

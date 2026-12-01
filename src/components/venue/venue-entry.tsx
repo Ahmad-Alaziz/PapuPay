@@ -5,15 +5,16 @@ import dynamic from "next/dynamic";
 
 // The verified client experience uses native dialogs, browser history, and
 // storage. Retain an accessible, useful server-rendered shell while it loads.
-const VenueRouter = dynamic(() => import("./venue-router"), { ssr: false });
+const VenueRouter = dynamic(() => import("./venue-router").then(({ VenueRouter }) => VenueRouter), {
+  ssr: false,
+});
 
-export default function VenueEntry({
-  children,
-  arrival = false,
-}: {
+export interface VenueEntryProps {
   children: ReactNode;
   arrival?: boolean;
-}) {
+}
+
+export const VenueEntry = ({ children, arrival = false }: VenueEntryProps) => {
   return (
     <div className="venue-entry">
       {arrival && (
@@ -37,4 +38,4 @@ export default function VenueEntry({
       <VenueRouter />
     </div>
   );
-}
+};

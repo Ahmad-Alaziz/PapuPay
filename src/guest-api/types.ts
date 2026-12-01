@@ -2,20 +2,25 @@
 // (src/merchant/cards/store.ts), which implements GuestStore.
 
 /** What a Wallet pass and the guest apps show of a card. */
-export type WalletCard = { code: string; checkout: string; stamps: number; goal: number };
+export interface WalletCard {
+  code: string;
+  checkout: string;
+  stamps: number;
+  goal: number;
+}
 
 /** A card as the guest API returns it. */
-export type GuestCard = WalletCard & {
+export interface GuestCard extends WalletCard {
   rewardAvailable: boolean;
   rewardsAvailable?: number;
   visits?: number;
   stampsExpireAt?: string | null;
   updatedAt?: string;
-};
+}
 
 // Rows from the Wallet tables (snake_case, as the SQL returns them). BIGINT
 // columns arrive as strings.
-export type WalletPassRow = {
+export interface WalletPassRow {
   serial: string;
   card_id: string;
   auth_token: string;
@@ -23,16 +28,16 @@ export type WalletPassRow = {
   updated_at: string;
   issued_revision: string;
   recovery_version: string | number | null;
-};
+}
 
-export type RecoveryEntry = {
+export interface RecoveryEntry {
   card_id: string;
   reference: string;
   version: number;
   expires_at: number;
-};
+}
 
-export type NotificationJob = {
+export interface NotificationJob {
   pass_type: string;
   device_hash: string;
   lease_id: string;
@@ -40,10 +45,14 @@ export type NotificationJob = {
   attempts: number;
   push_token: string;
   registration: string;
-};
+}
 
 export type PushOutcome = "sent" | "retry" | "unregistered";
-export type PushResult = { outcome: PushOutcome; status?: number; afterMs?: number };
+export interface PushResult {
+  outcome: PushOutcome;
+  status?: number;
+  afterMs?: number;
+}
 
 export interface WalletStore {
   pass(type: string, serial: string): Promise<WalletPassRow | null>;
@@ -80,11 +89,18 @@ export interface WalletStore {
   revoke(checkout: string): Promise<void>;
 }
 
+export interface RateLimitOptions {
+  limit: number;
+  windowMs: number;
+  maxKeys?: number;
+  now?: number;
+}
+
 export type RateLimit = (
   scope: string,
   key: string,
   valid: boolean,
-  options: { limit: number; windowMs: number; maxKeys?: number; now?: number },
+  options: RateLimitOptions,
 ) => Promise<boolean>;
 
 /** One venue's cards, as the guest API uses them. */
@@ -97,17 +113,17 @@ export interface GuestStore {
 }
 
 /** A live venue from the merchant dashboard (see src/merchant/guest-catalog.ts). */
-export type LiveVenue = {
+export interface LiveVenue {
   venueId: string;
   settings: VenueSettings;
   wifi: { ssid: string; security: string; password: string; hidden: string } | null;
   loyalty: unknown;
   /** Changes whenever anything guests see changes. */
   stamp: string;
-};
+}
 
 /** What a venue configures; guestBrand() turns it into what the apps show. */
-export type VenueSettings = {
+export interface VenueSettings {
   id: string;
   name: string;
   address?: string;
@@ -121,4 +137,4 @@ export type VenueSettings = {
   >;
   reviewUrl?: string | null;
   menuPdf?: Partial<Record<"pl" | "en" | "ru" | "uk", string | null>>;
-};
+}

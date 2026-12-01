@@ -2,15 +2,13 @@ import { useMemo } from "react";
 import { create } from "qrcode";
 import "./qr-code.css";
 
-export default function QRCode({
-  value,
-  label,
-  reveal = false,
-}: {
+export interface QRCodeProps {
   value: string;
   label: string;
   reveal?: boolean;
-}) {
+}
+
+export const QRCode = ({ value, label, reveal = false }: QRCodeProps) => {
   const { path, size } = useMemo(() => {
     const { modules } = create(value, { errorCorrectionLevel: "M" });
     const padding = 4;
@@ -49,4 +47,4 @@ export default function QRCode({
       <span className="papu-qr-sweep" aria-hidden="true" />
     </div>
   );
-}
+};

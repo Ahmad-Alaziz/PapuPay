@@ -8,16 +8,16 @@
 // - earned rewards never expire, redeemed ones are used up;
 // - a REVERSAL cancels the event it points at, as if it never happened.
 
-export type BalanceEvent = {
+export interface BalanceEvent {
   id: string;
   kind: "STAMP" | "REDEEM" | "REVERSAL";
   stamps: number;
   createdAt: Date;
   expiresAt: Date | null;
   reversesId: string | null;
-};
+}
 
-export type Balance = {
+export interface Balance {
   /** Unexpired stamps towards the next reward. */
   stamps: number;
   goal: number;
@@ -31,24 +31,24 @@ export type Balance = {
   nextExpiry: Date | null;
   /** False if a reward was given that the history doesn't cover (only possible when testing a reversal). */
   consistent: boolean;
-};
+}
 
 /** Events in the order they happened, without reversals and what they reversed. */
-export function activeEvents(events: BalanceEvent[], ignore?: string) {
+export const activeEvents = (events: BalanceEvent[], ignore?: string) => {
   const reversed = new Set(
     events.filter((event) => event.kind === "REVERSAL").map((event) => event.reversesId),
   );
   return events.filter(
     (event) => event.kind !== "REVERSAL" && !reversed.has(event.id) && event.id !== ignore,
   );
-}
+};
 
-export function cardBalance(
+export const cardBalance = (
   events: BalanceEvent[],
   goal: number,
   now: Date,
   ignore?: string,
-): Balance {
+): Balance => {
   const lots: { count: number; expiresAt: Date | null }[] = [];
   let earned = 0;
   let redeemed = 0;
@@ -98,28 +98,28 @@ export function cardBalance(
       : null,
     consistent,
   };
-}
+};
 
 /** The calendar day of a moment in the venue's time zone, e.g. "2026-11-30". */
-export function venueDay(at: Date, timeZone: string) {
+export const venueDay = (at: Date, timeZone: string) => {
   return new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
     month: "2-digit",
     day: "2-digit",
   }).format(at);
-}
+};
 
 /** Stamps already given today (venue time), for the daily limit. */
-export function stampsToday(events: BalanceEvent[], now: Date, timeZone: string) {
+export const stampsToday = (events: BalanceEvent[], now: Date, timeZone: string) => {
   const today = venueDay(now, timeZone);
   return activeEvents(events)
     .filter((event) => event.kind === "STAMP" && venueDay(event.createdAt, timeZone) === today)
     .reduce((sum, event) => sum + event.stamps, 0);
-}
+};
 
 /** When stamps given at `at` expire: the same day of the month, `months` later (or the month's last day). */
-export function stampExpiry(at: Date, months: number | null) {
+export const stampExpiry = (at: Date, months: number | null) => {
   if (!months) return null;
   const result = new Date(at.getTime());
   const day = result.getUTCDate();
@@ -130,4 +130,4 @@ export function stampExpiry(at: Date, months: number | null) {
   ).getUTCDate();
   result.setUTCDate(Math.min(day, lastDay));
   return result;
-}
+};

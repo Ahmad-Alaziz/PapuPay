@@ -1,9 +1,9 @@
 import type { LoyaltyCard } from "./api";
 
-type Checkpoint = Pick<LoyaltyCard, "stamps" | "goal" | "visits"> & {
+interface Checkpoint extends Pick<LoyaltyCard, "stamps" | "goal" | "visits"> {
   membership: string;
   updated: number;
-};
+}
 type Change =
   { kind: "quiet" } | { kind: "earned"; count: number } | { kind: "stale"; previous: Checkpoint };
 
@@ -11,7 +11,7 @@ const quiet: Change = { kind: "quiet" };
 const memory = new Map<string, Checkpoint>();
 const unsaved = new Set<string>();
 
-function read(key: string, persistent: boolean): Checkpoint | undefined {
+const read = (key: string, persistent: boolean): Checkpoint | undefined => {
   if (persistent && !unsaved.has(key)) {
     try {
       const raw = localStorage.getItem(key);
@@ -31,9 +31,9 @@ function read(key: string, persistent: boolean): Checkpoint | undefined {
     }
   }
   return memory.get(key);
-}
+};
 
-function write(key: string, value: Checkpoint | undefined, persistent: boolean) {
+const write = (key: string, value: Checkpoint | undefined, persistent: boolean) => {
   if (value) memory.set(key, value);
   else memory.delete(key);
   if (!persistent) return;
@@ -45,15 +45,15 @@ function write(key: string, value: Checkpoint | undefined, persistent: boolean) 
     // A readable but quota-limited store may still contain an older observation.
     unsaved.add(key);
   }
-}
+};
 
 // Record only balances actually presented on checkout or in the simulation.
 // localStorage is origin-scoped. Each venue has one current membership checkpoint.
-export async function observeStampBalance(
+export const observeStampBalance = async (
   apiBase: string,
   card: LoyaltyCard | null,
   isCurrent: () => boolean,
-): Promise<Change> {
+): Promise<Change> => {
   const key = "papupay.observed-stamps.v1." + apiBase;
   let persistent = !!globalThis.crypto?.subtle;
   let next: Checkpoint | undefined;
@@ -92,7 +92,7 @@ export async function observeStampBalance(
       updated,
     };
   }
-  function record(): Change {
+  const record = (): Change => {
     if (!isCurrent()) return quiet;
     if (!next) {
       write(key, undefined, true);
@@ -118,7 +118,7 @@ export async function observeStampBalance(
     return gained > 0 && next.visits - previous.visits === gained
       ? { kind: "earned", count: gained }
       : quiet;
-  }
+  };
   // Serialize the read and write when two visible tabs receive the same stamp.
   try {
     if (globalThis.navigator?.locks) return await navigator.locks.request(key, record);
@@ -126,4 +126,4 @@ export async function observeStampBalance(
     /* Some browsing modes restrict Web Locks. */
   }
   return record();
-}
+};

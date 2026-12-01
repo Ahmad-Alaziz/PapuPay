@@ -8,12 +8,12 @@ import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-type Props = {
+interface Props {
   locale: Locale;
   pricing: Dictionary["pricing"];
-};
+}
 
-export function Pricing({ locale, pricing }: Props) {
+export const Pricing = ({ locale, pricing }: Props) => {
   return (
     <Section id={sectionIds.pricing} aria-labelledby="pricing-title">
       <SectionHeading
@@ -98,4 +98,4 @@ export function Pricing({ locale, pricing }: Props) {
       </Stagger>
     </Section>
   );
-}
+};

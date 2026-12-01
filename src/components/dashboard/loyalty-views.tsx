@@ -7,7 +7,7 @@ import { themePresets, type ThemePreset } from "@/merchant/venue-rules";
 type Copy = DashboardDictionary["loyalty"];
 
 /** "20 zł" / "20,50 zł" in Polish, "20.50 zł" in English: guests see złoty the local way. */
-export function formatMoney(minor: number, currency: string, locale: Locale) {
+export const formatMoney = (minor: number, currency: string, locale: Locale) => {
   const tag = intlLocale[locale];
   const fractionDigits = minor % 100 === 0 ? 0 : 2;
   if (currency === "PLN") {
@@ -22,10 +22,15 @@ export function formatMoney(minor: number, currency: string, locale: Locale) {
     currency,
     minimumFractionDigits: fractionDigits,
   }).format(minor / 100);
-}
+};
 
 /** The rules as short sentences, in the order a guest needs them, with the wizard step that sets each. */
-export function describeRuleItems(rules: LoyaltyRules, copy: ProgramCopy, locale: Locale, t: Copy) {
+export const describeRuleItems = (
+  rules: LoyaltyRules,
+  copy: ProgramCopy,
+  locale: Locale,
+  t: Copy,
+) => {
   const reward = copy[locale]?.reward ?? copy.pl.reward;
   const items: { text: string; step: WizardStep | null }[] = [
     { text: t.summary.goal(rules.stampsRequired, reward), step: "reward" },
@@ -48,28 +53,30 @@ export function describeRuleItems(rules: LoyaltyRules, copy: ProgramCopy, locale
   if (rules.requireReceipt) items.push({ text: t.summary.receipt, step: "earning" });
   items.push({ text: t.summary.carryOver, step: null });
   return items;
-}
+};
 
-export function describeRules(rules: LoyaltyRules, copy: ProgramCopy, locale: Locale, t: Copy) {
+export const describeRules = (rules: LoyaltyRules, copy: ProgramCopy, locale: Locale, t: Copy) => {
   return describeRuleItems(rules, copy, locale, t).map((item) => item.text);
-}
+};
 
-/** What a guest sees before joining: the programme, an empty card and the rules. */
-export function GuestCardPreview({
-  copy,
-  rules,
-  locale,
-  theme,
-  venueName,
-  t,
-}: {
+export interface GuestCardPreviewProps {
   copy: ProgramCopy;
   rules: LoyaltyRules;
   locale: Locale;
   theme: ThemePreset;
   venueName: string;
   t: Copy;
-}) {
+}
+
+/** What a guest sees before joining: the programme, an empty card and the rules. */
+export const GuestCardPreview = ({
+  copy,
+  rules,
+  locale,
+  theme,
+  venueName,
+  t,
+}: GuestCardPreviewProps) => {
   const colours = themePresets[theme];
   const text = copy[locale] ?? copy.pl;
   const shown = Math.min(rules.stampsRequired, 20);
@@ -124,4 +131,4 @@ export function GuestCardPreview({
       </p>
     </div>
   );
-}
+};

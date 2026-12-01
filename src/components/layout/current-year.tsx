@@ -1,7 +1,7 @@
 import { cacheLife } from "next/cache";
 
-export async function CurrentYear() {
+export const CurrentYear = async () => {
   "use cache";
   cacheLife("days");
   return <>{new Date().getFullYear()}</>;
-}
+};

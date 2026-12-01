@@ -30,6 +30,13 @@ const live = (overrides: Partial<Omit<LiveVenue, "stamp">> = {}): LiveVenue => {
   return { ...value, stamp: JSON.stringify(value) };
 };
 
+interface WifiInput {
+  ssid: string;
+  security: string;
+  password: string;
+  hidden?: string;
+}
+
 const storeStub = {
   wallet: {},
   rateLimit: async () => true,
@@ -37,7 +44,7 @@ const storeStub = {
   countReviewClick: async () => {},
 } as unknown as GuestStore;
 
-function api(catalog: (id: string) => Promise<LiveVenue | null>) {
+const api = (catalog: (id: string) => Promise<LiveVenue | null>) => {
   return createPapupayApi({
     env: { NODE_ENV: "test" },
     catalog,
@@ -50,7 +57,7 @@ function api(catalog: (id: string) => Promise<LiveVenue | null>) {
       close() {},
     },
   });
-}
+};
 
 const get = async (service: ReturnType<typeof api>, path: string) => {
   const response = await service.handle(new Request(`https://papupay.com${path}`));
@@ -151,7 +158,7 @@ test("only Google review links and valid Wi-Fi settings reach guests", async () 
   assert.equal(configuredReviewLink("https://g.page@fraud.test/r/example/review"), null);
   assert.equal(configuredReviewLink("http://g.page/r/example/review"), null);
 
-  const wifi = (settings: { ssid: string; security: string; password: string; hidden?: string }) =>
+  const wifi = (settings: WifiInput) =>
     api(async () => live({ wifi: { hidden: "false", ...settings } }));
   assert.deepEqual(
     (

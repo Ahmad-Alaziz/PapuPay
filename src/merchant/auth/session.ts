@@ -17,7 +17,7 @@ const idleLifetime = days(30);
 const maxLifetime = days(365);
 const renewEvery = days(1);
 
-export async function startSession(userId: string) {
+export const startSession = async (userId: string) => {
   const { token, hash } = newToken();
   const userAgent = (await headers()).get("user-agent")?.slice(0, 300) ?? null;
   const now = Date.now();
@@ -31,9 +31,9 @@ export async function startSession(userId: string) {
     path: "/",
     expires: new Date(now + maxLifetime),
   });
-}
+};
 
-export async function endSession() {
+export const endSession = async () => {
   const store = await cookies();
   const token = store.get(sessionCookie)?.value;
   if (isWellFormedToken(token))
@@ -45,7 +45,7 @@ export async function endSession() {
     httpOnly: true,
     sameSite: "lax",
   });
-}
+};
 
 /**
  * The signed-in user with their organisations, or null. Reads the request's
@@ -99,8 +99,8 @@ export const getCurrentUser = cache(async () => {
 
 export type CurrentUser = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>>;
 
-export async function requireUser(): Promise<CurrentUser> {
+export const requireUser = async (): Promise<CurrentUser> => {
   const user = await getCurrentUser();
   if (!user) redirect("/dashboard/login");
   return user;
-}
+};

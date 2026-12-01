@@ -3,7 +3,7 @@ import { Logo } from "@/components/brand/logo";
 
 // Shown for unknown addresses and for cafés the signed-in person can't access.
 // The two look the same on purpose, so the page doesn't reveal which cafés exist.
-export default function DashboardNotFound() {
+const DashboardNotFound = () => {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 text-center">
       <Logo className="[&_svg]:size-8 [&>span]:text-[1.45rem]" />
@@ -29,4 +29,6 @@ export default function DashboardNotFound() {
       </div>
     </main>
   );
-}
+};
+
+export default DashboardNotFound;

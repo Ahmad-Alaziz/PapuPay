@@ -8,15 +8,15 @@ import { publicUrl } from "./storage";
 import { menuLanguages, themePresets, type MenuLanguage, type ThemePreset } from "./venue-rules";
 
 /** A venue in the organisation named in the URL that the user may configure, or a 404. */
-export async function requireVenue(organizationSlug: string, venueSlug: string) {
+export const requireVenue = async (organizationSlug: string, venueSlug: string) => {
   const context = await requireOrganization(organizationSlug, canEditSettings);
   const venue = context.organization.venues.find((v) => v.slug === venueSlug);
   if (!venue) notFound();
   return { context, venue };
-}
+};
 
 /** Same check for actions, which receive the venue's ID. */
-export async function requireVenueById(venueId: unknown) {
+export const requireVenueById = async (venueId: unknown) => {
   if (typeof venueId !== "string" || !/^[0-9a-f-]{36}$/.test(venueId)) return null;
   const owner = await db.venue.findUnique({
     where: { id: venueId },
@@ -26,20 +26,20 @@ export async function requireVenueById(venueId: unknown) {
   const context = await requireOrganizationById(owner.organizationId, canEditSettings);
   const venue = context.organization.venues.find((v) => v.id === venueId);
   return venue ? { context, venue } : null;
-}
+};
 
 /**
  * A venue for the Counter: everyone in the merchant may stamp, staff included.
  * Undoing an event is checked separately (owners and managers).
  */
-export async function requireCounterVenue(organizationSlug: string, venueSlug: string) {
+export const requireCounterVenue = async (organizationSlug: string, venueSlug: string) => {
   const context = await requireOrganization(organizationSlug);
   const venue = context.organization.venues.find((v) => v.slug === venueSlug);
   if (!venue) notFound();
   return { context, venue };
-}
+};
 
-export async function requireCounterVenueById(venueId: unknown) {
+export const requireCounterVenueById = async (venueId: unknown) => {
   if (typeof venueId !== "string" || !/^[0-9a-f-]{36}$/.test(venueId)) return null;
   const owner = await db.venue.findUnique({
     where: { id: venueId },
@@ -49,7 +49,7 @@ export async function requireCounterVenueById(venueId: unknown) {
   const context = await requireOrganizationById(owner.organizationId);
   const venue = context.organization.venues.find((v) => v.id === venueId);
   return venue ? { context, venue } : null;
-}
+};
 
 /** The draft settings with file URLs resolved. Missing rows read as defaults. */
 export const getVenueDraft = cache(async (venueId: string) => {
@@ -120,7 +120,7 @@ export const getVenueDraft = cache(async (venueId: string) => {
 export type VenueDraft = Awaited<ReturnType<typeof getVenueDraft>>;
 
 /** The saved Wi-Fi password, for the test QR. Only call after requireVenue. */
-export async function getWifiPassword(venueId: string) {
+export const getWifiPassword = async (venueId: string) => {
   const settings = await db.venueSettings.findUnique({
     where: { venueId },
     select: { wifiPasswordEncrypted: true },
@@ -128,10 +128,10 @@ export async function getWifiPassword(venueId: string) {
   return settings?.wifiPasswordEncrypted
     ? decryptSecret(settings.wifiPasswordEncrypted, venueId)
     : "";
-}
+};
 
 /** What's set up, for the overview checklist and the phone preview. */
-export function draftChecklist(draft: VenueDraft) {
+export const draftChecklist = (draft: VenueDraft) => {
   return {
     banner: Boolean(draft.banner),
     logo: Boolean(draft.logo),
@@ -139,4 +139,4 @@ export function draftChecklist(draft: VenueDraft) {
     reviews: Boolean(draft.reviewUrl),
     menu: Object.values(draft.menuPdf).some(Boolean),
   };
-}
+};

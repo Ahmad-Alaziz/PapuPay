@@ -16,7 +16,7 @@ interface GuestAnimationProps {
   onError?: () => void;
 }
 
-export default function GuestAnimation({
+export const GuestAnimation = ({
   src,
   artboard,
   stateMachine,
@@ -26,7 +26,7 @@ export default function GuestAnimation({
   onStart,
   onFinish,
   onError,
-}: GuestAnimationProps) {
+}: GuestAnimationProps) => {
   const [started, setStarted] = useState(false);
   const { rive, setCanvasRef, setContainerRef } = useRive({
     src,
@@ -80,4 +80,4 @@ export default function GuestAnimation({
       <canvas ref={setCanvasRef} style={{ display: "block", width: "100%", height: "100%" }} />
     </span>
   );
-}
+};

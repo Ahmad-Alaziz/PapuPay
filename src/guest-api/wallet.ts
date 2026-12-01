@@ -19,7 +19,7 @@ import {
 } from "./wallet-branding.ts";
 
 /** What a pass needs of a venue (a Brand from venues.ts has all of it). */
-export type PassBrand = {
+export interface PassBrand {
   id: string;
   name: string;
   address?: string;
@@ -30,31 +30,35 @@ export type PassBrand = {
   logoUrl?: string | null;
   theme?: VenueTheme;
   walletLocation?: { latitude: number; longitude: number };
-};
+}
 
 /** Per-download details: recovery link and live-update credentials. */
-export type PassProfile = {
+export interface PassProfile {
   recoveryUrl?: string;
   webServiceURL?: string;
   authenticationToken?: string;
-};
+}
 
-export type PassConfig = { passTypeId: string; teamId: string; origin: string };
-type WalletConfig = PassConfig & {
+export interface PassConfig {
+  passTypeId: string;
+  teamId: string;
+  origin: string;
+}
+interface WalletConfig extends PassConfig {
   p12: Buffer | string;
   wwdr: Buffer | string;
   openssl: string;
   p12Password: string;
-};
+}
 
-type PassField = {
+interface PassField {
   key: string;
   label: string;
   value: string;
   attributedValue?: string;
   changeMessage?: string;
-};
-type PassDocument = {
+}
+interface PassDocument {
   description: string;
   appLaunchURL: string;
   locations?: { latitude: number; longitude: number; relevantText: string }[];
@@ -65,7 +69,7 @@ type PassDocument = {
     backFields: PassField[];
   };
   [key: string]: unknown;
-};
+}
 
 const run = promisify(execFile);
 
@@ -74,7 +78,7 @@ const run = promisify(execFile);
 // same image. Unbundled (Node scripts, tests) the folder sits next to this module; in
 // the deployed app next.config.ts ships it under the project root.
 let assetDirectory: string | undefined;
-function walletAsset(file: string) {
+const walletAsset = (file: string) => {
   assetDirectory ??=
     [
       import.meta.dirname
@@ -85,7 +89,7 @@ function walletAsset(file: string) {
       Boolean(directory && existsSync(/* turbopackIgnore: true */ directory)),
     ) ?? join(process.cwd(), "src", "guest-api", "wallet-assets");
   return readFile(join(/* turbopackIgnore: true */ assetDirectory, file));
-}
+};
 const artworkFiles = ["icon", "logo", "strip"].flatMap((slot) =>
   ["", "@2x", "@3x"].map((scale) => `${slot}${scale}.png`),
 );
@@ -99,14 +103,14 @@ const crcTable = Uint32Array.from({ length: 256 }, (_, value) => {
   return value;
 });
 
-function crc32(bytes: Buffer) {
+const crc32 = (bytes: Buffer) => {
   let crc = -1;
   for (const byte of bytes) crc = (crc >>> 8) ^ crcTable[(crc ^ byte) & 0xff];
   return (crc ^ -1) >>> 0;
-}
+};
 
 // Entries are stored uncompressed: pass files are small and mostly PNG already.
-function zipFiles(files: Map<string, Buffer>) {
+const zipFiles = (files: Map<string, Buffer>) => {
   const local: Buffer[] = [];
   const central: Buffer[] = [];
   let offset = 0;
@@ -148,12 +152,12 @@ function zipFiles(files: Map<string, Buffer>) {
   end.writeUInt32LE(directory.length, 12);
   end.writeUInt32LE(offset, 16);
   return Buffer.concat([...local, directory, end]);
-}
+};
 
-export async function buildPassArchive(
+export const buildPassArchive = async (
   sourceFiles: Iterable<[string, Buffer]>,
   detachedSignature: (manifest: Buffer) => Promise<Buffer>,
-) {
+) => {
   const files = new Map(sourceFiles);
   const hashes = Object.fromEntries(
     [...files].map(([path, data]) => [path, createHash("sha1").update(data).digest("hex")]),
@@ -162,17 +166,17 @@ export async function buildPassArchive(
   files.set("manifest.json", manifest);
   files.set("signature", await detachedSignature(manifest));
   return zipFiles(files);
-}
+};
 
-export function walletSerial(brand: { id: string }, card: { checkout: string }) {
+export const walletSerial = (brand: Pick<PassBrand, "id">, card: Pick<WalletCard, "checkout">) => {
   const serial = createHash("sha256")
     .update(`${brand.id}:${card.checkout}`)
     .digest("hex")
     .slice(0, 32);
   return `${brand.id}-${serial}`;
-}
+};
 
-export function publicHttpsOrigin(value: unknown) {
+export const publicHttpsOrigin = (value: unknown) => {
   try {
     const url = new URL(String(value));
     const domain = url.hostname.toLowerCase().replace(/\.$/, "");
@@ -192,9 +196,9 @@ export function publicHttpsOrigin(value: unknown) {
   } catch {
     return null;
   }
-}
+};
 
-function passLink(url: string, text: string) {
+const passLink = (url: string, text: string) => {
   const href = url
     .replaceAll("&", "&amp;")
     .replaceAll('"', "&quot;")
@@ -202,20 +206,24 @@ function passLink(url: string, text: string) {
     .replaceAll(">", "&gt;");
   const label = text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   return `<a href="${href}">${label}</a>`;
-}
+};
 
-function passTitle(brand: PassBrand, translations: Record<string, string> = {}) {
+const passTitle = (brand: PassBrand, translations: Record<string, string> = {}) => {
   const type = "Loyalty card";
   return `${translations[type] ?? type} · ${brand.name}`;
+};
+
+export interface StorePassDocumentOptions {
+  hasLogo?: boolean;
 }
 
-export function storePassDocument(
+export const storePassDocument = (
   brand: PassBrand,
   card: WalletCard,
   { passTypeId, teamId, origin }: PassConfig,
   profile: PassProfile = {},
-  { hasLogo = false }: { hasLogo?: boolean } = {},
-): PassDocument {
+  { hasLogo = false }: StorePassDocumentOptions = {},
+): PassDocument => {
   const colors = passColors(brand.theme);
   const cardUrl = new URL(`/v/${brand.id}/card`, origin);
   const liveUpdates = Boolean(profile.webServiceURL && profile.authenticationToken);
@@ -309,7 +317,7 @@ export function storePassDocument(
     },
   };
   return pass;
-}
+};
 
 const translations: Record<string, Record<string, string>> = {
   en: {},
@@ -422,19 +430,23 @@ const stampWords: Record<string, Partial<Record<Intl.LDMLPluralRule, string>> & 
     uk: { one: "штамп", few: "штампи", other: "штампів" },
   };
 
-function stampCount(count: number, language = "en") {
+const stampCount = (count: number, language = "en") => {
   const words = stampWords[language];
   const form = new Intl.PluralRules(language).select(count);
   return `${count} ${words[form] ?? words.other}`;
+};
+
+export interface BuildStorePassFilesOptions {
+  logo?: Buffer | null;
 }
 
-export async function buildStorePassFiles(
+export const buildStorePassFiles = async (
   brand: PassBrand,
   card: WalletCard,
   config: PassConfig,
   profile: PassProfile = {},
-  { logo = null }: { logo?: Buffer | null } = {},
-) {
+  { logo = null }: BuildStorePassFilesOptions = {},
+) => {
   // A logo that can't be read is left off: the pass then shows the venue's name instead.
   const branded = logo
     ? await renderLogoArtwork(logo, passColors(brand.theme).body).catch(() => null)
@@ -485,23 +497,23 @@ export async function buildStorePassFiles(
     files.set(`${language}.lproj/pass.strings`, Buffer.from("\uFEFF" + strings + "\n", "utf16le"));
   }
   return files;
-}
+};
 
-async function withTempFolder<T>(work: (folder: string) => Promise<T>) {
+const withTempFolder = async <T>(work: (folder: string) => Promise<T>) => {
   const temp = await mkdtemp(join(tmpdir(), "papupay-wallet-"));
   try {
     return await work(temp);
   } finally {
     await rm(temp, { recursive: true, force: true });
   }
-}
+};
 
-function current(certificate: X509Certificate) {
+const current = (certificate: X509Certificate) => {
   const now = Date.now();
   return now >= Date.parse(certificate.validFrom) && now <= Date.parse(certificate.validTo);
-}
+};
 
-function walletConfiguration(env: Record<string, string | undefined>): WalletConfig | null {
+const walletConfiguration = (env: Record<string, string | undefined>): WalletConfig | null => {
   const passTypeId = env.PAPUPAY_WALLET_PASS_TYPE_ID;
   const teamId = env.PAPUPAY_WALLET_TEAM_ID;
   const p12 = signingSource(env.PAPUPAY_WALLET_P12_BASE64, env.PAPUPAY_WALLET_P12_PATH);
@@ -529,17 +541,17 @@ function walletConfiguration(env: Record<string, string | undefined>): WalletCon
   } catch {
     return null;
   }
-}
+};
 
-function signingSource(encoded: string | undefined, file: string | undefined) {
+const signingSource = (encoded: string | undefined, file: string | undefined) => {
   if (!encoded) return file;
   const data = encoded.replace(/\s/g, "");
   if (!data || data.length > 65_536) return null;
   const bytes = Buffer.from(data, "base64");
   return bytes.toString("base64") === data ? bytes : null;
-}
+};
 
-function openssl(config: WalletConfig, args: string[], password?: string) {
+const openssl = (config: WalletConfig, args: string[], password?: string) => {
   return run(config.openssl, args, {
     // Only what OpenSSL needs: no secrets from the server's environment.
     env: {
@@ -550,9 +562,9 @@ function openssl(config: WalletConfig, args: string[], password?: string) {
     maxBuffer: 65_536,
     windowsHide: true,
   });
-}
+};
 
-async function loadSigningMaterial(config: WalletConfig): Promise<SigningMaterial | null> {
+const loadSigningMaterial = async (config: WalletConfig): Promise<SigningMaterial | null> => {
   return withTempFolder(async (temp) => {
     const certificatePath = join(temp, "signer.pem");
     const keyPath = join(temp, "key.pem");
@@ -604,13 +616,13 @@ async function loadSigningMaterial(config: WalletConfig): Promise<SigningMateria
       return null;
     return { certificate, key, wwdr };
   });
-}
+};
 
-export async function signManifest(
+export const signManifest = async (
   config: WalletConfig,
   material: SigningMaterial,
   manifest: Buffer,
-) {
+) => {
   return withTempFolder(async (temp) => {
     const files = {
       manifest: join(temp, "manifest.json"),
@@ -644,18 +656,18 @@ export async function signManifest(
     ]);
     return readFile(/* turbopackIgnore: true */ files.signature);
   });
-}
+};
 
-export function createWalletSigner(env: Record<string, string | undefined>) {
+export const createWalletSigner = (env: Record<string, string | undefined>) => {
   const config = walletConfiguration(env);
   const updateOrigin = config ? publicHttpsOrigin(env.PAPUPAY_WALLET_WEBSERVICE_ORIGIN) : null;
   let signingMaterial: Promise<SigningMaterial | null> | undefined;
-  async function material() {
+  const material = async () => {
     if (!config) return null;
     signingMaterial ??= loadSigningMaterial(config).catch(() => null);
     const signer = await signingMaterial;
     return signer && current(signer.certificate) && current(signer.wwdr) ? signer : null;
-  }
+  };
   const push = createApnsSender(material);
   const loadLogo = createLogoLoader(env);
   return {
@@ -674,4 +686,4 @@ export function createWalletSigner(env: Record<string, string | undefined>) {
       return buildPassArchive(files, (manifest) => signManifest(config!, signer, manifest));
     },
   };
-}
+};

@@ -6,15 +6,17 @@ import { ReviewsForm } from "@/components/dashboard/venue-forms";
 import { getDashboardDictionary } from "@/merchant/i18n";
 import { getVenueDraft, requireVenue } from "@/merchant/venues";
 
-export default function ReviewsPage(props: PageProps<"/dashboard/[org]/[venue]/reviews">) {
+const ReviewsPage = (props: PageProps<"/dashboard/[org]/[venue]/reviews">) => {
   return (
     <Suspense fallback={<ContentSkeleton wide />}>
       <Reviews {...props} />
     </Suspense>
   );
-}
+};
 
-async function Reviews({ params, searchParams }: PageProps<"/dashboard/[org]/[venue]/reviews">) {
+export default ReviewsPage;
+
+const Reviews = async ({ params, searchParams }: PageProps<"/dashboard/[org]/[venue]/reviews">) => {
   const { org, venue: venueSlug } = await params;
   const { context, venue } = await requireVenue(org, venueSlug);
   const [{ locale, t }, query, draft] = await Promise.all([
@@ -52,4 +54,4 @@ async function Reviews({ params, searchParams }: PageProps<"/dashboard/[org]/[ve
       </Panel>
     </VenueSettingsPage>
   );
-}
+};

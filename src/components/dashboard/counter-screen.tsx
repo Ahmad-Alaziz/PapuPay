@@ -33,14 +33,23 @@ import { QrScanner } from "./qr-scanner";
 const isCardQr = (value: string) => /^pp_[\w-]{24}$/.test(value);
 const formatCode = (code: string) => `${code.slice(0, 4)} ${code.slice(4)}`;
 
-type Done = { message: string; note?: string; tone: "stamp" | "reward" | "undo" };
+interface Done {
+  message: string;
+  note?: string;
+  tone: "stamp" | "reward" | "undo";
+}
+
+export interface CounterScreenProps {
+  venueId: string;
+  canUndo: boolean;
+}
 
 /**
  * The Counter: scan, see the card, add stamps or give the reward, and back to
  * scanning. Each action gets an ID when it's first tried; a retry after a
  * dropped connection reuses it, so the stamp still counts only once.
  */
-export function CounterScreen({ venueId, canUndo }: { venueId: string; canUndo: boolean }) {
+export const CounterScreen = ({ venueId, canUndo }: CounterScreenProps) => {
   const { t, locale } = useDictionary();
   const copy = t.counter;
   const reduceMotion = useReducedMotion();
@@ -51,7 +60,7 @@ export function CounterScreen({ venueId, canUndo }: { venueId: string; canUndo: 
   const [looking, startLooking] = useTransition();
   const [manual, setManual] = useState("");
 
-  function lookUp(value: string) {
+  const lookUp = (value: string) => {
     setError(null);
     setDone(null);
     setPresented(value);
@@ -66,14 +75,14 @@ export function CounterScreen({ venueId, canUndo }: { venueId: string; canUndo: 
         setError(copy.errors[result.error]);
       }
     });
-  }
+  };
 
-  function close() {
+  const close = () => {
     setPresented(null);
     setCard(null);
     setDone(null);
     setError(null);
-  }
+  };
 
   // After a stamp, back to scanning on its own, unless a reward is now waiting.
   useEffect(() => {
@@ -190,18 +199,9 @@ export function CounterScreen({ venueId, canUndo }: { venueId: string; canUndo: 
       </AnimatePresence>
     </div>
   );
-}
+};
 
-function CardPanel({
-  venueId,
-  presented,
-  card,
-  canUndo,
-  done,
-  onChange,
-  onClose,
-  locale,
-}: {
+interface CardPanelProps {
   venueId: string;
   presented: string;
   card: CounterCard;
@@ -210,7 +210,18 @@ function CardPanel({
   onChange: (card: CounterCard, done: Done) => void;
   onClose: () => void;
   locale: keyof typeof intlLocale;
-}) {
+}
+
+const CardPanel = ({
+  venueId,
+  presented,
+  card,
+  canUndo,
+  done,
+  onChange,
+  onClose,
+  locale,
+}: CardPanelProps) => {
   const { t } = useDictionary();
   const copy = t.counter;
   const { rules, balance } = card;
@@ -242,7 +253,10 @@ function CardPanel({
       minute: "2-digit",
     }).format(new Date(iso));
 
-  function run(input: CounterInput, outcome: (stampsAdded: number, limitedByDay: boolean) => Done) {
+  const run = (
+    input: CounterInput,
+    outcome: (stampsAdded: number, limitedByDay: boolean) => Done,
+  ) => {
     setError(null);
     startTransition(async () => {
       let result;
@@ -265,7 +279,7 @@ function CardPanel({
       setItems(1);
       onChange(result.card, outcome(result.stampsAdded, result.limitedByDay));
     });
-  }
+  };
 
   const stamp = () =>
     run(
@@ -593,10 +607,15 @@ function CardPanel({
       </AlertDialog>
     </section>
   );
+};
+
+interface StampsProps {
+  count: number;
+  goal: number;
 }
 
 /** The card's stamps as dots, or a bar when the goal is too big for dots. */
-function Stamps({ count, goal }: { count: number; goal: number }) {
+const Stamps = ({ count, goal }: StampsProps) => {
   if (goal > 12) {
     return (
       <div aria-hidden="true" className="h-3 overflow-hidden rounded-full bg-leaf/10">
@@ -630,4 +649,4 @@ function Stamps({ count, goal }: { count: number; goal: number }) {
       ))}
     </div>
   );
-}
+};

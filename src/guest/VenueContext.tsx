@@ -9,20 +9,18 @@ export const VenueContext = createContext<{
   navigate?: (view: GuestView) => void;
 } | null>(null);
 /** The venue being shown. GuestApp provides it once the venue has loaded. */
-export function useVenue() {
+export const useVenue = () => {
   const value = useContext(VenueContext);
   if (!value) throw new Error("useVenue() needs the GuestApp venue provider.");
   return value;
-}
-export function GuestLink({
-  view,
-  children,
-  className,
-}: {
+};
+export interface GuestLinkProps {
   view: GuestView;
   children: ReactNode;
   className?: string;
-}) {
+}
+
+export const GuestLink = ({ view, children, className }: GuestLinkProps) => {
   const { venue, navigate } = useVenue();
   return (
     <a
@@ -45,4 +43,4 @@ export function GuestLink({
       {children}
     </a>
   );
-}
+};

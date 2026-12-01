@@ -35,6 +35,7 @@ import {
   needsNewVersion,
   parseAmountMinor,
   parseCount,
+  type CountRange,
   programLanguages,
   wizardSteps,
   type LoyaltyRules,
@@ -50,14 +51,14 @@ import { Notice, Panel } from "./form";
 import { TextField } from "./form-fields";
 import { GuestCardPreview, describeRuleItems, formatMoney } from "./loyalty-views";
 
-type StepValues = {
+interface StepValues {
   reward: RewardValues;
   earning: EarningValues;
   limits: LimitsValues;
   expiry: ExpiryValues;
-};
+}
 
-export type WizardVersion = {
+export interface WizardVersion {
   id: string;
   version: number;
   stampsRequired: number;
@@ -66,10 +67,10 @@ export type WizardVersion = {
   amountPerStampMinor: number | null;
   currency: string;
   createdAt: string;
-};
+}
 
 /** The draft the wizard edits, in form shape, built from the stored programme. */
-export function valuesToRules(values: StepValues): { rules: LoyaltyRules; copy: ProgramCopy } {
+export const valuesToRules = (values: StepValues): { rules: LoyaltyRules; copy: ProgramCopy } => {
   const copy = Object.fromEntries(
     programLanguages
       .filter(
@@ -85,7 +86,7 @@ export function valuesToRules(values: StepValues): { rules: LoyaltyRules; copy: 
         },
       ]),
   ) as ProgramCopy;
-  const count = (raw: string, range: { min: number; max: number }) => {
+  const count = (raw: string, range: CountRange) => {
     const parsed = parseCount(raw, range);
     return parsed.ok ? parsed.value : null;
   };
@@ -115,7 +116,7 @@ export function valuesToRules(values: StepValues): { rules: LoyaltyRules; copy: 
       requireReceipt: values.earning.requireReceipt,
     },
   };
-}
+};
 
 const slide = {
   enter: (direction: number) => ({ x: direction * 40, opacity: 0 }),
@@ -123,21 +124,7 @@ const slide = {
   exit: (direction: number) => ({ x: direction * -40, opacity: 0 }),
 };
 
-/**
- * The loyalty setup as an instant stepper: each step validates in the browser,
- * the next one slides in straight away, and the step saves in the background.
- * If the save fails, the wizard returns to that step with the error shown.
- */
-export function LoyaltyWizard({
-  venueId,
-  venueName,
-  theme,
-  initial,
-  initialStep,
-  initialCompleted,
-  versions,
-  latestRules,
-}: {
+export interface LoyaltyWizardProps {
   venueId: string;
   venueName: string;
   theme: ThemePreset;
@@ -146,7 +133,23 @@ export function LoyaltyWizard({
   initialCompleted: WizardStep[];
   versions: WizardVersion[];
   latestRules: LoyaltyRules | null;
-}) {
+}
+
+/**
+ * The loyalty setup as an instant stepper: each step validates in the browser,
+ * the next one slides in straight away, and the step saves in the background.
+ * If the save fails, the wizard returns to that step with the error shown.
+ */
+export const LoyaltyWizard = ({
+  venueId,
+  venueName,
+  theme,
+  initial,
+  initialStep,
+  initialCompleted,
+  versions,
+  latestRules,
+}: LoyaltyWizardProps) => {
   const { t, locale } = useDictionary();
   const copy = t.loyalty;
   const [values, setValues] = useState<StepValues>(initial);
@@ -172,18 +175,18 @@ export function LoyaltyWizard({
     window.history.replaceState(window.history.state, "", `?step=${step}`);
   }, [step]);
 
-  function goTo(target: WizardStep) {
+  const goTo = (target: WizardStep) => {
     if (target === step) return;
     setDirection(wizardSteps.indexOf(target) > index ? 1 : -1);
     setStep(target);
     window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-  }
+  };
 
   /** Accepts a valid step: move on now, save behind the scenes. */
-  function complete<K extends keyof StepValues | "review">(
+  const complete = <K extends keyof StepValues | "review">(
     current: K,
     stepValues: K extends keyof StepValues ? StepValues[K] : null,
-  ) {
+  ) => {
     if (current !== "review") setValues((previous) => ({ ...previous, [current]: stepValues }));
     setCompleted((previous) => new Set(previous).add(current));
     setFailure(null);
@@ -214,7 +217,7 @@ export function LoyaltyWizard({
       });
       goTo(current);
     });
-  }
+  };
 
   const reachable = (target: WizardStep, position: number) =>
     position === 0 || completed.has(target) || completed.has(wizardSteps[position - 1]);
@@ -433,27 +436,32 @@ export function LoyaltyWizard({
       </div>
     </div>
   );
-}
+};
 
-type StepProps<T> = {
+interface StepProps<T> {
   defaults: T;
   failure: { field?: string; error: string } | null;
   onDone: (values: T) => void;
   onBack?: () => void;
-};
+}
 
 /** Puts a server-side error back on its field after the wizard returns to the step. */
-function useFailure<T extends FieldValues>(
+const useFailure = <T extends FieldValues>(
   form: UseFormReturn<T>,
   failure: StepProps<T>["failure"],
-) {
+) => {
   useEffect(() => {
     if (failure?.field)
       form.setError(failure.field as Path<T>, { message: failure.error }, { shouldFocus: true });
   }, [failure, form]);
+};
+
+interface StepButtonsProps {
+  onBack?: () => void;
+  children: ReactNode;
 }
 
-function StepButtons({ onBack, children }: { onBack?: () => void; children: ReactNode }) {
+const StepButtons = ({ onBack, children }: StepButtonsProps) => {
   const { t } = useDictionary();
   return (
     <div className="flex flex-wrap items-center gap-4">
@@ -469,9 +477,9 @@ function StepButtons({ onBack, children }: { onBack?: () => void; children: Reac
       ) : null}
     </div>
   );
-}
+};
 
-function RewardStep({ defaults, failure, onDone }: StepProps<RewardValues>) {
+const RewardStep = ({ defaults, failure, onDone }: StepProps<RewardValues>) => {
   const { t } = useDictionary();
   const copy = t.loyalty;
   const form = useForm<RewardValues>({
@@ -557,12 +565,12 @@ function RewardStep({ defaults, failure, onDone }: StepProps<RewardValues>) {
       </StepButtons>
     </form>
   );
-}
+};
 
 const choiceCard =
   "grid cursor-pointer gap-1 rounded-2xl border border-border bg-white/60 p-5 has-data-[state=checked]:border-leaf has-data-[state=checked]:ring-3 has-data-[state=checked]:ring-leaf/15";
 
-function EarningStep({ defaults, failure, onDone, onBack }: StepProps<EarningValues>) {
+const EarningStep = ({ defaults, failure, onDone, onBack }: StepProps<EarningValues>) => {
   const { t } = useDictionary();
   const copy = t.loyalty;
   const form = useForm<EarningValues>({
@@ -653,15 +661,15 @@ function EarningStep({ defaults, failure, onDone, onBack }: StepProps<EarningVal
       </StepButtons>
     </form>
   );
-}
+};
 
-function LimitsStep({
+const LimitsStep = ({
   defaults,
   failure,
   onDone,
   onBack,
   earnMethod,
-}: StepProps<LimitsValues> & { earnMethod: EarningValues["earnMethod"] }) {
+}: StepProps<LimitsValues> & { earnMethod: EarningValues["earnMethod"] }) => {
   const { t } = useDictionary();
   const copy = t.loyalty;
   const form = useForm<LimitsValues>({
@@ -718,9 +726,9 @@ function LimitsStep({
       </StepButtons>
     </form>
   );
-}
+};
 
-function ExpiryStep({ defaults, failure, onDone, onBack }: StepProps<ExpiryValues>) {
+const ExpiryStep = ({ defaults, failure, onDone, onBack }: StepProps<ExpiryValues>) => {
   const { t } = useDictionary();
   const copy = t.loyalty;
   const form = useForm<ExpiryValues>({
@@ -793,4 +801,4 @@ function ExpiryStep({ defaults, failure, onDone, onBack }: StepProps<ExpiryValue
       </StepButtons>
     </form>
   );
-}
+};

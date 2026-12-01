@@ -4,7 +4,11 @@ import { useEffect, useRef } from "react";
 RuntimeLoader.setWasmUrl("/assets/rive.wasm");
 const layout = new Layout({ fit: Fit.Contain, alignment: Alignment.Center });
 
-export default function WalletPocketPlayer({ handoff }: { handoff: boolean }) {
+export interface WalletPocketPlayerProps {
+  handoff: boolean;
+}
+
+export const WalletPocketPlayer = ({ handoff }: WalletPocketPlayerProps) => {
   const { rive, setCanvasRef, setContainerRef } = useRive({
     src: "/assets/wallet-pocket.riv",
     artboard: "Pocket",
@@ -39,4 +43,4 @@ export default function WalletPocketPlayer({ handoff }: { handoff: boolean }) {
       </span>
     </span>
   );
-}
+};

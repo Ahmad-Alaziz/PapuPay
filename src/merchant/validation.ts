@@ -47,7 +47,7 @@ const polish: Record<string, string> = {
 };
 
 /** "Żółta Łódź & Café" → "zolta-lodz-cafe". Same rules as the organisation slug migration. */
-export function slugify(name: string) {
+export const slugify = (name: string) => {
   const ascii = name
     .toLowerCase()
     .replace(/[ąćęłńóśźż]/g, (letter) => polish[letter])
@@ -59,7 +59,7 @@ export function slugify(name: string) {
     .slice(0, 32)
     .replace(/-+$/, "");
   return cleaned.length >= 3 ? cleaned : cleaned.padEnd(3, "x");
-}
+};
 
 export const venueSlugSchema = z
   .string()

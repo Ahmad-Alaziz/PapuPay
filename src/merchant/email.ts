@@ -61,13 +61,12 @@ const copy = {
   },
 } as const;
 
-function layout(
-  intro: string,
-  button: string,
-  url: string,
-  footer: string,
-  code?: { label: string; value: string },
-) {
+interface LayoutCode {
+  label: string;
+  value: string;
+}
+
+const layout = (intro: string, button: string, url: string, footer: string, code?: LayoutCode) => {
   const text = `${intro}\n\n${code ? `${code.label}: ${code.value}\n\n` : ""}${url}\n\n${footer}\n\nPapuPay`;
   const codeBlock = code
     ? `<p style="margin:0 0 6px;font-size:13px;color:#46594e">${escapeHtml(code.label)}</p>
@@ -84,15 +83,20 @@ ${codeBlock}<p style="margin:0 0 28px"><a href="${escapeHtml(url)}" style="displ
 <p style="margin:0;font-size:12px;line-height:1.5;color:#46594e;word-break:break-all">${escapeHtml(url)}</p>
 </td></tr></table></td></tr></table></body></html>`;
   return { text, html };
+};
+
+interface EmailBody {
+  text: string;
+  html: string;
 }
 
-async function deliver(
+const deliver = async (
   to: string,
   subject: string,
-  body: { text: string; html: string },
+  body: EmailBody,
   url: string,
   campaign: string,
-) {
+) => {
   if (!transactionalEmailConfigured()) {
     if (process.env.NODE_ENV === "production") throw new Error("Account email is not configured.");
     // Local development without Mailjet keys: print the link instead of sending it.
@@ -100,9 +104,9 @@ async function deliver(
     return;
   }
   await sendTransactionalEmail({ to, subject, ...body, campaign });
-}
+};
 
-export function sendLoginEmail(to: string, locale: Locale, url: string, code: string) {
+export const sendLoginEmail = (to: string, locale: Locale, url: string, code: string) => {
   const t = copy[locale];
   return deliver(
     to,
@@ -114,15 +118,15 @@ export function sendLoginEmail(to: string, locale: Locale, url: string, code: st
     `${url}\n(code ${code})`,
     "papupay_sign_in",
   );
-}
+};
 
-export function sendInvitationEmail(
+export const sendInvitationEmail = (
   to: string,
   locale: Locale,
   url: string,
   organization: string,
   role: keyof (typeof copy)["en"]["roles"],
-) {
+) => {
   const t = copy[locale];
   return deliver(
     to,
@@ -131,4 +135,4 @@ export function sendInvitationEmail(
     url,
     "papupay_invitation",
   );
-}
+};

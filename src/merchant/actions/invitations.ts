@@ -25,10 +25,10 @@ import { refreshDashboard } from "@/merchant/refresh";
 // Team actions answer with a result and refresh the team table in place; the
 // drawer and row menus show the outcome without leaving the page.
 
-async function sendInvitation(
+const sendInvitation = async (
   context: Awaited<ReturnType<typeof requireOrganizationById>>,
   invitation: InvitationValues,
-): Promise<ActionResult> {
+): Promise<ActionResult> => {
   try {
     await issueInvitation({
       organizationId: context.organization.id,
@@ -45,12 +45,12 @@ async function sendInvitation(
   }
   refreshDashboard();
   return { ok: true };
-}
+};
 
-export async function inviteMember(
+export const inviteMember = async (
   organizationId: string,
   values: InvitationValues,
-): Promise<ActionResult> {
+): Promise<ActionResult> => {
   const context = await requireOrganizationById(organizationId, canEditSettings);
   const parsed = invitationFormSchema.safeParse(values);
   if (!parsed.success) return firstIssue(parsed.error);
@@ -63,10 +63,10 @@ export async function inviteMember(
   });
   if (existing) return { ok: false, error: "already-member", field: "email" };
   return sendInvitation(context, parsed.data);
-}
+};
 
 /** Pending invitation of this organisation that the user may act on. */
-async function manageableInvitation(organizationId: string, invitationId: string) {
+const manageableInvitation = async (organizationId: string, invitationId: string) => {
   const context = await requireOrganizationById(organizationId, canEditSettings);
   const id = idSchema.safeParse(invitationId);
   if (!id.success) return { context, error: "invalid" as const };
@@ -83,12 +83,12 @@ async function manageableInvitation(organizationId: string, invitationId: string
   if (!canManageMember(context.role, invitation.role))
     return { context, error: "forbidden" as const };
   return { context, invitation };
-}
+};
 
-export async function revokeInvitation(
+export const revokeInvitation = async (
   organizationId: string,
   invitationId: string,
-): Promise<ActionResult> {
+): Promise<ActionResult> => {
   const found = await manageableInvitation(organizationId, invitationId);
   if (!found.invitation) return { ok: false, error: found.error };
   const { context, invitation } = found;
@@ -107,23 +107,23 @@ export async function revokeInvitation(
   ]);
   refreshDashboard();
   return { ok: true };
-}
+};
 
 /** Sends a fresh invitation (new link, new 7 days) to replace a pending or expired one. */
-export async function resendInvitation(
+export const resendInvitation = async (
   organizationId: string,
   invitationId: string,
-): Promise<ActionResult> {
+): Promise<ActionResult> => {
   const found = await manageableInvitation(organizationId, invitationId);
   if (!found.invitation) return { ok: false, error: found.error };
   return sendInvitation(found.context, found.invitation);
-}
+};
 
 /**
  * Accepting proves the person controls the invited address, so it creates
  * their account if needed, adds the membership and signs them in.
  */
-export async function acceptInvitation(formData: FormData) {
+export const acceptInvitation = async (formData: FormData) => {
   const token = formData.get("token");
   if (!isWellFormedToken(token)) redirect("/dashboard/login");
 
@@ -176,4 +176,4 @@ export async function acceptInvitation(formData: FormData) {
   await startSession(result.userId);
   refreshDashboard();
   redirect(paths.organization(result.organizationSlug));
-}
+};

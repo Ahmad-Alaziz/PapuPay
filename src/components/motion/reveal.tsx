@@ -7,14 +7,14 @@ const ease = [0.22, 1, 0.36, 1] as const;
 
 const viewport = { once: true, margin: "0px 0px -12% 0px" } as const;
 
-type RevealProps = React.ComponentProps<typeof m.div> & {
+interface RevealProps extends React.ComponentProps<typeof m.div> {
   delay?: number;
   /** Distance in px the element travels upward while fading in. */
   y?: number;
-};
+}
 
 /** Fades and lifts its children into view the first time they scroll on screen. */
-export function Reveal({ delay = 0, y = 24, children, ...props }: RevealProps) {
+export const Reveal = ({ delay = 0, y = 24, children, ...props }: RevealProps) => {
   return (
     <m.div
       initial={{ opacity: 0, y }}
@@ -26,7 +26,7 @@ export function Reveal({ delay = 0, y = 24, children, ...props }: RevealProps) {
       {children}
     </m.div>
   );
-}
+};
 
 const container: Variants = {
   hidden: {},
@@ -41,7 +41,7 @@ const item: Variants = {
 type StaggerProps = React.ComponentProps<typeof m.ul>;
 
 /** A list whose `StaggerItem` children reveal one after another. */
-export function Stagger({ children, ...props }: StaggerProps) {
+export const Stagger = ({ children, ...props }: StaggerProps) => {
   return (
     <m.ul
       initial="hidden"
@@ -53,12 +53,12 @@ export function Stagger({ children, ...props }: StaggerProps) {
       {children}
     </m.ul>
   );
-}
+};
 
-export function StaggerItem({ children, ...props }: React.ComponentProps<typeof m.li>) {
+export const StaggerItem = ({ children, ...props }: React.ComponentProps<typeof m.li>) => {
   return (
     <m.li variants={item} {...props}>
       {children}
     </m.li>
   );
-}
+};

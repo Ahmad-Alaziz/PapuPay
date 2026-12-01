@@ -6,11 +6,11 @@
  * or remove `benefits.footnote` in the copy files accordingly.
  */
 
-export type Stat = {
+export interface Stat {
   value: number;
   prefix: "+" | "−" | "";
   suffix: string;
-};
+}
 
 export const benefitStats = {
   loyalty: {

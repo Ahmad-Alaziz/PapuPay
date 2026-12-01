@@ -10,7 +10,7 @@ import { getVenueDraft, getWifiPassword } from "./venues";
  * publish step. Only venues switched to LIVE are served; for any other slug
  * guests get "venue not found".
  */
-export async function liveGuestVenue(slug: string): Promise<LiveVenue | null> {
+export const liveGuestVenue = async (slug: string): Promise<LiveVenue | null> => {
   const venue = await db.venue.findFirst({
     where: { slug, status: "LIVE" },
     select: { id: true, slug: true, name: true },
@@ -79,6 +79,6 @@ export async function liveGuestVenue(slug: string): Promise<LiveVenue | null> {
   };
   // Changes whenever anything guests see changes, so the API can tell when to rebuild the venue.
   return { ...result, stamp: JSON.stringify(result) };
-}
+};
 
 export type LiveGuestVenue = NonNullable<Awaited<ReturnType<typeof liveGuestVenue>>>;

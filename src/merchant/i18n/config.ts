@@ -20,6 +20,6 @@ export const intlLocale: Record<DashboardLocale, string> = {
   ru: "ru-RU",
 };
 
-export function isDashboardLocale(value: unknown): value is DashboardLocale {
+export const isDashboardLocale = (value: unknown): value is DashboardLocale => {
   return typeof value === "string" && (dashboardLocales as readonly string[]).includes(value);
-}
+};

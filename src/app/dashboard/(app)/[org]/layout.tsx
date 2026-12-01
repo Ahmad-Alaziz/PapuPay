@@ -9,18 +9,20 @@ import { sidebarCookie } from "@/components/dashboard/sidebar-state";
 // Everything under /dashboard/<merchant>. Checks access once for the whole
 // merchant (pages check again for their own needs), and gives platform admins
 // the merchant's navigation as a second panel beside their main sidebar.
-export default function MerchantLayout({ children, params }: LayoutProps<"/dashboard/[org]">) {
+const MerchantLayout = ({ children, params }: LayoutProps<"/dashboard/[org]">) => {
   return (
     <Suspense fallback={<ContentSkeleton />}>
       <Merchant params={params}>{children}</Merchant>
     </Suspense>
   );
-}
+};
 
-async function Merchant({
+export default MerchantLayout;
+
+const Merchant = async ({
   children,
   params,
-}: Pick<LayoutProps<"/dashboard/[org]">, "children" | "params">) {
+}: Pick<LayoutProps<"/dashboard/[org]">, "children" | "params">) => {
   const context = await requireOrganization((await params).org);
   if (!context.viaPlatformAdmin) return children;
   const [{ t }, cookieStore] = await Promise.all([getDashboardDictionary(), cookies()]);
@@ -34,4 +36,4 @@ async function Merchant({
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );
-}
+};
