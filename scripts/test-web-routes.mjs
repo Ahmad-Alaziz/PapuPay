@@ -41,9 +41,9 @@ test("venue QR and page links render the browser fallback while the app loads", 
     const html = await response.text();
     assert.match(html, new RegExp(`<h1[^>]*>${title}</h1>`), path);
     assert.match(html, /app-clip-bundle-id=com\.papupay\.app\.Clip/, path);
-    // A venue's home inlines the launch artwork, so it shows before any network request.
+    // A venue's home shows the PapuPay lockup while the app loads.
     if (["/go/cafe-lumi/table", "/v/cafe-lumi", "/v/another-venue"].includes(path)) {
-      assert.match(html, /src="data:image\/svg\+xml;base64,/, path);
+      assert.match(html, /class="venue-bootstrap-lockup"/, path);
     }
   }
 

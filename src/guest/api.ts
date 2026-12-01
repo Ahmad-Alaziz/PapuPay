@@ -15,8 +15,17 @@ export interface VenueStatus {
   name: string;
   address: string;
   logoUrl: string;
+  /** Sweeto's white logo, for its photo and cards; other venues have none. */
+  logoWhiteUrl?: string | null;
   photoUrl: string;
+  /** Sweeto's default cover: the chocolate sauce running off the cake. */
+  photoMotion?: "sauce-drip" | "chocolate-drip" | null;
+  photoDrip?: { x: number; y?: number; width?: number; color: string };
   mapUrl?: string;
+  /** Sweeto's printed menu, when its dashboard has no menu PDF. */
+  menuImageUrl?: string | null;
+  menuFallback?: string | null;
+  dessertKcalPerServing?: Record<string, number>;
   theme: {
     background: string;
     ink: string;

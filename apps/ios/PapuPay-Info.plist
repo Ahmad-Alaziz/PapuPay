@@ -25,22 +25,11 @@
 		<string>PapuDisplay-Bold.ttf</string>
 		<string>PapuDisplay-ExtraBold.ttf</string>
 		<string>PapuPoster.ttf</string>
-		<string>PapuBricolage-400.ttf</string>
-		<string>PapuBricolage-600.ttf</string>
-		<string>PapuBricolage-700.ttf</string>
-		<string>PapuBricolage-750.ttf</string>
-		<string>PapuBricolage-800.ttf</string>
-		<string>PapuDMSans-400.ttf</string>
-		<string>PapuDMSans-600.ttf</string>
-		<string>PapuDMSans-700.ttf</string>
-		<string>PapuDMSans-750.ttf</string>
-		<string>PapuDMSans-800.ttf</string>
-		<string>PapuManrope-400.ttf</string>
-		<string>PapuManrope-600.ttf</string>
-		<string>PapuManrope-700.ttf</string>
-		<string>PapuManrope-750.ttf</string>
-		<string>PapuManrope-800.ttf</string>
-		<string>PapuOutfit-800.ttf</string>
+		<string>Manrope.ttf</string>
+		<string>ClimateCrisis-1990.ttf</string>
+		<string>Nunito.ttf</string>
+		<string>Shrikhand-Regular.ttf</string>
+		<string>ZalandoSansExpanded.ttf</string>
 	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>

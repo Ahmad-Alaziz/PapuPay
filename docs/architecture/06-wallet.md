@@ -4,7 +4,7 @@ Apple Wallet is a signed snapshot that can be refreshed after a loyalty event; t
 
 ## Apple pass creation
 
-Every pass uses one template filled from the venue's dashboard settings: its name as the organization and title, its theme's ink and paper as the card colours, its white logo as the header and notification icon (or its name in text when none is uploaded), and its colours on the stamp strip. Logos are fetched only from the dashboard's own storage. PapuPay appears on the back, as support. ([branding](../../src/guest-api/wallet-branding.ts))
+Sweeto keeps its own illustrated pass (Sweeto's palette, its ticket-style stamp strip and, for its six-stamp card on iOS 27, a full-face poster with artwork for each stamp; [assets](../../src/guest-api/wallet-assets)). Every other pass uses one template filled from the venue's dashboard settings: its name as the organization and title, its theme's ink and paper as the card colours, its white logo as the header and notification icon (or its name in text when none is uploaded), and its colours on the stamp strip. Logos are fetched only from the dashboard's own storage. PapuPay appears on the back, as support. ([branding](../../src/guest-api/wallet-branding.ts))
 
 The Apple issuer requires a Pass Type ID, Apple team ID, P12 signing credential and WWDR G4 certificate. It creates `pass.json` and required artwork/localization assets, hashes pass files into the manifest, signs the manifest with OpenSSL using detached S/MIME, and packages the pass as a ZIP with `.pkpass` MIME type. Credentials may be supplied by file path or base64 environment variable; do not put their contents in source control or documentation. ([issuer implementation](../../src/guest-api/wallet.ts))
 

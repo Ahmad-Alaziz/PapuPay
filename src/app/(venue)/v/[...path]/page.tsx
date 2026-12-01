@@ -30,7 +30,7 @@ const VenuePage = async ({ params }: VenuePageProps) => {
     notFound();
   if (path.length === 2 && destination === "home") notFound();
   return (
-    <VenueEntry arrival={destination === "home"}>
+    <VenueEntry arrival={venue === "sweeto" && destination === "home"}>
       <VenueBootstrap screen={destination as VenueScreen} venue={venue} />
     </VenueEntry>
   );

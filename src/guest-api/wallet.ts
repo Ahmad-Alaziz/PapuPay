@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { promisify } from "node:util";
 import type { WalletCard } from "./types.ts";
 import { createApnsSender, type SigningMaterial } from "./wallet-apns.ts";
-import { renderStampSheet } from "./wallet-stamp-sheet.ts";
+import { renderStampSheet, sweetoInks } from "./wallet-stamp-sheet.ts";
 import {
   createLogoLoader,
   css,
@@ -92,6 +92,20 @@ const artworkFiles = ["icon", "logo", "strip"].flatMap((slot) =>
   ["", "@2x", "@3x"].map((scale) => `${slot}${scale}.png`),
 );
 // One pass template for every venue, filled with the venue's name, colours and logo.
+// Sweeto keeps its own illustrated pass: Sweeto's palette and stamp strip, and on
+// iOS 27 a full-face poster drawn for its six-stamp card (wallet-assets/sweeto-*).
+const posterFiles = ["artwork", "primaryLogo"].flatMap((slot) =>
+  ["", "@2x", "@3x"].map((scale) => `${slot}${scale}.png`),
+);
+const sweetoPalette = { foreground: "#fff6e6", body: "#123c2d", label: "#ffd3a4" };
+const sweetoCheckoutStock = "#527a63";
+const sweetoPosterGoal = 6;
+const isSweetoPass = (brand: Pick<PassBrand, "id">) => brand.id === "sweeto";
+/** "#rrggbb" as the rgb() Wallet expects. */
+const rgb = (hex: string) => {
+  const value = Number.parseInt(hex.slice(1), 16);
+  return `rgb(${value >> 16}, ${(value >> 8) & 255}, ${value & 255})`;
+};
 const supportUrl = "https://papupay.com/#contact";
 // Apple publishes WWDR G4 as the Wallet Pass Type ID issuing CA.
 const wwdrG4Fingerprint =
@@ -208,7 +222,9 @@ const passLink = (url: string, text: string) => {
 
 const passTitle = (brand: PassBrand, translations: Record<string, string> = {}) => {
   const type = "Loyalty card";
-  return `${translations[type] ?? type} · ${brand.name}`;
+  return isSweetoPass(brand)
+    ? `${brand.name} · ${translations[type] ?? type}`
+    : `${translations[type] ?? type} · ${brand.name}`;
 };
 
 export interface StorePassDocumentOptions {
@@ -241,7 +257,13 @@ export const storePassDocument = (
     label: "Stamp balance",
     value: `${card.stamps} / ${card.goal}`,
   };
-  const firstField = { key: "venue", label: "Collect at", value: brand.name };
+  const isSweeto = isSweetoPass(brand);
+  const usePoster = isSweeto && card.goal === sweetoPosterGoal;
+  const firstField = usePoster
+    ? { key: "cardCode", label: "Card code", value: card.code }
+    : isSweeto
+      ? { key: "checkout", label: "At checkout", value: "Show QR code" }
+      : { key: "venue", label: "Collect at", value: brand.name };
   const pass: PassDocument = {
     formatVersion: 1,
     passTypeIdentifier: passTypeId,
@@ -250,11 +272,12 @@ export const storePassDocument = (
     // The venue is the issuer guests see; PapuPay stays on the back as support.
     organizationName: brand.name,
     description: passTitle(brand),
+    ...(isSweeto ? { userInfo: { artworkRevision: 10, stamps: card.stamps } } : {}),
     // With a logo the venue's name is already on the card; without one, it's the header text.
-    ...(hasLogo ? {} : { logoText: brand.name }),
-    foregroundColor: css(colors.foreground),
-    backgroundColor: css(colors.body),
-    labelColor: css(colors.label),
+    ...(hasLogo || isSweeto ? {} : { logoText: brand.name }),
+    foregroundColor: isSweeto ? rgb(sweetoPalette.foreground) : css(colors.foreground),
+    backgroundColor: isSweeto ? rgb(sweetoPalette.body) : css(colors.body),
+    labelColor: isSweeto ? rgb(sweetoPalette.label) : css(colors.label),
     associatedStoreIdentifiers: [6826778125],
     appLaunchURL: cardLink,
     featuredActions: [{ identifier: "open-membership", type: "membershipBenefits", url: cardLink }],
@@ -275,10 +298,12 @@ export const storePassDocument = (
         format: "PKBarcodeFormatQR",
         message: card.checkout,
         messageEncoding: "iso-8859-1",
-        altText: card.code,
+        // Sweeto's poster prints the card code itself.
+        ...(usePoster ? {} : { altText: card.code }),
       },
     ],
     storeCard: {
+      ...(isSweeto ? { headerFields: [{ key: "kind", label: "", value: "Loyalty card" }] } : {}),
       secondaryFields: [firstField, next],
       backFields: [
         openCard,
@@ -314,6 +339,16 @@ export const storePassDocument = (
       ],
     },
   };
+  if (usePoster) {
+    // iOS 27 shows the full-face poster; earlier Wallet versions use storeCard.
+    pass.footerBackgroundColor = rgb(sweetoCheckoutStock);
+    pass.suppressHeaderDarkening = true;
+    pass.posterGeneric = {
+      headerFields: pass.storeCard.headerFields,
+      primaryFields: [firstField, next],
+      backFields: pass.storeCard.backFields,
+    };
+  }
   return pass;
 };
 
@@ -332,6 +367,9 @@ const translations: Record<string, Record<string, string>> = {
     "Use this card to try the checkout flow.":
       "Użyj tej karty, aby przetestować obsługę przy kasie.",
     "Collect at": "Zbieraj w",
+    "At checkout": "Przy kasie",
+    "Show QR code": "Pokaż kod QR",
+    "Card code": "Kod karty",
     "Reward in": "Do nagrody",
     Reward: "Nagroda",
     Ready: "Gotowa",
@@ -365,6 +403,9 @@ const translations: Record<string, Record<string, string>> = {
     "Use this card to try the checkout flow.":
       "Используйте эту карту, чтобы проверить обслуживание на кассе.",
     "Collect at": "Где собирать",
+    "At checkout": "На кассе",
+    "Show QR code": "Покажите QR-код",
+    "Card code": "Код карты",
     "Reward in": "До награды",
     Reward: "Награда",
     Ready: "Готова",
@@ -398,6 +439,9 @@ const translations: Record<string, Record<string, string>> = {
     "Use this card to try the checkout flow.":
       "Скористайтеся цією карткою, щоб перевірити обслуговування на касі.",
     "Collect at": "Де збирати",
+    "At checkout": "На касі",
+    "Show QR code": "Покажіть QR-код",
+    "Card code": "Код картки",
     "Reward in": "До винагороди",
     Reward: "Винагорода",
     Ready: "Готова",
@@ -451,18 +495,34 @@ export const buildStorePassFiles = async (
     : null;
   const pass = storePassDocument(brand, card, config, profile, { hasLogo: Boolean(branded) });
   const inks = stripInks(brand.theme);
+  const isSweeto = isSweetoPass(brand);
+  const files = pass.posterGeneric ? [...artworkFiles, ...posterFiles] : artworkFiles;
   const images = await Promise.all(
-    artworkFiles.map(async (name): Promise<[string, Buffer] | null> => {
+    files.map(async (name): Promise<[string, Buffer] | null> => {
+      if (pass.posterGeneric && (name.startsWith("artwork") || name.startsWith("strip"))) {
+        // Sweeto's poster and strip, drawn for each of its six stamps.
+        const stamps = Math.max(0, Math.min(sweetoPosterGoal, Math.trunc(card.stamps)));
+        const variant = stamps ? name.replace(/^(artwork|strip)/, `$1-${stamps}`) : name;
+        return [name, await walletAsset(`sweeto-${variant}`)];
+      }
       if (name.startsWith("strip")) {
         const scale = Number(name.match(/@(\d)x/)?.[1] ?? 1);
-        return [name, renderStampSheet(card, scale, inks)];
+        return [
+          name,
+          isSweeto
+            ? renderStampSheet(card, scale, sweetoInks, "sweeto")
+            : renderStampSheet(card, scale, inks),
+        ];
       }
+      // Sweeto's own logo and icon unless its dashboard has a logo.
+      if (isSweeto && (!branded || name.startsWith("primaryLogo")))
+        return [name, await walletAsset(`sweeto-${name}`)];
       if (branded) return branded.find(([file]) => file === name) ?? null;
       // Without a venue logo there is no header image (logoText shows the name) and the icon is PapuPay's.
       return name.startsWith("logo") ? null : [name, await walletAsset(name)];
     }),
   ).then((all) => all.filter((entry): entry is [string, Buffer] => entry !== null));
-  const files = new Map<string, Buffer>([
+  const archive = new Map<string, Buffer>([
     ["pass.json", Buffer.from(JSON.stringify(pass))],
     ...images,
   ]);
@@ -492,9 +552,12 @@ export const buildStorePassFiles = async (
     const strings = Object.entries(localized)
       .map(([key, value]) => `${JSON.stringify(key)} = ${JSON.stringify(value)};`)
       .join("\n");
-    files.set(`${language}.lproj/pass.strings`, Buffer.from("\uFEFF" + strings + "\n", "utf16le"));
+    archive.set(
+      `${language}.lproj/pass.strings`,
+      Buffer.from("\uFEFF" + strings + "\n", "utf16le"),
+    );
   }
-  return files;
+  return archive;
 };
 
 const withTempFolder = async <T>(work: (folder: string) => Promise<T>) => {

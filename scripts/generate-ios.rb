@@ -19,8 +19,20 @@ entry_group = project.main_group.new_group('PapuPay', 'PapuPay')
 entry = entry_group.new_file('PapuPayApp.swift')
 resources = project.main_group.new_group('Resources', 'Resources')
 resource_refs = Dir.glob(File.join(ios, 'Resources/*')).reject { |p| p.end_with?('.txt') }.map { |p| resources.new_file(File.basename(p)) }
-# PapuPay's launch animation; the Rive runtime plays it.
-resource_refs << resources.new_file('../../../packages/motion/papupay-arrival/runtime/papupay-arrival.riv')
+# Web media lives under public/. Motion runtimes have a single canonical source.
+%w[menu.pdf desserts.json].each { |file| resource_refs << resources.new_file("../../../public/assets/sweeto/#{file}") }
+action_runtime = 'sweeto-actions/runtime'
+motion_posters = %w[menu loyalty review wifi].flat_map do |kind|
+  %W[motion-#{kind}.webp motion-berry-#{kind}.webp motion-forest-#{kind}.webp]
+end
+motion_refs = (["#{action_runtime}/sweeto-actions.riv"] + motion_posters.map { |name| "#{action_runtime}/#{name}" } + %w[papupay-arrival/runtime/papupay-arrival.riv sweeto-pass/runtime/sweeto-pass.riv sweeto-reward-foil/runtime/sweeto-reward-foil.png sweeto-reward-foil/runtime/sweeto-reward-foil-strip.png])
+motion_refs.each { |path| resource_refs << resources.new_file("../../../packages/motion/#{path}") }
+strips = resources.new_file('../../../public/assets/sweeto/pass-strips')
+strips.last_known_file_type = 'folder'
+resource_refs << strips
+%w[Manrope.ttf Manrope-OFL.txt ClimateCrisis-1990.ttf ClimateCrisis-OFL.txt Nunito.ttf Nunito-OFL.txt Shrikhand-Regular.ttf Shrikhand-OFL.txt ZalandoSansExpanded.ttf ZalandoSansExpanded-OFL.txt].each do |name|
+  resource_refs << resources.new_file("../../../packages/brand/fonts/#{name}")
+end
 app = project.new_target(:application, 'PapuPay', :ios, '17.0')
 clip = project.new_target(:application_on_demand_install_capable, 'PapuPayClip', :ios, '17.0')
 
@@ -53,9 +65,7 @@ ids.each do |target,bundle|
     'UIApplicationSceneManifest'=>{'UIApplicationSupportsMultipleScenes'=>false},
     'UISupportedInterfaceOrientations'=>['UIInterfaceOrientationPortrait'],
     'UIRequiredDeviceCapabilities'=>['arm64'],
-    # Venue theme fonts and the wordmark's, cut by scripts/prepare-venue-fonts.py.
-    'UIAppFonts'=>['PapuDisplay-Bold.ttf','PapuDisplay-ExtraBold.ttf','PapuPoster.ttf'] +
-      Dir.glob(File.join(ios, 'Resources/Papu{Bricolage,DMSans,Manrope,Outfit}-*.ttf')).map { |p| File.basename(p) }.sort,
+    'UIAppFonts'=>['PapuDisplay-Bold.ttf','PapuDisplay-ExtraBold.ttf','PapuPoster.ttf','Manrope.ttf','ClimateCrisis-1990.ttf','Nunito.ttf','Shrikhand-Regular.ttf','ZalandoSansExpanded.ttf'],
     'ITSAppUsesNonExemptEncryption'=>false,
     'PapuPayWebOrigin'=>'$(PAPUPAY_WEB_ORIGIN)'
   }

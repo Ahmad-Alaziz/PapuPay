@@ -5,6 +5,294 @@ import PassKit
 import SwiftUI
 import UIKit
 
+struct VenueDessertMenu: View {
+  let original: URL?
+  let language: GuestLanguage
+  let palette: VenueGuestPalette
+  @Environment(\.dynamicTypeSize) private var typeSize
+  let kcalPerServing: [String: Int]
+  @State private var presentation: Presentation?
+
+  private struct Dessert: Identifiable, Decodable {
+    struct Copy: Decodable {
+      let name: String
+      let summary: String
+      let description: String
+    }
+    let id: String
+    let pl: Copy
+    let en: Copy
+    let ru: Copy
+    let uk: Copy
+
+    func text(for language: GuestLanguage) -> Copy {
+      switch language {
+      case .pl: pl
+      case .en: en
+      case .ru: ru
+      case .uk: uk
+      }
+    }
+  }
+
+  private enum Presentation: Identifiable {
+    case original
+    case dessert(Dessert)
+
+    var id: String {
+      switch self {
+      case .original: "original"
+      case .dessert(let value): value.id
+      }
+    }
+  }
+
+  private static let desserts: [Dessert] = {
+    guard let url = Bundle.main.url(forResource: "desserts", withExtension: "json"),
+      let data = try? Data(contentsOf: url)
+    else { return [] }
+    return (try? JSONDecoder().decode([Dessert].self, from: data)) ?? []
+  }()
+
+  private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String) -> String {
+    language.text(pl, en, ru, uk)
+  }
+  var body: some View {
+    ScrollView {
+      LazyVStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: 7) {
+          Text(t("Menu deserów", "Dessert menu", "Меню десертов", "Меню десертів"))
+            .font(palette.display(.title))
+            .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
+            .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.75)
+            .foregroundStyle(palette.forest)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+          Text(
+            t(
+              "Zamów przy ladzie", "Order at the counter", "Закажите у стойки",
+              "Замовляйте біля стійки")
+          )
+          .font(.footnote)
+          .foregroundStyle(palette.muted)
+          .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.bottom, 14)
+        ForEach(Self.desserts) { dessert in
+          menuRule
+          row(dessert).padding(.vertical, 9)
+        }
+        menuRule
+        VStack(alignment: .leading, spacing: 9) {
+          if original != nil {
+            Button {
+              presentation = .original
+            } label: {
+              Label(
+                t(
+                  "Oryginalne menu (PDF)", "Original Polish menu (PDF)",
+                  "Оригинальное меню по-польски (PDF)", "Оригінальне меню польською (PDF)"),
+                systemImage: "doc.text"
+              )
+              .font(.footnote.weight(.semibold))
+              .multilineTextAlignment(.leading)
+              .padding(.horizontal, 12)
+              .frame(minHeight: 44)
+              .background(palette.surface, in: .rect(cornerRadius: 8))
+              .overlay {
+                RoundedRectangle(cornerRadius: 8).strokeBorder(palette.line).allowsHitTesting(false)
+              }
+            }
+            .buttonStyle(.plain)
+          }
+        }
+        .padding(.top, 14)
+      }
+      .padding(.horizontal, 20)
+      .padding(.vertical, 20)
+      .frame(maxWidth: 620, alignment: .leading)
+      .frame(maxWidth: .infinity)
+    }
+    .background(palette.paper.ignoresSafeArea())
+    .foregroundStyle(palette.ink)
+    .sheet(item: $presentation) { destination in
+      switch destination {
+      case .dessert(let dessert):
+        dessertDetail(dessert)
+      case .original:
+        NavigationStack {
+          VenuePDFMenu(
+            url: nil, fallback: original, language: language, isPolish: true, palette: palette
+          )
+          .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+              Button(t("Zamknij", "Close", "Закрыть", "Закрити")) { presentation = nil }
+            }
+          }
+          .toolbarBackground(palette.paper, for: .navigationBar)
+          .toolbarBackground(.visible, for: .navigationBar)
+        }
+      }
+    }
+  }
+
+  private var menuRule: some View {
+    Rectangle().fill(palette.line).frame(height: 1).accessibilityHidden(true)
+  }
+
+  private func row(_ dessert: Dessert) -> some View {
+    let words = dessert.text(for: language)
+    let layout =
+      typeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 9))
+      : AnyLayout(HStackLayout(alignment: .center, spacing: 12))
+    return Button {
+      presentation = .dessert(dessert)
+    } label: {
+      layout {
+        Image(dessert.id).resizable().scaledToFill()
+          .frame(
+            width: typeSize.isAccessibilitySize ? 144 : 100,
+            height: typeSize.isAccessibilitySize ? 108 : 88
+          )
+          .clipShape(.rect(cornerRadius: 12))
+          .accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 4) {
+          Text(words.name).font(.subheadline.weight(.bold)).foregroundStyle(palette.ink)
+          Text(words.summary).font(.footnote).foregroundStyle(palette.muted)
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        if !typeSize.isAccessibilitySize {
+          Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(
+            palette.muted
+          )
+          .accessibilityHidden(true)
+        }
+      }
+      .multilineTextAlignment(.leading)
+      .contentShape(.rect)
+    }
+    .buttonStyle(.plain)
+    .accessibilityLabel(words.name)
+    .accessibilityValue(words.summary)
+    .accessibilityHint(
+      t(
+        "Otwiera szczegóły deseru", "Opens dessert details", "Открывает описание десерта",
+        "Відкриває опис десерту"))
+  }
+
+  private func dessertDetail(_ dessert: Dessert) -> some View {
+    let words = dessert.text(for: language)
+    let hasFacts = language != .pl || kcalPerServing[dessert.id] != nil
+    return ScrollView {
+      VStack(alignment: .leading, spacing: 10) {
+        Color(hex: "F5F4F9")
+          .frame(height: 175)
+          .overlay { Image(dessert.id).resizable().scaledToFill() }
+          .clipShape(.rect(cornerRadius: 12))
+          .accessibilityHidden(true)
+          .overlay(alignment: .topTrailing) {
+            Button {
+              presentation = nil
+            } label: {
+              Image(systemName: "xmark")
+                .font(.system(size: 15, weight: .bold))
+                .frame(width: 44, height: 44)
+                .background(palette.surface, in: .circle)
+                .overlay { Circle().strokeBorder(palette.ink, lineWidth: 1) }
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel(t("Zamknij", "Close", "Закрыть", "Закрити"))
+          }
+        Text(words.name)
+          .font(palette.display(.title))
+          .accessibilityAddTraits(.isHeader)
+        Text(words.description).font(.subheadline).foregroundStyle(palette.muted)
+        if language != .pl {
+          menuFact(
+            t("W polskim menu", "On the Polish menu", "В польском меню", "У польському меню"),
+            value: dessert.pl.name)
+        }
+        if let kcal = kcalPerServing[dessert.id] {
+          menuFact(
+            t(
+              "Wartość energetyczna porcji", "Energy per serving", "Энергетическая ценность порции",
+              "Енергетична цінність порції"),
+            value: "\(kcal) " + t("kcal", "kcal", "ккал", "ккал"))
+        }
+      }
+      .fixedSize(horizontal: false, vertical: true)
+      .padding(.horizontal, 16).padding(.top, 20).padding(.bottom, 12)
+      .frame(maxWidth: 420, alignment: .leading)
+      .frame(maxWidth: .infinity)
+    }
+    .scrollBounceBehavior(.basedOnSize)
+    .foregroundStyle(palette.ink)
+    .presentationBackground(palette.surface)
+    .presentationDragIndicator(.visible)
+    .presentationDetents(
+      typeSize.isAccessibilitySize ? [.medium, .large] : [.height(hasFacts ? 365 : 305), .large])
+  }
+
+  private func menuFact(_ label: String, value: String) -> some View {
+    VStack(alignment: .leading, spacing: 4) {
+      menuRule.padding(.bottom, 4)
+      Text(label).font(.footnote).foregroundStyle(palette.muted)
+      Text(value).font(.subheadline.weight(.semibold))
+    }
+    .accessibilityElement(children: .combine)
+  }
+}
+
+struct VenueImageMenu: View {
+  let image: URL
+  let language: GuestLanguage
+  let palette: VenueGuestPalette
+
+  var body: some View {
+    ScrollView {
+      VStack(alignment: .leading, spacing: 15) {
+        Text(language.text("Menu", "Menu", "Меню", "Меню"))
+          .font(palette.display(.title))
+          .accessibilityAddTraits(.isHeader)
+        AsyncImage(url: image) { phase in
+          if let picture = phase.image {
+            picture.resizable().scaledToFit()
+              .accessibilityLabel(
+                language.text("Zdjęcie menu", "Menu photograph", "Фотография меню", "Фото меню"))
+          } else if phase.error != nil {
+            Text(
+              language.text(
+                "Podgląd jest niedostępny.", "Menu preview unavailable.",
+                "Предпросмотр недоступен.", "Попередній перегляд недоступний.")
+            )
+            .foregroundStyle(palette.muted)
+          } else {
+            ProgressView(
+              language.text(
+                "Wczytywanie menu…", "Loading menu…", "Загрузка меню…", "Завантажуємо меню…"))
+          }
+        }
+        Link(destination: image) {
+          Label(
+            language.text(
+              "Otwórz oryginał", "Open original", "Открыть оригинал", "Відкрити оригінал"),
+            systemImage: "arrow.up.right"
+          )
+          .font(.footnote.weight(.semibold))
+          .frame(minHeight: 44)
+        }
+      }
+      .padding(20)
+      .frame(maxWidth: 750, alignment: .leading)
+      .frame(maxWidth: .infinity)
+    }
+    .foregroundStyle(palette.ink)
+    .background(palette.paper.ignoresSafeArea())
+  }
+}
+
 struct VenuePDFMenu: View {
   let url: URL?
   let fallback: URL?
@@ -120,11 +408,15 @@ struct VenueLoyaltyView: View {
   let language: GuestLanguage
   let palette: VenueGuestPalette
   let showPreview: Bool
+  let logo: URL?
+  /// The dashboard programme's stamp goal, shown before the guest has a card.
+  var programGoal: Int? = nil
+  @State var showingCheckout = false
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.openURL) private var openURL
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  private enum CardHeading: Hashable { case checkout }
+  private enum CardHeading: Hashable { case stamps, checkout }
   @AccessibilityFocusState private var focusedHeading: CardHeading?
   @State private var card: VenueLoyaltyCard?
   @State private var ready = false
@@ -151,6 +443,7 @@ struct VenueLoyaltyView: View {
   @State private var walletMembership: String?
   @State private var cardMotion = 0
   @State private var stampMotion = 0
+  @State private var stampPlayback: SweetoStampPlayback?
   @State private var rewardArrival = false
   @State private var receivedStamps = 0
   @State private var focusCheckoutOnCreate = false
@@ -165,9 +458,10 @@ struct VenueLoyaltyView: View {
     guard let card, balanceConfirmed else { return nil }
     return WalletLookup(membership: card.checkout, attempt: walletLookupAttempt)
   }
-  // One design for every venue, coloured by its dashboard theme.
-  private var cream: Color { palette.surface }
-  private var receiptInk: Color { palette.ink }
+  private var isSweeto: Bool { api.venue.slug == "sweeto" }
+  private var cream: Color { isSweeto ? palette.frosting : palette.surface }
+  private var receiptInk: Color { isSweeto ? palette.forest : palette.ink }
+  private var stampStock: Color { isSweeto ? Papu.butter : palette.surface }
   private var receiptSeam: some View {
     GuestPerforation(color: receiptInk.opacity(0.35), cutout: palette.paper)
   }
@@ -179,8 +473,10 @@ struct VenueLoyaltyView: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 15) {
         if let card {
-          checkout(card)
-            .transition(reduceMotion ? .identity : .offset(y: 12).combined(with: .opacity))
+          Group {
+            if isSweeto { sweetoMembership(card) } else { checkout(card) }
+          }
+          .transition(reduceMotion ? .identity : .offset(y: 12).combined(with: .opacity))
         } else if ready {
           if failed {
             Text(t("Twoja karta", "Your card", "Ваша карта", "Ваша картка"))
@@ -200,8 +496,10 @@ struct VenueLoyaltyView: View {
               Task { await refresh() }
             }
           } else {
-            firstCard
-              .transition(reduceMotion ? .identity : .opacity)
+            Group {
+              if isSweeto { sweetoMembership(nil) } else { firstCard }
+            }
+            .transition(reduceMotion ? .identity : .opacity)
             if issuanceFailed {
               Label(
                 t(
@@ -231,7 +529,12 @@ struct VenueLoyaltyView: View {
     .foregroundStyle(palette.ink)
     .sensoryFeedback(.success, trigger: cardMotion)
     .sensoryFeedback(.success, trigger: walletSaveMotion)
-    .sensoryFeedback(.success, trigger: stampMotion)
+    .sensoryFeedback(trigger: stampMotion) { _, _ in
+      isSweeto && !rewardArrival ? .impact(weight: .light) : .success
+    }
+    .task(id: reduceMotion) {
+      if isSweeto && !reduceMotion { await SweetoStampMotionSource.prepare() }
+    }
     .task(id: scenePhase) {
       guard scenePhase == .active else { return }
       if let installedPass, !passIsInstalled(installedPass) {
@@ -312,7 +615,10 @@ struct VenueLoyaltyView: View {
       pendingWalletCheck = nil
     }
     .onChange(of: scenePhase) { _, phase in
-      if phase != .active { receivedStamps = 0 }
+      if phase != .active {
+        stampPlayback?.settle()
+        receivedStamps = 0
+      }
     }
     .sheet(item: $wallet) { pass in
       WalletPresentation(controller: pass.controller) { wallet = nil }
@@ -337,6 +643,213 @@ struct VenueLoyaltyView: View {
           "Попробуйте ещё раз. Вы по-прежнему можете показать QR-код на кассе.",
           "Спробуйте ще раз. Ви й далі можете показати QR-код на касі."))
     }
+  }
+
+  private func sweetoMembership(_ card: VenueLoyaltyCard?) -> some View {
+    let backVisible = card != nil && showingCheckout
+    let radius: CGFloat = 20
+    return VStack(alignment: .leading, spacing: 16) {
+      PocketCardLayout {
+        stampFace(card)
+          .background(receiptInk)
+          .clipShape(.rect(cornerRadius: radius))
+          .modifier(PocketCardSide(degrees: backVisible ? 180 : 0))
+          .accessibilityHidden(backVisible)
+          .allowsHitTesting(!backVisible)
+        if let card {
+          checkoutFace(card)
+            .background(receiptInk)
+            .clipShape(.rect(cornerRadius: radius))
+            .modifier(PocketCardSide(degrees: backVisible ? 0 : -180))
+            .accessibilityHidden(!backVisible)
+            .allowsHitTesting(backVisible)
+        }
+      }
+      .frame(maxWidth: .infinity)
+      .shadow(color: receiptInk.opacity(0.17), radius: 8, x: 0, y: 5)
+      .sensoryFeedback(.selection, trigger: backVisible)
+      .task(id: card?.checkout) {
+        guard card != nil, focusCheckoutOnCreate else { return }
+        await Task.yield()
+        guard !Task.isCancelled else { return }
+        focusedHeading = backVisible ? .checkout : .stamps
+        focusCheckoutOnCreate = false
+      }
+      if let card {
+        cardEntryButton(
+          title: backVisible
+            ? t("Pokaż pieczątki", "Show stamps", "Показать отметки", "Показати штампи")
+            : t("Pokaż przy kasie", "Show at checkout", "Показать на кассе", "Показати на касі"),
+          systemImage: backVisible ? "rectangle.2.swap" : "qrcode"
+        ) {
+          withAnimation(reduceMotion ? nil : .timingCurve(0.32, 0.02, 0.18, 1, duration: 0.62)) {
+            showingCheckout.toggle()
+          }
+        }
+        .accessibilityIdentifier("sweeto-membership-turn")
+        if showingSavedBalance { savedBalanceStatus }
+        if receivedStamps > 0 && !showingSavedBalance {
+          HStack(spacing: 8) {
+            printedSeal(playback: stampPlayback, isReward: rewardArrival)
+              .frame(width: 32, height: 32)
+            Text(stampReceipt(receivedStamps)).font(.footnote.weight(.semibold))
+          }
+        }
+        if card.rewardAvailable && !showingSavedBalance {
+          Text(
+            t(
+              "Pokaż kod obsłudze, aby odebrać nagrodę.",
+              "Show your code to staff to claim your reward.",
+              "Покажите код сотрудникам, чтобы получить награду.",
+              "Покажіть код на касі, щоб отримати винагороду.")
+          )
+          .font(.subheadline)
+        }
+        walletSection
+      } else {
+        Text(
+          t(
+            "Pokaż kod przy kasie, żeby zebrać pieczątkę. Pełna karta to nagroda.",
+            "Show your code at checkout to collect a stamp. Fill the card to claim your reward.",
+            "Показывайте код на кассе и собирайте отметки. Заполните карту, чтобы получить награду.",
+            "Показуйте код на касі, щоб збирати штампи. Заповніть картку й отримайте винагороду.")
+        )
+        .font(.subheadline).fixedSize(horizontal: false, vertical: true)
+        cardEntryButton(
+          title: creating
+            ? t("Tworzenie karty…", "Creating your card…", "Создаём карту…", "Створюємо картку…")
+            : t("Utwórz kartę", "Create my card", "Создать карту", "Створити картку"),
+          systemImage: "arrow.right"
+        ) { Task { await createCard() } }
+        .disabled(creating)
+      }
+    }
+  }
+
+  private func stampFace(_ card: VenueLoyaltyCard?) -> some View {
+    let balance = card?.stamps ?? 0
+    let goal = card?.goal ?? programGoal ?? 6
+    let kind = t("Karta na pieczątki", "Stamp card", "Карта отметок", "Картка зі штампами")
+    let summary =
+      if let card {
+        showingSavedBalance
+          ? t("Zapisane pieczątki", "Last saved stamps", "Сохранённые отметки", "Збережені штампи")
+          : card.rewardAvailable
+            ? t(
+              "Nagroda do odbioru", "Reward ready to claim", "Награда готова", "Винагорода готова")
+            : t(
+              "\(remainingStamps(card)) do nagrody", "\(remainingStamps(card)) to your reward",
+              "\(remainingStamps(card)) до награды", "До винагороди ще \(remainingStamps(card))")
+      } else {
+        t(
+          "Zbierz komplet pieczątek", "Collect your stamps", "Соберите все отметки",
+          "Зберіть усі штампи")
+      }
+    return VStack(alignment: .leading, spacing: 0) {
+      VStack(alignment: .leading, spacing: 6) {
+        ViewThatFits(in: .horizontal) {
+          HStack(alignment: .center, spacing: 16) {
+            VenueIdentityMark(name: venueName, isSweeto: true, logo: logo, ink: cream, width: 105)
+            Spacer(minLength: 0)
+            Text(kind).fixedSize()
+          }
+          VStack(alignment: .leading, spacing: 5) {
+            VenueIdentityMark(name: venueName, isSweeto: true, logo: logo, ink: cream, width: 105)
+            Text(kind)
+          }
+        }
+        .font(.custom("Manrope-SemiBold", size: 13, relativeTo: .caption))
+        Spacer(minLength: 8)
+        HStack(alignment: .firstTextBaseline, spacing: 6) {
+          Text(String(balance)).font(
+            .custom("PapuPoster-Regular", size: 54, relativeTo: .largeTitle))
+          Text("/ " + String(goal)).font(
+            .custom("PapuPoster-Regular", size: 31, relativeTo: .title)
+          ).foregroundStyle(Color(hex: "F8AE73"))
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(t("Pieczątki", "Stamps", "Отметки", "Штампи"))
+        .accessibilityValue(
+          t(
+            "\(balance) z \(goal)", "\(balance) of \(goal)", "\(balance) из \(goal)",
+            "\(balance) із \(goal)")
+        )
+        .accessibilityFocused($focusedHeading, equals: .stamps)
+        .contentTransition(reduceMotion ? .identity : .numericText())
+        .animation(reduceMotion ? nil : .easeOut(duration: 0.20), value: balance)
+        Text(summary).font(.custom("Manrope-SemiBold", size: 14, relativeTo: .footnote))
+          .fixedSize(horizontal: false, vertical: true)
+      }
+      .padding(.horizontal, 18).padding(.vertical, 13)
+      .foregroundStyle(cream)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+      .background(alignment: .trailing) {
+        GeometryReader { geometry in
+          let side = min(200, geometry.size.width * 0.48)
+          GuestPapayaMark(palette: palette, outline: Color(hex: "658A65"))
+            .aspectRatio(80 / 88, contentMode: .fit).frame(width: side)
+            .rotationEffect(.degrees(14))
+            .position(x: geometry.size.width - side * 0.34, y: geometry.size.height * 0.5 + 7)
+        }
+        .mask(
+          LinearGradient(
+            stops: [
+              .init(color: .clear, location: 0.42),
+              .init(color: .white.opacity(0.44), location: 0.72), .init(color: .white, location: 1),
+            ], startPoint: .leading, endPoint: .trailing)
+        )
+        .clipped().allowsHitTesting(false)
+      }
+      if goal == 6, receivedStamps == 0, let row = UIImage(named: "pass-strips/\(balance).png") {
+        Image(uiImage: row).resizable().aspectRatio(contentMode: .fit)
+          .accessibilityHidden(true)
+      } else {
+        stampRow(count: balance, goal: goal, animateNewest: receivedStamps > 0, diameter: 38)
+          .accessibilityHidden(true)
+          .padding(.horizontal, 14).padding(.vertical, 11)
+          .background(Color(hex: "FFD3A4"))
+      }
+    }
+  }
+
+  private func checkoutFace(_ card: VenueLoyaltyCard) -> some View {
+    let arrangement =
+      typeSize >= .xxLarge
+      ? AnyLayout(VStackLayout(alignment: .leading, spacing: 14))
+      : AnyLayout(HStackLayout(alignment: .center, spacing: 14))
+    return arrangement {
+      VStack(alignment: .leading, spacing: 8) {
+        VenueIdentityMark(name: venueName, isSweeto: true, logo: logo, ink: cream, width: 78)
+        Text(t("Kod przy kasie", "Checkout code", "Код на кассе", "Код для каси"))
+          .font(
+            .custom(
+              language.usesCyrillic ? "Manrope-Bold" : "ZalandoSansExpanded-Bold", size: 17,
+              relativeTo: .headline)
+          )
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityAddTraits(.isHeader)
+          .accessibilityFocused($focusedHeading, equals: .checkout)
+        Text(card.code).font(.system(.footnote, design: .monospaced, weight: .semibold))
+          .textSelection(.enabled)
+          .accessibilityLabel(
+            t(
+              "Numer karty \(card.code)", "Card number \(card.code)", "Номер карты \(card.code)",
+              "Номер картки \(card.code)"))
+      }
+      .frame(maxWidth: .infinity, alignment: .leading)
+      GuestCheckoutCode(
+        value: card.checkout,
+        unavailable: t(
+          "Użyj numeru karty", "Use the card number", "Используйте номер карты",
+          "Скористайтеся номером картки"), side: 160
+      )
+      .accessibilityLabel(t("Kod QR karty", "Card QR code", "QR-код карты", "QR-код картки"))
+      .frame(maxWidth: typeSize >= .xxLarge ? .infinity : 160)
+
+    }
+    .foregroundStyle(cream)
+    .padding(15)
+    .frame(maxHeight: .infinity, alignment: .topLeading)
   }
 
   private var firstCard: some View {
@@ -464,10 +977,10 @@ struct VenueLoyaltyView: View {
             progressFraction(card)
           }
         }
-        stampRow(count: card.stamps, goal: card.goal)
+        stampRow(count: card.stamps, goal: card.goal, animateNewest: true)
         if receivedStamps > 0 && !showingSavedBalance {
           HStack(spacing: 8) {
-            printedSeal()
+            printedSeal(playback: stampPlayback, isReward: rewardArrival)
               .frame(width: 32, height: 32)
             Text(stampReceipt(receivedStamps)).font(.footnote.weight(.semibold))
           }
@@ -487,7 +1000,8 @@ struct VenueLoyaltyView: View {
       }
       .frame(maxWidth: .infinity, alignment: .leading)
       .foregroundStyle(receiptInk).padding(.horizontal, 16).padding(.vertical, 12)
-      .background(rewardBand(available: card.rewardAvailable && !showingSavedBalance))
+      .background(
+        rewardBand(available: card.rewardAvailable && !showingSavedBalance, animateArrival: true))
       if showingSavedBalance { savedBalanceStatus }
       walletSection
     }
@@ -560,21 +1074,49 @@ struct VenueLoyaltyView: View {
       .accessibilityHidden(true)
   }
 
-  private func rewardBand(available: Bool) -> some View {
-    ZStack {
-      palette.surface
-      palette.peach
-        .mask(GuestRewardPaper(progress: available ? 1 : 0).fill(.white))
+  private func rewardBand(available: Bool, animateArrival: Bool) -> some View {
+    let animation: Animation? =
+      animateArrival && isSweeto && rewardArrival && available && !reduceMotion
+        && scenePhase == .active
+      ? .timingCurve(0.22, 0.68, 0.26, 1, duration: 0.40).delay(0.24)
+      : nil
+    return ZStack {
+      stampStock
+      ZStack {
+        isSweeto ? palette.primary.opacity(0.24) : palette.peach
+        if isSweeto {
+          GuestPaperGrain(ink: receiptInk).opacity(0.42)
+          VStack {
+            Spacer(minLength: 0)
+            GuestPerforation(color: receiptInk.opacity(0.31))
+              .padding(.horizontal, 14).padding(.bottom, 2)
+          }
+        }
+      }
+      .mask(GuestRewardPaper(progress: available ? 1 : 0).fill(.white))
+      .animation(animation, value: available)
     }
     .allowsHitTesting(false)
     .accessibilityHidden(true)
   }
 
-  private func printedSeal() -> some View {
-    GuestPrintedSeal(palette: palette, fill: palette.peach, ink: palette.ink)
+  @ViewBuilder private func printedSeal(
+    playback: SweetoStampPlayback? = nil, isReward: Bool = false
+  ) -> some View {
+    let fallback = GuestPrintedSeal(
+      palette: palette, fill: isSweeto ? palette.primary : palette.peach, ink: palette.ink)
+    if isSweeto {
+      SweetoStampImprint(playback: playback, guideInk: receiptInk, isReward: isReward) {
+        fallback.rotationEffect(.degrees(-11))
+      }
+    } else {
+      fallback
+    }
   }
 
-  private func stampRow(count: Int, goal: Int, diameter: CGFloat = 41) -> some View {
+  private func stampRow(count: Int, goal: Int, animateNewest: Bool = false, diameter: CGFloat = 41)
+    -> some View
+  {
     let visible = max(1, min(goal, 12))
     let columns = Array(
       repeating: GridItem(.flexible(), spacing: 6),
@@ -585,7 +1127,9 @@ struct VenueLoyaltyView: View {
         let isReward = index == goal - 1
         ZStack {
           if stamped {
-            printedSeal()
+            printedSeal(
+              playback: animateNewest && index == count - 1 ? stampPlayback : nil,
+              isReward: isReward)
           } else if isReward {
             Circle().fill(cream)
             Circle().strokeBorder(receiptInk, lineWidth: 1.5)
@@ -594,6 +1138,10 @@ struct VenueLoyaltyView: View {
           } else {
             Circle().strokeBorder(
               receiptInk.opacity(0.64), style: StrokeStyle(lineWidth: 1, dash: [2, 3]))
+            if isSweeto {
+              Text(String(index + 1)).font(.system(size: 14, weight: .bold, design: .rounded))
+                .foregroundStyle(receiptInk)
+            }
           }
         }
         .frame(maxWidth: diameter)
@@ -613,7 +1161,7 @@ struct VenueLoyaltyView: View {
     if walletChecked, walletMembership == card?.checkout,
       walletLookup != nil || installedPass != nil
     {
-      receiptSeam
+      if !isSweeto { receiptSeam }
       VStack(spacing: 11) {
         if walletLookupFailed, walletLookup != nil {
           cardEntryButton(
@@ -681,14 +1229,14 @@ struct VenueLoyaltyView: View {
   }
 
   private var canRefreshPass: Bool {
-    installedPass != nil && canAddApplePass && !walletUpdates
+    !isSweeto && installedPass != nil && canAddApplePass && !walletUpdates
   }
 
   @ViewBuilder private var appleWalletAction: some View {
     if let installedPass {
       if let url = installedPass.passURL {
         Button {
-          openURL(url)
+          if isSweeto && walletLookup != nil { walletRequest = .addApple } else { openURL(url) }
         } label: {
           HStack(spacing: 9) {
             Image("AppleWalletIcon").resizable().frame(width: 26, height: 26)
@@ -751,7 +1299,7 @@ struct VenueLoyaltyView: View {
   private func previewField(_ label: String, value: String) -> some View {
     VStack(alignment: .leading, spacing: 3) {
       Text(label).font(.system(.caption, design: .monospaced, weight: .semibold))
-        .textCase(.uppercase).foregroundStyle(palette.peach)
+        .textCase(.uppercase).foregroundStyle(isSweeto ? palette.primary : palette.peach)
       Text(value).font(.headline.weight(.semibold)).foregroundStyle(cream)
         .fixedSize(horizontal: false, vertical: true)
     }
@@ -766,7 +1314,7 @@ struct VenueLoyaltyView: View {
     }
     .foregroundStyle(receiptInk)
     .padding(.horizontal, 18).padding(.vertical, 14)
-    .background(rewardBand(available: false))
+    .background(rewardBand(available: isSweeto && card.rewardAvailable, animateArrival: false))
   }
 
   private var walletIdentity: some View {
@@ -800,46 +1348,59 @@ struct VenueLoyaltyView: View {
         if let card {
           VStack(alignment: .leading, spacing: 16) {
             Text(
-              t(
-                "Podgląd w Wallet", "Wallet preview", "Предпросмотр Wallet",
-                "Попередній перегляд у Wallet")
+              isSweeto
+                ? t(
+                  "Podgląd karty", "Card preview", "Предпросмотр карты",
+                  "Попередній перегляд картки")
+                : t(
+                  "Podgląd w Wallet", "Wallet preview", "Предпросмотр Wallet",
+                  "Попередній перегляд у Wallet")
             )
             .font(palette.display(.title))
             .foregroundStyle(receiptInk)
             .accessibilityAddTraits(.isHeader)
-            VStack(alignment: .leading, spacing: 0) {
-              walletIdentity
-              previewStampBand(card)
-              previewField(
-                t("Przy kasie", "At checkout", "На кассе", "На касі"),
-                value: t("Pokaż ten kod", "Show this code", "Покажите код", "Покажіть код")
-              )
-              .padding(.horizontal, 18).padding(.top, 15)
-              VStack(spacing: 5) {
-                GuestCheckoutCode(
-                  value: card.checkout,
-                  unavailable: t(
-                    "Kod QR niedostępny", "QR code unavailable", "QR-код недоступен",
-                    "QR-код недоступний")
-                )
-                .accessibilityLabel(
-                  t("Kod QR karty", "Card QR code", "QR-код карты", "QR-код картки"))
-                Text(card.code)
-                  .font(.system(.caption, design: .monospaced, weight: .semibold))
-                  .tracking(1.5).foregroundStyle(palette.ink).textSelection(.enabled)
-                  .accessibilityLabel(
-                    t(
-                      "Numer karty \(card.code)", "Card number \(card.code)",
-                      "Номер карты \(card.code)", "Номер картки \(card.code)"))
+            if isSweeto {
+              VStack(spacing: 0) {
+                stampFace(card)
+                checkoutFace(card)
               }
-              .padding(8)
-              .background(.white, in: .rect(cornerRadius: 8))
-              .frame(maxWidth: .infinity)
-              .padding(16)
+              .background(Color(hex: "102E24"))
+              .clipShape(.rect(cornerRadius: 20))
+            } else {
+              VStack(alignment: .leading, spacing: 0) {
+                walletIdentity
+                previewStampBand(card)
+                previewField(
+                  t("Przy kasie", "At checkout", "На кассе", "На касі"),
+                  value: t("Pokaż ten kod", "Show this code", "Покажите код", "Покажіть код")
+                )
+                .padding(.horizontal, 18).padding(.top, 15)
+                VStack(spacing: 5) {
+                  GuestCheckoutCode(
+                    value: card.checkout,
+                    unavailable: t(
+                      "Kod QR niedostępny", "QR code unavailable", "QR-код недоступен",
+                      "QR-код недоступний")
+                  )
+                  .accessibilityLabel(
+                    t("Kod QR karty", "Card QR code", "QR-код карты", "QR-код картки"))
+                  Text(card.code)
+                    .font(.system(.caption, design: .monospaced, weight: .semibold))
+                    .tracking(1.5).foregroundStyle(palette.ink).textSelection(.enabled)
+                    .accessibilityLabel(
+                      t(
+                        "Numer karty \(card.code)", "Card number \(card.code)",
+                        "Номер карты \(card.code)", "Номер картки \(card.code)"))
+                }
+                .padding(8)
+                .background(.white, in: .rect(cornerRadius: 8))
+                .frame(maxWidth: .infinity)
+                .padding(16)
+              }
+              .background(receiptInk, in: .rect(cornerRadius: palette.actionCorner))
+              .clipShape(.rect(cornerRadius: palette.actionCorner))
+              .shadow(color: receiptInk.opacity(0.14), radius: 12, x: 0, y: 6)
             }
-            .background(receiptInk, in: .rect(cornerRadius: palette.actionCorner))
-            .clipShape(.rect(cornerRadius: palette.actionCorner))
-            .shadow(color: receiptInk.opacity(0.14), radius: 12, x: 0, y: 6)
             Text(
               t(
                 "To podgląd karty. Przy kasie pokaż ten kod QR.",
@@ -892,6 +1453,7 @@ struct VenueLoyaltyView: View {
       if case .earned(let count) = change, let found {
         receivedStamps = count
         rewardArrival = found.rewardAvailable
+        showingCheckout = false
         confirmStampMotion()
         let reward = t(
           "Nagroda do odbioru.", "Your reward is ready.", "Награда готова.", "Винагорода готова.")
@@ -938,6 +1500,9 @@ struct VenueLoyaltyView: View {
   }
 
   @MainActor private func confirmStampMotion() {
+    stampPlayback =
+      isSweeto && !reduceMotion && scenePhase == .active
+      ? SweetoStampPlayback(celebratesReward: rewardArrival) : nil
     stampMotion += 1
   }
 
@@ -990,7 +1555,20 @@ struct VenueLoyaltyView: View {
       if alreadyInstalled {
         installedPass = pass
         previouslyInstalled = membership.fingerprint(in: api.venue)
-        if request == .addApple, let url = pass.passURL {
+        var openInstalledPass = !isSweeto
+        #if !PAPUPAY_APP_CLIP
+          if request == .addApple && isSweeto {
+            let library = PKPassLibrary()
+            let saved = library.pass(
+              withPassTypeIdentifier: pass.passTypeIdentifier, serialNumber: pass.serialNumber)
+            let matches =
+              saved?.userInfo?["artworkRevision"] as? Int == pass.userInfo?["artworkRevision"]
+              as? Int
+              && saved?.userInfo?["stamps"] as? Int == membership.stamps
+            openInstalledPass = matches || library.replacePass(with: pass)
+          }
+        #endif
+        if request == .addApple, openInstalledPass, let url = pass.passURL {
           openURL(url) { opened in
             if !opened && card?.checkout == membership.checkout { walletFailure = request }
           }
@@ -1120,6 +1698,45 @@ private struct GuestCheckoutCode: View {
   }
 }
 
+/// Keeps the printed card proportions at typical sizes and grows for larger type.
+private struct PocketCardLayout: Layout {
+  func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+    let width = proposal.width ?? 340
+    let heights = subviews.map { $0.sizeThatFits(.init(width: width, height: nil)).height }
+    return CGSize(width: width, height: max(width / 1.586, heights.max() ?? 0))
+  }
+
+  func placeSubviews(
+    in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()
+  ) {
+    for face in subviews {
+      face.place(at: bounds.origin, anchor: .topLeading, proposal: ProposedViewSize(bounds.size))
+    }
+  }
+}
+
+private struct PocketCardSide: ViewModifier, Animatable {
+  var degrees: Double
+  var animatableData: Double {
+    get { degrees }
+    set { degrees = newValue }
+  }
+
+  func body(content: Content) -> some View {
+    let tilt = abs(sin(degrees * .pi / 180))
+    content
+      .compositingGroup()
+      .overlay {
+        RoundedRectangle(cornerRadius: 20)
+          .fill(.black.opacity(0.13 * tilt)).allowsHitTesting(false)
+      }
+      .rotation3DEffect(.degrees(degrees), axis: (x: 0, y: 1, z: 0), perspective: 0.45)
+      .scaleEffect(1 - 0.055 * tilt)
+      .offset(y: -7 * tilt)
+      .opacity(abs(degrees) < 90 ? 1 : 0)
+  }
+}
+
 private struct GuestScanCorners: View {
   let color: Color
 
@@ -1147,7 +1764,26 @@ private struct GuestScanCorners: View {
   }
 }
 
-enum CheckoutQR {
+private struct GuestScanSweep: View {
+  let color: Color
+  @State private var scanned = false
+
+  var body: some View {
+    GeometryReader { layout in
+      Rectangle()
+        .fill(color)
+        .frame(height: 2)
+        .shadow(color: color.opacity(0.70), radius: 5)
+        .offset(y: scanned ? layout.size.height - 2 : 0)
+    }
+    .onAppear {
+      withAnimation(.easeInOut(duration: 0.62)) { scanned = true }
+    }
+    .accessibilityHidden(true)
+  }
+}
+
+private enum CheckoutQR {
   static let context = CIContext()
 
   static func image(_ checkout: String) -> UIImage? {
@@ -1197,7 +1833,7 @@ private struct WalletAddButton: UIViewRepresentable {
   }
 }
 
-struct WalletPresentation: UIViewControllerRepresentable {
+private struct WalletPresentation: UIViewControllerRepresentable {
   let controller: PKAddPassesViewController
   let dismiss: () -> Void
 
@@ -1325,7 +1961,10 @@ struct VenueWiFiHelp: View {
   private var ticketHeading: some View {
     HStack(alignment: .center, spacing: 12) {
       Text(t("Wi-Fi dla gości", "Guest Wi-Fi", "Гостевой Wi-Fi", "Гостьовий Wi-Fi"))
-        .font(palette.poster(33))
+        .font(
+          palette.isSweeto
+            ? .custom("Nunito-Black", size: 26, relativeTo: .title2) : palette.poster(33)
+        )
         .fixedSize(horizontal: false, vertical: true)
         .accessibilityAddTraits(.isHeader)
         .frame(maxWidth: .infinity, alignment: .leading)

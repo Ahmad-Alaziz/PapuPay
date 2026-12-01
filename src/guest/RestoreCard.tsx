@@ -232,7 +232,7 @@ export const RestoreCard = ({ language, token, onRestored }: RestoreCardProps) =
 
   if (check.status === "loading")
     return (
-      <p className="guest-loading" role="status">
+      <p className="sweeto-loading" role="status">
         {t.loading}
       </p>
     );
@@ -249,7 +249,7 @@ export const RestoreCard = ({ language, token, onRestored }: RestoreCardProps) =
           <p>{t.replace}</p>
           <CardSummary preview={check.preview} language={language} />
           <button
-            className="guest-button"
+            className="sweeto-button"
             type="button"
             onClick={() => setApprovedCode(check.currentCode ?? null)}
           >
@@ -266,7 +266,7 @@ export const RestoreCard = ({ language, token, onRestored }: RestoreCardProps) =
             {t.error}
           </p>
           <button
-            className="guest-button"
+            className="sweeto-button"
             type="button"
             onClick={() => {
               setApprovedCode(null);

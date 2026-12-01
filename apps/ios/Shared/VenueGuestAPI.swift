@@ -158,18 +158,45 @@ struct VenueGuestLoyalty: Decodable {
   var wording: Wording? { text?["pl"] }
 }
 
+struct VenueGuestPhotoDrip: Decodable, Sendable {
+  let x: Double
+  let color: String
+  /// Photo row that sits flush with the card's bottom edge.
+  var y: Double? = nil
+  /// Fraction of the fitted photo occupied by its sauce outlet.
+  var width: Double? = nil
+
+  var isValid: Bool {
+    (0.1...0.9).contains(x)
+      && color.range(of: #"^#[0-9a-fA-F]{6}$"#, options: .regularExpression) != nil
+      && (y.map { (0.8...1).contains($0) } ?? true)
+      && (width.map { (0.01...0.20).contains($0) } ?? true)
+  }
+}
+
 struct VenueGuestConfig: Decodable {
   let id: String?
   let name: String?
   let address: String?
   let logoUrl: String?
+  /// Sweeto's own artwork, sent while its dashboard leaves these empty (src/guest-api/venues.ts).
+  let logoWhiteUrl: String?
   let photoUrl: String?
+  let photoMotion: String?
+  let photoDrip: VenueGuestPhotoDrip?
+  let menuFallback: String?
+  let menuImageUrl: String?
+  let dessertKcalPerServing: [String: Int]?
   let theme: VenueGuestTheme?
   let reviewUrl: URL?
   let mapUrl: URL?
   let menuPdf: [String: String?]?
   let wifi: VenueGuestWiFi?
   let loyalty: VenueGuestLoyalty?
+
+  var animatesMenuSauce: Bool {
+    photoMotion == "sauce-drip" || photoMotion == "chocolate-drip"
+  }
 }
 
 struct VenueLoyaltyCard: Codable, Equatable {

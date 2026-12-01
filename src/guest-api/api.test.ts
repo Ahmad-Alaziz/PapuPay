@@ -198,3 +198,47 @@ test("only Google review links and valid Wi-Fi settings reach guests", async () 
     },
   );
 });
+
+test("Sweeto's own artwork fills only the fields its dashboard leaves empty", async () => {
+  const empty = {
+    ...live().settings,
+    id: "sweeto",
+    name: "Sweeto",
+    address: "",
+    mapUrl: null,
+    logoUrl: null,
+    photoUrl: null,
+    reviewUrl: null,
+  };
+  const bare = live({ settings: empty });
+  const service = api(async (id) => (id === "sweeto" ? bare : null));
+  const { body } = await get(service, "/api/v/sweeto/venue");
+  assert.equal(body.logoUrl, "/assets/sweeto/logo-blue.png");
+  assert.equal(body.logoWhiteUrl, "/assets/sweeto/logo-white.png");
+  assert.equal(body.photoUrl, "/assets/sweeto/matylda-puddle.webp");
+  assert.equal(body.photoMotion, "sauce-drip");
+  assert.equal(body.address, "Puławska 246 / 8, Warszawa");
+  assert.ok(body.walletLocation);
+  assert.equal(body.menuFallback, "/assets/sweeto/menu.pdf");
+  assert.match(body.reviewUrl, /^https:\/\/search\.google\.com\/local\/writereview/);
+
+  // What the dashboard sets wins, and the cake's sauce animation stays with its own photo.
+  const custom = live({
+    settings: {
+      ...empty,
+      address: "Nowy Świat 1, Warszawa",
+      logoUrl: live().settings.logoUrl,
+      photoUrl: live().settings.photoUrl,
+      reviewUrl: live().settings.reviewUrl,
+    },
+  });
+  const configured = api(async (id) => (id === "sweeto" ? custom : null));
+  const { body: own } = await get(configured, "/api/v/sweeto/venue");
+  assert.equal(own.logoUrl, live().settings.logoUrl);
+  assert.equal(own.logoWhiteUrl, null);
+  assert.equal(own.photoUrl, live().settings.photoUrl);
+  assert.equal(own.photoMotion, undefined);
+  assert.equal(own.address, "Nowy Świat 1, Warszawa");
+  assert.equal(own.walletLocation, undefined, "the pin belongs to Sweeto's own address");
+  assert.equal(own.reviewUrl, live().settings.reviewUrl);
+});

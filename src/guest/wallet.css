@@ -1,9 +1,18 @@
-.guest-wallet {
+.sweeto-wallet,
+.sweeto-loyalty-test {
   width: 100%;
   max-width: 520px;
   margin-inline: auto;
   padding: clamp(24px, 5vw, 36px);
   color: var(--ink, #102e24);
+}
+
+.sweeto-loyalty-test h2 {
+  margin: 0 42px 12px 0;
+  font: 800 clamp(2.15rem, 9vw, 3.2rem) / 0.98 var(--display, sans-serif);
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
 }
 
 .papu-wallet {
@@ -15,6 +24,13 @@
 
 .papu-wallet .papu-wallet-heading {
   margin: 0 0 18px;
+}
+
+.sweeto-guest[data-venue="sweeto"] .papu-wallet {
+  --pass-forest: var(--ink);
+  --pass-orange: var(--accent);
+  --pass-ink: var(--ink);
+  --pass-stock: #fff0cf;
 }
 
 .papu-wallet-wordmark {
@@ -42,29 +58,163 @@
   font-weight: 650;
 }
 
+.sweeto-guest[data-venue="sweeto"] .papu-wallet-punches span[data-earned] {
+  border-color: transparent;
+  background: transparent;
+}
+
+.papu-wallet-punches span img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .papu-wallet-stage {
   width: min(100%, 360px);
   margin: 0 auto;
 }
 
-.guest-wallet-note,
-.guest-test-intro {
+.papu-wallet-preview {
+  overflow: hidden;
+  border-radius: 21px;
+  background: var(--pass-forest);
+  color: #fff6e6;
+  box-shadow: 0 12px 32px #102e2423;
+}
+
+.papu-wallet-preview-brand {
+  display: flex;
+  align-items: center;
+  min-height: 62px;
+  padding: 18px 22px;
+}
+
+.papu-wallet-preview-brand img {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: 23px;
+  object-fit: contain;
+  object-position: left;
+}
+
+.papu-wallet-preview-brand strong {
+  font-size: 1.15rem;
+  font-weight: 850;
+  overflow-wrap: anywhere;
+}
+
+.papu-wallet-strip {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 19px 16px 14px;
+  text-align: center;
+  color: var(--pass-ink);
+  background: var(--pass-stock);
+}
+
+.papu-wallet-punches {
+  display: flex;
+  justify-content: center;
+  gap: clamp(4px, 1.6vw, 8px);
+  width: 100%;
+}
+
+.papu-wallet-punches span {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  width: 37px;
+  aspect-ratio: 1;
+  border: 1px dashed #89684f;
+  border-radius: 50%;
+}
+
+.papu-wallet-punches span[data-reward] {
+  border: 1px solid var(--pass-forest);
+  color: #a7401b;
+}
+
+.papu-wallet-punches span[data-earned] {
+  border: 1px solid var(--pass-forest);
+  color: var(--pass-ink);
+  background: var(--pass-orange);
+}
+
+.papu-wallet-punches svg {
+  width: 52%;
+  height: auto;
+}
+
+.papu-wallet-strip p {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 800;
+}
+
+.papu-wallet-fields {
+  display: grid;
+  padding: 16px 20px 20px;
+}
+
+.papu-wallet-barcode,
+.papu-wallet-placeholder {
+  justify-self: center;
+  width: min(100%, 162px);
+  border-radius: 7px;
+}
+
+.papu-wallet-barcode {
+  display: grid;
+  justify-items: center;
+  padding: 0 2px 8px;
+  background: #fff;
+  color: #102e24;
+}
+
+.papu-wallet-barcode-placeholder {
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.papu-wallet-barcode code {
+  max-width: 100%;
+  font-size: 0.625rem;
+  font-weight: 700;
+  letter-spacing: 0.065em;
+  overflow-wrap: anywhere;
+}
+
+.papu-wallet-placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 162 / 176;
+  border: 1px dashed #fff9ee55;
+  color: #f7f0e2b3;
+}
+
+.sweeto-wallet-note,
+.sweeto-test-intro,
+.sweeto-loyalty-test > p:not(.sweeto-test-kicker, .sweeto-error) {
   margin: 14px 0;
   color: var(--muted, #486253);
   font-size: 0.875rem;
   line-height: 1.55;
 }
 
-.guest-wallet .guest-button {
+.sweeto-wallet .sweeto-button,
+.sweeto-loyalty-test .sweeto-button {
   width: 100%;
   text-align: center;
 }
 
-.papu-wallet .guest-button.guest-wallet-download {
+.papu-wallet .sweeto-button.sweeto-wallet-download {
   justify-content: space-between;
 }
 
-.guest-wallet .guest-button svg {
+.sweeto-wallet .sweeto-button svg,
+.sweeto-loyalty-test .sweeto-button svg {
   flex: none;
 }
 
@@ -79,7 +229,7 @@
 .papu-wallet-save > .papu-wallet-pocket {
   width: 48px;
 }
-.papu-wallet-save > .guest-wallet-note {
+.papu-wallet-save > .sweeto-wallet-note {
   flex-basis: 100%;
   text-align: center;
 }
@@ -167,7 +317,10 @@
   text-align: center;
 }
 
-.guest-wallet .guest-wallet-secondary {
+.sweeto-wallet .sweeto-wallet-secondary,
+.sweeto-loyalty-test .sweeto-wallet-secondary,
+.sweeto-loyalty-test .sweeto-test-back,
+.papu-loyalty .sweeto-test-link {
   display: inline-flex;
   min-height: 44px;
   align-items: center;
@@ -178,12 +331,15 @@
   font-weight: 700;
 }
 
-.guest-wallet .guest-wallet-secondary:hover {
+.sweeto-wallet .sweeto-wallet-secondary:hover,
+.sweeto-loyalty-test .sweeto-wallet-secondary:hover,
+.sweeto-loyalty-test .sweeto-test-back:hover,
+.papu-loyalty .sweeto-test-link:hover {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
 
-button.guest-wallet-secondary {
+button.sweeto-wallet-secondary {
   margin-right: 16px;
   padding: 0;
   border: 0;
@@ -191,12 +347,55 @@ button.guest-wallet-secondary {
   cursor: pointer;
 }
 
-/* The test counter uses the same physical receipt as the guest card. */
+.sweeto-test-link {
+  color: var(--muted, #486253);
+}
 
-.guest-test-pass-heading span {
+/* The test counter uses the same physical receipt as the guest card. */
+.sweeto-guest[data-venue="sweeto"] .sweeto-dialog[data-view="test"] {
+  height: min(90svh, 720px);
+}
+
+.sweeto-loyalty-test.papu-loyalty {
+  --pass-accent: var(--accent);
+  --pass-cream: var(--surface);
+  --pass-tint: var(--surface);
+  --pass-ink: var(--ink);
+  --pass-meta: var(--muted);
+  --pass-score: var(--ink);
+  padding: clamp(16px, 5vw, 24px);
+}
+
+.sweeto-loyalty-test:not([data-papu-paper]) .papu-member-stamps li.earned {
+  background: var(--pass-ink);
+  color: var(--pass-cream);
+}
+
+.sweeto-loyalty-test[data-papu-paper] h2 {
+  margin-bottom: 16px;
+  color: var(--pass-ink);
+  font:
+    750 clamp(1.9rem, 8.3vw, 2.25rem) / 1.1 "Papu Editorial",
+    "Papu Cyrillic",
+    sans-serif;
+  letter-spacing: -0.025em;
+  text-transform: none;
+}
+
+.sweeto-loyalty-test .sweeto-test-pass-heading,
+.papu-loyalty[data-papu-paper] .sweeto-test-pass-heading {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 9px;
+  min-height: 0;
+  padding: 11px 16px;
+}
+
+.sweeto-test-pass-heading span {
   overflow-wrap: anywhere;
 }
-.guest-test-brand-mark {
+.sweeto-test-brand-mark {
   width: 24px;
   height: 26px;
   max-width: 24px;
@@ -205,21 +404,21 @@ button.guest-wallet-secondary {
   flex: none;
 }
 
-.guest-test-ticket .papu-checkout-stub {
+.sweeto-test-ticket .papu-checkout-stub {
   padding: 8px 16px;
   gap: 3px;
 }
-.guest-test-ticket .papu-member-face {
+.sweeto-test-ticket .papu-member-face {
   padding: 11px 16px;
 }
-.guest-test-ticket .papu-stamp-count {
+.sweeto-test-ticket .papu-stamp-count {
   margin-bottom: 8px;
 }
-.guest-test-ticket .papu-member-stamps {
+.sweeto-test-ticket .papu-member-stamps {
   gap: 6px;
 }
 
-.guest-test-ticket .guest-test-scan-frame {
+.sweeto-test-ticket .sweeto-test-scan-frame {
   --scan-frame: 136px;
   width: min(var(--scan-frame), 100%);
   padding: 7px;
@@ -227,14 +426,14 @@ button.guest-wallet-secondary {
   background: #fff;
 }
 
-.guest-test-ticket .papu-qr-mount > svg.papu-qr {
+.sweeto-test-ticket .papu-qr-mount > svg.papu-qr {
   width: 100%;
   max-width: 100%;
   max-height: 100%;
   aspect-ratio: 1;
 }
 
-.guest-test-scan-line {
+.sweeto-test-scan-line {
   position: absolute;
   z-index: 1;
   top: 3px;
@@ -244,15 +443,15 @@ button.guest-wallet-secondary {
   background:
     linear-gradient(var(--pass-accent), var(--pass-accent)) left / 5px 3px no-repeat,
     linear-gradient(var(--pass-accent), var(--pass-accent)) right / 5px 3px no-repeat;
-  animation: guest-test-scan 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: sweeto-test-scan 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.guest-test-outcome {
+.sweeto-test-outcome {
   display: grid;
   gap: 4px;
   margin-top: 16px;
 }
-.guest-test-outcome h3 {
+.sweeto-test-outcome h3 {
   display: flex;
   gap: 7px;
   align-items: baseline;
@@ -263,23 +462,23 @@ button.guest-wallet-secondary {
     "Papu Cyrillic",
     sans-serif;
 }
-.guest-test-outcome h3 svg {
+.sweeto-test-outcome h3 svg {
   flex: none;
 }
-.guest-test-outcome p {
+.sweeto-test-outcome p {
   margin: 0;
   color: var(--pass-meta);
   font-size: 0.875rem;
   line-height: 1.4;
 }
 
-.guest-test-actions {
+.sweeto-test-actions {
   display: grid;
   gap: 8px;
   margin-top: 16px;
 }
 
-.guest-guest .guest-button.guest-test-advance {
+.sweeto-guest .sweeto-button.sweeto-test-advance {
   display: flex;
   justify-content: space-between;
   min-height: 54px;
@@ -290,22 +489,22 @@ button.guest-wallet-secondary {
   font-size: 1rem;
   text-align: start;
 }
-.guest-test-advance .papu-action-arrow {
+.sweeto-test-advance .papu-action-arrow {
   flex: none;
   background: var(--pass-ink);
   color: var(--pass-cream);
 }
-.guest-guest .guest-button.guest-test-advance:hover {
+.sweeto-guest .sweeto-button.sweeto-test-advance:hover {
   background: #ffa270;
 }
 
-.guest-guest .guest-button.guest-test-advance[aria-disabled="true"] {
+.sweeto-guest .sweeto-button.sweeto-test-advance[aria-disabled="true"] {
   cursor: default;
   opacity: 0.72;
   background: var(--pass-accent);
 }
 
-.guest-test-notice {
+.sweeto-test-notice {
   margin: 10px 0 0;
   color: var(--pass-meta);
   font-size: 0.75rem;
@@ -337,7 +536,7 @@ button.guest-wallet-secondary {
   color: var(--pass-meta);
   line-height: 1.45;
 }
-.guest-guest .papu-reward-confirm .papu-reward-confirm-action {
+.sweeto-guest .papu-reward-confirm .papu-reward-confirm-action {
   display: grid;
   width: 100%;
   min-height: 48px;
@@ -359,7 +558,7 @@ button.guest-wallet-secondary {
   font-weight: 700;
 }
 
-@keyframes guest-test-scan {
+@keyframes sweeto-test-scan {
   from {
     transform: translateY(0);
     opacity: 0;
@@ -375,7 +574,7 @@ button.guest-wallet-secondary {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .guest-test-scan-line {
+  .sweeto-test-scan-line {
     animation: none;
     display: none;
   }

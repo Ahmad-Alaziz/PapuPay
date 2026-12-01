@@ -4,7 +4,10 @@
 
 Venues are set up in the merchant dashboard (`/dashboard`, see [merchant dashboard](merchant-dashboard.md)). Once a venue is switched to live, the guest API at `/api/v/<slug>/…` serves its name, address, logos, banner, theme, menu PDFs, Google review link, Wi-Fi and loyalty programme from the dashboard's tables, and every save there reaches guests on the next request. Each venue has its own guest cookie.
 
-No venue is built in. Everything guests see comes from the venue's dashboard settings; nothing is bundled as a fallback.
+No venue is built in: every venue is set up in the dashboard and only `LIVE` venues are served. Guests get one of two designs:
+
+- **Sweeto** (slug `sweeto`) keeps its own look from before the dashboard: the Matylda cake cover with its sauce animation, Sweeto's palette and type, the paper stamp card, the dessert menu and an illustrated Wallet pass. Where Sweeto's dashboard leaves a field empty (logo, cover photo, address, map link, review link, menu PDF), the guest API fills it with Sweeto's bundled artwork and details ([venues.ts](../src/guest-api/venues.ts)); whatever the dashboard sets always wins.
+- **Every other venue** gets the standard design, filled from its dashboard settings (name, logo, cover photo, address, menu PDFs, Wi-Fi, review link, loyalty goal). Its palette and type are fixed: the dashboard's theme colours and font aren't applied to this design.
 
 The `theme.font` setting accepts `bricolage`, `dm-sans`, `manrope`, `serif` or `system`, with language-appropriate fallbacks. Photos and logos may use local assets or HTTPS URLs. Keep the full product inside the source frame: the homepage fits the entire image instead of cropping it. Each motion preset includes matching animated colors and reduced-motion stills. Additional custom motion palettes need corresponding Rive instance colors and fallback artwork.
 

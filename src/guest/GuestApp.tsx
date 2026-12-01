@@ -3,32 +3,48 @@ import {
   useLayoutEffect,
   useRef,
   useState,
-  type CSSProperties,
-  type ReactNode,
   type MouseEvent,
+  type ReactNode,
 } from "react";
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "papu-guest-motion/react";
-import { ArrowLeft, ArrowUpRight, Globe2, ChevronDown, X } from "papu-guest-icons";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Badge,
+  BookOpen,
+  ChevronDown,
+  ClipboardList,
+  Globe2,
+  MapPin,
+  Star,
+  Wifi as WifiIcon,
+  X,
+  type LucideIcon,
+} from "papu-guest-icons";
+import { PapupayLogo } from "@/components/brand/papupay-logo";
 import { guestLanguages, isGuestLanguage, type Language } from "./catalog";
 import { copy } from "./copy";
-import { guestRequest, type VenueStatus } from "./api";
-import { CardBack } from "./CardBack";
-import { useLoyaltyCard } from "./useLoyaltyCard";
+import { guestRequest, type LoyaltyCard, type VenueStatus } from "./api";
+import { Loyalty } from "./Loyalty";
+import { MenuReader } from "./MenuReader";
+import { PapuWelcomeMark } from "./PapuWelcomeMark";
+import { parseRecoveryLink } from "./recovery-link";
+import { RestoreCard } from "./RestoreCard";
+import { guestPath, guestRoute, venueId, type View } from "./route";
+import { attachTicketPull } from "./ticketPull";
 import { VenueContext } from "./VenueContext";
 import { Wallet } from "./Wallet";
-import { MenuReader } from "./MenuReader";
-import { RestoreCard } from "./RestoreCard";
-import { parseRecoveryLink } from "./recovery-link";
-import { useWifiJoin } from "./useWifiJoin";
-import { venueMenu } from "./MenuReader";
-import { guestPath, guestRoute, venueId, type View } from "./route";
-import { isStampIcon } from "./home/stamp-icons";
-import { VenueHome, type VenueHomeData } from "./home/VenueHome";
-import { venueThemeStyle } from "./home/theme";
+import { Wifi } from "./Wifi";
 import "./guest.css";
 import "./destination-nav.css";
-// Last, so the themed screens override the older stylesheets above.
-import "./screens.css";
+
+// Sweeto's own artwork, which the guest API sends while Sweeto's dashboard
+// leaves those fields empty (src/guest-api/venues.ts). Sweeto has its own
+// look; every other venue gets the standard design (its palette is fixed).
+const sweetoPhoto = "/assets/sweeto/matylda-puddle.webp";
+const sweetoLogo = "/assets/sweeto/logo-blue.png";
+const sweetoFeaturedPhoto = "/assets/sweeto/matylda-table.webp";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const initialLanguage = (): Language => {
@@ -48,6 +64,7 @@ const reviewClick = (apiBase: string) => {
     keepalive: true,
   }).catch(() => {});
 };
+
 interface VenueLanguageProps {
   language: Language;
   onChange: (next: Language) => void;
@@ -109,18 +126,20 @@ const Sheet = ({
       if (trigger && trigger !== document.body && trigger.isConnected) {
         trigger.focus({ preventScroll: true });
       } else if (guestRoute(location.pathname).view === "home") {
-        // Back on the home screen, focus returns to the card or tile that opened this one.
-        const opener =
-          document.querySelector<HTMLElement>(`.vh [data-destination="${view}"]`) ??
-          document.querySelector<HTMLElement>(".vh [data-destination]");
-        opener?.focus({ preventScroll: true });
+        const homeAction = document.querySelector<HTMLElement>(
+          `.papu-home-actions [data-destination="${view}"]`,
+        );
+        (
+          homeAction ??
+          document.querySelector<HTMLElement>('.papu-home-action[data-destination="menu"]')
+        )?.focus({ preventScroll: true });
       }
     };
   }, [view]);
   return (
     <motion.dialog
       ref={ref}
-      className={`guest-dialog ${view === "menu" ? "guest-dialog-wide" : ""}${navigation ? " guest-destination" : ""}`}
+      className={`sweeto-dialog ${view === "menu" ? "sweeto-dialog-wide" : ""}${navigation ? " guest-destination" : ""}`}
       data-view={view}
       aria-label={label}
       onKeyDown={(event) => {
@@ -142,7 +161,7 @@ const Sheet = ({
       transition={{ duration: 0.3, ease }}
     >
       {navigation ?? (
-        <button className="guest-close" type="button" aria-label={closeLabel} onClick={onClose}>
+        <button className="sweeto-close" type="button" aria-label={closeLabel} onClick={onClose}>
           {returnsToSheet ? <ArrowLeft size={20} /> : <X size={20} />}
         </button>
       )}
@@ -150,6 +169,7 @@ const Sheet = ({
     </motion.dialog>
   );
 };
+
 const GoogleMark = () => {
   return (
     <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
@@ -172,38 +192,22 @@ const GoogleMark = () => {
     </svg>
   );
 };
-/** The venue's colours and font from the merchant dashboard, as the guest CSS variables. */
-const fontStacks: Record<string, string> = {
-  serif: 'Georgia, "Times New Roman", serif',
-  system: 'system-ui, -apple-system, "Segoe UI", sans-serif',
-};
-const themeStyle = (theme: VenueStatus["theme"]): CSSProperties => {
-  const font = fontStacks[theme.font];
-  return {
-    // The new screens read --vh-*; the older detail screens read the names below.
-    ...venueThemeStyle(theme),
-    "--ink": theme.ink,
-    "--blue": theme.ink,
-    "--pine": theme.ink,
-    "--accent": theme.accent,
-    "--paper": theme.background,
-    "--surface": theme.surface,
-    "--muted": theme.muted,
-    ...(font ? { fontFamily: font, "--headline": font, "--display": font } : {}),
-  } as CSSProperties;
-};
 
 interface VenueMarkProps {
   venue: VenueStatus;
+  onPhoto?: boolean;
 }
 
-const VenueMark = ({ venue }: VenueMarkProps) => {
+const VenueMark = ({ venue, onPhoto = false }: VenueMarkProps) => {
   const [unavailable, setUnavailable] = useState<string>();
-  const logo = venue.logoUrl;
-  return logo && unavailable !== logo ? (
+  const logo = onPhoto ? venue.logoWhiteUrl || venue.logoUrl : venue.logoUrl;
+  const sweetoIdentity = venue.id === "sweeto" && venue.logoUrl === sweetoLogo;
+  return logo &&
+    unavailable !== logo &&
+    (!sweetoIdentity || venue.name.toLowerCase() === "sweeto") ? (
     <img
-      className="guest-venue-mark"
-      data-custom-logo
+      className="sweeto-venue-mark"
+      data-custom-logo={!sweetoIdentity || undefined}
       src={logo}
       alt={venue.name}
       width="398"
@@ -211,7 +215,73 @@ const VenueMark = ({ venue }: VenueMarkProps) => {
       onError={() => setUnavailable(logo)}
     />
   ) : (
-    <span className="guest-venue-wordmark">{venue.name}</span>
+    <span className="sweeto-venue-wordmark">{venue.name}</span>
+  );
+};
+
+interface FooterBrandProps {
+  welcome: boolean;
+}
+
+const FooterBrand = ({ welcome }: FooterBrandProps) => {
+  return (
+    <span className="papu-footer-brand">
+      <PapuWelcomeMark eligible={welcome} />
+      <PapupayLogo variant="wordmark" size={26} />
+    </span>
+  );
+};
+
+interface HomeActionProps {
+  icon: LucideIcon;
+  label: string;
+  detail?: string;
+  destination: Exclude<View, "home" | "missing">;
+  href: string;
+  onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
+  external?: boolean;
+  pullable?: boolean;
+  primary?: boolean;
+}
+
+const HomeAction = ({
+  icon: Icon,
+  label,
+  detail,
+  destination,
+  href,
+  onClick,
+  external = false,
+  pullable = false,
+  primary = false,
+}: HomeActionProps) => {
+  const Direction = external ? ArrowUpRight : ArrowRight;
+  return (
+    <a
+      ref={pullable ? attachTicketPull : undefined}
+      className={`papu-home-action${primary ? " papu-home-action-primary" : ""}`}
+      data-destination={destination}
+      href={href}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
+      onClick={onClick}
+    >
+      <span className="papu-action-icon" aria-hidden="true">
+        <Icon className="papu-action-symbol" size={21} strokeWidth={1.8} />
+      </span>
+      <span className="papu-action-copy">
+        <span className="papu-action-label">{label}</span>
+        {detail && <span className="papu-action-detail">{detail}</span>}
+      </span>
+      <span
+        className={pullable ? "papu-action-tail papu-ticket-stub" : "papu-action-tail"}
+        aria-hidden="true"
+      >
+        <span className="papu-action-arrow">
+          <Direction size={16} strokeWidth={1.8} />
+        </span>
+      </span>
+    </a>
   );
 };
 
@@ -249,9 +319,10 @@ export const GuestApp = () => {
   // Everything about the venue comes from the merchant dashboard, via the guest API.
   const [venue, setVenue] = useState<VenueStatus | null>(null);
   const [venueError, setVenueError] = useState(false);
-  // The card turns over on the home screen; "/card" is the home with the card turned.
-  const loyaltyCard = useLoyaltyCard(apiBase, view === "card");
-  const wifiJoin = useWifiJoin(apiBase, Boolean(venue?.wifi), language);
+  const [balance, setBalance] = useState<Pick<
+    LoyaltyCard,
+    "stamps" | "goal" | "rewardAvailable"
+  > | null>(null);
   const t = copy[language];
   const venueName = venue?.name ?? "";
   const titles: Record<View, string> = {
@@ -265,8 +336,11 @@ export const GuestApp = () => {
     wallet: t.walletTitle,
   };
   const screenTitle = titles[view];
-  const reviewUrl = venue?.reviewUrl;
-  const photo = venue?.photoUrl;
+  const isSweeto = id === "sweeto";
+  const defaultSweetoCover = isSweeto && (!venue?.photoUrl || venue.photoUrl === sweetoPhoto);
+  const photo = defaultSweetoCover ? sweetoFeaturedPhoto : venue?.photoUrl;
+  const defaultSweetoLogo =
+    isSweeto && venue?.logoUrl === sweetoLogo && venue.name.toLowerCase() === "sweeto";
   const parentView: View | undefined = history.state?.papupayParentView;
   const path = (next: Exclude<View, "missing">) => {
     const base = id ? guestPath(next, id) : location.pathname;
@@ -287,14 +361,6 @@ export const GuestApp = () => {
     return () => controller.abort();
   }, [apiBase]);
   useEffect(() => {
-    // Around the centred column (wider screens, overscroll), the page is the venue's paper.
-    if (!venue) return;
-    document.body.style.background = venue.theme.background;
-    return () => {
-      document.body.style.background = "";
-    };
-  }, [venue]);
-  useEffect(() => {
     document.documentElement.lang = language;
     document.title = view === "home" ? venueName : `${screenTitle} · ${venueName}`;
     try {
@@ -303,6 +369,25 @@ export const GuestApp = () => {
       /* Optional storage. */
     }
   }, [language, screenTitle, venueName, view]);
+  useEffect(() => {
+    if (view !== "home" || !apiBase) return;
+    const controller = new AbortController();
+    void guestRequest<{ card: LoyaltyCard | null }>(`${apiBase}/loyalty/card`, {
+      signal: controller.signal,
+    })
+      .then(({ card }) => {
+        if (controller.signal.aborted) return;
+        setBalance(
+          card
+            ? { stamps: card.stamps, goal: card.goal, rewardAvailable: card.rewardAvailable }
+            : null,
+        );
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setBalance(null);
+      });
+    return () => controller.abort();
+  }, [apiBase, view]);
   const closing = useRef(false);
   useEffect(() => {
     closing.current = false;
@@ -352,89 +437,154 @@ export const GuestApp = () => {
   };
   if (!id || !apiBase || !venue || venueError)
     return (
-      <main className="guest-venue-status">
-        <h1>{venueError ? t.missing : t.openingVenue}</h1>
-        <p>{venueError ? t.missingText : ""}</p>
+      <main className="sweeto-venue-status">
+        <h1>{venueError || !id ? t.missing : t.openingVenue}</h1>
+        <p>{venueError || !id ? t.missingText : ""}</p>
         {venueError && (
-          <button className="guest-button" onClick={() => location.reload()}>
+          <button className="sweeto-button" onClick={() => location.reload()}>
             {t.retry}
           </button>
         )}
       </main>
     );
-  const programText = venue.loyalty?.text?.pl;
-  const homeData: VenueHomeData = {
-    name: venue.name,
-    address: venue.address,
-    mapUrl: venue.mapUrl,
-    logoUrl: venue.logoUrl,
-    photoUrl: photo,
-    theme: venue.theme,
-    loyalty: venue.loyalty
-      ? {
-          goal: venue.loyalty.stampsRequired,
-          programName: programText?.name,
-          reward: programText?.reward,
-          stampIcon: isStampIcon(venue.loyalty.stampIcon) ? venue.loyalty.stampIcon : undefined,
-        }
-      : null,
-    card: loyaltyCard.card
-      ? {
-          stamps: loyaltyCard.card.stamps,
-          rewardAvailable: !loyaltyCard.stale && loyaltyCard.card.rewardAvailable,
-          freshKey: loyaltyCard.receipt?.key,
-        }
-      : null,
-    hasMenu: Boolean(venueMenu(venue, language).pdf),
-    hasWifi: Boolean(venue.wifi),
-    wifiName: wifiJoin.ssid,
-    hasReview: Boolean(reviewUrl),
-  };
+  const reviewUrl = venue.reviewUrl;
+  const menuAction = (
+    <HomeAction
+      icon={BookOpen}
+      label={t.menu}
+      destination="menu"
+      href={path("menu")}
+      onClick={(event) => route(event, "menu")}
+      primary
+    />
+  );
+  const utilities = (
+    <>
+      <HomeAction
+        icon={WifiIcon}
+        label={t.homeWifi}
+        destination="wifi"
+        detail={!venue.wifi ? t.homeWifiAtCounter : undefined}
+        href={path("wifi")}
+        onClick={(event) => route(event, "wifi")}
+      />
+      <HomeAction
+        icon={Star}
+        label={reviewUrl ? t.reviewAction : t.review}
+        destination="reviews"
+        href={reviewUrl || path("reviews")}
+        external={Boolean(reviewUrl)}
+        onClick={(event) => (reviewUrl ? reviewClick(apiBase) : route(event, "reviews"))}
+      />
+    </>
+  );
+
   return (
     <VenueContext.Provider value={{ venue, apiBase, navigate }}>
       <MotionConfig reducedMotion="user" transition={{ duration: 0.3, ease }}>
-        <div className="guest-guest" data-venue={id} style={themeStyle(venue.theme)}>
-          <VenueHome
-            data={homeData}
-            language={language}
-            languageControl={<VenueLanguage language={language} onChange={changeLanguage} />}
-            cardFlipped={view === "card"}
-            cardBack={
-              <CardBack
-                language={language}
-                state={loyaltyCard}
-                onFlipBack={() => navigate("home")}
-              />
-            }
-            links={{
-              card: { href: path("card"), onClick: (event) => route(event, "card") },
-              menu: { href: path("menu"), onClick: (event) => route(event, "menu") },
-              // Joining happens on the tap (see useWifiJoin); there's no Wi-Fi page.
-              wifi: {
-                href: path("home"),
-                onClick: (event) => {
-                  event.preventDefault();
-                  void wifiJoin.join();
-                },
-              },
-              reviews: reviewUrl
-                ? { href: reviewUrl, external: true, onClick: () => reviewClick(apiBase) }
-                : undefined,
-            }}
-          />
-          <p className="vh-note" role="status" aria-live="polite">
-            {wifiJoin.note && (
-              <button key={wifiJoin.note.key} type="button" onClick={wifiJoin.dismiss}>
-                {wifiJoin.note.text}
-              </button>
+        <div className="sweeto-guest" data-venue={id}>
+          <header className="papu-header">
+            <a
+              className="sweeto-venue-brand-link"
+              href={path("home")}
+              onClick={(event) => route(event, "home")}
+            >
+              <VenueMark venue={venue} onPhoto />
+            </a>
+            <VenueLanguage language={language} onChange={changeLanguage} />
+          </header>
+          <main className="papu-home">
+            <section
+              className="papu-cover"
+              aria-labelledby="guest-welcome"
+              data-custom-cover={!defaultSweetoCover || undefined}
+            >
+              {photo && (
+                <img
+                  className="papu-cover-photo"
+                  key={photo}
+                  src={photo}
+                  alt=""
+                  width={defaultSweetoCover ? 1170 : 1296}
+                  height={defaultSweetoCover ? 1170 : 864}
+                  fetchPriority="high"
+                  draggable={false}
+                  onError={
+                    isSweeto
+                      ? (event) => {
+                          const image = event.currentTarget;
+                          if (image.dataset.fallback) return;
+                          image.dataset.fallback = "true";
+                          image.src = defaultSweetoCover
+                            ? "/assets/sweeto/matylda.webp"
+                            : sweetoFeaturedPhoto;
+                        }
+                      : undefined
+                  }
+                />
+              )}
+              {isSweeto ? (
+                <>
+                  <h1 id="guest-welcome" className="sweeto-sr-only">
+                    {venue.name}
+                  </h1>
+                  {defaultSweetoCover && (
+                    <div className="papu-cover-copy papu-home-width">
+                      <p className="papu-cover-dish">{t.gallery[0]}</p>
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="papu-cover-copy papu-home-width">
+                  <h1 id="guest-welcome">{venue.name}</h1>
+                  {menuAction}
+                </div>
+              )}
+            </section>
+            <nav className="papu-home-actions papu-home-width" aria-label={t.guestServices}>
+              <div className="papu-home-action-group">
+                {isSweeto && menuAction}
+                <HomeAction
+                  icon={isSweeto ? ClipboardList : Badge}
+                  label={isSweeto && !balance ? t.openCard : t.homeCard}
+                  destination="card"
+                  detail={
+                    balance
+                      ? balance.rewardAvailable
+                        ? t.homeReward
+                        : `${balance.stamps} ${t.from} ${balance.goal} ${t.progress}`
+                      : t.cardNote
+                  }
+                  href={path("card")}
+                  onClick={(event) => route(event, "card")}
+                  pullable
+                />
+                {utilities}
+              </div>
+            </nav>
+          </main>
+          <footer className="papu-footer papu-home-width">
+            {venue.address && (
+              <div className="papu-footer-location">
+                <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
+                {venue.mapUrl ? (
+                  <a href={venue.mapUrl} target="_blank" rel="noopener noreferrer">
+                    {venue.address}
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </a>
+                ) : (
+                  <span>{venue.address}</span>
+                )}
+              </div>
             )}
-          </p>
+            <FooterBrand welcome={isSweeto && view === "home"} />
+          </footer>
           <AnimatePresence mode="wait">
-            {view !== "home" && view !== "card" && view !== "wifi" && (
+            {view !== "home" && (
               <Sheet
                 key={view === "restore" ? "card" : view}
                 navigation={
-                  ["menu", "reviews", "restore", "wallet"].includes(view) ? (
+                  isSweeto && ["menu", "card", "wifi", "reviews", "restore"].includes(view) ? (
                     <header className="guest-destination-nav">
                       <button
                         type="button"
@@ -444,9 +594,17 @@ export const GuestApp = () => {
                       >
                         <ArrowLeft size={19} aria-hidden="true" />
                       </button>
-                      <span className="guest-destination-venue guest-destination-custom-venue">
-                        <VenueMark venue={venue} />
-                      </span>
+                      {defaultSweetoLogo ? (
+                        <span
+                          className="guest-destination-venue"
+                          role="img"
+                          aria-label={venue.name}
+                        />
+                      ) : (
+                        <span className="guest-destination-venue guest-destination-custom-venue">
+                          <VenueMark venue={venue} />
+                        </span>
+                      )}
                       <VenueLanguage language={language} onChange={changeLanguage} />
                     </header>
                   ) : undefined
@@ -457,21 +615,22 @@ export const GuestApp = () => {
                 view={view === "restore" ? "card" : view}
                 returnsToSheet={Boolean(parentView && parentView !== "home")}
               >
-                {view === "restore" && (
-                  <RestoreCard
-                    key={restoreLink?.token ?? "invalid"}
-                    language={language}
-                    token={restoreLink?.token ?? ""}
-                    onRestored={() => {
-                      loyaltyCard.reload();
-                      enterRecoveredCard();
-                    }}
-                  />
-                )}
+                {(view === "card" || view === "restore") &&
+                  (view === "restore" ? (
+                    <RestoreCard
+                      key={restoreLink?.token ?? "invalid"}
+                      language={language}
+                      token={restoreLink?.token ?? ""}
+                      onRestored={enterRecoveredCard}
+                    />
+                  ) : (
+                    <Loyalty language={language} />
+                  ))}
+                {view === "wifi" && <Wifi language={language} />}
                 {view === "wallet" && <Wallet language={language} />}
                 {view === "menu" && <MenuReader language={language} />}
                 {view === "reviews" && (
-                  <section className="guest-detail">
+                  <section className="sweeto-detail">
                     <span className="papu-action-icon">
                       <GoogleMark />
                     </span>
@@ -479,7 +638,7 @@ export const GuestApp = () => {
                     <p>{t.reviewText}</p>
                     {reviewUrl ? (
                       <a
-                        className="guest-button"
+                        className="sweeto-button"
                         href={reviewUrl}
                         target="_blank"
                         rel="noopener noreferrer"
@@ -494,10 +653,10 @@ export const GuestApp = () => {
                   </section>
                 )}
                 {view === "missing" && (
-                  <section className="guest-detail">
+                  <section className="sweeto-detail">
                     <h2>{t.missing}</h2>
                     <p>{t.missingText}</p>
-                    <button className="guest-button" onClick={() => navigate("home")}>
+                    <button className="sweeto-button" onClick={() => navigate("home")}>
                       <ArrowLeft size={18} />
                       {t.back}
                     </button>

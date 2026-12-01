@@ -3,7 +3,7 @@ import { isIP } from "node:net";
 import { ApiError } from "./api-error.ts";
 import { createGoogleWalletSigner } from "./google-wallet.ts";
 import type { GuestStore, LiveVenue } from "./types.ts";
-import { guestBrand, venueIdPattern, type Brand } from "./venues.ts";
+import { fallbackReviewUrl, guestBrand, venueIdPattern, type Brand } from "./venues.ts";
 import { createWalletSigner } from "./wallet.ts";
 import { createWalletProtocol } from "./wallet-protocol.ts";
 import { createWalletRecovery } from "./wallet-recovery.ts";
@@ -396,7 +396,7 @@ export const createPapupayApi = (options: GuestApiOptions) => {
       env,
       recoveryClock: options.recoveryClock,
       secureCookies: options.secureCookies ?? env.NODE_ENV === "production",
-      reviewLink: settings.reviewUrl,
+      reviewLink: settings.reviewUrl || fallbackReviewUrl(settings),
       englishMenu: settings.menuPdf?.en,
       polishMenu: settings.menuPdf?.pl,
       ukrainianMenu: settings.menuPdf?.uk,

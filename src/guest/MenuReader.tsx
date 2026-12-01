@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, BookOpen } from "papu-guest-icons";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { ArrowLeft, ArrowUpRight, BookOpen, Minus, Plus } from "papu-guest-icons";
+import { DessertCatalog, dessertOverlayHistoryKey } from "./DessertCatalog";
 import type { VenueStatus } from "./api";
 import type { Language } from "./catalog";
 import { useVenue } from "./VenueContext";
@@ -8,10 +9,15 @@ import "./menu-reader.css";
 const text = {
   pl: {
     title: "Menu",
+    originalTitle: "Oryginalne menu",
+    catalog: "Wróć do menu deserów",
+    zoom: "Powiększ menu",
+    fit: "Dopasuj do szerokości ekranu",
     language: "Menu w języku polskim",
     unavailable: "Menu jest chwilowo niedostępne",
     open: "Otwórz menu PDF",
     newTab: "otwiera w nowej karcie",
+    loading: "Wczytujemy menu…",
     pdfLoading: "Wczytujemy podgląd PDF…",
     pdfUnavailable: "Nie udało się wczytać podglądu PDF",
     pdfHelp: "Otwórz plik PDF, aby przejrzeć wszystkie strony menu.",
@@ -19,10 +25,15 @@ const text = {
   },
   en: {
     title: "Menu",
+    originalTitle: "Original menu",
+    catalog: "Back to dessert menu",
+    zoom: "Enlarge menu",
+    fit: "Fit to screen width",
     language: "Menu in Polish",
     unavailable: "The menu is temporarily unavailable",
     open: "Open the menu PDF",
     newTab: "opens in a new tab",
+    loading: "Loading the menu…",
     pdfLoading: "Loading the PDF preview…",
     pdfUnavailable: "The PDF preview couldn't load",
     pdfHelp: "Open the PDF to browse every page of the menu.",
@@ -30,10 +41,15 @@ const text = {
   },
   ru: {
     title: "Меню",
+    originalTitle: "Оригинальное меню",
+    catalog: "Вернуться в меню десертов",
+    zoom: "Увеличить меню",
+    fit: "По ширине экрана",
     language: "Меню на польском языке",
     unavailable: "Меню временно недоступно",
     open: "Открыть меню PDF",
     newTab: "откроется в новой вкладке",
+    loading: "Загружается меню…",
     pdfLoading: "Загружается предпросмотр PDF…",
     pdfUnavailable: "Не удалось загрузить предпросмотр PDF",
     pdfHelp: "Откройте PDF, чтобы просмотреть все страницы меню.",
@@ -41,10 +57,15 @@ const text = {
   },
   uk: {
     title: "Меню",
+    originalTitle: "Оригінальне меню",
+    catalog: "До меню десертів",
+    zoom: "Збільшити меню",
+    fit: "За шириною екрана",
     language: "Меню польською",
     unavailable: "Меню тимчасово недоступне",
     open: "Відкрити меню у PDF",
     newTab: "відкриється в новій вкладці",
+    loading: "Завантажуємо меню…",
     pdfLoading: "Завантажуємо попередній перегляд PDF…",
     pdfUnavailable: "Не вдалося завантажити попередній перегляд PDF",
     pdfHelp: "Відкрийте PDF, щоб переглянути всі сторінки меню.",
@@ -63,17 +84,19 @@ const retrySource = (source: string, attempt: number) => {
   return url.href;
 };
 
-interface PdfLinkProps {
+const PdfLink = ({
+  source,
+  strings,
+  compact = false,
+}: {
   source: string;
   strings: ReaderText;
   compact?: boolean;
-}
-
-const PdfLink = ({ source, strings, compact = false }: PdfLinkProps) => {
+}) => {
   const linkText = compact ? "PDF" : strings.open;
   return (
     <a
-      className={compact ? undefined : "guest-reader-open"}
+      className={compact ? undefined : "sweeto-reader-open"}
       href={source}
       target="_blank"
       rel="noopener noreferrer"
@@ -85,13 +108,15 @@ const PdfLink = ({ source, strings, compact = false }: PdfLinkProps) => {
   );
 };
 
-interface PdfPreviewProps {
+const PdfPreview = ({
+  source,
+  label,
+  strings,
+}: {
   source: string;
   label: string;
   strings: ReaderText;
-}
-
-const PdfPreview = ({ source, label, strings }: PdfPreviewProps) => {
+}) => {
   const region = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<LoadStatus>("loading");
   const [attempt, setAttempt] = useState(0);
@@ -127,7 +152,7 @@ const PdfPreview = ({ source, label, strings }: PdfPreviewProps) => {
 
   return (
     <div
-      className="guest-reader-pdf-preview"
+      className="sweeto-reader-pdf-preview"
       ref={region}
       role="region"
       aria-label={label}
@@ -136,7 +161,7 @@ const PdfPreview = ({ source, label, strings }: PdfPreviewProps) => {
       {status !== "error" && (
         <iframe
           key={attempt}
-          className="guest-pdf"
+          className="sweeto-pdf"
           title={label}
           src={src}
           onLoad={() => setStatus((previous) => (previous === "error" ? previous : "ready"))}
@@ -144,15 +169,15 @@ const PdfPreview = ({ source, label, strings }: PdfPreviewProps) => {
         />
       )}
       {status === "loading" && (
-        <p className="guest-reader-pdf-loading" role="status">
+        <p className="sweeto-reader-pdf-loading" role="status">
           {strings.pdfLoading}
         </p>
       )}
       {status === "error" && (
-        <div className="guest-reader-state">
+        <div className="sweeto-reader-state">
           <p role="alert">{strings.pdfUnavailable}</p>
           <button
-            className="guest-reader-retry"
+            className="sweeto-reader-retry"
             type="button"
             onClick={() => {
               region.current?.focus({ preventScroll: true });
@@ -169,49 +194,152 @@ const PdfPreview = ({ source, label, strings }: PdfPreviewProps) => {
   );
 };
 
-interface MenuDocumentProps {
+const MenuDocument = ({
+  image,
+  pdf,
+  label,
+  strings,
+  venueName,
+  polishOnly,
+  onCatalog,
+}: {
+  image?: string;
   pdf?: string;
   label: string;
   strings: ReaderText;
   venueName: string;
   polishOnly: boolean;
-}
-
-const MenuDocument = ({ pdf, label, strings, venueName, polishOnly }: MenuDocumentProps) => {
+  onCatalog?: () => void;
+}) => {
+  const pan = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const zoomCenter = useRef<{ x: number; y: number } | null>(null);
+  const [zoomed, setZoomed] = useState(false);
+  const [status, setStatus] = useState<LoadStatus>("loading");
+  const [attempt, setAttempt] = useState(0);
   const [nativePdf] = useState(
     () =>
       window.matchMedia("(max-width: 700px), (pointer: coarse)").matches ||
       navigator.pdfViewerEnabled === false,
   );
 
+  const toggleZoom = () => {
+    if (status !== "ready" || !pan.current) return;
+    const { scrollLeft, scrollTop, scrollWidth, scrollHeight, clientWidth, clientHeight } =
+      pan.current;
+    zoomCenter.current = {
+      x: (scrollLeft + clientWidth / 2) / scrollWidth,
+      y: (scrollTop + clientHeight / 2) / scrollHeight,
+    };
+    setZoomed((value) => !value);
+  };
+
+  useLayoutEffect(() => {
+    if (!zoomCenter.current || !pan.current) return;
+    const { x, y } = zoomCenter.current;
+    const viewport = pan.current;
+    viewport.scrollLeft = x * viewport.scrollWidth - viewport.clientWidth / 2;
+    viewport.scrollTop = y * viewport.scrollHeight - viewport.clientHeight / 2;
+    zoomCenter.current = null;
+  }, [zoomed]);
+
+  const retryImage = () => {
+    heading.current?.focus({ preventScroll: true });
+    setZoomed(false);
+    setStatus("loading");
+    setAttempt((count) => count + 1);
+  };
+
   return (
-    <section className="guest-menu-reader" aria-labelledby="guest-reader-title">
-      <header className="guest-reader-toolbar">
-        <div className="guest-reader-heading">
-          <span className="guest-reader-mark" aria-hidden="true">
+    <section className="sweeto-menu-reader" aria-labelledby="sweeto-reader-title">
+      <header className="sweeto-reader-toolbar">
+        <div className="sweeto-reader-heading">
+          <span className="sweeto-reader-mark" aria-hidden="true">
             <BookOpen size={23} strokeWidth={1.7} />
           </span>
           <div>
             <p>{venueName}</p>
-            <h2 id="guest-reader-title" tabIndex={-1}>
-              {strings.title}
+            <h2 id="sweeto-reader-title" ref={heading} tabIndex={-1}>
+              {onCatalog ? strings.originalTitle : strings.title}
             </h2>
           </div>
         </div>
-        {pdf && !nativePdf && (
-          <div className="guest-reader-controls">
-            <PdfLink source={pdf} strings={strings} compact />
+        {(image || (pdf && !nativePdf)) && (
+          <div className="sweeto-reader-controls">
+            {image && (
+              <button
+                type="button"
+                aria-label={zoomed ? strings.fit : strings.zoom}
+                disabled={status !== "ready"}
+                onClick={toggleZoom}
+              >
+                {zoomed ? (
+                  <Minus size={18} aria-hidden="true" />
+                ) : (
+                  <Plus size={18} aria-hidden="true" />
+                )}
+              </button>
+            )}
+            {pdf && <PdfLink source={pdf} strings={strings} compact />}
           </div>
         )}
       </header>
-      {polishOnly && (
-        <div className="guest-reader-context">
-          <p className="guest-reader-caption">{strings.language}</p>
+      {(onCatalog || polishOnly) && (
+        <div className="sweeto-reader-context">
+          {onCatalog && (
+            <button
+              className="papu-dessert-archive papu-dessert-return"
+              type="button"
+              onClick={onCatalog}
+            >
+              <ArrowLeft size={17} aria-hidden="true" />
+              {strings.catalog}
+            </button>
+          )}
+          {polishOnly && <p className="sweeto-reader-caption">{strings.language}</p>}
         </div>
       )}
-      {pdf ? (
+      {image ? (
+        <div className="sweeto-reader-image-preview" data-status={status}>
+          <div
+            className="sweeto-menu-pan"
+            ref={pan}
+            tabIndex={status === "ready" ? 0 : -1}
+            role="region"
+            aria-label={label}
+            aria-busy={status === "loading"}
+          >
+            <img
+              key={attempt}
+              className={zoomed ? "sweeto-menu-artwork is-zoomed" : "sweeto-menu-artwork"}
+              src={retrySource(image, attempt)}
+              width={1120}
+              height={1588}
+              alt={label}
+              onLoad={() => setStatus("ready")}
+              onError={() => setStatus("error")}
+              onDoubleClick={toggleZoom}
+            />
+          </div>
+          {status !== "ready" && (
+            <div className="sweeto-reader-state">
+              {status === "loading" ? (
+                <p role="status">{strings.loading}</p>
+              ) : (
+                <>
+                  <p role="alert">{strings.unavailable}</p>
+                  <button className="sweeto-reader-retry" type="button" onClick={retryImage}>
+                    {strings.retry}
+                  </button>
+                  {pdf && <PdfLink source={pdf} strings={strings} />}
+                </>
+              )}
+            </div>
+          )}
+        </div>
+      ) : pdf ? (
         nativePdf ? (
-          <div className="guest-reader-native-pdf">
+          <div className="sweeto-reader-native-pdf">
             <p>{strings.pdfHelp}</p>
             <PdfLink source={pdf} strings={strings} />
           </div>
@@ -219,7 +347,7 @@ const MenuDocument = ({ pdf, label, strings, venueName, polishOnly }: MenuDocume
           <PdfPreview source={pdf} label={label} strings={strings} />
         )
       ) : (
-        <p className="guest-reader-fallback">{strings.unavailable}</p>
+        <p className="sweeto-reader-fallback">{strings.unavailable}</p>
       )}
     </section>
   );
@@ -228,27 +356,69 @@ const MenuDocument = ({ pdf, label, strings, venueName, polishOnly }: MenuDocume
 export const venueMenu = (venue: VenueStatus, language: Language) => {
   const preferred = venue.menuPdf?.[language];
   const polish = venue.menuPdf?.pl;
-  const pdf = preferred || polish || undefined;
-  const polishOnly = language !== "pl" && !preferred && Boolean(polish);
-  return { pdf, polishOnly };
+  const custom = preferred || polish;
+  const pdf =
+    custom || venue.menuFallback || (venue.id === "sweeto" ? "/assets/sweeto/menu.pdf" : undefined);
+  const image = custom ? undefined : (venue.menuImageUrl ?? undefined);
+  const polishOnly =
+    language !== "pl" &&
+    !preferred &&
+    (Boolean(polish) || venue.id === "sweeto") &&
+    Boolean(image || pdf);
+  return { pdf, image, polishOnly };
 };
 
-export interface MenuReaderProps {
-  language: Language;
-}
+const usesSweetoCatalog = (venue: VenueStatus, language: Language) => {
+  const { pdf, image } = venueMenu(venue, language);
+  return (
+    venue.id === "sweeto" &&
+    image === "/assets/sweeto/menu-original.jpg" &&
+    pdf === "/assets/sweeto/menu.pdf"
+  );
+};
 
-export const MenuReader = ({ language }: MenuReaderProps) => {
+export const MenuReader = ({ language }: { language: Language }) => {
   const { venue } = useVenue();
   const strings = text[language];
-  const { pdf, polishOnly } = venueMenu(venue, language);
+  const { pdf, image, polishOnly } = venueMenu(venue, language);
+  const bundledDesserts = usesSweetoCatalog(venue, language);
+  const [original, setOriginal] = useState(false);
+  const focusHeading = useRef(false);
+  const catalog = bundledDesserts && !original;
+
+  useEffect(() => {
+    if (!bundledDesserts) return;
+    const restoreOverlay = () => {
+      if (history.state?.[dessertOverlayHistoryKey]) setOriginal(false);
+    };
+    window.addEventListener("popstate", restoreOverlay);
+    return () => window.removeEventListener("popstate", restoreOverlay);
+  }, [bundledDesserts]);
+
+  const switchMenu = (showOriginal: boolean) => {
+    focusHeading.current = true;
+    setOriginal(showOriginal);
+  };
+
+  useLayoutEffect(() => {
+    if (!focusHeading.current) return;
+    focusHeading.current = false;
+    document.getElementById(catalog ? "papu-dessert-title" : "sweeto-reader-title")?.focus();
+  }, [catalog]);
+
+  if (catalog) {
+    return <DessertCatalog language={language} onOriginal={() => switchMenu(true)} />;
+  }
   return (
     <MenuDocument
-      key={pdf ?? ""}
+      key={`${image ?? ""}:${pdf ?? ""}`}
+      image={image}
       pdf={pdf}
       label={`${venue.name} — ${strings.title}${polishOnly ? ` (${strings.language})` : ""}`}
       strings={strings}
       venueName={venue.name}
       polishOnly={polishOnly}
+      onCatalog={bundledDesserts ? () => switchMenu(false) : undefined}
     />
   );
 };

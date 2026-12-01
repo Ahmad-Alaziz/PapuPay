@@ -385,3 +385,31 @@ test("the Wallet signature independently verifies as detached DER against its ma
     ]),
   );
 });
+
+test("Sweeto keeps its illustrated pass: the poster for six stamps, its own strip otherwise", async () => {
+  const sweeto = guestBrand({ id: "sweeto", name: "Sweeto" } as VenueSettings);
+  const poster = passDocument(sweeto, { ...card, goal: 6 }, config);
+  assert.equal(poster.description, "Sweeto · Loyalty card");
+  assert.equal(poster.backgroundColor, "rgb(18, 60, 45)");
+  assert.deepEqual(poster.posterGeneric.primaryFields[0], {
+    key: "cardCode",
+    label: "Card code",
+    value: "TESTCARD",
+  });
+  assert.equal(poster.barcodes[0].altText, undefined);
+  const files = await passFiles(sweeto, { ...card, goal: 6 }, config);
+  for (const name of ["artwork@3x.png", "primaryLogo@2x.png", "strip@2x.png", "logo.png"])
+    assert.ok(files.has(name), name);
+  assert.deepEqual(
+    files.get("strip@2x.png"),
+    await readFile(new URL("./wallet-assets/sweeto-strip-2@2x.png", import.meta.url)),
+  );
+
+  // Any other goal: no poster, a drawn Sweeto strip with the right number of stamps.
+  const eight = passDocument(sweeto, { ...card, goal: 8 }, config);
+  assert.equal(eight.posterGeneric, undefined);
+  assert.equal(eight.storeCard.secondaryFields[0].value, "Show QR code");
+  const drawn = await passFiles(sweeto, { ...card, goal: 8 }, config);
+  assert.equal(drawn.has("artwork.png"), false);
+  assert.equal((await sharp(drawn.get("strip.png")).metadata()).width, 375);
+});

@@ -45,9 +45,40 @@ const publicAsset = (value: unknown) => {
   }
 };
 
+/**
+ * Sweeto's own artwork and details, from before the dashboard existed. They
+ * show only where Sweeto's dashboard settings leave a field empty; the
+ * dashboard always wins.
+ */
+export const sweetoVenueId = "sweeto";
+const sweeto = {
+  address: "Puławska 246 / 8, Warszawa",
+  logoUrl: "/assets/sweeto/logo-blue.png",
+  logoWhiteUrl: "/assets/sweeto/logo-white.png",
+  photoUrl: "/assets/sweeto/matylda-puddle.webp",
+  // The chocolate sauce running off the cake in the default cover photo.
+  photoDrip: { x: 0.733, y: 0.99, width: 0.077, color: "#581f08" },
+  mapUrl: "https://www.google.com/maps?cid=12629433022150019195",
+  walletLocation: { latitude: 52.1720425, longitude: 21.0185431 },
+  menuFallback: "/assets/sweeto/menu.pdf",
+  menuImageUrl: "/assets/sweeto/menu-original.jpg",
+  reviewUrl: "https://search.google.com/local/writereview?placeid=ChIJZSkE8-IzGUcRewjXh2vCRK8",
+};
+const isSweeto = (venue: Pick<VenueSettings, "id">) => venue.id === sweetoVenueId;
+
+/** Sweeto's Google review link when its dashboard has none; other venues have no default. */
+export const fallbackReviewUrl = (venue: Pick<VenueSettings, "id">) =>
+  isSweeto(venue) ? sweeto.reviewUrl : null;
+
 const cleanBrand = (venue: VenueSettings) => {
-  const address = typeof venue.address === "string" ? venue.address.slice(0, 160) : "";
-  const pin = venue.walletLocation;
+  const fallback = isSweeto(venue) ? sweeto : null;
+  const address =
+    typeof venue.address === "string" && venue.address.trim()
+      ? venue.address.slice(0, 160)
+      : (fallback?.address ?? "");
+  const mapUrl = publicAsset(venue.mapUrl || fallback?.mapUrl);
+  const sameAddress = fallback && address === fallback.address && mapUrl === fallback.mapUrl;
+  const pin = venue.walletLocation ?? (sameAddress ? fallback.walletLocation : undefined);
   const hasPin =
     Number.isFinite(pin?.latitude) &&
     Math.abs(pin!.latitude) <= 90 &&
@@ -67,14 +98,25 @@ const cleanBrand = (venue: VenueSettings) => {
     }),
   ) as typeof defaultTheme;
 
+  const logoUrl = publicAsset(venue.logoUrl || fallback?.logoUrl);
+  const photoUrl = publicAsset(venue.photoUrl || fallback?.photoUrl);
+  // Sweeto's cover keeps its sauce animation only on the photo it was drawn for.
+  const drip = fallback && photoUrl === fallback.photoUrl ? fallback.photoDrip : null;
+
   return {
     id: venue.id,
     name: venue.name,
     address,
-    logoUrl: publicAsset(venue.logoUrl),
-    photoUrl: publicAsset(venue.photoUrl),
-    mapUrl: publicAsset(venue.mapUrl),
+    logoUrl,
+    // A white logo for dark backgrounds: only Sweeto's own, beside its own logo.
+    logoWhiteUrl: fallback && logoUrl === fallback.logoUrl ? fallback.logoWhiteUrl : null,
+    photoUrl,
+    ...(drip ? { photoMotion: "sauce-drip" as const, photoDrip: drip } : {}),
+    mapUrl,
     ...(hasPin ? { walletLocation: { latitude: pin!.latitude, longitude: pin!.longitude } } : {}),
+    // Sweeto's printed menu, shown when its dashboard has no menu PDF.
+    menuFallback: fallback?.menuFallback ?? null,
+    menuImageUrl: fallback?.menuImageUrl ?? null,
     theme: { ...theme, motionTheme },
   };
 };

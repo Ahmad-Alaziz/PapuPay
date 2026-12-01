@@ -7,9 +7,22 @@ const emptyRing = 4;
 const stamp = 7;
 const earnedGlyph = 10;
 const goalRing = 13;
+const ticketEdge = 16;
+const insetRim = 19;
 
 export type Rgb = [number, number, number];
 export type Inks = Record<"paper" | "detail" | "guide" | "ink" | "glyph" | "goal" | "edge", Rgb>;
+
+/** Sweeto's printed ticket: orange seals with cake slices on cream paper. */
+export const sweetoInks: Inks = {
+  paper: [245, 229, 210],
+  detail: [194, 126, 84],
+  guide: [114, 132, 112],
+  ink: [255, 122, 56],
+  glyph: [16, 46, 36],
+  goal: [167, 64, 27],
+  edge: [16, 46, 36],
+};
 
 export const classicInks: Inks = {
   paper: [242, 231, 212],
@@ -93,11 +106,16 @@ export interface RenderStampSheetOptions {
   goal: number;
 }
 
+/** "classic": round stamps with a papaya; "sweeto": Sweeto's ticket with seals and cake slices. */
+export type StampSheetStyle = "classic" | "sweeto";
+
 export const renderStampSheet = (
   { stamps, goal }: RenderStampSheetOptions,
   scale = 1,
   inks: Inks = classicInks,
+  style: StampSheetStyle = "classic",
 ) => {
+  const isSweeto = style === "sweeto";
   if (![1, 2, 3].includes(scale))
     throw new RangeError("Wallet artwork density must be 1x, 2x, or 3x.");
   const pixelWidth = width * scale;
@@ -116,7 +134,7 @@ export const renderStampSheet = (
     ...shades(paper, edge),
     ...shades(ink, detail),
   ]);
-  const colorsPerSlot = 9;
+  const colorsPerSlot = isSweeto ? 12 : 9;
   // Reserving indices for each slot keeps the raster identical as stamps change.
   // Only the palette changes, so bundled offline passes share their pixel data.
   const palette = Buffer.alloc(colors.length + (total <= 12 ? total * colorsPerSlot * 3 : 0));
@@ -200,6 +218,34 @@ export const renderStampSheet = (
     });
   };
 
+  const seal = (x: number, y: number, radius: number, color: number) => {
+    const r = radius + 1;
+    draw(color, x - r, y - r, x + r, y + r, (px, py) => {
+      const dx = px - x;
+      const dy = py - y;
+      const rim = radius + Math.cos(Math.atan2(dy, dx) * 16) * 0.95;
+      return Math.hypot(dx, dy) - rim;
+    });
+  };
+
+  const cake = (x: number, y: number, unit: number, color: number) => {
+    const r = 9 * unit;
+    draw(color, x - r, y - r, x + r, y + r, (px, py) => {
+      const dx = (px - x) / unit;
+      const dy = (py - y) / unit;
+      const slice = Math.min(
+        segmentDistance(dx, dy, -6.8, -0.5, 3.1, -6.4),
+        segmentDistance(dx, dy, 3.1, -6.4, 6.8, -0.5),
+        segmentDistance(dx, dy, -6.8, -0.5, -6.8, 6),
+        segmentDistance(dx, dy, 6.8, -0.5, 6.8, 6),
+        segmentDistance(dx, dy, -6.8, 6, 6.8, 6),
+        segmentDistance(dx, dy, -6.8, -0.5, 6.8, -0.5),
+        segmentDistance(dx, dy, -6.8, 2.8, 6.8, 2.8),
+      );
+      return (slice - 0.7) * unit;
+    });
+  };
+
   const papaya = (x: number, y: number, unit: number, color: number) => {
     const r = 11 * unit;
     draw(color, x - r, y - r, x + r, y + r, (px, py) => {
@@ -258,22 +304,42 @@ export const renderStampSheet = (
       const glyph = slotColor(number, 1, stamped ? earnedGlyph : goalRing, stamped || final);
       const outline = slotColor(number, 2, final ? goalRing : emptyRing, !stamped);
       const unit = radius / 17;
-      circle(centerX, centerY, radius - (final ? 3.6 : 1.8), fill);
+      if (isSweeto) {
+        seal(centerX, centerY, radius - 1.5, fill);
+        const rim = slotColor(number, 3, insetRim, stamped);
+        ring(centerX, centerY, radius - 4.5, rim, false, 0.7);
+      } else {
+        circle(centerX, centerY, radius - (final ? 3.6 : 1.8), fill);
+      }
       if (final) gift(centerX, centerY, unit, glyph);
+      else if (isSweeto) cake(centerX, centerY, unit, glyph);
       else papaya(centerX, centerY, unit, glyph);
-      ring(centerX, centerY, radius, final ? goalRing : outline, !final);
+      ring(centerX, centerY, radius, final && !isSweeto ? goalRing : outline, !final);
     }
   };
 
-  for (const y of [26.5, 117.5]) {
-    line(26, y, 72, y, 0.8, border);
-    line(width - 72, y, width - 26, y, 0.8, border);
-    for (let x = 84.5; x < width - 80; x += 6) circle(x, y, 0.9, border);
+  if (isSweeto) {
+    for (const y of [0, height]) {
+      for (let x = 0; x <= width; x += 7.5) circle(x, y, 3.25, ticketEdge);
+    }
+    for (const y of [25, height - 25]) {
+      line(24, y, 61, y, 1, border);
+      line(width - 61, y, width - 24, y, 1, border);
+      for (let x = 72.5; x < width - 69; x += 5.75) circle(x, y, 0.85, border);
+    }
+    circle(0, height / 2, 8, ticketEdge);
+    circle(width, height / 2, 8, ticketEdge);
+  } else {
+    for (const y of [26.5, 117.5]) {
+      line(26, y, 72, y, 0.8, border);
+      line(width - 72, y, width - 26, y, 0.8, border);
+      for (let x = 84.5; x < width - 80; x += 6) circle(x, y, 0.9, border);
+    }
   }
 
   if (total <= 8) {
-    const radius = total <= 6 ? 17 : 15;
-    stampRow(total, 0, height / 2, radius, total <= 6 ? 45 : 40);
+    const radius = total <= 6 ? (isSweeto ? 18.5 : 17) : 15;
+    stampRow(total, 0, height / 2, radius, total <= 6 ? (isSweeto ? 50 : 45) : 40);
   } else if (total <= 12) {
     const first = Math.ceil(total / 2);
     stampRow(first, 0, 52.5, 14, 43);

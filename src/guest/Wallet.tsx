@@ -1,10 +1,8 @@
-import { ArrowRight, QrCode } from "papu-guest-icons";
+import { ArrowRight, CakeSlice, Gift, QrCode } from "papu-guest-icons";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { Language } from "./catalog";
 import { guestRequest, isGuestServiceUnavailable, type LoyaltyCard } from "./api";
 import { GuestLink, useVenue } from "./VenueContext";
-import { isStampIcon } from "./home/stamp-icons";
-import { LoyaltyCardFace } from "./home/LoyaltyCardFace";
 import { WalletPocket } from "./WalletPocket";
 import { AppleWalletLink, GoogleWalletButton } from "./WalletActions";
 import {
@@ -12,9 +10,9 @@ import {
   readWalletAvailability,
   type WalletAvailability,
 } from "./walletAvailability";
+import { SweetoCardFace, SweetoMemberCard } from "./SweetoCard";
 import "./guest-flow.css";
 import "./wallet.css";
-import "./loyalty-card.css";
 
 const QRCode = lazy(() => import("./QRCode").then(({ QRCode }) => ({ default: QRCode })));
 
@@ -98,11 +96,7 @@ const copy = {
   },
 } satisfies Record<Language, object>;
 
-export interface WalletProps {
-  language: Language;
-}
-
-export const Wallet = ({ language }: WalletProps) => {
+export const Wallet = ({ language }: { language: Language }) => {
   const { venue, apiBase } = useVenue();
   const t = copy[language];
   const [wallet, setWallet] = useState<{
@@ -122,7 +116,6 @@ export const Wallet = ({ language }: WalletProps) => {
   useEffect(() => {
     const controller = new AbortController();
     const signal = controller.signal;
-    // Another venue's Wallet status is reloaded rather than shown stale.
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setWallet({ apiBase, result: "loading" });
 
@@ -156,7 +149,6 @@ export const Wallet = ({ language }: WalletProps) => {
   const providers = typeof result === "object" ? result : null;
   const status = typeof result === "string" ? result : result.status;
   const card = preview?.apiBase === apiBase ? preview.card : null;
-  const programText = venue.loyalty?.text?.pl;
   const appleDevice = canOpenAppleWallet(navigator.userAgent);
   const googleReady = providers?.googleStatus === "ready";
   const applePass = providers?.passUrl;
@@ -175,46 +167,101 @@ export const Wallet = ({ language }: WalletProps) => {
   };
 
   return (
-    <section className="guest-wallet papu-wallet" aria-labelledby="wallet-title">
+    <section className="sweeto-wallet papu-wallet" aria-labelledby="wallet-title">
       <header className="papu-flow-heading papu-wallet-heading">
         <h2 id="wallet-title">{t.title}</h2>
       </header>
-      <div className="papu-wallet-stage" role="group" aria-label={t.preview}>
-        {/* The same card as on the home screen; the wallets show it with its QR code. */}
-        <LoyaltyCardFace
-          language={language}
-          venueName={venue.name}
-          logoUrl={venue.logoUrl}
-          programName={programText?.name}
-          reward={programText?.reward}
-          stampIcon={isStampIcon(venue.loyalty?.stampIcon) ? venue.loyalty.stampIcon : undefined}
-          goal={card?.goal ?? venue.loyalty?.stampsRequired ?? 6}
-          stamps={card ? card.stamps : null}
-          rewardAvailable={card?.rewardAvailable}
-          invite={false}
-        />
-        {card && (
-          <div className="papu-qr-mount">
-            <Suspense fallback={<QrCode size={34} strokeWidth={1.35} aria-hidden="true" />}>
-              <QRCode key={card.checkout} value={card.checkout} label={t.qr} />
-            </Suspense>
-            <code>{card.code}</code>
+      {venue.id === "sweeto" ? (
+        <div role="group" aria-label={t.preview}>
+          {card ? (
+            <SweetoMemberCard
+              language={language}
+              stamps={card.stamps}
+              goal={card.goal}
+              code={card.code}
+              qr={
+                <Suspense fallback={<span>{t.loading}</span>}>
+                  <QRCode value={card.checkout} label={t.qr} />
+                </Suspense>
+              }
+            />
+          ) : (
+            <SweetoCardFace
+              language={language}
+              stamps={0}
+              goal={venue.loyalty?.stampsRequired ?? 6}
+              unissued
+            />
+          )}
+        </div>
+      ) : (
+        <div className="papu-wallet-stage" role="group" aria-label={t.preview}>
+          <div className="papu-wallet-preview">
+            <div className="papu-wallet-preview-brand">
+              {venue.logoWhiteUrl ? (
+                <img src={venue.logoWhiteUrl} alt={venue.name} />
+              ) : (
+                <strong>{venue.name}</strong>
+              )}
+            </div>
+            {card && (
+              <div className="papu-wallet-strip">
+                {card.goal > 0 && card.goal <= 8 && (
+                  <div className="papu-wallet-punches" aria-hidden="true">
+                    {Array.from({ length: card.goal }, (_, index) => (
+                      <span
+                        key={index}
+                        data-earned={index < card.stamps || undefined}
+                        data-reward={index === card.goal - 1 || undefined}
+                      >
+                        {index === card.goal - 1 ? (
+                          <Gift />
+                        ) : index < card.stamps ? (
+                          <CakeSlice />
+                        ) : null}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                <p>
+                  {card.rewardAvailable ? t.reward : `${t.stamps} ${card.stamps} / ${card.goal}`}
+                </p>
+              </div>
+            )}
+            <div className="papu-wallet-fields">
+              {card ? (
+                <div className="papu-wallet-barcode">
+                  <Suspense
+                    fallback={
+                      <div className="papu-wallet-barcode-placeholder" aria-hidden="true" />
+                    }
+                  >
+                    <QRCode key={card.checkout} value={card.checkout} label={t.qr} />
+                  </Suspense>
+                  <code>{card.code}</code>
+                </div>
+              ) : (
+                <div className="papu-wallet-placeholder" aria-hidden="true">
+                  <QrCode size={34} strokeWidth={1.35} />
+                </div>
+              )}
+            </div>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {status === "loading" && (
-        <p className="guest-wallet-note" role="status">
+        <p className="sweeto-wallet-note" role="status">
           {t.loading}
         </p>
       )}
       {canRetry && (
         <>
-          <p className="guest-wallet-note" role="alert">
+          <p className="sweeto-wallet-note" role="alert">
             {status === "unavailable" ? t.serviceUnavailable : t.error}
           </p>
           <button
-            className="guest-wallet-secondary"
+            className="sweeto-wallet-secondary"
             type="button"
             onClick={() => setAttempt((count) => count + 1)}
           >
@@ -243,21 +290,21 @@ export const Wallet = ({ language }: WalletProps) => {
               />
             )}
           </div>
-          {applePass && !appleDevice && <p className="guest-wallet-note">{t.appleOtherDevice}</p>}
+          {applePass && !appleDevice && <p className="sweeto-wallet-note">{t.appleOtherDevice}</p>}
         </div>
       ) : (
         !canRetry &&
         status !== "loading" && (
-          <p className="guest-wallet-note">
+          <p className="sweeto-wallet-note">
             {requiresCard ? t.requiresCard : cardNeeded ? t.browserOnly : t.unavailable}
           </p>
         )
       )}
-      {status !== "loading" && (
+      {status !== "loading" && (!canSave || !card || venue.id !== "sweeto") && (
         <GuestLink
           view="card"
           className={
-            canSave || canRetry ? "guest-wallet-secondary" : "guest-button guest-wallet-download"
+            canSave || canRetry ? "sweeto-wallet-secondary" : "sweeto-button sweeto-wallet-download"
           }
         >
           {cardNeeded ? t.getCard : t.openCard}
