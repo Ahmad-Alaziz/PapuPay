@@ -18,7 +18,7 @@ struct VenueGuestLink: Hashable {
     get {
       guard let value = UserDefaults.standard.string(forKey: lastOpenedKey),
         let url = URL(string: value),
-        let (parsed, _, _) = parse(url), let venue = parsed
+        let (venue, _, _) = parse(url)
       else { return nil }
       return venue
     }
@@ -39,9 +39,9 @@ struct VenueGuestLink: Hashable {
     return url
   }
 
-  /// A venue link (`/v/<slug>…`, `/go/<slug>/…`), or a link to the app itself (`/app`, `/clip`),
-  /// which names no venue and only carries an optional language.
-  static func parse(_ url: URL) -> (Self?, VenueGuestScreen?, GuestLanguage?)? {
+  /// A venue link (`/v/<slug>…` or `/go/<slug>/table|menu|counter`), with an optional language.
+  /// Every link names its venue; anything else isn't a PapuPay link.
+  static func parse(_ url: URL) -> (Self, VenueGuestScreen?, GuestLanguage?)? {
     guard url.scheme == "https", url.user == nil, url.password == nil,
       let host = url.host,
       [defaultOrigin.host, "papupay.vercel.app", configuredOrigin.host].contains(host),
@@ -49,31 +49,24 @@ struct VenueGuestLink: Hashable {
     else { return nil }
     let rawPath = parts.percentEncodedPath
     let trimmed = rawPath.hasSuffix("/") ? String(rawPath.dropLast()) : rawPath
-    let path =
-      trimmed.isEmpty
-      ? []
-      : trimmed.dropFirst().split(separator: "/", omittingEmptySubsequences: false).map(String.init)
-    var slug: String?
+    let path = trimmed.dropFirst().split(separator: "/", omittingEmptySubsequences: false)
+      .map(String.init)
+    guard (2...3).contains(path.count), ["v", "go"].contains(path[0]),
+      path[1].range(of: "^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$", options: .regularExpression)
+        != nil
+    else { return nil }
+    let slug = path[1]
     let screen: VenueGuestScreen?
-    switch path {
-    case [], ["app"], ["app.html"], ["clip"], ["clip.html"]: screen = nil
-    default:
-      guard (2...3).contains(path.count), ["v", "go"].contains(path[0]),
-        path[1].range(of: "^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$", options: .regularExpression)
-          != nil
-      else { return nil }
-      slug = path[1]
-      switch (path[0], path.count == 3 ? path[2] : nil) {
-      case ("go", "table"), ("v", nil): screen = nil
-      case ("go", "counter"): screen = .checkout
-      case ("go", "menu"): screen = .menu
-      case ("v", let destination?):
-        guard let value = VenueGuestScreen(rawValue: destination), value != .checkout else {
-          return nil
-        }
-        screen = value
-      default: return nil
+    switch (path[0], path.count == 3 ? path[2] : nil) {
+    case ("go", "table"), ("v", nil): screen = nil
+    case ("go", "counter"): screen = .checkout
+    case ("go", "menu"): screen = .menu
+    case ("v", let destination?):
+      guard let value = VenueGuestScreen(rawValue: destination), value != .checkout else {
+        return nil
       }
+      screen = value
+    default: return nil
     }
     let language = parts.queryItems?.first(where: { $0.name == "lang" })?.value
       .flatMap(GuestLanguage.init(rawValue:))
@@ -81,7 +74,7 @@ struct VenueGuestLink: Hashable {
     parts.query = nil
     parts.fragment = nil
     guard let origin = parts.url else { return nil }
-    return (slug.map { VenueGuestLink(origin: origin, slug: $0) }, screen, language)
+    return (VenueGuestLink(origin: origin, slug: slug), screen, language)
   }
 
   func imageURL(_ value: String?) -> URL? {
@@ -580,7 +573,7 @@ struct VenueMembership {
     static func clipVenueForUpgrade() -> VenueGuestLink? {
       guard let data = read(service: clipService, account: lastVenueAccount),
         let urlString = String(data: data, encoding: .utf8), let url = URL(string: urlString),
-        let (parsed, screen, _) = VenueGuestLink.parse(url), let venue = parsed, screen == .card,
+        let (venue, screen, _) = VenueGuestLink.parse(url), screen == .card,
         VenueMembership(venue: venue, requestURL: url).credential(for: clipService) != nil
       else { return nil }
       return venue

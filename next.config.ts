@@ -29,11 +29,6 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     return [
-      ...["/app.html", "/en/app", "/pl/app", "/clip", "/clip.html"].map((source) => ({
-        source,
-        destination: "/app",
-        permanent: true,
-      })),
       // The merchant list moved to the dashboard's home.
       { source: "/dashboard/admin", destination: "/dashboard", permanent: false },
     ];

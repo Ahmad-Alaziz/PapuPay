@@ -807,13 +807,11 @@ struct PapupayGuestView: View {
       openVenue(recovery.venue, screen: .card)
       return
     }
-    guard let (parsed, screen, preferredLanguage) = VenueGuestLink.parse(url) else {
+    guard let (location, screen, preferredLanguage) = VenueGuestLink.parse(url) else {
       badLink = true
       return
     }
     if let preferredLanguage { language = preferredLanguage }
-    // A link to the app itself names no venue: keep whichever venue is open.
-    guard let location = parsed else { return }
     walletRecovery = nil
     // Links straight to a screen (menu, counter) skip the launch animation.
     if screen != nil { showLaunchHandoff = false }

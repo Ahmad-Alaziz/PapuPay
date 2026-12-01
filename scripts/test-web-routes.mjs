@@ -24,17 +24,6 @@ test("marketing locale detection still works", async () => {
   }
 });
 
-test("the full app link renders directly with full-app banner metadata", async () => {
-  const response = await request("/app?lang=en");
-  assert.equal(response.status, 200);
-  const html = await response.text();
-  assert.match(
-    html,
-    /name="apple-itunes-app" content="app-id=6826778125, app-argument=https:\/\/papupay\.com\/app"/,
-  );
-  assert.match(html, /src="data:image\/svg\+xml;base64,/);
-});
-
 test("venue QR and page links render the browser fallback while the app loads", async () => {
   for (const [path, title] of [
     ["/go/cafe-lumi/table", "PapuPay"],
@@ -52,6 +41,10 @@ test("venue QR and page links render the browser fallback while the app loads", 
     const html = await response.text();
     assert.match(html, new RegExp(`<h1[^>]*>${title}</h1>`), path);
     assert.match(html, /app-clip-bundle-id=com\.papupay\.app\.Clip/, path);
+    // A venue's home inlines the launch artwork, so it shows before any network request.
+    if (["/go/cafe-lumi/table", "/v/cafe-lumi", "/v/another-venue"].includes(path)) {
+      assert.match(html, /src="data:image\/svg\+xml;base64,/, path);
+    }
   }
 
   for (const path of ["/v/cafe-lumi/wallet", "/v/cafe-lumi/restore"]) {
@@ -65,12 +58,14 @@ test("venue QR and page links render the browser fallback while the app loads", 
   assert.equal((await request("/go/cafe-lumi/unknown")).status, 404);
 });
 
-test("older app URLs redirect to /app and preserve invocation parameters", async () => {
-  for (const path of ["/app.html", "/en/app", "/pl/app", "/clip", "/clip.html"]) {
-    const response = await request(`${path}?lang=pl`);
-    assert.equal(response.status, 308, path);
-    const location = new URL(response.headers.get("location"), origin);
-    assert.equal(location.pathname + location.search, "/app?lang=pl", path);
+test("there is no venue-less app page: /app and /clip are not found", async () => {
+  for (const path of ["/app", "/app.html", "/clip", "/clip.html"]) {
+    let response = await request(path, { headers: { "Accept-Language": "en" } });
+    // Unknown paths get the marketing locale prefix first, then the 404 page.
+    if (response.status === 307) {
+      response = await request(new URL(response.headers.get("location"), origin).pathname);
+    }
+    assert.equal(response.status, 404, path);
   }
 });
 
@@ -81,7 +76,9 @@ test("Apple receives the app and App Clip association file as JSON", async () =>
   const { appclips, applinks } = await response.json();
   assert.ok(appclips.apps.includes("5W4JVD497D.com.papupay.app.Clip"));
   const app = applinks.details.find(({ appIDs }) => appIDs.includes("5W4JVD497D.com.papupay.app"));
-  for (const path of ["/app", "/go/*", "/v/*"]) {
+  // Only venue links open the app; there is no venue-less /app entry.
+  assert.ok(!app?.components.some((component) => component["/"] === "/app"));
+  for (const path of ["/go/*", "/v/*"]) {
     assert.ok(
       app?.components.some((component) => component["/"] === path),
       path,

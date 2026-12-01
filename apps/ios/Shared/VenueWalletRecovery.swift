@@ -21,8 +21,7 @@ struct VenueWalletRecovery: Identifiable {
     let fragment = parts.percentEncodedFragment ?? ""
     parts.path = "/" + path.joined(separator: "/") + "/card"
     parts.fragment = nil
-    guard let cardURL = parts.url, let (parsed, _, _) = VenueGuestLink.parse(cardURL),
-      let venue = parsed
+    guard let cardURL = parts.url, let (venue, _, _) = VenueGuestLink.parse(cardURL)
     else { return nil }
     self.venue = venue
     if fragment.range(

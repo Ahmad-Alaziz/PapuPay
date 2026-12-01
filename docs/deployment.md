@@ -31,9 +31,9 @@ This is a standard Next.js deployment. `src/proxy.ts` sends `/` to `/en` or `/pl
 
 ## App Clip
 
-`public/.well-known/apple-app-site-association` associates `papupay.com` with the App Clip (`5W4JVD497D.com.papupay.app.Clip`) and lists `/app`, `/go/*` and `/v/*` for the installed full app. `next.config.ts` serves it as `application/json`. These URLs bypass the marketing locale redirect.
+`public/.well-known/apple-app-site-association` associates `papupay.com` with the App Clip (`5W4JVD497D.com.papupay.app.Clip`) and lists `/go/*` and `/v/*` for the installed full app. `next.config.ts` serves it as `application/json`. These URLs bypass the marketing locale redirect.
 
-`/app` opens the installed full app or its guest web experience. Each venue's printed table, menu and counter links (`/go/<slug>/table|menu|counter`) open its guest app. Next.js handles guest, staff and Wallet requests under `/api/v/<id>`. Set `DATABASE_URL` for the deployment and apply migrations with `npm run db:deploy`. There is no separate Wallet worker in the repository; the post-response drain is triggered by Counter actions. [Architecture and Wallet setup](architecture/README.md) · [Database and Wallet setup](venues-and-wallet.md)
+Each venue's printed table, menu and counter links (`/go/<slug>/table|menu|counter`) open its guest app. Next.js handles guest, staff and Wallet requests under `/api/v/<id>`. Set `DATABASE_URL` for the deployment and apply migrations with `npm run db:deploy`. There is no separate Wallet worker in the repository; the post-response drain is triggered by Counter actions. [Architecture and Wallet setup](architecture/README.md) · [Database and Wallet setup](venues-and-wallet.md)
 
 The Vercel build copies shared motion assets and Wallet badges into its temporary public directory before packaging. Venue images and menus come from each venue's dashboard uploads; nothing venue-specific is bundled.
 
