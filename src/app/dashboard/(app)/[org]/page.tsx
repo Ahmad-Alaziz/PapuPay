@@ -33,8 +33,17 @@ async function Overview({ params }: Pick<PageProps<"/dashboard/[org]">, "params"
             orderBy: { createdAt: "asc" },
           })
         ).map(async (venue) => {
-          const [draft, loyalty] = await Promise.all([getVenueDraft(venue.id), getLoyalty(venue.id)]);
-          return { ...venue, checklist: { ...draftChecklist(draft), loyalty: Boolean(loyalty?.completed.has("expiry")) } };
+          const [draft, loyalty] = await Promise.all([
+            getVenueDraft(venue.id),
+            getLoyalty(venue.id),
+          ]);
+          return {
+            ...venue,
+            checklist: {
+              ...draftChecklist(draft),
+              loyalty: Boolean(loyalty?.completed.has("expiry")),
+            },
+          };
         }),
       )
     : [];
@@ -51,7 +60,11 @@ async function Overview({ params }: Pick<PageProps<"/dashboard/[org]">, "params"
     <ContentArea>
       {!canEditSettings(context.role) ? (
         <>
-          <PageHeading eyebrow={context.organization.name} title={home.staffTitle} body={home.staffBody} />
+          <PageHeading
+            eyebrow={context.organization.name}
+            title={home.staffTitle}
+            body={home.staffBody}
+          />
           <ul className="grid gap-3 sm:grid-cols-2">
             {context.organization.venues.map((venue) => (
               <li key={venue.id}>
@@ -89,31 +102,47 @@ async function Overview({ params }: Pick<PageProps<"/dashboard/[org]">, "params"
                         <ExternalLink aria-hidden="true" className="size-3.5" />
                       </Link>
                     </div>
-                    <VenueLiveSwitch venueId={venue.id} venueName={venue.name} live={venue.status === "LIVE"} />
+                    <VenueLiveSwitch
+                      venueId={venue.id}
+                      venueName={venue.name}
+                      live={venue.status === "LIVE"}
+                    />
                   </div>
                   {canEditSettings(context.role) ? (
                     <div className="mt-4 border-t border-border/70 pt-4">
-                      <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">{t.venue.checklistTitle}</p>
+                      <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+                        {t.venue.checklistTitle}
+                      </p>
                       <ul className="mt-2 flex flex-wrap gap-2">
-                        {(Object.keys(checklistLinks) as (keyof typeof checklistLinks)[]).map((item) => {
-                          const done = venue.checklist[item];
-                          const Icon = done ? CircleCheck : CircleDashed;
-                          return (
-                            <li key={item}>
-                              <Link
-                                href={paths.venue(context.organization.slug, venue.slug, checklistLinks[item])}
-                                className={cn(
-                                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold outline-none focus-visible:outline-3 focus-visible:outline-leaf",
-                                  done ? "bg-secondary text-leaf" : "bg-white/80 text-leaf/70 hover:text-leaf",
-                                )}
-                              >
-                                <Icon aria-hidden="true" className="size-4" />
-                                {t.venue.checklist[item]}
-                                <span className="sr-only">{done ? " ✓" : ` (${t.venue.edit})`}</span>
-                              </Link>
-                            </li>
-                          );
-                        })}
+                        {(Object.keys(checklistLinks) as (keyof typeof checklistLinks)[]).map(
+                          (item) => {
+                            const done = venue.checklist[item];
+                            const Icon = done ? CircleCheck : CircleDashed;
+                            return (
+                              <li key={item}>
+                                <Link
+                                  href={paths.venue(
+                                    context.organization.slug,
+                                    venue.slug,
+                                    checklistLinks[item],
+                                  )}
+                                  className={cn(
+                                    "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold outline-none focus-visible:outline-3 focus-visible:outline-leaf",
+                                    done
+                                      ? "bg-secondary text-leaf"
+                                      : "bg-white/80 text-leaf/70 hover:text-leaf",
+                                  )}
+                                >
+                                  <Icon aria-hidden="true" className="size-4" />
+                                  {t.venue.checklist[item]}
+                                  <span className="sr-only">
+                                    {done ? " ✓" : ` (${t.venue.edit})`}
+                                  </span>
+                                </Link>
+                              </li>
+                            );
+                          },
+                        )}
                       </ul>
                     </div>
                   ) : null}

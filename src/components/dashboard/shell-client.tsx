@@ -59,7 +59,11 @@ export function CollapsibleSidebar({
           title={collapsed ? t.shell.expand : t.shell.collapse}
           className="hidden size-8 shrink-0 place-items-center rounded-full text-leaf/60 outline-none hover:bg-leaf/[0.07] hover:text-leaf focus-visible:outline-3 focus-visible:outline-leaf lg:absolute lg:top-3 lg:right-3 lg:grid lg:group-data-[collapsed=true]/sidebar:static lg:group-data-[collapsed=true]/sidebar:mx-auto"
         >
-          {collapsed ? <PanelLeftOpen aria-hidden="true" className="size-4" /> : <PanelLeftClose aria-hidden="true" className="size-4" />}
+          {collapsed ? (
+            <PanelLeftOpen aria-hidden="true" className="size-4" />
+          ) : (
+            <PanelLeftClose aria-hidden="true" className="size-4" />
+          )}
         </button>
         {children}
       </aside>
@@ -69,14 +73,23 @@ export function CollapsibleSidebar({
 
 /** Text in a sidebar that gives way to icons when it's collapsed (still read by screen readers). */
 export function SidebarLabel({ children, className }: { children: ReactNode; className?: string }) {
-  return <span className={cn("min-w-0 truncate group-data-[collapsed=true]/sidebar:lg:sr-only", className)}>{children}</span>;
+  return (
+    <span
+      className={cn("min-w-0 truncate group-data-[collapsed=true]/sidebar:lg:sr-only", className)}
+    >
+      {children}
+    </span>
+  );
 }
 
 // The strip across the top of the page while a platform admin works inside a
 // merchant, like Stripe's test-mode banner. The merchant layout announces the
 // merchant; the strip lives in the shell so it spans both sidebars.
 
-const AdminModeContext = createContext<{ merchant: { slug: string; name: string } | null; set: (m: { slug: string; name: string } | null) => void }>({
+const AdminModeContext = createContext<{
+  merchant: { slug: string; name: string } | null;
+  set: (m: { slug: string; name: string } | null) => void;
+}>({
   merchant: null,
   set: () => {},
 });

@@ -11,7 +11,16 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 const url = process.env.PAPUPAY_CARDS_TEST_DATABASE_URL;
 if (url) process.env.DATABASE_URL = url;
 
-type Reply = { status: number; data: Record<string, any>; cookie?: string; etag: string | null; contentType: string | null; setCookie: string | null }; // eslint-disable-line @typescript-eslint/no-explicit-any
+type Reply = {
+  status: number;
+  // The assertions read JSON replies freely.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  data: Record<string, any>;
+  cookie?: string;
+  etag: string | null;
+  contentType: string | null;
+  setCookie: string | null;
+};
 
 describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
   let db: typeof import("@/merchant/db").db;
@@ -22,18 +31,41 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
   const slugs: Record<string, string> = {};
   const organizationIds: string[] = [];
 
-  async function venue(name: string, { slug, theme = "default", loyalty = true }: { slug?: string; theme?: string; loyalty?: boolean } = {}) {
-    const id = slug ?? `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${randomBytes(3).toString("hex")}`;
+  async function venue(
+    name: string,
+    {
+      slug,
+      theme = "default",
+      loyalty = true,
+    }: { slug?: string; theme?: string; loyalty?: boolean } = {},
+  ) {
+    const id =
+      slug ?? `${name.toLowerCase().replace(/[^a-z0-9]+/g, "-")}-${randomBytes(3).toString("hex")}`;
     const organization = await db.organization.create({ data: { name, slug: id } });
     organizationIds.push(organization.id);
-    const created = await db.venue.create({ data: { organizationId: organization.id, slug: id, name, status: "LIVE" } });
+    const created = await db.venue.create({
+      data: { organizationId: organization.id, slug: id, name, status: "LIVE" },
+    });
     await db.venueSettings.create({ data: { venueId: created.id, themePreset: theme } });
     if (loyalty) {
       const program = await db.loyaltyProgram.create({
-        data: { venueId: created.id, copy: { pl: { name, reward: "kawa", description: "" } }, stampsRequired: 6, completedSteps: [] },
+        data: {
+          venueId: created.id,
+          copy: { pl: { name, reward: "kawa", description: "" } },
+          stampsRequired: 6,
+          completedSteps: [],
+        },
       });
       await db.loyaltyProgramVersion.create({
-        data: { programId: program.id, version: 1, reward: { pl: "kawa" }, stampsRequired: 6, earnMethod: "PER_PURCHASE", currency: "PLN", requireReceipt: false },
+        data: {
+          programId: program.id,
+          version: 1,
+          reward: { pl: "kawa" },
+          stampsRequired: 6,
+          earnMethod: "PER_PURCHASE",
+          currency: "PLN",
+          requireReceipt: false,
+        },
       });
     }
     return { id: created.id, slug: id };
@@ -47,7 +79,9 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
     ({ openCardStore } = await import("./store"));
     // A fixed slug, so the Wallet serial and Google class ID below are predictable.
     // Loyalty versions can't be deleted, so a test database keeps it between runs.
-    slugs.bakery = (await db.venue.findUnique({ where: { slug: "corner-bakery" } }))?.slug ?? (await venue("Corner Bakery", { slug: "corner-bakery" })).slug;
+    slugs.bakery =
+      (await db.venue.findUnique({ where: { slug: "corner-bakery" } }))?.slug ??
+      (await venue("Corner Bakery", { slug: "corner-bakery" })).slug;
     // The recovery test ends by tripping the rate limit; start clean.
     await db.loyaltyRateLimit.deleteMany({});
     slugs.berry = (await venue("Berry Counter", { theme: "berry" })).slug;
@@ -57,7 +91,9 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
 
   afterAll(async () => {
     if (!db) return;
-    await db.venue.deleteMany({ where: { organizationId: { in: organizationIds } } }).catch(() => {});
+    await db.venue
+      .deleteMany({ where: { organizationId: { in: organizationIds } } })
+      .catch(() => {});
     await db.organization.deleteMany({ where: { id: { in: organizationIds } } }).catch(() => {});
     await db.$disconnect();
   });
@@ -71,7 +107,19 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
     });
     return async function request(
       path: string,
-      { body, method, cookie, origin, headers = {} }: { body?: unknown; method?: string; cookie?: string; origin?: string; headers?: Record<string, string> } = {},
+      {
+        body,
+        method,
+        cookie,
+        origin,
+        headers = {},
+      }: {
+        body?: unknown;
+        method?: string;
+        cookie?: string;
+        origin?: string;
+        headers?: Record<string, string>;
+      } = {},
     ): Promise<Reply> {
       const sent = new Headers(headers);
       if (cookie) sent.set("cookie", cookie);
@@ -99,10 +147,16 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
 
   const stampCard = async (slug: string, checkout: string) => {
     const row = await db.venue.findUniqueOrThrow({ where: { slug } });
-    await openCardStore(row.id).act(checkout, randomUUID(), { kind: "stamp" }, { id: (await anyUser()).id, role: "STAFF" });
+    await openCardStore(row.id).act(
+      checkout,
+      randomUUID(),
+      { kind: "stamp" },
+      { id: (await anyUser()).id, role: "STAFF" },
+    );
   };
   let user: { id: string } | null = null;
-  const anyUser = async () => (user ??= await db.user.create({ data: { email: `guest-api-${randomUUID()}@example.test` } }));
+  const anyUser = async () =>
+    (user ??= await db.user.create({ data: { email: `guest-api-${randomUUID()}@example.test` } }));
 
   it("keeps each venue's cards apart, even with every cookie in one browser", async () => {
     const request = start();
@@ -120,7 +174,9 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
     expect((await request(bakery("/loyalty/card"), { cookie: shared })).data).toEqual(a.data);
     expect((await request(berry("/loyalty/card"), { cookie: shared })).data).toEqual(b.data);
     // Joining again with a card keeps it; another API instance reads the same card.
-    expect((await start()(bakery("/loyalty/card"), { method: "POST", cookie: a.cookie })).data).toEqual(a.data);
+    expect(
+      (await start()(bakery("/loyalty/card"), { method: "POST", cookie: a.cookie })).data,
+    ).toEqual(a.data);
   });
 
   it("can't create a card where no loyalty programme is set up", async () => {
@@ -132,7 +188,12 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
   it("serves no Apple Wallet package without signing credentials", async () => {
     const request = start();
     const path = `/api/v/${slugs.bakery}/loyalty`;
-    expect((await request(path + "/wallet")).data).toEqual({ status: "unconfigured", passUrl: null, updatesEnabled: false, recoveryEnabled: false });
+    expect((await request(path + "/wallet")).data).toEqual({
+      status: "unconfigured",
+      passUrl: null,
+      updatesEnabled: false,
+      recoveryEnabled: false,
+    });
     expect((await request(path + "/apple-wallet.pkpass")).status).toBe(401);
     const { cookie } = await request(path + "/card", { method: "POST" });
     const pass = await request(path + "/apple-wallet.pkpass", { cookie });
@@ -145,51 +206,102 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
       const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
       const credentialPath = join(directory, "service-account.json");
       const email = "wallet@example.iam.gserviceaccount.com";
-      await writeFile(credentialPath, JSON.stringify({ type: "service_account", client_email: email, private_key: privateKey.export({ type: "pkcs8", format: "pem" }) }), { mode: 0o600 });
+      await writeFile(
+        credentialPath,
+        JSON.stringify({
+          type: "service_account",
+          client_email: email,
+          private_key: privateKey.export({ type: "pkcs8", format: "pem" }),
+        }),
+        { mode: 0o600 },
+      );
       // Google's side: an access token, then each venue's class is created on first use.
       const classes = new Map<string, { issuerName: string }>();
       const googleFetch = (async (input: string | URL, init: RequestInit = {}) => {
         const url = String(input);
-        const reply = (status: number, value: unknown) => new Response(JSON.stringify(value), { status });
-        if (url.endsWith("/token")) return reply(200, { access_token: "fixture", expires_in: 3600 });
+        const reply = (status: number, value: unknown) =>
+          new Response(JSON.stringify(value), { status });
+        if (url.endsWith("/token"))
+          return reply(200, { access_token: "fixture", expires_in: 3600 });
         const id = decodeURIComponent(url.split("/loyaltyClass/")[1] ?? "");
-        if ((init.method ?? "GET") === "GET") return classes.has(id) ? reply(200, classes.get(id)) : reply(404, {});
+        if ((init.method ?? "GET") === "GET")
+          return classes.has(id) ? reply(200, classes.get(id)) : reply(404, {});
         const body = JSON.parse(String(init.body));
         classes.set(body.id ?? id, body);
         return reply(200, body);
       }) as typeof fetch;
       const request = start({
-        env: { PAPUPAY_GOOGLE_WALLET_ISSUER_ID: "123456789012345", PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_PATH: credentialPath },
+        env: {
+          PAPUPAY_GOOGLE_WALLET_ISSUER_ID: "123456789012345",
+          PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_PATH: credentialPath,
+        },
         googleFetch,
       });
       const base = `/api/v/${slugs.bakery}/loyalty`;
       expect((await request(`${base}/wallet`)).data.googleStatus).toBe("requires_card");
       expect((await request(`${base}/google-wallet`, { method: "POST" })).status).toBe(401);
       const guest = await request(`${base}/card`, { method: "POST" });
-      expect((await request(`${base}/google-wallet`, { cookie: guest.cookie, method: "POST", origin: "https://elsewhere.test" })).status).toBe(403);
+      expect(
+        (
+          await request(`${base}/google-wallet`, {
+            cookie: guest.cookie,
+            method: "POST",
+            origin: "https://elsewhere.test",
+          })
+        ).status,
+      ).toBe(403);
       // Without an issuer ID, Google Wallet isn't offered at all.
-      const unconfigured = start({ env: { PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_PATH: credentialPath } });
+      const unconfigured = start({
+        env: { PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_PATH: credentialPath },
+      });
       expect((await unconfigured(`${base}/wallet`)).data.googleStatus).toBeUndefined();
 
-      const issued = await request(`${base}/google-wallet`, { cookie: guest.cookie, method: "POST" });
+      const issued = await request(`${base}/google-wallet`, {
+        cookie: guest.cookie,
+        method: "POST",
+      });
       expect(issued.status).toBe(200);
-      const token = /^https:\/\/pay\.google\.com\/gp\/v\/save\/([\w.-]+)$/.exec(issued.data.url)![1];
+      const token = /^https:\/\/pay\.google\.com\/gp\/v\/save\/([\w.-]+)$/.exec(
+        issued.data.url,
+      )![1];
       const [header, claims, signature] = token.split(".");
-      expect(verify("RSA-SHA256", Buffer.from(`${header}.${claims}`), publicKey, Buffer.from(signature, "base64url"))).toBe(true);
-      const pass = JSON.parse(Buffer.from(claims, "base64url").toString()).payload.loyaltyObjects[0];
+      expect(
+        verify(
+          "RSA-SHA256",
+          Buffer.from(`${header}.${claims}`),
+          publicKey,
+          Buffer.from(signature, "base64url"),
+        ),
+      ).toBe(true);
+      const pass = JSON.parse(Buffer.from(claims, "base64url").toString()).payload
+        .loyaltyObjects[0];
       expect(pass).toMatchObject({
         id: `123456789012345.papupay-${walletSerial({ id: "corner-bakery" }, guest.data.card)}`,
         classId: "123456789012345.papupay-venue-corner-bakery",
         accountId: guest.data.card.code,
-        barcode: { type: "QR_CODE", value: guest.data.card.checkout, alternateText: guest.data.card.code },
+        barcode: {
+          type: "QR_CODE",
+          value: guest.data.card.checkout,
+          alternateText: guest.data.card.code,
+        },
       });
 
       const forest = await request(`/api/v/${slugs.forest}/loyalty/card`, { method: "POST" });
-      const forestPass = await request(`/api/v/${slugs.forest}/loyalty/google-wallet`, { cookie: forest.cookie, method: "POST" });
-      const forestObject = JSON.parse(Buffer.from(/save\/([\w.-]+)$/.exec(forestPass.data.url)![1].split(".")[1], "base64url").toString()).payload.loyaltyObjects[0];
+      const forestPass = await request(`/api/v/${slugs.forest}/loyalty/google-wallet`, {
+        cookie: forest.cookie,
+        method: "POST",
+      });
+      const forestObject = JSON.parse(
+        Buffer.from(
+          /save\/([\w.-]+)$/.exec(forestPass.data.url)![1].split(".")[1],
+          "base64url",
+        ).toString(),
+      ).payload.loyaltyObjects[0];
       // Every venue gets its own class, named after it, with no setup.
       expect(forestObject.classId).toBe(`123456789012345.papupay-venue-${slugs.forest}`);
-      expect(classes.get("123456789012345.papupay-venue-corner-bakery")?.issuerName).toBe("Corner Bakery");
+      expect(classes.get("123456789012345.papupay-venue-corner-bakery")?.issuerName).toBe(
+        "Corner Bakery",
+      );
       expect(classes.get(forestObject.classId)?.issuerName).toBe("Forest Counter");
       expect(forestObject.merchantLocations).toBeUndefined();
     } finally {
@@ -203,7 +315,8 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
       passTypeId,
       updateOrigin: "https://wallet.example.test",
       available: async () => true,
-      issue: async (_brand: unknown, card: unknown, profile: unknown) => Buffer.from(JSON.stringify({ card, profile })),
+      issue: async (_brand: unknown, card: unknown, profile: unknown) =>
+        Buffer.from(JSON.stringify({ card, profile })),
       deliver: async () => {
         throw new Error("No APNs in tests");
       },
@@ -228,22 +341,40 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
     const credentials = { authorization: `ApplePass ${first.data.profile.authenticationToken}` };
     const registrationBody = { pushToken: "ab".repeat(32) };
     expect((await request(registration, { ...header, body: registrationBody })).status).toBe(401);
-    expect((await request(registration, { headers: credentials, body: registrationBody })).status).toBe(201);
-    expect((await request(registration, { headers: credentials, body: registrationBody })).status).toBe(200);
+    expect(
+      (await request(registration, { headers: credentials, body: registrationBody })).status,
+    ).toBe(201);
+    expect(
+      (await request(registration, { headers: credentials, body: registrationBody })).status,
+    ).toBe(200);
     const initial = await request(registrationList);
     expect(initial.data.serialNumbers).toEqual([serial]);
-    expect((await request(registrationList + `?passesUpdatedSince=${initial.data.lastUpdated}`)).status).toBe(204);
-    expect((await request(latest, { headers: { ...credentials, "if-none-match": first.etag! } })).status).toBe(304);
+    expect(
+      (await request(registrationList + `?passesUpdatedSince=${initial.data.lastUpdated}`)).status,
+    ).toBe(204);
+    expect(
+      (await request(latest, { headers: { ...credentials, "if-none-match": first.etag! } })).status,
+    ).toBe(304);
 
     await stampCard(slugs.bakery, guest.data.card.checkout);
-    const updates = await request(registrationList + `?passesUpdatedSince=${initial.data.lastUpdated}`);
+    const updates = await request(
+      registrationList + `?passesUpdatedSince=${initial.data.lastUpdated}`,
+    );
     expect(updates.data.serialNumbers).toEqual([serial]);
     expect(Number(updates.data.lastUpdated)).toBeGreaterThan(Number(initial.data.lastUpdated));
-    expect((await request(latest, { headers: { authorization: `ApplePass ${guest.data.card.checkout}` } })).status).toBe(401);
+    expect(
+      (
+        await request(latest, {
+          headers: { authorization: `ApplePass ${guest.data.card.checkout}` },
+        })
+      ).status,
+    ).toBe(401);
     const replacement = await request(latest, { headers: credentials });
     expect(replacement.data.card.stamps).toBe(1);
     expect(replacement.etag).not.toBe(first.etag);
-    expect((await request(registration, { headers: credentials, method: "DELETE" })).status).toBe(200);
+    expect((await request(registration, { headers: credentials, method: "DELETE" })).status).toBe(
+      200,
+    );
     expect((await request(registrationList)).status).toBe(204);
   });
 
@@ -251,13 +382,17 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
     let now = Date.now();
     const passTypeId = "pass.test.papupay";
     const request = start({
-      env: { PAPUPAY_RECOVERY_SECRET: "non-production-recovery-fixture-987654321", PAPUPAY_WALLET_RECOVERY_ORIGIN: "https://wallet.example.test" },
+      env: {
+        PAPUPAY_RECOVERY_SECRET: "non-production-recovery-fixture-987654321",
+        PAPUPAY_WALLET_RECOVERY_ORIGIN: "https://wallet.example.test",
+      },
       recoveryClock: () => now,
       wallet: {
         passTypeId,
         updateOrigin: "https://wallet.example.test",
         available: async () => true,
-        issue: async (_brand: unknown, card: unknown, profile: unknown) => Buffer.from(JSON.stringify({ card, profile })),
+        issue: async (_brand: unknown, card: unknown, profile: unknown) =>
+          Buffer.from(JSON.stringify({ card, profile })),
         close() {},
       },
     });
@@ -271,45 +406,79 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
     const body = { token };
 
     const preview = await request(base + "/loyalty/restore/preview", { body });
-    expect(preview.data).toEqual({ code: owner.data.card.code, stamps: 0, goal: 6, name: "Corner Bakery" });
+    expect(preview.data).toEqual({
+      code: owner.data.card.code,
+      stamps: 0,
+      goal: 6,
+      name: "Corner Bakery",
+    });
     expect(preview.cookie).toBeUndefined();
-    expect((await request(`/api/v/${slugs.berry}/loyalty/restore/preview`, { body })).status).toBe(401);
+    expect((await request(`/api/v/${slugs.berry}/loyalty/restore/preview`, { body })).status).toBe(
+      401,
+    );
 
     // A pass keeps the recovery link it was issued with across updates.
     await stampCard(slugs.bakery, owner.data.card.checkout);
     const serial = walletSerial({ id: "corner-bakery" }, owner.data.card);
-    const updated = await request(`${base}/wallet/v1/passes/${passTypeId}/${serial}`, { headers: { authorization: `ApplePass ${authenticationToken}` } });
+    const updated = await request(`${base}/wallet/v1/passes/${passTypeId}/${serial}`, {
+      headers: { authorization: `ApplePass ${authenticationToken}` },
+    });
     expect(updated.data.profile.recoveryUrl).toBe(recoveryUrl);
 
     const other = await request(base + "/loyalty/card", { method: "POST" });
-    const changed = await request(base + "/loyalty/restore", { cookie: other.cookie, body: { token, expectedCurrentCode: null } });
+    const changed = await request(base + "/loyalty/restore", {
+      cookie: other.cookie,
+      body: { token, expectedCurrentCode: null },
+    });
     expect(changed.status).toBe(409);
-    const recovered = await request(base + "/loyalty/restore", { body: { token, expectedCurrentCode: null } });
+    const recovered = await request(base + "/loyalty/restore", {
+      body: { token, expectedCurrentCode: null },
+    });
     expect(recovered.data.card.code).toBe(owner.data.card.code);
     expect(recovered.data.card.stamps).toBe(1);
     expect(recovered.cookie).not.toBe(owner.cookie);
     expect(recovered.setCookie).toMatch(/HttpOnly; SameSite=Strict/);
 
-    expect((await request(base + "/loyalty/restore/revoke", { method: "POST", cookie: recovered.cookie })).status).toBe(204);
+    expect(
+      (
+        await request(base + "/loyalty/restore/revoke", {
+          method: "POST",
+          cookie: recovered.cookie,
+        })
+      ).status,
+    ).toBe(204);
     expect((await request(base + "/loyalty/restore", { body })).status).toBe(401);
-    expect((await request(info.data.passUrl, { cookie: owner.cookie })).data.profile.recoveryUrl).toBeUndefined();
+    expect(
+      (await request(info.data.passUrl, { cookie: owner.cookie })).data.profile.recoveryUrl,
+    ).toBeUndefined();
 
     const second = await request(base + "/loyalty/card", { method: "POST" });
-    expect((await request(info.data.passUrl, { cookie: second.cookie })).data.profile.recoveryUrl).toBeTruthy();
+    expect(
+      (await request(info.data.passUrl, { cookie: second.cookie })).data.profile.recoveryUrl,
+    ).toBeTruthy();
     now += 366 * 24 * 60 * 60 * 1000;
-    expect((await request(info.data.passUrl, { cookie: second.cookie })).data.profile.recoveryUrl).toBeUndefined();
+    expect(
+      (await request(info.data.passUrl, { cookie: second.cookie })).data.profile.recoveryUrl,
+    ).toBeUndefined();
     // Twelve failed attempts per client are allowed, then the thirteenth is refused.
     for (let attempt = 0; attempt < 12; attempt++) {
-      expect((await request(base + "/loyalty/restore/preview", { body: { token: "invalid" } })).status).toBe(401);
+      expect(
+        (await request(base + "/loyalty/restore/preview", { body: { token: "invalid" } })).status,
+      ).toBe(401);
     }
-    expect((await request(base + "/loyalty/restore/preview", { body: { token: "invalid" } })).status).toBe(429);
+    expect(
+      (await request(base + "/loyalty/restore/preview", { body: { token: "invalid" } })).status,
+    ).toBe(429);
   });
 
   it("reports recovery as unavailable without changing the session when it isn't configured", async () => {
     const request = start();
     const owner = await request(`/api/v/${slugs.bakery}/loyalty/card`, { method: "POST" });
     for (const action of ["restore/preview", "restore"]) {
-      const response = await request(`/api/v/${slugs.bakery}/loyalty/${action}`, { body: { token: "unused" }, cookie: owner.cookie });
+      const response = await request(`/api/v/${slugs.bakery}/loyalty/${action}`, {
+        body: { token: "unused" },
+        cookie: owner.cookie,
+      });
       expect(response).toMatchObject({ status: 503, data: { error: "recovery_unavailable" } });
       expect(response.cookie).toBeUndefined();
     }

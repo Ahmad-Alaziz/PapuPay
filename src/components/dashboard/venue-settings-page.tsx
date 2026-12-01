@@ -36,26 +36,31 @@ export async function VenueSettingsPage({
   const loyalty = await getLoyalty(venue.id);
   const loyaltyPreview =
     loyalty && loyalty.completed.has("reward")
-      ? { stampsRequired: loyalty.rules.stampsRequired, reward: loyalty.copy[locale]?.reward ?? loyalty.copy.pl.reward }
+      ? {
+          stampsRequired: loyalty.rules.stampsRequired,
+          reward: loyalty.copy[locale]?.reward ?? loyalty.copy.pl.reward,
+        }
       : null;
   return (
     <ContentArea wide>
       <PageHeading eyebrow={venue.name} title={title} body={body} />
       {/* Lets the forms tell the phone which part is updating. */}
       <PreviewProvider>
-      <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_16.5rem]">
-        <div className="grid min-w-0 content-start gap-6">
-          {notice || error ? <Notice tone={error ? "error" : "success"}>{error ?? notice}</Notice> : null}
-          {children}
-          {/* Saves are live; the note says whether guests can see this venue yet. */}
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            {venue.status === "LIVE" ? t.venue.liveNote.live : t.venue.liveNote.offline}
-          </p>
+        <div className="grid gap-10 xl:grid-cols-[minmax(0,1fr)_16.5rem]">
+          <div className="grid min-w-0 content-start gap-6">
+            {notice || error ? (
+              <Notice tone={error ? "error" : "success"}>{error ?? notice}</Notice>
+            ) : null}
+            {children}
+            {/* Saves are live; the note says whether guests can see this venue yet. */}
+            <p className="text-sm leading-relaxed text-muted-foreground">
+              {venue.status === "LIVE" ? t.venue.liveNote.live : t.venue.liveNote.offline}
+            </p>
+          </div>
+          <aside className="xl:sticky xl:top-[calc(var(--strip-height)+3rem)] xl:self-start">
+            <PhonePreview name={venue.name} draft={draft} loyalty={loyaltyPreview} t={t.venue} />
+          </aside>
         </div>
-        <aside className="xl:sticky xl:top-[calc(var(--strip-height)+3rem)] xl:self-start">
-          <PhonePreview name={venue.name} draft={draft} loyalty={loyaltyPreview} t={t.venue} />
-        </aside>
-      </div>
       </PreviewProvider>
     </ContentArea>
   );

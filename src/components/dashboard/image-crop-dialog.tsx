@@ -4,7 +4,14 @@ import { useState } from "react";
 import Cropper, { type Area } from "react-easy-crop";
 import { LoaderCircle, ZoomIn, ZoomOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { Slider } from "@/components/ui/slider";
 import type { DashboardDictionary } from "@/merchant/i18n/en";
 
@@ -34,9 +41,23 @@ async function cropToFile(src: string, area: Area, maxWidth: number, name: strin
   context.fillStyle = "#ffffff";
   context.fillRect(0, 0, canvas.width, canvas.height);
   context.imageSmoothingQuality = "high";
-  context.drawImage(image, area.x, area.y, area.width, area.height, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.86));
-  return blob ? new File([blob], name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" }) : null;
+  context.drawImage(
+    image,
+    area.x,
+    area.y,
+    area.width,
+    area.height,
+    0,
+    0,
+    canvas.width,
+    canvas.height,
+  );
+  const blob = await new Promise<Blob | null>((resolve) =>
+    canvas.toBlob(resolve, "image/jpeg", 0.86),
+  );
+  return blob
+    ? new File([blob], name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" })
+    : null;
 }
 
 /**
@@ -93,7 +114,9 @@ export function ImageCropDialog({
         }}
       >
         <DialogHeader>
-          <DialogTitle className="font-heading text-2xl font-bold tracking-[-0.02em] text-leaf">{labels.cropTitle}</DialogTitle>
+          <DialogTitle className="font-heading text-2xl font-bold tracking-[-0.02em] text-leaf">
+            {labels.cropTitle}
+          </DialogTitle>
           <DialogDescription className="leading-relaxed">{labels.cropBody}</DialogDescription>
         </DialogHeader>
 
@@ -111,7 +134,9 @@ export function ImageCropDialog({
               onCropChange={setCrop}
               onZoomChange={setZoom}
               onCropComplete={(_, pixels) => setArea(pixels)}
-              style={{ cropAreaStyle: { borderRadius: "1rem", border: "2px solid rgb(255 255 255 / 0.9)" } }}
+              style={{
+                cropAreaStyle: { borderRadius: "1rem", border: "2px solid rgb(255 255 255 / 0.9)" },
+              }}
             />
           ) : null}
         </div>
@@ -148,8 +173,16 @@ export function ImageCropDialog({
           <Button type="button" variant="outline" size="lg" onClick={onCancel} disabled={working}>
             {labels.cancel}
           </Button>
-          <Button type="button" variant="primary" size="lg" onClick={confirm} disabled={working || !area}>
-            {working ? <LoaderCircle data-icon="inline-start" aria-hidden="true" className="animate-spin" /> : null}
+          <Button
+            type="button"
+            variant="primary"
+            size="lg"
+            onClick={confirm}
+            disabled={working || !area}
+          >
+            {working ? (
+              <LoaderCircle data-icon="inline-start" aria-hidden="true" className="animate-spin" />
+            ) : null}
             {labels.cropConfirm}
           </Button>
         </DialogFooter>

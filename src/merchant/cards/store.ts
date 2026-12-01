@@ -4,7 +4,13 @@ import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/merchant/db";
 import { stampsForPurchase, type EarnMethod } from "@/merchant/loyalty-rules";
 import { ApiError } from "@/guest-api/api-error";
-import type { GuestStore, NotificationJob, RecoveryEntry, WalletPassRow, WalletStore } from "@/guest-api/types";
+import type {
+  GuestStore,
+  NotificationJob,
+  RecoveryEntry,
+  WalletPassRow,
+  WalletStore,
+} from "@/guest-api/types";
 import { cardBalance, stampExpiry, stampsToday, type BalanceEvent } from "./balance";
 
 // One venue's loyalty cards, stamp history and Apple Wallet passes, in the
@@ -27,13 +33,21 @@ const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 // returns them, which the Wallet code expects.
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Row = Record<string, any>;
-type Client = { query(sql: string, params?: unknown[]): Promise<{ rows: Row[]; rowCount: number }> };
-type Database = Client & { transaction<T>(work: (client: Client) => Promise<T>, options?: { isolation?: "repeatable read"; readOnly?: boolean }): Promise<T> };
+type Client = {
+  query(sql: string, params?: unknown[]): Promise<{ rows: Row[]; rowCount: number }>;
+};
+type Database = Client & {
+  transaction<T>(
+    work: (client: Client) => Promise<T>,
+    options?: { isolation?: "repeatable read"; readOnly?: boolean },
+  ): Promise<T>;
+};
 
 const returnsRows = /^\s*(select|with)\b|\breturning\b/i;
 
 function normalise(row: Row): Row {
-  for (const key of Object.keys(row)) if (typeof row[key] === "bigint") row[key] = row[key].toString();
+  for (const key of Object.keys(row))
+    if (typeof row[key] === "bigint") row[key] = row[key].toString();
   return row;
 }
 
@@ -154,7 +168,9 @@ export type PublicCard = ReturnType<typeof publicCard>;
 /** Everything the Counter needs about a card: balance, the rules it joined under and recent history. */
 function counterView(card: CardRow, events: CardEvent[], now = new Date()) {
   const balance = cardBalance(events, card.stamps_required, now);
-  const reversed = new Set(events.filter((event) => event.kind === "REVERSAL").map((event) => event.reversesId));
+  const reversed = new Set(
+    events.filter((event) => event.kind === "REVERSAL").map((event) => event.reversesId),
+  );
   return {
     code: card.code,
     checkout: card.checkout,
@@ -202,7 +218,9 @@ export type CounterResult = { card: CounterCard; stampsAdded: number; limitedByD
 
 export function openCardStore(venueId: string) {
   const readCard = async (client: Client, cardId: string) =>
-    (await first(client, `SELECT ${cardColumns} WHERE c.id = $1::uuid`, [cardId])) as CardRow | null;
+    (await first(client, `SELECT ${cardColumns} WHERE c.id = $1::uuid`, [
+      cardId,
+    ])) as CardRow | null;
 
   /** A card at this venue by its QR value or its eight-character code. */
   const findCard = (client: Client, presented: string, lock = false) =>
@@ -247,7 +265,9 @@ export function openCardStore(venueId: string) {
         if (!version) throw new ApiError(409, "loyalty_unavailable");
         const id = randomUUID();
         for (let attempt = 0; attempt < 4; attempt++) {
-          const code = Array.from(randomBytes(8), (byte) => alphabet[byte % alphabet.length]).join("");
+          const code = Array.from(randomBytes(8), (byte) => alphabet[byte % alphabet.length]).join(
+            "",
+          );
           const checkout = `pp_${randomBytes(18).toString("base64url")}`;
           const created = await client.query(
             `INSERT INTO loyalty_cards (id, venue_id, version_id, code, checkout) VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5)
@@ -277,13 +297,24 @@ export function openCardStore(venueId: string) {
       scope: string,
       key: string,
       valid: boolean,
-      { limit, windowMs, maxKeys = scope === "recovery" ? 4096 : 10_000, now = Date.now() }: { limit: number; windowMs: number; maxKeys?: number; now?: number },
+      {
+        limit,
+        windowMs,
+        maxKeys = scope === "recovery" ? 4096 : 10_000,
+        now = Date.now(),
+      }: { limit: number; windowMs: number; maxKeys?: number; now?: number },
     ) {
       return database.transaction(async (client) => {
         // One bucket per venue and scope, shared by every server instance.
         // Selects a constant: Prisma can't read the lock function's void result.
-        await client.query("SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext($1), hashtext($2))", [venueId, scope]);
-        await client.query("DELETE FROM loyalty_rate_limits WHERE venue_id = $1::uuid AND scope = $2 AND expires_at <= $3::bigint", [venueId, scope, now]);
+        await client.query(
+          "SELECT 1 AS locked FROM pg_advisory_xact_lock(hashtext($1), hashtext($2))",
+          [venueId, scope],
+        );
+        await client.query(
+          "DELETE FROM loyalty_rate_limits WHERE venue_id = $1::uuid AND scope = $2 AND expires_at <= $3::bigint",
+          [venueId, scope, now],
+        );
         const clientHash = digest(key);
         const attempt = await first(
           client,
@@ -291,11 +322,22 @@ export function openCardStore(venueId: string) {
           [venueId, scope, clientHash],
         );
         if (attempt && attempt.attempts >= limit) return false;
-        if (!attempt && (await first(client, "SELECT 1 FROM loyalty_rate_limits WHERE venue_id = $1::uuid AND scope = $2 LIMIT 1 OFFSET $3::int", [venueId, scope, maxKeys - 1]))) {
+        if (
+          !attempt &&
+          (await first(
+            client,
+            "SELECT 1 FROM loyalty_rate_limits WHERE venue_id = $1::uuid AND scope = $2 LIMIT 1 OFFSET $3::int",
+            [venueId, scope, maxKeys - 1],
+          ))
+        ) {
           return false;
         }
         if (valid) {
-          if (attempt) await client.query("DELETE FROM loyalty_rate_limits WHERE venue_id = $1::uuid AND scope = $2 AND client_hash = $3", [venueId, scope, clientHash]);
+          if (attempt)
+            await client.query(
+              "DELETE FROM loyalty_rate_limits WHERE venue_id = $1::uuid AND scope = $2 AND client_hash = $3",
+              [venueId, scope, clientHash],
+            );
         } else {
           await client.query(
             `INSERT INTO loyalty_rate_limits (venue_id, scope, client_hash, attempts, expires_at) VALUES ($1::uuid, $2, $3, 1, $4::bigint)
@@ -327,7 +369,12 @@ export function openCardStore(venueId: string) {
      * joined under. `actionId` comes from the counter when the action starts:
      * repeating it (a retry, a double tap) returns the first result.
      */
-    act(presented: string, actionId: string, action: CounterAction, actor: { id: string; role: string }): Promise<CounterResult> {
+    act(
+      presented: string,
+      actionId: string,
+      action: CounterAction,
+      actor: { id: string; role: string },
+    ): Promise<CounterResult> {
       return database.transaction(async (client) => {
         // Lock the card, then read: a second till waits and sees this one's stamp.
         const found = await findCard(client, presented, true);
@@ -339,9 +386,16 @@ export function openCardStore(venueId: string) {
           limitedByDay,
         });
 
-        const repeated = await first(client, "SELECT card_id, kind::text AS kind, stamps FROM loyalty_card_events WHERE venue_id = $1::uuid AND action_id = $2", [venueId, actionId]);
+        const repeated = await first(
+          client,
+          "SELECT card_id, kind::text AS kind, stamps FROM loyalty_card_events WHERE venue_id = $1::uuid AND action_id = $2",
+          [venueId, actionId],
+        );
         if (repeated) {
-          if (repeated.card_id !== card.id || repeated.kind.toLowerCase() !== (action.kind === "reverse" ? "reversal" : action.kind)) {
+          if (
+            repeated.card_id !== card.id ||
+            repeated.kind.toLowerCase() !== (action.kind === "reverse" ? "reversal" : action.kind)
+          ) {
             throw new ApiError(409, "action_conflict");
           }
           return view(repeated.stamps, false);
@@ -350,13 +404,33 @@ export function openCardStore(venueId: string) {
         const now = new Date();
         const events = await cardEvents(client, card.id);
         const balance = cardBalance(events, card.stamps_required, now);
-        let insert: { kind: "STAMP" | "REDEEM" | "REVERSAL"; stamps: number; items?: number | null; amountMinor?: number | null; receipt?: string | null; reversesId?: string | null; reason?: string | null; expiresAt?: Date | null };
+        let insert: {
+          kind: "STAMP" | "REDEEM" | "REVERSAL";
+          stamps: number;
+          items?: number | null;
+          amountMinor?: number | null;
+          receipt?: string | null;
+          reversesId?: string | null;
+          reason?: string | null;
+          expiresAt?: Date | null;
+        };
         let limitedByDay = false;
 
         if (action.kind === "stamp") {
-          const rules = { earnMethod: card.earn_method, amountPerStampMinor: card.amount_per_stamp_minor, maxPerTransaction: card.max_per_transaction };
-          let stamps = stampsForPurchase(rules, { items: action.items, amountMinor: action.amountMinor });
-          if (stamps < 1) throw new ApiError(422, card.earn_method === "PER_AMOUNT" ? "amount_too_low" : "nothing_to_stamp");
+          const rules = {
+            earnMethod: card.earn_method,
+            amountPerStampMinor: card.amount_per_stamp_minor,
+            maxPerTransaction: card.max_per_transaction,
+          };
+          let stamps = stampsForPurchase(rules, {
+            items: action.items,
+            amountMinor: action.amountMinor,
+          });
+          if (stamps < 1)
+            throw new ApiError(
+              422,
+              card.earn_method === "PER_AMOUNT" ? "amount_too_low" : "nothing_to_stamp",
+            );
           if (card.max_per_day !== null) {
             const left = card.max_per_day - stampsToday(events, now, card.timezone);
             if (left < 1) throw new ApiError(409, "daily_limit_reached");
@@ -367,7 +441,14 @@ export function openCardStore(venueId: string) {
           }
           const receipt = action.receipt?.trim() || null;
           if (card.require_receipt && !receipt) throw new ApiError(422, "receipt_required");
-          if (receipt && (await first(client, "SELECT 1 FROM loyalty_receipts WHERE venue_id = $1::uuid AND receipt = $2", [venueId, receipt]))) {
+          if (
+            receipt &&
+            (await first(
+              client,
+              "SELECT 1 FROM loyalty_receipts WHERE venue_id = $1::uuid AND receipt = $2",
+              [venueId, receipt],
+            ))
+          ) {
             throw new ApiError(409, "receipt_already_used");
           }
           insert = {
@@ -384,9 +465,11 @@ export function openCardStore(venueId: string) {
         } else {
           const target = events.find((event) => event.id === action.eventId);
           if (!target || target.kind === "REVERSAL") throw new ApiError(404, "event_not_found");
-          if (events.some((event) => event.reversesId === target.id)) throw new ApiError(409, "event_already_reversed");
+          if (events.some((event) => event.reversesId === target.id))
+            throw new ApiError(409, "event_already_reversed");
           // Undoing a stamp that paid for a reward already given would leave the card owing.
-          if (!cardBalance(events, card.stamps_required, now, target.id).consistent) throw new ApiError(409, "correction_not_possible");
+          if (!cardBalance(events, card.stamps_required, now, target.id).consistent)
+            throw new ApiError(409, "correction_not_possible");
           insert = { kind: "REVERSAL", stamps: 0, reversesId: target.id, reason: action.reason };
         }
 
@@ -397,13 +480,31 @@ export function openCardStore(venueId: string) {
            VALUES ($1::uuid, $2::uuid, $3::uuid, $4, $5::"CardEventKind", $6::int, $7::int, $8::int, $9, $10::uuid, $11,
              $12::uuid, $13, $14::timestamptz, $15::timestamptz)
            ON CONFLICT (venue_id, action_id) DO NOTHING`,
-          [id, venueId, card.id, actionId, insert.kind, insert.stamps, insert.items ?? null, insert.amountMinor ?? null, insert.receipt ?? null,
-            insert.reversesId ?? null, insert.reason ?? null, actor.id, actor.role, insert.expiresAt ?? null, now],
+          [
+            id,
+            venueId,
+            card.id,
+            actionId,
+            insert.kind,
+            insert.stamps,
+            insert.items ?? null,
+            insert.amountMinor ?? null,
+            insert.receipt ?? null,
+            insert.reversesId ?? null,
+            insert.reason ?? null,
+            actor.id,
+            actor.role,
+            insert.expiresAt ?? null,
+            now,
+          ],
         );
         // The same action ID can race in from another till for another card.
         if (created.rowCount === 0) throw new ApiError(409, "action_conflict");
 
-        if (insert.kind === "REVERSAL") await client.query("DELETE FROM loyalty_receipts WHERE event_id = $1::uuid", [insert.reversesId]);
+        if (insert.kind === "REVERSAL")
+          await client.query("DELETE FROM loyalty_receipts WHERE event_id = $1::uuid", [
+            insert.reversesId,
+          ]);
         if (insert.receipt) {
           const claimed = await client.query(
             "INSERT INTO loyalty_receipts (venue_id, receipt, event_id) VALUES ($1::uuid, $2, $3::uuid) ON CONFLICT DO NOTHING",
@@ -435,20 +536,26 @@ function walletStore(
 ): WalletStore {
   const hashDevice = (device: string) => createHash("sha256").update(device).digest("hex");
   const pass = (client: Client, type: string, serial: string) =>
-    first<WalletPassRow>(client, "SELECT * FROM wallet_passes WHERE venue_id = $1::uuid AND pass_type = $2 AND serial = $3", [venueId, type, serial]);
+    first<WalletPassRow>(
+      client,
+      "SELECT * FROM wallet_passes WHERE venue_id = $1::uuid AND pass_type = $2 AND serial = $3",
+      [venueId, type, serial],
+    );
   const advance = async (client: Client) =>
-    (
-      await first(
-        client,
-        `INSERT INTO wallet_revisions (venue_id, revision) VALUES ($1::uuid, 1)
+    (await first(
+      client,
+      `INSERT INTO wallet_revisions (venue_id, revision) VALUES ($1::uuid, 1)
          ON CONFLICT (venue_id) DO UPDATE SET revision = wallet_revisions.revision + 1 RETURNING revision`,
-        [venueId],
-      )
-    )!.revision as string;
+      [venueId],
+    ))!.revision as string;
   // Card changes and Wallet changes take the card's lock first, so a pass is
   // issued or registered on one side of a concurrent stamp or recovery.
   const memberForCheckout = (client: Client, checkout: string) =>
-    first(client, "SELECT id FROM loyalty_cards WHERE venue_id = $1::uuid AND checkout = $2 FOR NO KEY UPDATE", [venueId, checkout]);
+    first(
+      client,
+      "SELECT id FROM loyalty_cards WHERE venue_id = $1::uuid AND checkout = $2 FOR NO KEY UPDATE",
+      [venueId, checkout],
+    );
   const lockPassMember = (client: Client, type: string, serial: string) =>
     first(
       client,
@@ -459,14 +566,26 @@ function walletStore(
 
   // Signed recovery links hash numeric expiry and version values.
   const recoveryEntry = (row: Row | null): RecoveryEntry | null =>
-    row ? ({ ...row, expires_at: Number(row.expires_at), version: Number(row.version) } as RecoveryEntry) : null;
+    row
+      ? ({
+          ...row,
+          expires_at: Number(row.expires_at),
+          version: Number(row.version),
+        } as RecoveryEntry)
+      : null;
 
   async function currentRecovery(client: Client, id: string, now: number, expiresAt: number) {
-    const prior = await first(client, "SELECT * FROM wallet_recovery WHERE card_id = $1::uuid", [id]);
+    const prior = await first(client, "SELECT * FROM wallet_recovery WHERE card_id = $1::uuid", [
+      id,
+    ]);
     if (prior && Number(prior.expires_at) > now) return recoveryEntry(prior);
     if (prior) {
       return recoveryEntry(
-        await first(client, "UPDATE wallet_recovery SET expires_at = $1::bigint, version = version + 1 WHERE card_id = $2::uuid RETURNING *", [expiresAt, id]),
+        await first(
+          client,
+          "UPDATE wallet_recovery SET expires_at = $1::bigint, version = version + 1 WHERE card_id = $2::uuid RETURNING *",
+          [expiresAt, id],
+        ),
       );
     }
     return recoveryEntry(
@@ -490,18 +609,34 @@ function walletStore(
         { isolation: "repeatable read", readOnly: true },
       );
     },
-    issue(type: string, serial: string, checkout: string, { recoveryWindow }: { recoveryWindow?: { now: number; expiresAt: number } } = {}) {
+    issue(
+      type: string,
+      serial: string,
+      checkout: string,
+      { recoveryWindow }: { recoveryWindow?: { now: number; expiresAt: number } } = {},
+    ) {
       return database.transaction(async (client) => {
         const { id } = (await memberForCheckout(client, checkout))!;
         const entry = await pass(client, type, serial);
         if (entry) return entry;
-        const recovery = recoveryWindow && (await currentRecovery(client, id, recoveryWindow.now, recoveryWindow.expiresAt));
+        const recovery =
+          recoveryWindow &&
+          (await currentRecovery(client, id, recoveryWindow.now, recoveryWindow.expiresAt));
         const revision = await advance(client);
         return first<WalletPassRow>(
           client,
           `INSERT INTO wallet_passes (venue_id, pass_type, serial, card_id, auth_token, revision, updated_at, issued_revision, recovery_version)
            VALUES ($1::uuid, $2, $3, $4::uuid, $5, $6::bigint, $7, $6::bigint, $8::bigint) RETURNING *`,
-          [venueId, type, serial, id, randomBytes(32).toString("base64url"), revision, new Date().toISOString(), recovery?.version ?? null],
+          [
+            venueId,
+            type,
+            serial,
+            id,
+            randomBytes(32).toString("base64url"),
+            revision,
+            new Date().toISOString(),
+            recovery?.version ?? null,
+          ],
         );
       });
     },
@@ -509,7 +644,8 @@ function walletStore(
       return database.transaction(async (client) => {
         await lockPassMember(client, type, serial);
         const current = (await pass(client, type, serial))!;
-        const revision = BigInt(current.revision) > BigInt(current.issued_revision) ? await advance(client) : null;
+        const revision =
+          BigInt(current.revision) > BigInt(current.issued_revision) ? await advance(client) : null;
         const key = hashDevice(device);
         await client.query(
           `INSERT INTO wallet_devices (venue_id, pass_type, device_hash, push_token) VALUES ($1::uuid, $2, $3, $4)
@@ -524,7 +660,10 @@ function walletStore(
         );
         if (rowCount === 1 && revision !== null) {
           // A device may already have seen a newer tag from another pass of this type.
-          await client.query("UPDATE wallet_passes SET revision = $4::bigint WHERE venue_id = $1::uuid AND pass_type = $2 AND serial = $3", [venueId, type, serial, revision]);
+          await client.query(
+            "UPDATE wallet_passes SET revision = $4::bigint WHERE venue_id = $1::uuid AND pass_type = $2 AND serial = $3",
+            [venueId, type, serial, revision],
+          );
           await client.query(
             `INSERT INTO wallet_notifications (venue_id, pass_type, device_hash, revision) VALUES ($1::uuid, $2, $3, $4::bigint)
              ON CONFLICT (venue_id, pass_type, device_hash) DO UPDATE SET revision = excluded.revision, due_at = 0, attempts = 0`,
@@ -538,8 +677,14 @@ function walletStore(
       return database.transaction(async (client) => {
         await lockPassMember(client, type, serial);
         const key = [venueId, type, hashDevice(device)];
-        await client.query("SELECT 1 FROM wallet_devices WHERE venue_id = $1::uuid AND pass_type = $2 AND device_hash = $3 FOR UPDATE", key);
-        await client.query("DELETE FROM wallet_registrations WHERE venue_id = $1::uuid AND pass_type = $2 AND device_hash = $3 AND serial = $4", [...key, serial]);
+        await client.query(
+          "SELECT 1 FROM wallet_devices WHERE venue_id = $1::uuid AND pass_type = $2 AND device_hash = $3 FOR UPDATE",
+          key,
+        );
+        await client.query(
+          "DELETE FROM wallet_registrations WHERE venue_id = $1::uuid AND pass_type = $2 AND device_hash = $3 AND serial = $4",
+          [...key, serial],
+        );
         await client.query(
           `DELETE FROM wallet_devices WHERE venue_id = $1::uuid AND pass_type = $2 AND device_hash = $3
              AND NOT EXISTS (SELECT 1 FROM wallet_registrations r WHERE r.venue_id = $1::uuid AND r.pass_type = $2 AND r.device_hash = $3)`,
@@ -582,15 +727,22 @@ function walletStore(
           key.slice(0, 3),
         );
         if (device?.push_token === job.push_token) {
-          const ownsCurrent = "venue_id = $1::uuid AND pass_type = $2 AND device_hash = $3 AND lease_id = $4 AND revision = $5::bigint";
+          const ownsCurrent =
+            "venue_id = $1::uuid AND pass_type = $2 AND device_hash = $3 AND lease_id = $4 AND revision = $5::bigint";
           if (result === "sent") {
-            await client.query(`DELETE FROM wallet_notifications WHERE ${ownsCurrent}`, [...key, job.revision]);
+            await client.query(`DELETE FROM wallet_notifications WHERE ${ownsCurrent}`, [
+              ...key,
+              job.revision,
+            ]);
           } else if (result === "retry") {
             await client.query(
               `UPDATE wallet_notifications SET due_at = $6::bigint, attempts = attempts + 1, lease_id = NULL, leased_until = 0 WHERE ${ownsCurrent}`,
               [...key, job.revision, dueAt],
             );
-          } else if (result === "unregistered" && String(device.registration) === String(job.registration)) {
+          } else if (
+            result === "unregistered" &&
+            String(device.registration) === String(job.registration)
+          ) {
             await client.query(
               `DELETE FROM wallet_devices WHERE venue_id = $1::uuid AND pass_type = $2 AND device_hash = $3
                  AND EXISTS (SELECT 1 FROM wallet_notifications n WHERE n.venue_id = $1::uuid AND n.pass_type = $2 AND n.device_hash = $3 AND n.lease_id = $4)`,
@@ -605,11 +757,21 @@ function walletStore(
       });
     },
     async restore(reference: string) {
-      return recoveryEntry(await first(database, "SELECT * FROM wallet_recovery WHERE venue_id = $1::uuid AND reference = $2", [venueId, reference]));
+      return recoveryEntry(
+        await first(
+          database,
+          "SELECT * FROM wallet_recovery WHERE venue_id = $1::uuid AND reference = $2",
+          [venueId, reference],
+        ),
+      );
     },
     async restoreBound(cardId: string, version: number | string) {
       return recoveryEntry(
-        await first(database, "SELECT * FROM wallet_recovery WHERE venue_id = $1::uuid AND card_id = $2::uuid AND version = $3::bigint", [venueId, cardId, version]),
+        await first(
+          database,
+          "SELECT * FROM wallet_recovery WHERE venue_id = $1::uuid AND card_id = $2::uuid AND version = $3::bigint",
+          [venueId, cardId, version],
+        ),
       );
     },
     restoreLink(checkout: string, now: number, expiresAt: number) {
@@ -618,7 +780,13 @@ function walletStore(
         return currentRecovery(client, id, now, expiresAt);
       });
     },
-    recover(reference: string, version: number | string, sessionHash: string, expiresAt: number, now = Date.now()) {
+    recover(
+      reference: string,
+      version: number | string,
+      sessionHash: string,
+      expiresAt: number,
+      now = Date.now(),
+    ) {
       return database.transaction(async (client) => {
         const entry = await first(
           client,
@@ -626,14 +794,20 @@ function walletStore(
           [venueId, reference, version, now],
         );
         if (!entry) return null;
-        await client.query("INSERT INTO loyalty_guest_sessions (token_hash, card_id, expires_at) VALUES ($1, $2::uuid, $3::bigint)", [sessionHash, entry.card_id, expiresAt]);
+        await client.query(
+          "INSERT INTO loyalty_guest_sessions (token_hash, card_id, expires_at) VALUES ($1, $2::uuid, $3::bigint)",
+          [sessionHash, entry.card_id, expiresAt],
+        );
         return cardForMember(client, entry.card_id);
       });
     },
     revoke(checkout: string) {
       return database.transaction(async (client) => {
         const { id } = (await memberForCheckout(client, checkout))!;
-        await client.query("UPDATE wallet_recovery SET version = version + 1 WHERE card_id = $1::uuid", [id]);
+        await client.query(
+          "UPDATE wallet_recovery SET version = version + 1 WHERE card_id = $1::uuid",
+          [id],
+        );
       });
     },
   };

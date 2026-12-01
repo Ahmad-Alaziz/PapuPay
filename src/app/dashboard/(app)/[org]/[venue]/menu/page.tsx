@@ -18,7 +18,11 @@ export default function MenuPage(props: PageProps<"/dashboard/[org]/[venue]/menu
 async function Menu({ params, searchParams }: PageProps<"/dashboard/[org]/[venue]/menu">) {
   const { org, venue: venueSlug } = await params;
   const { context, venue } = await requireVenue(org, venueSlug);
-  const [{ locale, t }, query, draft] = await Promise.all([getDashboardDictionary(), searchParams, getVenueDraft(venue.id)]);
+  const [{ locale, t }, query, draft] = await Promise.all([
+    getDashboardDictionary(),
+    searchParams,
+    getVenueDraft(venue.id),
+  ]);
   const copy = t.venue.menu;
 
   return (

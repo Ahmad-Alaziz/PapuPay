@@ -5,7 +5,8 @@
  */
 export const en = {
   meta: {
-    title: "PapuPay: digital menus, Google reviews and loyalty cards for restaurants, bars and cafés",
+    title:
+      "PapuPay: digital menus, Google reviews and loyalty cards for restaurants, bars and cafés",
     description:
       "One table sticker, one dashboard. With PapuPay your guests open your digital menu, leave a Google review in seconds and collect loyalty stamps with a single tap or scan.",
     ogAlt: "PapuPay: menus, reviews and regulars from one tap.",
@@ -82,7 +83,8 @@ export const en = {
   features: {
     eyebrow: "Features",
     title: "Three tools. One tap.",
-    intro: "Start with what you need today and switch on the rest when you're ready. Everything runs from the same sticker and the same dashboard.",
+    intro:
+      "Start with what you need today and switch on the rest when you're ready. Everything runs from the same sticker and the same dashboard.",
     earlyAccess: "Early access",
     menu: {
       tag: "Digital menu",
@@ -191,7 +193,10 @@ export const en = {
       title: "Better for the people at the table",
       items: [
         { title: "Always the current menu", body: "Today's dishes and prices, every time." },
-        { title: "Cards that don't get lost", body: "Stamps live on their phone, not in a drawer." },
+        {
+          title: "Cards that don't get lost",
+          body: "Stamps live on their phone, not in a drawer.",
+        },
         { title: "Everything in one place", body: "All their PapuPay venues and cards together." },
         { title: "Say thanks in seconds", body: "A review is one tap away." },
       ],
@@ -202,7 +207,8 @@ export const en = {
   pricing: {
     eyebrow: "Pricing",
     title: "Start small. Switch on more when you're ready.",
-    intro: "Simple plans for restaurants, bars and cafés of any size. We'll help you set everything up.",
+    intro:
+      "Simple plans for restaurants, bars and cafés of any size. We'll help you set everything up.",
     featured: "Most popular",
   },
 
@@ -262,7 +268,8 @@ export const en = {
         email: "Please enter a valid email address so we can reply.",
         message: "Please write a short message (at least 10 characters).",
         tooLong: "This is a bit too long. Please shorten it.",
-        rateLimited: "You've sent several messages in a short time. Please try again in a few minutes.",
+        rateLimited:
+          "You've sent several messages in a short time. Please try again in a few minutes.",
         server: "Something went wrong and your message wasn't sent. Please try again later.",
       },
       honeypot: "Leave this field empty",

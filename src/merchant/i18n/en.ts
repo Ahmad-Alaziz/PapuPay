@@ -14,7 +14,8 @@ export const en = {
     merchant: "Merchant",
     yourMerchants: "Your merchants",
     viewingAsAdmin: "Viewing as PapuPay admin",
-    adminStrip: (merchant: string) => `PapuPay admin mode · You're seeing ${merchant} as its owner does. Changes apply to their venue.`,
+    adminStrip: (merchant: string) =>
+      `PapuPay admin mode · You're seeing ${merchant} as its owner does. Changes apply to their venue.`,
     dismiss: "Hide this notice",
     collapse: "Collapse sidebar",
     expand: "Expand sidebar",
@@ -33,8 +34,14 @@ export const en = {
   },
   roles: {
     OWNER: { name: "Owner", body: "Everything, including adding and removing owners." },
-    MANAGER: { name: "Manager", body: "All venue settings, including showing the venue to guests. Can invite and remove staff." },
-    STAFF: { name: "Staff", body: "No dashboard settings. Uses the counter screen to give stamps." },
+    MANAGER: {
+      name: "Manager",
+      body: "All venue settings, including showing the venue to guests. Can invite and remove staff.",
+    },
+    STAFF: {
+      name: "Staff",
+      body: "No dashboard settings. Uses the counter screen to give stamps.",
+    },
   },
   login: {
     title: "Sign in to PapuPay",
@@ -42,7 +49,8 @@ export const en = {
     emailLabel: "Email address",
     submit: "Email me a sign-in code",
     sentTitle: "Check your email",
-    sentBody: (email: string) => `We sent a 6-digit code to ${email}, if it has access to a PapuPay dashboard. You can also open the link in that email on this device.`,
+    sentBody: (email: string) =>
+      `We sent a 6-digit code to ${email}, if it has access to a PapuPay dashboard. You can also open the link in that email on this device.`,
     codeLabel: "Sign-in code",
     codeSubmit: "Sign in",
     resend: "Send a new code",
@@ -54,23 +62,28 @@ export const en = {
       email: "Enter a valid email address.",
       rate: "Too many attempts. Wait a few minutes and try again.",
       send: "We couldn't send the email. Try again in a moment.",
-      expired: "This sign-in link has expired or was already used. Enter your email to get a new code.",
+      expired:
+        "This sign-in link has expired or was already used. Enter your email to get a new code.",
       code: "That code isn't right. Check the latest email and try again.",
       "code-expired": "That code has expired or was used too many times. Request a new one.",
     },
   },
   invite: {
     title: (merchant: string) => `Join ${merchant} on PapuPay`,
-    body: (email: string, role: string) => `This invitation is for ${email}, with the ${role} role.`,
+    body: (email: string, role: string) =>
+      `This invitation is for ${email}, with the ${role} role.`,
     accept: "Accept and sign in",
     invalidTitle: "This invitation can't be used",
     acceptedTitle: "You've already joined",
     states: {
       usable: "",
-      accepted: "This invitation was already accepted. Sign in with the same email address to continue.",
-      withdrawn: "This invitation was withdrawn or replaced by a newer one. Use the most recent invitation email, or ask for a new invitation.",
+      accepted:
+        "This invitation was already accepted. Sign in with the same email address to continue.",
+      withdrawn:
+        "This invitation was withdrawn or replaced by a newer one. Use the most recent invitation email, or ask for a new invitation.",
       expired: "This invitation has expired. Ask the person who invited you to send a new one.",
-      unknown: "This invitation link isn't valid. Check that you opened the whole link from the email.",
+      unknown:
+        "This invitation link isn't valid. Check that you opened the whole link from the email.",
     },
   },
   home: {
@@ -102,9 +115,23 @@ export const en = {
     notices: { saved: "Saved.", cleared: "Removed." },
     previewTitle: "Guest preview",
     previewNote: "The customer app may differ slightly.",
-    preview: { menu: "Menu", loyalty: "Loyalty card", reviews: "Leave a review", wifi: "Connect to Wi-Fi", noBanner: "Banner photo", stamps: (goal: number) => `${goal} stamps` },
+    preview: {
+      menu: "Menu",
+      loyalty: "Loyalty card",
+      reviews: "Leave a review",
+      wifi: "Connect to Wi-Fi",
+      noBanner: "Banner photo",
+      stamps: (goal: number) => `${goal} stamps`,
+    },
     checklistTitle: "Setup",
-    checklist: { banner: "Banner photo", logo: "Logo", wifi: "Wi-Fi", reviews: "Google review link", menu: "Menu", loyalty: "Loyalty card" },
+    checklist: {
+      banner: "Banner photo",
+      logo: "Logo",
+      wifi: "Wi-Fi",
+      reviews: "Google review link",
+      menu: "Menu",
+      loyalty: "Loyalty card",
+    },
     edit: "Edit",
     branding: {
       title: "Branding",
@@ -116,18 +143,26 @@ export const en = {
       mapLabel: "Google Maps link",
       mapHint: "Optional. In Google Maps, open the venue, press Share and copy the link.",
       bannerTitle: "Banner photo",
-      bannerBody: "The photo at the top of the guest screen. After choosing it, drag and zoom to pick the part guests see. At least 1200 pixels across works best.",
+      bannerBody:
+        "The photo at the top of the guest screen. After choosing it, drag and zoom to pick the part guests see. At least 1200 pixels across works best.",
       logoTitle: "Logo",
       logoBody: "Shown on light backgrounds. A transparent PNG or WebP works best.",
       logoWhiteTitle: "White logo",
-      logoWhiteBody: "Optional. A white version for the banner photo and your guests’ Apple Wallet cards.",
+      logoWhiteBody:
+        "Optional. A white version for the banner photo and your guests’ Apple Wallet cards.",
       themeTitle: "Colours and font",
       themeBody: "Pick the colour theme of the guest screens.",
       themeLabel: "Colour theme",
       presets: { default: "Blue", berry: "Berry", forest: "Forest" },
       fontLabel: "Font",
       fontDefault: "Theme default",
-      fonts: { bricolage: "Bricolage", "dm-sans": "DM Sans", manrope: "Manrope", serif: "Serif", system: "Phone's own font" },
+      fonts: {
+        bricolage: "Bricolage",
+        "dm-sans": "DM Sans",
+        manrope: "Manrope",
+        serif: "Serif",
+        system: "Phone's own font",
+      },
       errors: {
         name: "The venue name needs 2–80 characters.",
         address: "The address can be at most 160 characters.",
@@ -142,12 +177,17 @@ export const en = {
       ssidLabel: "Network name",
       ssidHint: "Exactly as it appears in the phone's Wi-Fi list, including capitals.",
       securityLabel: "Security",
-      security: { WPA: "WPA, WPA2 or WPA3 (most networks)", WEP: "WEP (older routers)", NOPASS: "No password" },
+      security: {
+        WPA: "WPA, WPA2 or WPA3 (most networks)",
+        WEP: "WEP (older routers)",
+        NOPASS: "No password",
+      },
       passwordLabel: "Password",
       passwordHint: "8–63 characters for WPA.",
       passwordKeep: "A password is saved. Leave this empty to keep it.",
       testTitle: "Test it with your phone",
-      testBody: "Open the camera on your phone and point it at this code. If the phone joins the network, guests can too.",
+      testBody:
+        "Open the camera on your phone and point it at this code. If the phone joins the network, guests can too.",
       testShow: "Show the test code",
       clear: "Remove Wi-Fi",
       errors: {
@@ -209,7 +249,13 @@ export const en = {
   loyalty: {
     title: "Loyalty card",
     body: "Set the reward, how guests earn stamps, and any limits. Guests see these rules before they join.",
-    steps: { reward: "Reward", earning: "Earning", limits: "Limits", expiry: "Expiry", review: "Review" },
+    steps: {
+      reward: "Reward",
+      earning: "Earning",
+      limits: "Limits",
+      expiry: "Expiry",
+      review: "Review",
+    },
     stepOf: (current: number, total: number) => `Step ${current} of ${total}`,
     next: "Save and continue",
     back: "Back",
@@ -227,7 +273,8 @@ export const en = {
       rewardPlaceholder: "one free coffee",
       descriptionLabel: "Short description (optional)",
       descriptionPlaceholder: "A stamp for every visit.",
-      languageNote: "Polish is required; guests whose phone is in another language see Polish if their language is missing.",
+      languageNote:
+        "Polish is required; guests whose phone is in another language see Polish if their language is missing.",
       moreLanguages: "Russian and Ukrainian (optional)",
     },
     earning: {
@@ -250,14 +297,16 @@ export const en = {
       amountLabel: "Amount per stamp (zł)",
       amountHint: "For example 20: a 45 zł purchase gives 2 stamps.",
       receiptLabel: "Staff must enter a receipt number for each stamp",
-      receiptHint: "Each receipt can only be used once. Helps prevent repeated stamps, but takes staff a few seconds longer.",
+      receiptHint:
+        "Each receipt can only be used once. Helps prevent repeated stamps, but takes staff a few seconds longer.",
       recommended: "Recommended",
     },
     limits: {
       title: "Set optional limits",
       body: "Leave a field empty for no limit. You can add limits later if stamps are being overused.",
       perTransactionLabel: "Maximum stamps per transaction",
-      perTransactionFixed: "With one stamp per purchase, every transaction gives exactly one stamp.",
+      perTransactionFixed:
+        "With one stamp per purchase, every transaction gives exactly one stamp.",
       perDayLabel: "Maximum stamps per guest per day",
       perDayHint: "Counted per calendar day in the venue's time zone.",
       noLimit: "No limit",
@@ -268,7 +317,8 @@ export const en = {
       never: "Stamps never expire",
       neverHint: "Recommended. Guests never lose progress.",
       after: "Each stamp expires after a number of months",
-      afterHint: "Each stamp expires on its own, counted from the day it was earned. Guests see upcoming expiry on their card.",
+      afterHint:
+        "Each stamp expires on its own, counted from the day it was earned. Guests see upcoming expiry on their card.",
       monthsLabel: "Months",
     },
     review: {
@@ -277,7 +327,8 @@ export const en = {
       rulesTitle: "Rules",
       previewTitle: "Guest card",
       done: "Done",
-      changedNotice: "These changes will apply to new members. Existing members will keep their current loyalty programme.",
+      changedNotice:
+        "These changes will apply to new members. Existing members will keep their current loyalty programme.",
       versionsTitle: "Versions",
       versionsEmpty: "No version yet. Guests see the programme once you press Done.",
       newVersionPending: "Changed rules: they become a new version when you press Done.",
@@ -289,14 +340,19 @@ export const en = {
       perPurchase: "1 stamp per purchase",
       perItem: "1 stamp per eligible item",
       perAmount: (amount: string) => `1 stamp for every ${amount} spent (only full amounts count)`,
-      perTransaction: (count: number) => `Up to ${count} ${count === 1 ? "stamp" : "stamps"} per transaction`,
+      perTransaction: (count: number) =>
+        `Up to ${count} ${count === 1 ? "stamp" : "stamps"} per transaction`,
       perDay: (count: number) => `Up to ${count} ${count === 1 ? "stamp" : "stamps"} per day`,
       neverExpire: "Stamps never expire",
-      expire: (months: number) => `Each stamp expires ${months} ${months === 1 ? "month" : "months"} after it's earned`,
+      expire: (months: number) =>
+        `Each stamp expires ${months} ${months === 1 ? "month" : "months"} after it's earned`,
       receipt: "A receipt number is needed for each stamp",
       carryOver: "Extra stamps carry over to the next reward",
     },
-    card: { stamps: (count: number, goal: number) => `${count} of ${goal} stamps`, join: "Join with one tap" },
+    card: {
+      stamps: (count: number, goal: number) => `${count} of ${goal} stamps`,
+      join: "Join with one tap",
+    },
     errors: {
       name: "Enter a programme name (2–60 characters).",
       reward: "Describe the reward (2–80 characters).",
@@ -318,7 +374,8 @@ export const en = {
     open: "Open the Counter",
     scanHint: "Point the camera at the QR code on the guest's phone.",
     startCamera: "Turn on the camera",
-    cameraDenied: "The camera is blocked for this site. Allow it in the browser's settings, or type the code instead.",
+    cameraDenied:
+      "The camera is blocked for this site. Allow it in the browser's settings, or type the code instead.",
     cameraUnavailable: "No camera available. Type the code under the guest's QR code instead.",
     torchOn: "Turn the light on",
     torchOff: "Turn the light off",
@@ -342,7 +399,8 @@ export const en = {
     amountRemainder: "Any remainder doesn't carry over.",
     receiptLabel: "Receipt number",
     receiptHint: "Each receipt can be used once.",
-    dayLimit: (left: number) => (left === 1 ? "1 more stamp allowed today" : `${left} more stamps allowed today`),
+    dayLimit: (left: number) =>
+      left === 1 ? "1 more stamp allowed today" : `${left} more stamps allowed today`,
     dayLimitReached: "Today's stamp limit for this card is reached.",
     giveReward: "Give the reward",
     working: "Saving…",
@@ -396,13 +454,15 @@ export const en = {
     changeRole: "Change role",
     remove: "Remove from team",
     removeTitle: (email: string) => `Remove ${email}?`,
-    removeBody: "They'll lose access to this merchant's dashboard straight away. You can invite them again later.",
+    removeBody:
+      "They'll lose access to this merchant's dashboard straight away. You can invite them again later.",
     cancel: "Cancel",
     resend: "Send a new invitation",
     resendShort: "Resend",
     revoke: "Withdraw invitation",
     inviteTitle: "Invite team member",
-    inviteBody: "They'll get an email with a link to join. Sending a new invitation to the same address replaces the old one.",
+    inviteBody:
+      "They'll get an email with a link to join. Sending a new invitation to the same address replaces the old one.",
     emailLabel: "Email address",
     languageLabel: "Email language",
     inviteSubmit: "Send invitation",
@@ -428,7 +488,13 @@ export const en = {
     body: "Every café and restaurant using PapuPay. Open one to set it up with its owner.",
     searchLabel: "Search merchants",
     searchPlaceholder: "Search by name…",
-    columns: { merchant: "Merchant", venues: "Venues", team: "Team", invitations: "Invitations", created: "Added" },
+    columns: {
+      merchant: "Merchant",
+      venues: "Venues",
+      team: "Team",
+      invitations: "Invitations",
+      created: "Added",
+    },
     live: (count: number) => `${count} live`,
     emptyTitle: "No merchants yet",
     listEmpty: "Add the first café or restaurant. Its owner gets an email invitation to set it up.",
@@ -439,7 +505,8 @@ export const en = {
     open: (name: string) => `Open ${name}`,
     add: "Add merchant",
     createTitle: "New merchant",
-    createBody: "We create the merchant, its first venue and their addresses from the name, then email the owner an invitation.",
+    createBody:
+      "We create the merchant, its first venue and their addresses from the name, then email the owner an invitation.",
     merchantName: "Merchant name",
     merchantHint: "As guests know it, e.g. Café Lumi. You can rename the venue later.",
     ownerEmail: "Owner's email",

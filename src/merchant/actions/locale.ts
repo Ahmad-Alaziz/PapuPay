@@ -20,7 +20,8 @@ export async function setDashboardLocale(formData: FormData) {
     sameSite: "lax",
   });
   const user = await getCurrentUser();
-  if (user && user.locale !== locale) await db.user.update({ where: { id: user.id }, data: { locale } });
+  if (user && user.locale !== locale)
+    await db.user.update({ where: { id: user.id }, data: { locale } });
   // Redraws this page in the new language and drops pages kept in the old one.
   refreshDashboard();
 }

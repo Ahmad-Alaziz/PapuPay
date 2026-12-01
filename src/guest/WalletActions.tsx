@@ -51,7 +51,9 @@ export function AppleWalletLink({
   const labels = copy[language];
   const badgeLanguage = appleBadgeLanguages.includes(language)
     ? language
-    : appleBadgeLanguages.includes("en") ? "en" : undefined;
+    : appleBadgeLanguages.includes("en")
+      ? "en"
+      : undefined;
   if (supported && badgeLanguage) {
     return (
       <a className="papu-wallet-badge" href={passUrl} onClick={onHandoff}>
@@ -61,7 +63,15 @@ export function AppleWalletLink({
   }
   return (
     <a className="papu-wallet-apple-link" href={passUrl} onClick={onHandoff}>
-      {supported && <img src="/assets/wallet/apple-wallet.png" width={26} height={26} alt="" style={{ borderRadius: 6 }} />}
+      {supported && (
+        <img
+          src="/assets/wallet/apple-wallet.png"
+          width={26}
+          height={26}
+          alt=""
+          style={{ borderRadius: 6 }}
+        />
+      )}
       <span>{supported ? labels.apple : labels.appleDownload}</span>
       <ArrowDownToLine size={17} aria-hidden="true" />
     </a>
@@ -97,15 +107,11 @@ export function GoogleWalletButton({
     setPhase("opening");
     const timeout = window.setTimeout(() => request.abort(), 10_000);
     try {
-      const response = await guestRequest<unknown>(
-        `${apiBase}/loyalty/google-wallet`,
-        {
-          method: "POST",
-          signal: request.signal,
-        },
-      );
-      if (request.signal.aborted)
-        throw new Error("Wallet link request timed out");
+      const response = await guestRequest<unknown>(`${apiBase}/loyalty/google-wallet`, {
+        method: "POST",
+        signal: request.signal,
+      });
+      if (request.signal.aborted) throw new Error("Wallet link request timed out");
       const url = readGoogleSaveURL(response);
       if (!url) throw new Error("Invalid Google Wallet link");
       onHandoff?.();

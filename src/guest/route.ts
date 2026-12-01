@@ -1,17 +1,7 @@
-export type View =
-  | "home"
-  | "menu"
-  | "card"
-  | "reviews"
-  | "wifi"
-  | "wallet"
-  | "restore"
-  | "missing";
+export type View = "home" | "menu" | "card" | "reviews" | "wifi" | "wallet" | "restore" | "missing";
 export type GuestRoute = { view: View; placement?: "table" | "counter" };
 export function venueId(pathname: string) {
-  const match = pathname.match(
-    /^\/(?:v|go)\/([a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?)(?:\/|$)/,
-  );
+  const match = pathname.match(/^\/(?:v|go)\/([a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?)(?:\/|$)/);
   return match?.[1] ?? null;
 }
 export function guestPath(view: Exclude<View, "missing">, id: string) {

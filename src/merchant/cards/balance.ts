@@ -35,11 +35,20 @@ export type Balance = {
 
 /** Events in the order they happened, without reversals and what they reversed. */
 export function activeEvents(events: BalanceEvent[], ignore?: string) {
-  const reversed = new Set(events.filter((event) => event.kind === "REVERSAL").map((event) => event.reversesId));
-  return events.filter((event) => event.kind !== "REVERSAL" && !reversed.has(event.id) && event.id !== ignore);
+  const reversed = new Set(
+    events.filter((event) => event.kind === "REVERSAL").map((event) => event.reversesId),
+  );
+  return events.filter(
+    (event) => event.kind !== "REVERSAL" && !reversed.has(event.id) && event.id !== ignore,
+  );
 }
 
-export function cardBalance(events: BalanceEvent[], goal: number, now: Date, ignore?: string): Balance {
+export function cardBalance(
+  events: BalanceEvent[],
+  goal: number,
+  now: Date,
+  ignore?: string,
+): Balance {
   const lots: { count: number; expiresAt: Date | null }[] = [];
   let earned = 0;
   let redeemed = 0;
@@ -84,14 +93,21 @@ export function cardBalance(events: BalanceEvent[], goal: number, now: Date, ign
     rewardsEarned: earned,
     rewardsRedeemed: redeemed,
     visits,
-    nextExpiry: expiries.length ? new Date(Math.min(...expiries.map((date) => date.getTime()))) : null,
+    nextExpiry: expiries.length
+      ? new Date(Math.min(...expiries.map((date) => date.getTime())))
+      : null,
     consistent,
   };
 }
 
 /** The calendar day of a moment in the venue's time zone, e.g. "2026-11-30". */
 export function venueDay(at: Date, timeZone: string) {
-  return new Intl.DateTimeFormat("en-CA", { timeZone, year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).format(at);
 }
 
 /** Stamps already given today (venue time), for the daily limit. */
@@ -109,7 +125,9 @@ export function stampExpiry(at: Date, months: number | null) {
   const day = result.getUTCDate();
   result.setUTCDate(1);
   result.setUTCMonth(result.getUTCMonth() + months);
-  const lastDay = new Date(Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0)).getUTCDate();
+  const lastDay = new Date(
+    Date.UTC(result.getUTCFullYear(), result.getUTCMonth() + 1, 0),
+  ).getUTCDate();
   result.setUTCDate(Math.min(day, lastDay));
   return result;
 }

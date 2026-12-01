@@ -1,0 +1,19 @@
+# Generated or vendored
+src/generated/
+next-env.d.ts
+src/components/venue/launch-brand-data.ts
+package-lock.json
+.next/
+build/
+coverage/
+
+# Applied database migrations must stay byte-for-byte (Prisma checksums them)
+prisma/migrations/
+
+# Native app and its assets (Swift is formatted with swift-format)
+apps/ios/
+
+# Binary and exported design assets
+public/
+packages/motion/**/runtime/
+packages/brand/

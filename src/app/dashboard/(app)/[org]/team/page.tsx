@@ -6,8 +6,20 @@ import { PageHeading } from "@/components/dashboard/form";
 import { InviteMemberDrawer } from "@/components/dashboard/form-drawers";
 import { TeamRowActions } from "@/components/dashboard/team-row-actions";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { canEditSettings, canManageMember, invitableRoles, requireOrganization } from "@/merchant/auth/organization";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import {
+  canEditSettings,
+  canManageMember,
+  invitableRoles,
+  requireOrganization,
+} from "@/merchant/auth/organization";
 import { db } from "@/merchant/db";
 import { getDashboardDictionary } from "@/merchant/i18n";
 import { intlLocale } from "@/merchant/i18n/config";
@@ -39,7 +51,12 @@ async function Team({ params }: PageProps<"/dashboard/[org]/team">) {
     getDashboardDictionary(),
     db.membership.findMany({
       where: { organizationId },
-      select: { id: true, role: true, createdAt: true, user: { select: { id: true, email: true, name: true } } },
+      select: {
+        id: true,
+        role: true,
+        createdAt: true,
+        user: { select: { id: true, email: true, name: true } },
+      },
       orderBy: [{ role: "asc" }, { createdAt: "asc" }],
     }),
     db.invitation.findMany({
@@ -50,7 +67,11 @@ async function Team({ params }: PageProps<"/dashboard/[org]/team">) {
   ]);
 
   const copy = t.team;
-  const date = new Intl.DateTimeFormat(intlLocale[locale], { day: "numeric", month: "short", year: "numeric" });
+  const date = new Intl.DateTimeFormat(intlLocale[locale], {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
   const assignable = invitableRoles(context.role);
   const roleOptions = assignable.map((role) => ({ value: role, label: t.roles[role].name }));
   const memberEmails = new Set(members.map((member) => member.user.email));
@@ -86,10 +107,17 @@ async function Team({ params }: PageProps<"/dashboard/[org]/team">) {
           name: null,
           role: invitation.role,
           status: expired ? ("expired" as const) : ("invited" as const),
-          detail: expired ? copy.expiredOn(date.format(invitation.expiresAt)) : copy.expiresOn(date.format(invitation.expiresAt)),
+          detail: expired
+            ? copy.expiredOn(date.format(invitation.expiresAt))
+            : copy.expiresOn(date.format(invitation.expiresAt)),
           self: false,
           actions: canManageMember(context.role, invitation.role) ? (
-            <TeamRowActions kind="invitation" organizationId={organizationId} invitationId={invitation.id} who={invitation.email} />
+            <TeamRowActions
+              kind="invitation"
+              organizationId={organizationId}
+              invitationId={invitation.id}
+              who={invitation.email}
+            />
           ) : null,
         };
       }),
@@ -114,15 +142,26 @@ async function Team({ params }: PageProps<"/dashboard/[org]/team">) {
       </div>
 
       {rows.length === 0 ? (
-        <EmptyState icon={Users} title={copy.emptyTitle} body={copy.emptyBody} action={inviteDrawer} />
+        <EmptyState
+          icon={Users}
+          title={copy.emptyTitle}
+          body={copy.emptyBody}
+          action={inviteDrawer}
+        />
       ) : (
         <div className="overflow-hidden rounded-[1.5rem] border border-border bg-card">
           <Table>
             <TableHeader>
               <TableRow className="hover:bg-transparent">
-                <TableHead className="px-5 text-xs tracking-wide uppercase">{copy.columns.member}</TableHead>
-                <TableHead className="hidden text-xs tracking-wide uppercase sm:table-cell">{copy.columns.role}</TableHead>
-                <TableHead className="text-xs tracking-wide uppercase">{copy.columns.status}</TableHead>
+                <TableHead className="px-5 text-xs tracking-wide uppercase">
+                  {copy.columns.member}
+                </TableHead>
+                <TableHead className="hidden text-xs tracking-wide uppercase sm:table-cell">
+                  {copy.columns.role}
+                </TableHead>
+                <TableHead className="text-xs tracking-wide uppercase">
+                  {copy.columns.status}
+                </TableHead>
                 <TableHead className="w-12 pr-4 sm:w-40">
                   <span className="sr-only">{copy.columns.actions}</span>
                 </TableHead>
@@ -135,7 +174,10 @@ async function Team({ params }: PageProps<"/dashboard/[org]/team">) {
                     <p className="truncate font-semibold">
                       {row.name ?? row.email}
                       {row.self ? (
-                        <Badge variant="outline" className="ml-2 align-middle text-[0.65rem] tracking-wide uppercase">
+                        <Badge
+                          variant="outline"
+                          className="ml-2 align-middle text-[0.65rem] tracking-wide uppercase"
+                        >
                           {copy.you}
                         </Badge>
                       ) : null}
@@ -146,9 +188,13 @@ async function Team({ params }: PageProps<"/dashboard/[org]/team">) {
                       {row.detail}
                     </p>
                   </TableCell>
-                  <TableCell className="hidden py-3.5 text-sm sm:table-cell">{t.roles[row.role].name}</TableCell>
+                  <TableCell className="hidden py-3.5 text-sm sm:table-cell">
+                    {t.roles[row.role].name}
+                  </TableCell>
                   <TableCell className="py-3.5">
-                    <Badge className={cn("rounded-full font-semibold", statusStyle[row.status])}>{copy.status[row.status]}</Badge>
+                    <Badge className={cn("rounded-full font-semibold", statusStyle[row.status])}>
+                      {copy.status[row.status]}
+                    </Badge>
                   </TableCell>
                   <TableCell className="py-2 pr-4 text-right">{row.actions}</TableCell>
                 </TableRow>

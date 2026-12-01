@@ -120,10 +120,7 @@ function PdfPreview({
         )
           return;
         const contentType = response.headers.get("content-type") ?? "";
-        if (
-          !response.ok ||
-          /^(text\/html|application\/json)\b/i.test(contentType)
-        )
+        if (!response.ok || /^(text\/html|application\/json)\b/i.test(contentType))
           setStatus("error");
       })
       .catch(() => {
@@ -146,9 +143,7 @@ function PdfPreview({
           className="guest-pdf"
           title={label}
           src={src}
-          onLoad={() =>
-            setStatus((previous) => (previous === "error" ? previous : "ready"))
-          }
+          onLoad={() => setStatus((previous) => (previous === "error" ? previous : "ready"))}
           onError={() => setStatus("error")}
         />
       )}
@@ -198,10 +193,7 @@ function MenuDocument({
   );
 
   return (
-    <section
-      className="guest-menu-reader"
-      aria-labelledby="guest-reader-title"
-    >
+    <section className="guest-menu-reader" aria-labelledby="guest-reader-title">
       <header className="guest-reader-toolbar">
         <div className="guest-reader-heading">
           <span className="guest-reader-mark" aria-hidden="true">

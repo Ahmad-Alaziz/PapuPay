@@ -8,10 +8,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default function VenueInvocationLayout({
-  children,
-}: {
-  children: ReactNode;
-}) {
+export default function VenueInvocationLayout({ children }: { children: ReactNode }) {
   return children;
 }

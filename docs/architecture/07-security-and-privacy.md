@@ -23,16 +23,16 @@ flowchart LR
 
 ## Identity, hashing and encryption
 
-| Credential/data | Protection and use | Source |
-| --- | --- | --- |
-| Merchant sign-in link and session tokens | High-entropy random token; only SHA-256 digest stored. | [Auth actions](../../src/merchant/actions/auth.ts), [session code](../../src/merchant/auth/session.ts) |
-| Six-digit login code | HMAC digest bound to the sign-in link; attempt-limited. | [Auth actions](../../src/merchant/actions/auth.ts), [secret helpers](../../src/merchant/secrets.ts) |
-| Guest session cookie | Random token in per-venue HttpOnly cookie; SHA-256 digest in `loyalty_guest_sessions`; no guest account/email. | [API](../../src/guest-api/api.ts), [card store](../../src/merchant/cards/store.ts) |
-| Invitation token | Random URL token; SHA-256 digest stored; single acceptance flow and expiry. | [Invitations](../../src/merchant/invitations.ts) |
-| Wi-Fi password | AES-256-GCM encrypted with `PAPUPAY_SECRETS_KEY` and bound to venue ID; password is fetched only through the dedicated Wi-Fi endpoint. | [Secret helper](../../src/merchant/secrets.ts), [API](../../src/guest-api/api.ts) |
-| Recovery token | HMAC-signed reference/version/expiry using `PAPUPAY_RECOVERY_SECRET`; separate from Wallet pass signing. | [Recovery](../../src/guest-api/wallet-recovery.ts) |
-| Pass auth token | Per-pass random bearer credential stored with the pass and compared in constant time by PassKit routes. | [Protocol](../../src/guest-api/wallet-protocol.ts), [schema](../../prisma/schema.prisma) |
-| Rate-limit client identifier | HMAC/keyed hash so raw IP is not stored in the rate-limit table. | [Secret helper](../../src/merchant/secrets.ts), [rate limit store](../../src/merchant/cards/store.ts) |
+| Credential/data                          | Protection and use                                                                                                                     | Source                                                                                                 |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Merchant sign-in link and session tokens | High-entropy random token; only SHA-256 digest stored.                                                                                 | [Auth actions](../../src/merchant/actions/auth.ts), [session code](../../src/merchant/auth/session.ts) |
+| Six-digit login code                     | HMAC digest bound to the sign-in link; attempt-limited.                                                                                | [Auth actions](../../src/merchant/actions/auth.ts), [secret helpers](../../src/merchant/secrets.ts)    |
+| Guest session cookie                     | Random token in per-venue HttpOnly cookie; SHA-256 digest in `loyalty_guest_sessions`; no guest account/email.                         | [API](../../src/guest-api/api.ts), [card store](../../src/merchant/cards/store.ts)                     |
+| Invitation token                         | Random URL token; SHA-256 digest stored; single acceptance flow and expiry.                                                            | [Invitations](../../src/merchant/invitations.ts)                                                       |
+| Wi-Fi password                           | AES-256-GCM encrypted with `PAPUPAY_SECRETS_KEY` and bound to venue ID; password is fetched only through the dedicated Wi-Fi endpoint. | [Secret helper](../../src/merchant/secrets.ts), [API](../../src/guest-api/api.ts)                      |
+| Recovery token                           | HMAC-signed reference/version/expiry using `PAPUPAY_RECOVERY_SECRET`; separate from Wallet pass signing.                               | [Recovery](../../src/guest-api/wallet-recovery.ts)                                                     |
+| Pass auth token                          | Per-pass random bearer credential stored with the pass and compared in constant time by PassKit routes.                                | [Protocol](../../src/guest-api/wallet-protocol.ts), [schema](../../prisma/schema.prisma)               |
+| Rate-limit client identifier             | HMAC/keyed hash so raw IP is not stored in the rate-limit table.                                                                       | [Secret helper](../../src/merchant/secrets.ts), [rate limit store](../../src/merchant/cards/store.ts)  |
 
 Never reuse or publish secret values. Rotating `PAPUPAY_SECRETS_KEY` without decrypt/re-encrypt migration makes existing Wi-Fi passwords unreadable; keep the recovery signing key stable to preserve issued links. ([secrets helper](../../src/merchant/secrets.ts), [recovery](../../src/guest-api/wallet-recovery.ts))
 
@@ -40,13 +40,13 @@ Never reuse or publish secret values. Rotating `PAPUPAY_SECRETS_KEY` without dec
 
 Merchant sessions use `papupay_session` in development and `__Host-papupay_session` in production, with HttpOnly, SameSite=Lax and Secure in production. Database sessions have a 30-day idle expiry, renewed at most daily, and a one-year hard lifetime. Guest card sessions use `papupay_<slug>_card`, HttpOnly and SameSite=Strict, Secure on HTTPS, and one-year max age. ([merchant session](../../src/merchant/auth/session.ts), [guest cookie helper](../../src/guest-api/api.ts))
 
-| Flow | Current limit | Storage / caveat | Source |
-| --- | --- | --- | --- |
-| Sign-in requests | 10 per client per 15 minutes in process; at most 3 per email address per 15 minutes in DB. | Client counter is instance-local; email limit persists in DB. | [Auth actions](../../src/merchant/actions/auth.ts) |
-| Email code | 5 incorrect attempts per one-time token. | Attempt count stored in `login_tokens`. | [Auth actions](../../src/merchant/actions/auth.ts), [schema](../../prisma/schema.prisma) |
-| Recovery | 12 invalid requests per 15 minutes per venue/client key. | Client key is hashed; successful validation clears/updates the bucket. | [Recovery](../../src/guest-api/wallet-recovery.ts), [store](../../src/merchant/cards/store.ts) |
-| Contact form | 5 requests per client IP per 10 minutes. | In-memory per app instance; honeypot returns success without sending. | [Contact route](../../src/app/api/contact/route.ts), [rate limiter](../../src/lib/rate-limit.ts) |
-| Guest card creation | No explicit limit identified. | Risk/follow-up. | [API handler](../../src/guest-api/api.ts) |
+| Flow                | Current limit                                                                              | Storage / caveat                                                       | Source                                                                                           |
+| ------------------- | ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Sign-in requests    | 10 per client per 15 minutes in process; at most 3 per email address per 15 minutes in DB. | Client counter is instance-local; email limit persists in DB.          | [Auth actions](../../src/merchant/actions/auth.ts)                                               |
+| Email code          | 5 incorrect attempts per one-time token.                                                   | Attempt count stored in `login_tokens`.                                | [Auth actions](../../src/merchant/actions/auth.ts), [schema](../../prisma/schema.prisma)         |
+| Recovery            | 12 invalid requests per 15 minutes per venue/client key.                                   | Client key is hashed; successful validation clears/updates the bucket. | [Recovery](../../src/guest-api/wallet-recovery.ts), [store](../../src/merchant/cards/store.ts)   |
+| Contact form        | 5 requests per client IP per 10 minutes.                                                   | In-memory per app instance; honeypot returns success without sending.  | [Contact route](../../src/app/api/contact/route.ts), [rate limiter](../../src/lib/rate-limit.ts) |
+| Guest card creation | No explicit limit identified.                                                              | Risk/follow-up.                                                        | [API handler](../../src/guest-api/api.ts)                                                        |
 
 Non-GET/HEAD API requests enforce same-origin checks. Client IP is trusted only from Vercel's ingress header or an explicitly configured reverse-proxy header; do not accept a spoofable client-supplied header. ([API dispatcher](../../src/guest-api/api.ts))
 

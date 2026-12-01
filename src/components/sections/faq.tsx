@@ -1,4 +1,9 @@
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Section, SectionHeading } from "@/components/section";
 import { Reveal } from "@/components/motion/reveal";
 import { sectionIds } from "@/lib/site";
@@ -8,7 +13,12 @@ export function Faq({ faq }: { faq: Dictionary["faq"] }) {
   return (
     <Section id={sectionIds.faq} aria-labelledby="faq-title">
       <div className="grid gap-10 lg:grid-cols-12">
-        <SectionHeading id="faq-title" eyebrow={faq.eyebrow} title={faq.title} className="lg:col-span-5" />
+        <SectionHeading
+          id="faq-title"
+          eyebrow={faq.eyebrow}
+          title={faq.title}
+          className="lg:col-span-5"
+        />
         <Reveal className="lg:col-span-7" delay={0.1}>
           <Accordion type="single" collapsible className="gap-3">
             {faq.items.map((item, index) => (

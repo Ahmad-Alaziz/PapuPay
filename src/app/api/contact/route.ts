@@ -35,7 +35,9 @@ function clientIp(request: NextRequest): string {
 export async function POST(request: NextRequest) {
   const { allowed, retryAfterSeconds } = rateLimit(clientIp(request));
   if (!allowed) {
-    return reply({ ok: false, error: "rate_limited" }, 429, { "Retry-After": String(retryAfterSeconds) });
+    return reply({ ok: false, error: "rate_limited" }, 429, {
+      "Retry-After": String(retryAfterSeconds),
+    });
   }
 
   const raw = await request.text();
@@ -66,7 +68,10 @@ export async function POST(request: NextRequest) {
     await sendContactEmail({ name, email, message, locale });
     return reply({ ok: true }, 200);
   } catch (error) {
-    console.error("[contact] failed to send message:", error instanceof Error ? error.message : error);
+    console.error(
+      "[contact] failed to send message:",
+      error instanceof Error ? error.message : error,
+    );
     return reply({ ok: false, error: "server" }, 500);
   }
 }

@@ -4,7 +4,13 @@ import { LoyaltyWizard, type WizardVersion } from "@/components/dashboard/loyalt
 import { VenueSettingsPage } from "@/components/dashboard/venue-settings-page";
 import { getDashboardDictionary } from "@/merchant/i18n";
 import { getLoyalty } from "@/merchant/loyalty";
-import { defaultRules, programLanguages, wizardSteps, type LoyaltyRules, type WizardStep } from "@/merchant/loyalty-rules";
+import {
+  defaultRules,
+  programLanguages,
+  wizardSteps,
+  type LoyaltyRules,
+  type WizardStep,
+} from "@/merchant/loyalty-rules";
 import { getVenueDraft, requireVenue } from "@/merchant/venues";
 
 export default function LoyaltyPage(props: PageProps<"/dashboard/[org]/[venue]/loyalty">) {
@@ -29,8 +35,10 @@ async function Loyalty({ params, searchParams }: PageProps<"/dashboard/[org]/[ve
   const completed = wizardSteps.filter((step) => loyalty?.completed.has(step));
   const requested = typeof query.step === "string" ? (query.step as WizardStep) : undefined;
   const firstOpen = wizardSteps.find((step) => !completed.includes(step)) ?? "review";
-  const reachable = (step: WizardStep) => step === "reward" || completed.includes(wizardSteps[wizardSteps.indexOf(step) - 1]);
-  const initialStep = requested && wizardSteps.includes(requested) && reachable(requested) ? requested : firstOpen;
+  const reachable = (step: WizardStep) =>
+    step === "reward" || completed.includes(wizardSteps[wizardSteps.indexOf(step) - 1]);
+  const initialStep =
+    requested && wizardSteps.includes(requested) && reachable(requested) ? requested : firstOpen;
 
   const rules = loyalty?.rules;
   const text = (language: (typeof programLanguages)[number]) => ({
@@ -92,7 +100,9 @@ async function Loyalty({ params, searchParams }: PageProps<"/dashboard/[org]/[ve
           },
           earning: {
             earnMethod: rules?.earnMethod ?? "PER_PURCHASE",
-            amountPerStamp: rules?.amountPerStampMinor ? String(rules.amountPerStampMinor / 100).replace(".", ",") : "",
+            amountPerStamp: rules?.amountPerStampMinor
+              ? String(rules.amountPerStampMinor / 100).replace(".", ",")
+              : "",
             requireReceipt: rules?.requireReceipt ?? false,
           },
           limits: {

@@ -14,6 +14,8 @@ export const paths = {
 
 /** Appends ?notice= / ?error= / ?step= style parameters. */
 export function withQuery(path: string, query: Record<string, string | undefined>) {
-  const entries = Object.entries(query).filter((entry): entry is [string, string] => Boolean(entry[1]));
+  const entries = Object.entries(query).filter((entry): entry is [string, string] =>
+    Boolean(entry[1]),
+  );
   return entries.length ? `${path}?${new URLSearchParams(entries)}` : path;
 }

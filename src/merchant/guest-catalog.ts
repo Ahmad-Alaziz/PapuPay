@@ -39,7 +39,9 @@ export async function liveGuestVenue(slug: string): Promise<LiveVenue | null> {
     photoUrl: draft.banner?.url ?? null,
     theme: { motionTheme: draft.themePreset, ...(draft.font ? { font: draft.font } : {}) },
     reviewUrl: draft.reviewUrl || null,
-    menuPdf: Object.fromEntries(Object.entries(draft.menuPdf).map(([language, pdf]) => [language, pdf?.url ?? null])),
+    menuPdf: Object.fromEntries(
+      Object.entries(draft.menuPdf).map(([language, pdf]) => [language, pdf?.url ?? null]),
+    ),
   };
 
   // The rules guests join under: the latest version, frozen when the loyalty
@@ -66,7 +68,12 @@ export async function liveGuestVenue(slug: string): Promise<LiveVenue | null> {
     venueId: venue.id,
     settings,
     wifi: wifi
-      ? { ssid: wifi.ssid, security: wifi.security, password, hidden: wifi.hidden ? "true" : "false" }
+      ? {
+          ssid: wifi.ssid,
+          security: wifi.security,
+          password,
+          hidden: wifi.hidden ? "true" : "false",
+        }
       : null,
     loyalty,
   };

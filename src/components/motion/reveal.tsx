@@ -43,7 +43,13 @@ type StaggerProps = React.ComponentProps<typeof m.ul>;
 /** A list whose `StaggerItem` children reveal one after another. */
 export function Stagger({ children, ...props }: StaggerProps) {
   return (
-    <m.ul initial="hidden" whileInView="visible" viewport={viewport} variants={container} {...props}>
+    <m.ul
+      initial="hidden"
+      whileInView="visible"
+      viewport={viewport}
+      variants={container}
+      {...props}
+    >
       {children}
     </m.ul>
   );

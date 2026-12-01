@@ -17,7 +17,11 @@ export default function ReviewsPage(props: PageProps<"/dashboard/[org]/[venue]/r
 async function Reviews({ params, searchParams }: PageProps<"/dashboard/[org]/[venue]/reviews">) {
   const { org, venue: venueSlug } = await params;
   const { context, venue } = await requireVenue(org, venueSlug);
-  const [{ locale, t }, query, draft] = await Promise.all([getDashboardDictionary(), searchParams, getVenueDraft(venue.id)]);
+  const [{ locale, t }, query, draft] = await Promise.all([
+    getDashboardDictionary(),
+    searchParams,
+    getVenueDraft(venue.id),
+  ]);
   const copy = t.venue.reviews;
 
   return (
@@ -33,7 +37,11 @@ async function Reviews({ params, searchParams }: PageProps<"/dashboard/[org]/[ve
       error={pickMessage(copy.errors, query.error)}
       draft={draft}
     >
-      <ReviewsForm venueId={venue.id} defaults={{ reviewUrl: draft.reviewUrl }} testLabel={copy.test} />
+      <ReviewsForm
+        venueId={venue.id}
+        defaults={{ reviewUrl: draft.reviewUrl }}
+        testLabel={copy.test}
+      />
 
       <Panel id="review-how-title" title={copy.howTitle}>
         <ol className="grid list-decimal gap-2 pl-5 leading-relaxed text-muted-foreground marker:font-semibold marker:text-leaf">

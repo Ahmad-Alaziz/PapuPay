@@ -35,13 +35,18 @@ export function MenuEditorMockup({ copy }: { copy: Features["menu"]["mock"] }) {
               const editing = index === editIndex && phase === 1;
               const price = index === editIndex && phase >= 1 ? copy.editing : item.price;
               return (
-                <li key={item.name} className="flex items-center gap-3 rounded-xl bg-cream/70 px-3 py-2.5">
+                <li
+                  key={item.name}
+                  className="flex items-center gap-3 rounded-xl bg-cream/70 px-3 py-2.5"
+                >
                   <span className="size-8 shrink-0 rounded-lg bg-peach" />
                   <span className="flex-1 text-sm font-semibold text-leaf">{item.name}</span>
                   <span
                     className={cn(
                       "flex min-w-20 items-center justify-end gap-1 rounded-lg border bg-white px-2 py-1 text-sm font-bold text-leaf tabular-nums transition-[box-shadow,border-color] duration-300",
-                      editing ? "border-papaya shadow-[0_0_0_3px_rgb(255_118_47/0.25)]" : "border-border",
+                      editing
+                        ? "border-papaya shadow-[0_0_0_3px_rgb(255_118_47/0.25)]"
+                        : "border-border",
                     )}
                   >
                     <AnimatePresence mode="wait" initial={false}>
@@ -125,7 +130,9 @@ export function ReviewMockup({ copy }: { copy: Features["reviews"]["mock"] }) {
           <span className="grid size-14 place-items-center rounded-full bg-papaya text-leaf">
             <Coffee className="size-6" strokeWidth={2.4} />
           </span>
-          <p className="mt-4 font-heading text-lg leading-tight font-bold text-leaf">{copy.question}</p>
+          <p className="mt-4 font-heading text-lg leading-tight font-bold text-leaf">
+            {copy.question}
+          </p>
           <div className="mt-5 flex gap-1.5">
             {Array.from({ length: 5 }, (_, index) => (
               <m.span
@@ -190,7 +197,11 @@ export function LoyaltyMockup({ copy }: { copy: Features["loyalty"]["mock"] }) {
   const stamps = phase === 2 ? first.stamps + 1 : first.stamps;
 
   return (
-    <div ref={ref} aria-hidden="true" className="relative mx-auto flex w-full max-w-md items-center justify-center gap-4 sm:gap-6">
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className="relative mx-auto flex w-full max-w-md items-center justify-center gap-4 sm:gap-6"
+    >
       {/* NFC tag on the counter */}
       <div className="relative grid size-24 shrink-0 place-items-center sm:size-28">
         <AnimatePresence>
@@ -210,10 +221,16 @@ export function LoyaltyMockup({ copy }: { copy: Features["loyalty"]["mock"] }) {
         <span className="relative grid size-full place-items-center rounded-full border-[5px] border-cream bg-leaf text-lime shadow-lg">
           <Nfc className="size-9" />
         </span>
-        <span className="absolute -bottom-7 text-[11px] font-bold whitespace-nowrap text-leaf">{copy.tap}</span>
+        <span className="absolute -bottom-7 text-[11px] font-bold whitespace-nowrap text-leaf">
+          {copy.tap}
+        </span>
       </div>
 
-      <m.div animate={{ x: phase === 1 ? -10 : 0, rotate: phase === 1 ? -4 : 0 }} transition={{ duration: 0.4 }} className="relative w-52 shrink-0 sm:w-56">
+      <m.div
+        animate={{ x: phase === 1 ? -10 : 0, rotate: phase === 1 ? -4 : 0 }}
+        transition={{ duration: 0.4 }}
+        className="relative w-52 shrink-0 sm:w-56"
+      >
         <PhoneFrame>
           <div className="px-3 pt-3 pb-4">
             <p className="font-heading text-[15px] font-bold text-leaf">{copy.title}</p>
@@ -231,7 +248,13 @@ export function LoyaltyMockup({ copy }: { copy: Features["loyalty"]["mock"] }) {
               </span>
             </div>
             {others.map((card, index) => (
-              <div key={card.venue} className={cn("mt-2 rounded-2xl px-3 py-2.5", cardTones[(index + 1) % cardTones.length])}>
+              <div
+                key={card.venue}
+                className={cn(
+                  "mt-2 rounded-2xl px-3 py-2.5",
+                  cardTones[(index + 1) % cardTones.length],
+                )}
+              >
                 <span className="flex items-center justify-between text-[11px] font-bold">
                   {card.venue}
                   <span className="tabular-nums">

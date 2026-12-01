@@ -18,23 +18,23 @@ Visiting `/` redirects to `/en` or `/pl`. The choice uses the `NEXT_LOCALE` cook
 
 ### Scripts
 
-| Command             | What it does                    |
-| ------------------- | ------------------------------- |
-| `npm run dev`       | Start the dev server            |
-| `npm run build`     | Production build                |
-| `npm run start`     | Serve the production build      |
-| `npm run lint`      | ESLint                          |
-| `npm run typecheck` | Type-check                      |
+| Command               | What it does                |
+| --------------------- | --------------------------- |
+| `npm run dev`         | Start the dev server        |
+| `npm run build`       | Production build            |
+| `npm run start`       | Serve the production build  |
+| `npm run lint`        | ESLint                      |
+| `npm run typecheck`   | Type-check                  |
 | `npm run test:routes` | Smoke-test a running server |
 
 ## Environment variables
 
-| Variable               | Required | Description                                                                                           |
-| ---------------------- | -------- | ----------------------------------------------------------------------------------------------------- |
-| `MAILJET_API_KEY`      | yes      | Mailjet API key                                                                                       |
-| `MAILJET_SECRET_KEY`   | yes      | Mailjet secret key                                                                                    |
-| `MAILJET_SENDER_EMAIL` | yes      | "From" address. Must be a validated sender or domain in Mailjet.                                      |
-| `CONTACT_RECIPIENTS`   | yes      | Comma-separated list of addresses that receive contact form messages. Only ever read on the server.   |
+| Variable               | Required | Description                                                                                                     |
+| ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
+| `MAILJET_API_KEY`      | yes      | Mailjet API key                                                                                                 |
+| `MAILJET_SECRET_KEY`   | yes      | Mailjet secret key                                                                                              |
+| `MAILJET_SENDER_EMAIL` | yes      | "From" address. Must be a validated sender or domain in Mailjet.                                                |
+| `CONTACT_RECIPIENTS`   | yes      | Comma-separated list of addresses that receive contact form messages. Only ever read on the server.             |
 | `NEXT_PUBLIC_SITE_URL` | no       | Public URL for canonical links, Open Graph, sitemap and robots. On Vercel it defaults to the production domain. |
 
 Never commit real values. `.env*` files are git-ignored except `.env.example`.

@@ -19,11 +19,20 @@ export default function VenueBootstrap({ screen }: { screen: VenueScreen; venue?
       )}
       <div className="venue-bootstrap-content">
         {!home && (
-          <img className="venue-bootstrap-papu" src="/assets/papupay-wordmark.svg" alt="" width={110} height={28} />
+          <img
+            className="venue-bootstrap-papu"
+            src="/assets/papupay-wordmark.svg"
+            alt=""
+            width={110}
+            height={28}
+          />
         )}
         <h1>PapuPay</h1>
         <noscript>
-          <p>Włącz JavaScript, aby korzystać z karty lojalnościowej, menu i pozostałych funkcji PapuPay.</p>
+          <p>
+            Włącz JavaScript, aby korzystać z karty lojalnościowej, menu i pozostałych funkcji
+            PapuPay.
+          </p>
         </noscript>
       </div>
     </main>

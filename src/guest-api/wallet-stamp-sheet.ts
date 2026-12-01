@@ -12,13 +12,21 @@ export type Rgb = [number, number, number];
 export type Inks = Record<"paper" | "detail" | "guide" | "ink" | "glyph" | "goal" | "edge", Rgb>;
 
 export const classicInks: Inks = {
-  paper: [242, 231, 212], detail: [204, 186, 153], guide: [114, 132, 112],
-  ink: [16, 46, 36], glyph: [255, 171, 120], goal: [183, 77, 33], edge: [16, 46, 36],
+  paper: [242, 231, 212],
+  detail: [204, 186, 153],
+  guide: [114, 132, 112],
+  ink: [16, 46, 36],
+  glyph: [255, 171, 120],
+  goal: [183, 77, 33],
+  edge: [16, 46, 36],
 };
 
 function shades(background: Rgb, foreground: Rgb) {
   return [1 / 3, 2 / 3, 1].flatMap((coverage) =>
-    background.map((channel, index) => Math.round(channel + coverage * (foreground[index] - channel))));
+    background.map((channel, index) =>
+      Math.round(channel + coverage * (foreground[index] - channel)),
+    ),
+  );
 }
 
 function pngChunk(type: string, data: Buffer) {
@@ -31,7 +39,13 @@ function pngChunk(type: string, data: Buffer) {
   return chunk;
 }
 
-export function encodePng(pixels: Buffer, pixelWidth: number, pixelHeight: number, palette: Buffer, subFilter = false) {
+export function encodePng(
+  pixels: Buffer,
+  pixelWidth: number,
+  pixelHeight: number,
+  palette: Buffer,
+  subFilter = false,
+) {
   const header = Buffer.alloc(13);
   header.writeUInt32BE(pixelWidth);
   header.writeUInt32BE(pixelHeight, 4);
@@ -45,7 +59,8 @@ export function encodePng(pixels: Buffer, pixelWidth: number, pixelHeight: numbe
     pixels.copy(rows, start + 1, source, source + pixelWidth);
     if (subFilter) {
       rows[start] = 1;
-      for (let x = 1; x < pixelWidth; x++) rows[start + 1 + x] = pixels[source + x] - pixels[source + x - 1];
+      for (let x = 1; x < pixelWidth; x++)
+        rows[start + 1 + x] = pixels[source + x] - pixels[source + x - 1];
     }
   }
 
@@ -58,7 +73,14 @@ export function encodePng(pixels: Buffer, pixelWidth: number, pixelHeight: numbe
   ]);
 }
 
-function segmentDistance(x: number, y: number, startX: number, startY: number, endX: number, endY: number) {
+function segmentDistance(
+  x: number,
+  y: number,
+  startX: number,
+  startY: number,
+  endX: number,
+  endY: number,
+) {
   const dx = endX - startX;
   const dy = endY - startY;
   const projection = ((x - startX) * dx + (y - startY) * dy) / (dx * dx + dy * dy);
@@ -66,8 +88,13 @@ function segmentDistance(x: number, y: number, startX: number, startY: number, e
   return Math.hypot(x - startX - t * dx, y - startY - t * dy);
 }
 
-export function renderStampSheet({ stamps, goal }: { stamps: number; goal: number }, scale = 1, inks: Inks = classicInks) {
-  if (![1, 2, 3].includes(scale)) throw new RangeError("Wallet artwork density must be 1x, 2x, or 3x.");
+export function renderStampSheet(
+  { stamps, goal }: { stamps: number; goal: number },
+  scale = 1,
+  inks: Inks = classicInks,
+) {
+  if (![1, 2, 3].includes(scale))
+    throw new RangeError("Wallet artwork density must be 1x, 2x, or 3x.");
   const pixelWidth = width * scale;
   const pixelHeight = height * scale;
   const pixels = Buffer.alloc(pixelWidth * pixelHeight);
@@ -75,8 +102,14 @@ export function renderStampSheet({ stamps, goal }: { stamps: number; goal: numbe
   const earned = Math.max(0, Math.min(total, Math.floor(stamps) || 0));
   const { paper, detail, guide, ink, glyph, goal: goalInk, edge } = inks;
   const colors = Buffer.from([
-    ...paper, ...shades(paper, detail), ...shades(paper, guide), ...shades(paper, ink),
-    ...shades(ink, glyph), ...shades(paper, goalInk), ...shades(paper, edge), ...shades(ink, detail),
+    ...paper,
+    ...shades(paper, detail),
+    ...shades(paper, guide),
+    ...shades(paper, ink),
+    ...shades(ink, glyph),
+    ...shades(paper, goalInk),
+    ...shades(paper, edge),
+    ...shades(ink, detail),
   ]);
   const colorsPerSlot = 9;
   // Reserving indices for each slot keeps the raster identical as stamps change.
@@ -92,7 +125,14 @@ export function renderStampSheet({ stamps, goal }: { stamps: number; goal: numbe
     return index;
   }
 
-  function draw(color: number, left: number, top: number, right: number, bottom: number, distance: (x: number, y: number) => number) {
+  function draw(
+    color: number,
+    left: number,
+    top: number,
+    right: number,
+    bottom: number,
+    distance: (x: number, y: number) => number,
+  ) {
     const minX = Math.max(0, Math.floor(left * scale) - 1);
     const minY = Math.max(0, Math.floor(top * scale) - 1);
     const maxX = Math.min(pixelWidth, Math.ceil(right * scale) + 1);
@@ -107,17 +147,36 @@ export function renderStampSheet({ stamps, goal }: { stamps: number; goal: numbe
   }
 
   function circle(x: number, y: number, radius: number, color: number) {
-    draw(color, x - radius, y - radius, x + radius, y + radius,
-      (px, py) => Math.hypot(px - x, py - y) - radius);
+    draw(
+      color,
+      x - radius,
+      y - radius,
+      x + radius,
+      y + radius,
+      (px, py) => Math.hypot(px - x, py - y) - radius,
+    );
   }
 
   function line(x1: number, y1: number, x2: number, y2: number, thickness: number, color: number) {
     const r = thickness / 2;
-    draw(color, Math.min(x1, x2) - r, Math.min(y1, y2) - r, Math.max(x1, x2) + r, Math.max(y1, y2) + r,
-      (x, y) => segmentDistance(x, y, x1, y1, x2, y2) - r);
+    draw(
+      color,
+      Math.min(x1, x2) - r,
+      Math.min(y1, y2) - r,
+      Math.max(x1, x2) + r,
+      Math.max(y1, y2) + r,
+      (x, y) => segmentDistance(x, y, x1, y1, x2, y2) - r,
+    );
   }
 
-  function ring(x: number, y: number, radius: number, color: number, dashed = false, thickness = 1.8) {
+  function ring(
+    x: number,
+    y: number,
+    radius: number,
+    color: number,
+    dashed = false,
+    thickness = 1.8,
+  ) {
     const r = radius + 1;
     draw(color, x - r, y - r, x + r, y + r, (px, py) => {
       const dx = px - x;
@@ -125,7 +184,7 @@ export function renderStampSheet({ stamps, goal }: { stamps: number; goal: numbe
       const stroke = Math.abs(Math.hypot(dx, dy) - radius) - thickness / 2;
       if (!dashed) return stroke;
       const dash = (Math.abs(Math.atan2(dy, dx) * 5 + Math.PI) % Math.PI) - Math.PI * 0.77;
-      return Math.max(stroke, dash * radius / 5);
+      return Math.max(stroke, (dash * radius) / 5);
     });
   }
 
@@ -139,11 +198,12 @@ export function renderStampSheet({ stamps, goal }: { stamps: number; goal: numbe
       const belly = 5.2 + 0.23 * Math.max(-7, Math.min(7, along));
       const fruit = (Math.hypot(cross / belly, (along - 1) / 7.6) - 1) * 5;
       const leaf = (Math.hypot((cross - 1.5) / 1.5, (along + 7.9) / 2.4) - 1) * 1.5;
-      const seeds = Math.min(
-        Math.hypot(cross + 1.55, along - 0.7),
-        Math.hypot(cross - 1.6, along - 1.9),
-        Math.hypot(cross + 0.4, along - 4.1),
-      ) - 1;
+      const seeds =
+        Math.min(
+          Math.hypot(cross + 1.55, along - 0.7),
+          Math.hypot(cross - 1.6, along - 1.9),
+          Math.hypot(cross + 0.4, along - 4.1),
+        ) - 1;
       return Math.max(Math.min(fruit, leaf), -seeds) * unit;
     });
   }
@@ -170,7 +230,13 @@ export function renderStampSheet({ stamps, goal }: { stamps: number; goal: numbe
     });
   }
 
-  function stampRow(count: number, first: number, centerY: number, radius: number, spacing: number) {
+  function stampRow(
+    count: number,
+    first: number,
+    centerY: number,
+    radius: number,
+    spacing: number,
+  ) {
     for (let index = 0; index < count; index += 1) {
       const centerX = width / 2 + (index - (count - 1) / 2) * spacing;
       const number = first + index + 1;
@@ -205,7 +271,7 @@ export function renderStampSheet({ stamps, goal }: { stamps: number; goal: numbe
     const end = width - 54;
     const y = height / 2;
     line(start, y, end, y, 9, border);
-    if (earned > 0) line(start, y, start + (end - start) * earned / total, y, 9, stamp);
+    if (earned > 0) line(start, y, start + ((end - start) * earned) / total, y, 9, stamp);
     ring(end, y, 10, goalRing);
   }
 

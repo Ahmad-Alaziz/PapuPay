@@ -1,11 +1,7 @@
 import { ArrowRight, CakeSlice, Gift, QrCode } from "papu-guest-icons";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { Language } from "./catalog";
-import {
-  guestRequest,
-  isGuestServiceUnavailable,
-  type LoyaltyCard,
-} from "./api";
+import { guestRequest, isGuestServiceUnavailable, type LoyaltyCard } from "./api";
 import { GuestLink, useVenue } from "./VenueContext";
 import WalletPocket from "./WalletPocket";
 import { AppleWalletLink, GoogleWalletButton } from "./WalletActions";
@@ -26,20 +22,16 @@ const copy = {
     stamps: "Stamps",
     reward: "Reward ready",
     qr: "Checkout QR code for your loyalty card",
-    appleOtherDevice:
-      "Open the downloaded pass on an iPhone or Mac to add it to Apple Wallet.",
+    appleOtherDevice: "Open the downloaded pass on an iPhone or Mac to add it to Apple Wallet.",
     unavailable:
       "Wallet passes are unavailable at this venue. You can show your browser card at the counter.",
-    browserOnly:
-      "You can collect stamps and rewards with a card in your browser.",
-    requiresCard:
-      "Get your loyalty card first, then return here to save it to your wallet.",
+    browserOnly: "You can collect stamps and rewards with a card in your browser.",
+    requiresCard: "Get your loyalty card first, then return here to save it to your wallet.",
     openCard: "Open loyalty card",
     getCard: "Get my card",
     loading: "Checking Wallet availability…",
     error: "Couldn’t check Wallet availability. Try again in a moment.",
-    serviceUnavailable:
-      "Wallet passes are temporarily unavailable at this venue.",
+    serviceUnavailable: "Wallet passes are temporarily unavailable at this venue.",
     retry: "Try again",
   },
   pl: {
@@ -48,8 +40,7 @@ const copy = {
     stamps: "Pieczątki",
     reward: "Nagroda do odbioru",
     qr: "Kod QR karty lojalnościowej do pokazania przy kasie",
-    appleOtherDevice:
-      "Otwórz pobraną kartę na iPhonie lub Macu, aby dodać ją do Portfela Apple.",
+    appleOtherDevice: "Otwórz pobraną kartę na iPhonie lub Macu, aby dodać ją do Portfela Apple.",
     unavailable:
       "Karty do portfela są niedostępne w tym lokalu. Możesz pokazać kartę z przeglądarki przy kasie.",
     browserOnly: "Zbieraj pieczątki i odbieraj nagrody z kartą w przeglądarce.",
@@ -58,10 +49,8 @@ const copy = {
     openCard: "Otwórz kartę lojalnościową",
     getCard: "Załóż moją kartę",
     loading: "Sprawdzamy dostępność Portfela…",
-    error:
-      "Nie udało się sprawdzić dostępności Portfela. Spróbuj ponownie za chwilę.",
-    serviceUnavailable:
-      "Karty do Portfela są chwilowo niedostępne w tym lokalu.",
+    error: "Nie udało się sprawdzić dostępności Portfela. Spróbuj ponownie za chwilę.",
+    serviceUnavailable: "Karty do Portfela są chwilowo niedostępne w tym lokalu.",
     retry: "Spróbuj ponownie",
   },
   ru: {
@@ -74,17 +63,14 @@ const copy = {
       "Откройте загруженную карту на iPhone или Mac, чтобы добавить её в Apple Wallet.",
     unavailable:
       "Сохранение в кошелёк недоступно в этом заведении. Вы можете показать карту из браузера на кассе.",
-    browserOnly:
-      "С картой в браузере можно собирать отметки и получать награды.",
+    browserOnly: "С картой в браузере можно собирать отметки и получать награды.",
     requiresCard:
       "Сначала получите карту лояльности, затем вернитесь сюда, чтобы сохранить её в кошельке.",
     openCard: "Открыть карту лояльности",
     getCard: "Получить карту",
     loading: "Проверяем доступность Wallet…",
-    error:
-      "Не удалось проверить доступность Wallet. Попробуйте ещё раз чуть позже.",
-    serviceUnavailable:
-      "Карты для Wallet временно недоступны в этом заведении.",
+    error: "Не удалось проверить доступность Wallet. Попробуйте ещё раз чуть позже.",
+    serviceUnavailable: "Карты для Wallet временно недоступны в этом заведении.",
     retry: "Попробовать снова",
   },
   uk: {
@@ -97,17 +83,14 @@ const copy = {
       "Відкрийте завантажену картку на iPhone або Mac, щоб додати її до Apple Wallet.",
     unavailable:
       "У цьому закладі картку не можна зберегти в гаманці. Покажіть на касі картку з браузера.",
-    browserOnly:
-      "З карткою в браузері можна збирати штампи й отримувати винагороди.",
+    browserOnly: "З карткою в браузері можна збирати штампи й отримувати винагороди.",
     requiresCard:
       "Спочатку отримайте картку лояльності, потім поверніться сюди, щоб зберегти її в гаманці.",
     openCard: "Відкрити картку лояльності",
     getCard: "Отримати картку",
     loading: "Перевіряємо доступність Wallet…",
-    error:
-      "Не вдалося перевірити доступність Wallet. Спробуйте трохи згодом.",
-    serviceUnavailable:
-      "Картки для Wallet тимчасово недоступні в цьому закладі.",
+    error: "Не вдалося перевірити доступність Wallet. Спробуйте трохи згодом.",
+    serviceUnavailable: "Картки для Wallet тимчасово недоступні в цьому закладі.",
     retry: "Спробувати ще раз",
   },
 } satisfies Record<Language, object>;
@@ -146,9 +129,7 @@ export default function Wallet({ language }: { language: Language }) {
         if (!signal.aborted)
           setWallet({
             apiBase,
-            result: isGuestServiceUnavailable(failure)
-              ? "unavailable"
-              : "error",
+            result: isGuestServiceUnavailable(failure) ? "unavailable" : "error",
           });
       });
     void guestRequest<{ card: LoyaltyCard | null }>(`${apiBase}/loyalty/card`, {
@@ -170,16 +151,12 @@ export default function Wallet({ language }: { language: Language }) {
   const googleReady = providers?.googleStatus === "ready";
   const applePass = providers?.passUrl;
   const canSave = Boolean(applePass) || googleReady;
-  const requiresCard =
-    status === "requires_card" || providers?.googleStatus === "requires_card";
-  const cardNeeded =
-    requiresCard || (!canSave && preview?.apiBase === apiBase && !card);
+  const requiresCard = status === "requires_card" || providers?.googleStatus === "requires_card";
+  const cardNeeded = requiresCard || (!canSave && preview?.apiBase === apiBase && !card);
   const canRetry =
     !canSave &&
     !requiresCard &&
-    (status === "error" ||
-      status === "unavailable" ||
-      providers?.googleStatus === "error");
+    (status === "error" || status === "unavailable" || providers?.googleStatus === "error");
 
   function showHandoff() {
     window.clearTimeout(handoffTimeout.current);
@@ -188,75 +165,59 @@ export default function Wallet({ language }: { language: Language }) {
   }
 
   return (
-    <section
-      className="guest-wallet papu-wallet"
-      aria-labelledby="wallet-title"
-    >
+    <section className="guest-wallet papu-wallet" aria-labelledby="wallet-title">
       <header className="papu-flow-heading papu-wallet-heading">
         <h2 id="wallet-title">{t.title}</h2>
       </header>
       <div className="papu-wallet-stage" role="group" aria-label={t.preview}>
-          <div className="papu-wallet-preview">
-            <div className="papu-wallet-preview-brand">
-              {venue.logoWhiteUrl ? (
-                <img src={venue.logoWhiteUrl} alt={venue.name} />
-              ) : (
-                <strong>{venue.name}</strong>
+        <div className="papu-wallet-preview">
+          <div className="papu-wallet-preview-brand">
+            {venue.logoWhiteUrl ? (
+              <img src={venue.logoWhiteUrl} alt={venue.name} />
+            ) : (
+              <strong>{venue.name}</strong>
+            )}
+          </div>
+          {card && (
+            <div className="papu-wallet-strip">
+              {card.goal > 0 && card.goal <= 8 && (
+                <div className="papu-wallet-punches" aria-hidden="true">
+                  {Array.from({ length: card.goal }, (_, index) => (
+                    <span
+                      key={index}
+                      data-earned={index < card.stamps || undefined}
+                      data-reward={index === card.goal - 1 || undefined}
+                    >
+                      {index === card.goal - 1 ? (
+                        <Gift />
+                      ) : index < card.stamps ? (
+                        <CakeSlice />
+                      ) : null}
+                    </span>
+                  ))}
+                </div>
               )}
+              <p>{card.rewardAvailable ? t.reward : `${t.stamps} ${card.stamps} / ${card.goal}`}</p>
             </div>
-            {card && (
-              <div className="papu-wallet-strip">
-                {card.goal > 0 && card.goal <= 8 && (
-                  <div className="papu-wallet-punches" aria-hidden="true">
-                    {Array.from({ length: card.goal }, (_, index) => (
-                      <span
-                        key={index}
-                        data-earned={index < card.stamps || undefined}
-                        data-reward={index === card.goal - 1 || undefined}
-                      >
-                        {index === card.goal - 1 ? (
-                          <Gift />
-                        ) : index < card.stamps ? (
-                          <CakeSlice />
-                        ) : null}
-                      </span>
-                    ))}
-                  </div>
-                )}
-                <p>
-                  {card.rewardAvailable
-                    ? t.reward
-                    : `${t.stamps} ${card.stamps} / ${card.goal}`}
-                </p>
+          )}
+          <div className="papu-wallet-fields">
+            {card ? (
+              <div className="papu-wallet-barcode">
+                <Suspense
+                  fallback={<div className="papu-wallet-barcode-placeholder" aria-hidden="true" />}
+                >
+                  <QRCode key={card.checkout} value={card.checkout} label={t.qr} />
+                </Suspense>
+                <code>{card.code}</code>
+              </div>
+            ) : (
+              <div className="papu-wallet-placeholder" aria-hidden="true">
+                <QrCode size={34} strokeWidth={1.35} />
               </div>
             )}
-            <div className="papu-wallet-fields">
-              {card ? (
-                <div className="papu-wallet-barcode">
-                  <Suspense
-                    fallback={
-                      <div
-                        className="papu-wallet-barcode-placeholder"
-                        aria-hidden="true"
-                      />
-                    }
-                  >
-                    <QRCode
-                      key={card.checkout}
-                      value={card.checkout}
-                      label={t.qr}
-                    />
-                  </Suspense>
-                  <code>{card.code}</code>
-                </div>
-              ) : (
-                <div className="papu-wallet-placeholder" aria-hidden="true">
-                  <QrCode size={34} strokeWidth={1.35} />
-                </div>
-              )}
-            </div>
           </div>
         </div>
+      </div>
 
       {status === "loading" && (
         <p className="guest-wallet-note" role="status">
@@ -298,19 +259,13 @@ export default function Wallet({ language }: { language: Language }) {
               />
             )}
           </div>
-          {applePass && !appleDevice && (
-            <p className="guest-wallet-note">{t.appleOtherDevice}</p>
-          )}
+          {applePass && !appleDevice && <p className="guest-wallet-note">{t.appleOtherDevice}</p>}
         </div>
       ) : (
         !canRetry &&
         status !== "loading" && (
           <p className="guest-wallet-note">
-            {requiresCard
-              ? t.requiresCard
-              : cardNeeded
-                ? t.browserOnly
-                : t.unavailable}
+            {requiresCard ? t.requiresCard : cardNeeded ? t.browserOnly : t.unavailable}
           </p>
         )
       )}
@@ -318,9 +273,7 @@ export default function Wallet({ language }: { language: Language }) {
         <GuestLink
           view="card"
           className={
-            canSave || canRetry
-              ? "guest-wallet-secondary"
-              : "guest-button guest-wallet-download"
+            canSave || canRetry ? "guest-wallet-secondary" : "guest-button guest-wallet-download"
           }
         >
           {cardNeeded ? t.getCard : t.openCard}

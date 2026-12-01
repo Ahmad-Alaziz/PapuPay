@@ -7,7 +7,9 @@ import { classifyAPNsResponse, createApnsSender, type SigningMaterial } from "./
 // Fakes for the HTTP/2 session and stream: just the parts the sender uses.
 type FakeEmitter = EventEmitter & Record<string, unknown>;
 
-test("Wallet push uses certificate-authenticated production APNs and the Pass Type ID", async ({ onTestFinished }) => {
+test("Wallet push uses certificate-authenticated production APNs and the Pass Type ID", async ({
+  onTestFinished,
+}) => {
   const topic = "pass.test.papupay";
   const token = "ab".repeat(32);
   let lastRequest: { headers: Record<string, string>; body: string } | undefined;
@@ -20,17 +22,27 @@ test("Wallet push uses certificate-authenticated production APNs and the Pass Ty
     stream.setEncoding = () => {};
     stream.end = (body: string) => {
       lastRequest = { headers, body };
-      queueMicrotask(() => { stream.emit("response", { ":status": 200 }); stream.emit("end"); });
+      queueMicrotask(() => {
+        stream.emit("response", { ":status": 200 });
+        stream.emit("end");
+      });
     };
     return stream;
   };
-  const credentials = { certificate: "leaf PEM fixture", wwdr: "chain PEM fixture", key: "private key fixture" };
-  const push = createApnsSender(async () => credentials as unknown as SigningMaterial, (origin, tls) => {
-    assert.equal(origin, "https://api.push.apple.com");
-    assert.equal(tls.key, credentials.key);
-    assert.equal(tls.cert, `${credentials.certificate}\n${credentials.wwdr}`);
-    return socket as unknown as ClientHttp2Session;
-  });
+  const credentials = {
+    certificate: "leaf PEM fixture",
+    wwdr: "chain PEM fixture",
+    key: "private key fixture",
+  };
+  const push = createApnsSender(
+    async () => credentials as unknown as SigningMaterial,
+    (origin, tls) => {
+      assert.equal(origin, "https://api.push.apple.com");
+      assert.equal(tls.key, credentials.key);
+      assert.equal(tls.cert, `${credentials.certificate}\n${credentials.wwdr}`);
+      return socket as unknown as ClientHttp2Session;
+    },
+  );
   onTestFinished(push.close);
   assert.deepEqual(await push.send(token, topic), { outcome: "sent" });
   assert.ok(lastRequest);
@@ -38,8 +50,14 @@ test("Wallet push uses certificate-authenticated production APNs and the Pass Ty
   assert.equal(lastRequest.headers[":method"], "POST");
   assert.equal(lastRequest.headers["apns-topic"], topic);
   assert.equal(lastRequest.body, "{}");
-  assert.deepEqual(classifyAPNsResponse(429, { "retry-after": "60" }, "{}"), { outcome: "retry", status: 429, afterMs: 60_000 });
-  assert.deepEqual(classifyAPNsResponse(410, {}, '{"reason":"Unregistered"}'), { outcome: "unregistered" });
+  assert.deepEqual(classifyAPNsResponse(429, { "retry-after": "60" }, "{}"), {
+    outcome: "retry",
+    status: 429,
+    afterMs: 60_000,
+  });
+  assert.deepEqual(classifyAPNsResponse(410, {}, '{"reason":"Unregistered"}'), {
+    outcome: "unregistered",
+  });
 });
 
 // The notification queue itself (coalescing, retries, leases) is tested with the

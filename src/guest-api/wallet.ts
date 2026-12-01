@@ -9,7 +9,14 @@ import { promisify } from "node:util";
 import type { WalletCard } from "./types.ts";
 import { createApnsSender, type SigningMaterial } from "./wallet-apns.ts";
 import { renderStampSheet } from "./wallet-stamp-sheet.ts";
-import { createLogoLoader, css, passColors, renderLogoArtwork, stripInks, type VenueTheme } from "./wallet-branding.ts";
+import {
+  createLogoLoader,
+  css,
+  passColors,
+  renderLogoArtwork,
+  stripInks,
+  type VenueTheme,
+} from "./wallet-branding.ts";
 
 /** What a pass needs of a venue (a Brand from venues.ts has all of it). */
 export type PassBrand = {
@@ -33,14 +40,30 @@ export type PassProfile = {
 };
 
 export type PassConfig = { passTypeId: string; teamId: string; origin: string };
-type WalletConfig = PassConfig & { p12: Buffer | string; wwdr: Buffer | string; openssl: string; p12Password: string };
+type WalletConfig = PassConfig & {
+  p12: Buffer | string;
+  wwdr: Buffer | string;
+  openssl: string;
+  p12Password: string;
+};
 
-type PassField = { key: string; label: string; value: string; attributedValue?: string; changeMessage?: string };
+type PassField = {
+  key: string;
+  label: string;
+  value: string;
+  attributedValue?: string;
+  changeMessage?: string;
+};
 type PassDocument = {
   description: string;
   appLaunchURL: string;
   locations?: { latitude: number; longitude: number; relevantText: string }[];
-  storeCard: { headerFields?: PassField[]; primaryFields?: PassField[]; secondaryFields: PassField[]; backFields: PassField[] };
+  storeCard: {
+    headerFields?: PassField[];
+    primaryFields?: PassField[];
+    secondaryFields: PassField[];
+    backFields: PassField[];
+  };
   [key: string]: unknown;
 };
 
@@ -52,22 +75,27 @@ const run = promisify(execFile);
 // the deployed app next.config.ts ships it under the project root.
 let assetDirectory: string | undefined;
 function walletAsset(file: string) {
-  assetDirectory ??= [
-    import.meta.dirname ? join(/* turbopackIgnore: true */ import.meta.dirname, "wallet-assets") : null,
-    join(process.cwd(), "src", "guest-api", "wallet-assets"),
-  ].find((directory): directory is string => Boolean(directory && existsSync(/* turbopackIgnore: true */ directory)))
-    ?? join(process.cwd(), "src", "guest-api", "wallet-assets");
+  assetDirectory ??=
+    [
+      import.meta.dirname
+        ? join(/* turbopackIgnore: true */ import.meta.dirname, "wallet-assets")
+        : null,
+      join(process.cwd(), "src", "guest-api", "wallet-assets"),
+    ].find((directory): directory is string =>
+      Boolean(directory && existsSync(/* turbopackIgnore: true */ directory)),
+    ) ?? join(process.cwd(), "src", "guest-api", "wallet-assets");
   return readFile(join(/* turbopackIgnore: true */ assetDirectory, file));
 }
-const artworkFiles = ["icon", "logo", "strip"].flatMap((slot) => (
-  ["", "@2x", "@3x"].map((scale) => `${slot}${scale}.png`)
-));
+const artworkFiles = ["icon", "logo", "strip"].flatMap((slot) =>
+  ["", "@2x", "@3x"].map((scale) => `${slot}${scale}.png`),
+);
 // One pass template for every venue, filled with the venue's name, colours and logo.
 const supportUrl = "https://papupay.com/#contact";
 // Apple publishes WWDR G4 as the Wallet Pass Type ID issuing CA.
-const wwdrG4Fingerprint = "EA:47:57:88:55:38:DD:8C:B5:9F:F4:55:6F:67:60:87:D8:3C:85:E7:09:02:C1:22:E4:2C:08:08:B5:BC:E1:4C";
+const wwdrG4Fingerprint =
+  "EA:47:57:88:55:38:DD:8C:B5:9F:F4:55:6F:67:60:87:D8:3C:85:E7:09:02:C1:22:E4:2C:08:08:B5:BC:E1:4C";
 const crcTable = Uint32Array.from({ length: 256 }, (_, value) => {
-  for (let bit = 0; bit < 8; bit += 1) value = (value & 1) ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
+  for (let bit = 0; bit < 8; bit += 1) value = value & 1 ? 0xedb88320 ^ (value >>> 1) : value >>> 1;
   return value;
 });
 
@@ -127,16 +155,20 @@ export async function buildPassArchive(
   detachedSignature: (manifest: Buffer) => Promise<Buffer>,
 ) {
   const files = new Map(sourceFiles);
-  const hashes = Object.fromEntries([...files].map(([path, data]) => [path, createHash("sha1").update(data).digest("hex")]));
+  const hashes = Object.fromEntries(
+    [...files].map(([path, data]) => [path, createHash("sha1").update(data).digest("hex")]),
+  );
   const manifest = Buffer.from(JSON.stringify(hashes));
   files.set("manifest.json", manifest);
   files.set("signature", await detachedSignature(manifest));
   return zipFiles(files);
 }
 
-
 export function walletSerial(brand: { id: string }, card: { checkout: string }) {
-  const serial = createHash("sha256").update(`${brand.id}:${card.checkout}`).digest("hex").slice(0, 32);
+  const serial = createHash("sha256")
+    .update(`${brand.id}:${card.checkout}`)
+    .digest("hex")
+    .slice(0, 32);
   return `${brand.id}-${serial}`;
 }
 
@@ -144,8 +176,18 @@ export function publicHttpsOrigin(value: unknown) {
   try {
     const url = new URL(String(value));
     const domain = url.hostname.toLowerCase().replace(/\.$/, "");
-    if (url.protocol !== "https:" || url.username || url.password || url.pathname !== "/" || url.search || url.hash
-      || !domain.includes(".") || /\.(?:localhost|local|internal)$/.test(domain) || isIP(domain)) return null;
+    if (
+      url.protocol !== "https:" ||
+      url.username ||
+      url.password ||
+      url.pathname !== "/" ||
+      url.search ||
+      url.hash ||
+      !domain.includes(".") ||
+      /\.(?:localhost|local|internal)$/.test(domain) ||
+      isIP(domain)
+    )
+      return null;
     return url.origin;
   } catch {
     return null;
@@ -153,7 +195,11 @@ export function publicHttpsOrigin(value: unknown) {
 }
 
 function passLink(url: string, text: string) {
-  const href = url.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  const href = url
+    .replaceAll("&", "&amp;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
   const label = text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   return `<a href="${href}">${label}</a>`;
 }
@@ -164,7 +210,10 @@ function passTitle(brand: PassBrand, translations: Record<string, string> = {}) 
 }
 
 export function storePassDocument(
-  brand: PassBrand, card: WalletCard, { passTypeId, teamId, origin }: PassConfig, profile: PassProfile = {},
+  brand: PassBrand,
+  card: WalletCard,
+  { passTypeId, teamId, origin }: PassConfig,
+  profile: PassProfile = {},
   { hasLogo = false }: { hasLogo?: boolean } = {},
 ): PassDocument {
   const colors = passColors(brand.theme);
@@ -176,10 +225,16 @@ export function storePassDocument(
     : { key: "reward", label: "Reward", value: "Ready" };
   const cardLink = profile.recoveryUrl ?? cardUrl.href;
   const openCard = {
-    key: "website", label: "Your loyalty card",
-    value: "Open my card", attributedValue: passLink(cardLink, "Open my card"),
+    key: "website",
+    label: "Your loyalty card",
+    value: "Open my card",
+    attributedValue: passLink(cardLink, "Open my card"),
   };
-  const stampBalance = { key: "stamps", label: "Stamp balance", value: `${card.stamps} / ${card.goal}` };
+  const stampBalance = {
+    key: "stamps",
+    label: "Stamp balance",
+    value: `${card.stamps} / ${card.goal}`,
+  };
   const firstField = { key: "venue", label: "Collect at", value: brand.name };
   const pass: PassDocument = {
     formatVersion: 1,
@@ -197,22 +252,46 @@ export function storePassDocument(
     associatedStoreIdentifiers: [6826778125],
     appLaunchURL: cardLink,
     featuredActions: [{ identifier: "open-membership", type: "membershipBenefits", url: cardLink }],
-    ...(brand.walletLocation ? {
-      locations: [{ ...brand.walletLocation, relevantText: "You can collect stamps here." }],
-    } : {}),
+    ...(brand.walletLocation
+      ? {
+          locations: [{ ...brand.walletLocation, relevantText: "You can collect stamps here." }],
+        }
+      : {}),
     ...(profile.recoveryUrl ? { sharingProhibited: true } : {}),
-    ...(liveUpdates ? {
-      webServiceURL: profile.webServiceURL, authenticationToken: profile.authenticationToken,
-    } : {}),
-    barcodes: [{ format: "PKBarcodeFormatQR", message: card.checkout, messageEncoding: "iso-8859-1", altText: card.code }],
+    ...(liveUpdates
+      ? {
+          webServiceURL: profile.webServiceURL,
+          authenticationToken: profile.authenticationToken,
+        }
+      : {}),
+    barcodes: [
+      {
+        format: "PKBarcodeFormatQR",
+        message: card.checkout,
+        messageEncoding: "iso-8859-1",
+        altText: card.code,
+      },
+    ],
     storeCard: {
       secondaryFields: [firstField, next],
       backFields: [
         openCard,
-        { key: "instructions", label: "How stamps work", value: "Staff add stamps at checkout. When your card is full, you can redeem a reward at the counter." },
-        ...(brand.address ? [{ key: "address", label: "Visit us", value: brand.address,
-          ...(brand.mapUrl ? { attributedValue: passLink(brand.mapUrl, brand.address) } : {}),
-        }] : []),
+        {
+          key: "instructions",
+          label: "How stamps work",
+          value:
+            "Staff add stamps at checkout. When your card is full, you can redeem a reward at the counter.",
+        },
+        ...(brand.address
+          ? [
+              {
+                key: "address",
+                label: "Visit us",
+                value: brand.address,
+                ...(brand.mapUrl ? { attributedValue: passLink(brand.mapUrl, brand.address) } : {}),
+              },
+            ]
+          : []),
         // Live passes tell the guest when a stamp lands; Wallet shows the message on the lock screen.
         liveUpdates ? { ...stampBalance, changeMessage: "Stamp balance: %@." } : stampBalance,
         {
@@ -222,7 +301,9 @@ export function storePassDocument(
             ? "Stamp progress updates automatically in Wallet."
             : "Open your browser card for the latest progress or download an updated pass.",
         },
-        ...(profile.recoveryUrl ? [{ key: "venue", label: "Venue page", value: new URL(`/v/${brand.id}`, origin).href }] : []),
+        ...(profile.recoveryUrl
+          ? [{ key: "venue", label: "Venue page", value: new URL(`/v/${brand.id}`, origin).href }]
+          : []),
         { key: "support", label: "Papupay support", value: supportUrl },
       ],
     },
@@ -236,24 +317,30 @@ const translations: Record<string, Record<string, string>> = {
     "Open my card": "Otwórz moją kartę",
     "Your loyalty card": "Twoja karta lojalnościowa",
     "How stamps work": "Jak zbierać pieczątki",
-    "Staff add stamps at checkout. When your card is full, you can redeem a reward at the counter.": "Obsługa dodaje pieczątki przy kasie. Z pełną kartą możesz odebrać nagrodę przy ladzie.",
+    "Staff add stamps at checkout. When your card is full, you can redeem a reward at the counter.":
+      "Obsługa dodaje pieczątki przy kasie. Z pełną kartą możesz odebrać nagrodę przy ladzie.",
     "Visit us": "Adres lokalu",
     "Venue page": "Strona lokalu",
     "You can collect stamps here.": "Tu możesz zbierać pieczątki.",
     "Loyalty card": "Karta lojalnościowa",
-    "Use this card to try the checkout flow.": "Użyj tej karty, aby przetestować obsługę przy kasie.",
+    "Use this card to try the checkout flow.":
+      "Użyj tej karty, aby przetestować obsługę przy kasie.",
     "Collect at": "Zbieraj w",
     "Reward in": "Do nagrody",
-    "Reward": "Nagroda",
-    "Ready": "Gotowa",
+    Reward: "Nagroda",
+    Ready: "Gotowa",
     "Stamp balance": "Liczba pieczątek",
     "Stamp balance: %@.": "Stan pieczątek: %@.",
     "Live balance": "Aktualne pieczątki",
     "Balance when saved": "Stan przy zapisie",
-    "Stamp progress updates automatically in Wallet.": "Liczba pieczątek aktualizuje się automatycznie w Portfelu.",
-    "Add this pass again after collecting a stamp or claiming a reward to update it.": "Dodaj kartę ponownie po zebraniu pieczątki lub odebraniu nagrody, aby ją zaktualizować.",
-    "Open your browser card for the latest progress or download an updated pass.": "Sprawdź aktualną liczbę pieczątek w przeglądarce lub pobierz kartę ponownie.",
-    "Show this QR code to collect stamps or redeem your reward.": "Pokaż ten kod QR, aby zebrać pieczątki lub odebrać nagrodę.",
+    "Stamp progress updates automatically in Wallet.":
+      "Liczba pieczątek aktualizuje się automatycznie w Portfelu.",
+    "Add this pass again after collecting a stamp or claiming a reward to update it.":
+      "Dodaj kartę ponownie po zebraniu pieczątki lub odebraniu nagrody, aby ją zaktualizować.",
+    "Open your browser card for the latest progress or download an updated pass.":
+      "Sprawdź aktualną liczbę pieczątek w przeglądarce lub pobierz kartę ponownie.",
+    "Show this QR code to collect stamps or redeem your reward.":
+      "Pokaż ten kod QR, aby zebrać pieczątki lub odebrać nagrodę.",
     "Browser card": "Karta w przeglądarce",
     "Restore your card": "Odzyskaj kartę",
     "Open loyalty card": "Otwórz kartę lojalnościową",
@@ -263,24 +350,30 @@ const translations: Record<string, Record<string, string>> = {
     "Open my card": "Открыть мою карту",
     "Your loyalty card": "Ваша карта лояльности",
     "How stamps work": "Как получить отметку",
-    "Staff add stamps at checkout. When your card is full, you can redeem a reward at the counter.": "При оплате сотрудник добавит отметку. Когда карта заполнится, заберите награду на кассе.",
+    "Staff add stamps at checkout. When your card is full, you can redeem a reward at the counter.":
+      "При оплате сотрудник добавит отметку. Когда карта заполнится, заберите награду на кассе.",
     "Visit us": "Адрес заведения",
     "Venue page": "Страница заведения",
     "You can collect stamps here.": "Здесь можно получить отметку.",
     "Loyalty card": "Карта лояльности",
-    "Use this card to try the checkout flow.": "Используйте эту карту, чтобы проверить обслуживание на кассе.",
+    "Use this card to try the checkout flow.":
+      "Используйте эту карту, чтобы проверить обслуживание на кассе.",
     "Collect at": "Где собирать",
     "Reward in": "До награды",
-    "Reward": "Награда",
-    "Ready": "Готова",
+    Reward: "Награда",
+    Ready: "Готова",
     "Stamp balance": "Количество отметок",
     "Stamp balance: %@.": "Отметки: %@.",
     "Live balance": "Актуальные отметки",
     "Balance when saved": "Отметки при сохранении",
-    "Stamp progress updates automatically in Wallet.": "Количество отметок обновляется в Wallet автоматически.",
-    "Add this pass again after collecting a stamp or claiming a reward to update it.": "Добавьте карту снова после получения отметки или награды, чтобы обновить её.",
-    "Open your browser card for the latest progress or download an updated pass.": "Проверьте актуальные отметки в браузере или скачайте обновлённую карту.",
-    "Show this QR code to collect stamps or redeem your reward.": "Покажите этот QR-код, чтобы получить отметки или забрать награду.",
+    "Stamp progress updates automatically in Wallet.":
+      "Количество отметок обновляется в Wallet автоматически.",
+    "Add this pass again after collecting a stamp or claiming a reward to update it.":
+      "Добавьте карту снова после получения отметки или награды, чтобы обновить её.",
+    "Open your browser card for the latest progress or download an updated pass.":
+      "Проверьте актуальные отметки в браузере или скачайте обновлённую карту.",
+    "Show this QR code to collect stamps or redeem your reward.":
+      "Покажите этот QR-код, чтобы получить отметки или забрать награду.",
     "Browser card": "Карта в браузере",
     "Restore your card": "Восстановить карту",
     "Open loyalty card": "Открыть карту лояльности",
@@ -290,24 +383,30 @@ const translations: Record<string, Record<string, string>> = {
     "Open my card": "Відкрити мою картку",
     "Your loyalty card": "Ваша картка лояльності",
     "How stamps work": "Як збирати штампи",
-    "Staff add stamps at checkout. When your card is full, you can redeem a reward at the counter.": "Під час оплати працівник додасть штамп. Заповніть картку й заберіть винагороду на касі.",
+    "Staff add stamps at checkout. When your card is full, you can redeem a reward at the counter.":
+      "Під час оплати працівник додасть штамп. Заповніть картку й заберіть винагороду на касі.",
     "Visit us": "Адреса закладу",
     "Venue page": "Сторінка закладу",
     "You can collect stamps here.": "Тут можна отримати штамп.",
     "Loyalty card": "Картка лояльності",
-    "Use this card to try the checkout flow.": "Скористайтеся цією карткою, щоб перевірити обслуговування на касі.",
+    "Use this card to try the checkout flow.":
+      "Скористайтеся цією карткою, щоб перевірити обслуговування на касі.",
     "Collect at": "Де збирати",
     "Reward in": "До винагороди",
-    "Reward": "Винагорода",
-    "Ready": "Готова",
+    Reward: "Винагорода",
+    Ready: "Готова",
     "Stamp balance": "Кількість штампів",
     "Stamp balance: %@.": "Штампи: %@.",
     "Live balance": "Поточна кількість штампів",
     "Balance when saved": "Штампи на час збереження",
-    "Stamp progress updates automatically in Wallet.": "Кількість штампів у Wallet оновлюється автоматично.",
-    "Add this pass again after collecting a stamp or claiming a reward to update it.": "Додайте картку знову після отримання штампа або винагороди, щоб оновити її.",
-    "Open your browser card for the latest progress or download an updated pass.": "Перевірте кількість штампів у браузері або завантажте оновлену картку.",
-    "Show this QR code to collect stamps or redeem your reward.": "Покажіть цей QR-код, щоб отримати штамп або забрати винагороду.",
+    "Stamp progress updates automatically in Wallet.":
+      "Кількість штампів у Wallet оновлюється автоматично.",
+    "Add this pass again after collecting a stamp or claiming a reward to update it.":
+      "Додайте картку знову після отримання штампа або винагороди, щоб оновити її.",
+    "Open your browser card for the latest progress or download an updated pass.":
+      "Перевірте кількість штампів у браузері або завантажте оновлену картку.",
+    "Show this QR code to collect stamps or redeem your reward.":
+      "Покажіть цей QR-код, щоб отримати штамп або забрати винагороду.",
     "Browser card": "Картка в браузері",
     "Restore your card": "Відновити картку",
     "Open loyalty card": "Відкрити картку лояльності",
@@ -315,12 +414,13 @@ const translations: Record<string, Record<string, string>> = {
   },
 };
 
-const stampWords: Record<string, Partial<Record<Intl.LDMLPluralRule, string>> & { other: string }> = {
-  en: { one: "stamp", other: "stamps" },
-  pl: { one: "pieczątka", few: "pieczątki", other: "pieczątek" },
-  ru: { one: "отметка", few: "отметки", other: "отметок" },
-  uk: { one: "штамп", few: "штампи", other: "штампів" },
-};
+const stampWords: Record<string, Partial<Record<Intl.LDMLPluralRule, string>> & { other: string }> =
+  {
+    en: { one: "stamp", other: "stamps" },
+    pl: { one: "pieczątka", few: "pieczątki", other: "pieczątek" },
+    ru: { one: "отметка", few: "отметки", other: "отметок" },
+    uk: { one: "штамп", few: "штампи", other: "штампів" },
+  };
 
 function stampCount(count: number, language = "en") {
   const words = stampWords[language];
@@ -329,36 +429,56 @@ function stampCount(count: number, language = "en") {
 }
 
 export async function buildStorePassFiles(
-  brand: PassBrand, card: WalletCard, config: PassConfig, profile: PassProfile = {},
+  brand: PassBrand,
+  card: WalletCard,
+  config: PassConfig,
+  profile: PassProfile = {},
   { logo = null }: { logo?: Buffer | null } = {},
 ) {
   // A logo that can't be read is left off: the pass then shows the venue's name instead.
-  const branded = logo ? await renderLogoArtwork(logo, passColors(brand.theme).body).catch(() => null) : null;
+  const branded = logo
+    ? await renderLogoArtwork(logo, passColors(brand.theme).body).catch(() => null)
+    : null;
   const pass = storePassDocument(brand, card, config, profile, { hasLogo: Boolean(branded) });
   const inks = stripInks(brand.theme);
-  const images = await Promise.all(artworkFiles.map(async (name): Promise<[string, Buffer] | null> => {
-    if (name.startsWith("strip")) {
-      const scale = Number(name.match(/@(\d)x/)?.[1] ?? 1);
-      return [name, renderStampSheet(card, scale, inks)];
-    }
-    if (branded) return branded.find(([file]) => file === name) ?? null;
-    // Without a venue logo there is no header image (logoText shows the name) and the icon is PapuPay's.
-    return name.startsWith("logo") ? null : [name, await walletAsset(name)];
-  })).then((all) => all.filter((entry): entry is [string, Buffer] => entry !== null));
-  const files = new Map<string, Buffer>([["pass.json", Buffer.from(JSON.stringify(pass))], ...images]);
+  const images = await Promise.all(
+    artworkFiles.map(async (name): Promise<[string, Buffer] | null> => {
+      if (name.startsWith("strip")) {
+        const scale = Number(name.match(/@(\d)x/)?.[1] ?? 1);
+        return [name, renderStampSheet(card, scale, inks)];
+      }
+      if (branded) return branded.find(([file]) => file === name) ?? null;
+      // Without a venue logo there is no header image (logoText shows the name) and the icon is PapuPay's.
+      return name.startsWith("logo") ? null : [name, await walletAsset(name)];
+    }),
+  ).then((all) => all.filter((entry): entry is [string, Buffer] => entry !== null));
+  const files = new Map<string, Buffer>([
+    ["pass.json", Buffer.from(JSON.stringify(pass))],
+    ...images,
+  ]);
   const remaining = Math.max(0, card.goal - card.stamps);
-  const fields = [...(pass.storeCard.headerFields ?? []), ...(pass.storeCard.primaryFields ?? []), ...pass.storeCard.secondaryFields, ...pass.storeCard.backFields];
+  const fields = [
+    ...(pass.storeCard.headerFields ?? []),
+    ...(pass.storeCard.primaryFields ?? []),
+    ...pass.storeCard.secondaryFields,
+    ...pass.storeCard.backFields,
+  ];
   for (const [language, values] of Object.entries(translations)) {
     const localized: Record<string, string> = { [pass.description]: passTitle(brand, values) };
-    for (const { relevantText } of pass.locations ?? []) localized[relevantText] = values[relevantText] ?? relevantText;
+    for (const { relevantText } of pass.locations ?? [])
+      localized[relevantText] = values[relevantText] ?? relevantText;
     for (const { label, value, changeMessage } of fields) {
-      if (changeMessage && Object.hasOwn(values, changeMessage)) localized[changeMessage] = values[changeMessage];
+      if (changeMessage && Object.hasOwn(values, changeMessage))
+        localized[changeMessage] = values[changeMessage];
       if (Object.hasOwn(values, label)) localized[label] = values[label];
       if (Object.hasOwn(values, value)) localized[value] = values[value];
     }
     if (remaining > 0) localized[stampCount(remaining)] = stampCount(remaining, language);
     const cardAction = pass.storeCard.backFields[0];
-    localized[cardAction.attributedValue!] = passLink(pass.appLaunchURL, values[cardAction.value] ?? cardAction.value);
+    localized[cardAction.attributedValue!] = passLink(
+      pass.appLaunchURL,
+      values[cardAction.value] ?? cardAction.value,
+    );
     const strings = Object.entries(localized)
       .map(([key, value]) => `${JSON.stringify(key)} = ${JSON.stringify(value)};`)
       .join("\n");
@@ -369,8 +489,11 @@ export async function buildStorePassFiles(
 
 async function withTempFolder<T>(work: (folder: string) => Promise<T>) {
   const temp = await mkdtemp(join(tmpdir(), "papupay-wallet-"));
-  try { return await work(temp); }
-  finally { await rm(temp, { recursive: true, force: true }); }
+  try {
+    return await work(temp);
+  } finally {
+    await rm(temp, { recursive: true, force: true });
+  }
 }
 
 function current(certificate: X509Certificate) {
@@ -383,13 +506,23 @@ function walletConfiguration(env: Record<string, string | undefined>): WalletCon
   const teamId = env.PAPUPAY_WALLET_TEAM_ID;
   const p12 = signingSource(env.PAPUPAY_WALLET_P12_BASE64, env.PAPUPAY_WALLET_P12_PATH);
   const wwdr = signingSource(env.PAPUPAY_WALLET_WWDR_BASE64, env.PAPUPAY_WALLET_WWDR_PATH);
-  if (!/^pass\.[a-z0-9]+(?:[.-][a-z0-9]+)+$/i.test(passTypeId ?? "") || !/^[A-Z0-9]{10}$/.test(teamId ?? "") || !p12 || !wwdr) return null;
+  if (
+    !/^pass\.[a-z0-9]+(?:[.-][a-z0-9]+)+$/i.test(passTypeId ?? "") ||
+    !/^[A-Z0-9]{10}$/.test(teamId ?? "") ||
+    !p12 ||
+    !wwdr
+  )
+    return null;
 
   try {
     const url = new URL(env.PAPUPAY_WALLET_ORIGIN || "https://papupay.com");
     if (url.protocol !== "https:" || url.username || url.password) return null;
     return {
-      passTypeId: passTypeId!, teamId: teamId!, p12, wwdr, origin: url.origin,
+      passTypeId: passTypeId!,
+      teamId: teamId!,
+      p12,
+      wwdr,
+      origin: url.origin,
       openssl: env.PAPUPAY_WALLET_OPENSSL || "openssl",
       p12Password: env.PAPUPAY_WALLET_P12_PASSWORD ?? "",
     };
@@ -409,7 +542,10 @@ function signingSource(encoded: string | undefined, file: string | undefined) {
 function openssl(config: WalletConfig, args: string[], password?: string) {
   return run(config.openssl, args, {
     // Only what OpenSSL needs: no secrets from the server's environment.
-    env: { PATH: process.env.PATH, ...(password === undefined ? {} : { PAPUPAY_PKPASS_PASSWORD: password }) } as unknown as NodeJS.ProcessEnv,
+    env: {
+      PATH: process.env.PATH,
+      ...(password === undefined ? {} : { PAPUPAY_PKPASS_PASSWORD: password }),
+    } as unknown as NodeJS.ProcessEnv,
     timeout: 10_000,
     maxBuffer: 65_536,
     windowsHide: true,
@@ -425,36 +561,63 @@ async function loadSigningMaterial(config: WalletConfig): Promise<SigningMateria
     const extract = async (flags: string[]) => {
       const common = ["pkcs12", ...flags, "-in", p12Path, "-passin", "env:PAPUPAY_PKPASS_PASSWORD"];
       const results = await Promise.allSettled([
-        openssl(config, [...common, "-clcerts", "-nokeys", "-out", certificatePath], config.p12Password),
+        openssl(
+          config,
+          [...common, "-clcerts", "-nokeys", "-out", certificatePath],
+          config.p12Password,
+        ),
         openssl(config, [...common, "-nocerts", "-nodes", "-out", keyPath], config.p12Password),
       ]);
-      if (results.some(({ status }) => status === "rejected")) throw new Error("Pass credential extraction failed");
+      if (results.some(({ status }) => status === "rejected"))
+        throw new Error("Pass credential extraction failed");
     };
-    try { await extract([]); }
-    catch { await extract(["-legacy"]); }
+    try {
+      await extract([]);
+    } catch {
+      await extract(["-legacy"]);
+    }
 
     const [pem, key, wwdrFile] = await Promise.all([
-      readFile(/* turbopackIgnore: true */ certificatePath), readFile(/* turbopackIgnore: true */ keyPath),
-      Buffer.isBuffer(config.wwdr) ? config.wwdr : readFile(/* turbopackIgnore: true */ config.wwdr),
+      readFile(/* turbopackIgnore: true */ certificatePath),
+      readFile(/* turbopackIgnore: true */ keyPath),
+      Buffer.isBuffer(config.wwdr)
+        ? config.wwdr
+        : readFile(/* turbopackIgnore: true */ config.wwdr),
     ]);
     const certificate = new X509Certificate(pem);
     const wwdr = new X509Certificate(wwdrFile);
     const subject = certificate.subject.split("\n");
-    const hasPassType = ["UID", "userId", "0.9.2342.19200300.100.1.1"].some((name) => subject.includes(`${name}=${config.passTypeId}`));
+    const hasPassType = ["UID", "userId", "0.9.2342.19200300.100.1.1"].some((name) =>
+      subject.includes(`${name}=${config.passTypeId}`),
+    );
     const hasTeam = subject.includes(`OU=${config.teamId}`);
-    const chainLooksCorrect = wwdr.ca && wwdr.fingerprint256 === wwdrG4Fingerprint && certificate.checkIssued(wwdr);
+    const chainLooksCorrect =
+      wwdr.ca && wwdr.fingerprint256 === wwdrG4Fingerprint && certificate.checkIssued(wwdr);
     const publicKey = (value: KeyObject) => value.export({ type: "spki", format: "der" });
-    if (!hasPassType || !hasTeam || !chainLooksCorrect || !certificate.verify(wwdr.publicKey)
-      || !publicKey(certificate.publicKey).equals(publicKey(createPublicKey(key)))) return null;
+    if (
+      !hasPassType ||
+      !hasTeam ||
+      !chainLooksCorrect ||
+      !certificate.verify(wwdr.publicKey) ||
+      !publicKey(certificate.publicKey).equals(publicKey(createPublicKey(key)))
+    )
+      return null;
     return { certificate, key, wwdr };
   });
 }
 
-export async function signManifest(config: WalletConfig, material: SigningMaterial, manifest: Buffer) {
+export async function signManifest(
+  config: WalletConfig,
+  material: SigningMaterial,
+  manifest: Buffer,
+) {
   return withTempFolder(async (temp) => {
     const files = {
-      manifest: join(temp, "manifest.json"), signer: join(temp, "signer.pem"),
-      key: join(temp, "key.pem"), wwdr: join(temp, "wwdr.pem"), signature: join(temp, "signature"),
+      manifest: join(temp, "manifest.json"),
+      signer: join(temp, "signer.pem"),
+      key: join(temp, "key.pem"),
+      wwdr: join(temp, "wwdr.pem"),
+      signature: join(temp, "signature"),
     };
     await Promise.all([
       writeFile(files.manifest, manifest, { mode: 0o600 }),
@@ -462,8 +625,23 @@ export async function signManifest(config: WalletConfig, material: SigningMateri
       writeFile(files.key, material.key, { mode: 0o600 }),
       writeFile(files.wwdr, material.wwdr.toString(), { mode: 0o600 }),
     ]);
-    await openssl(config, ["smime", "-sign", "-binary", "-in", files.manifest, "-signer", files.signer,
-      "-inkey", files.key, "-certfile", files.wwdr, "-outform", "DER", "-out", files.signature]);
+    await openssl(config, [
+      "smime",
+      "-sign",
+      "-binary",
+      "-in",
+      files.manifest,
+      "-signer",
+      files.signer,
+      "-inkey",
+      files.key,
+      "-certfile",
+      files.wwdr,
+      "-outform",
+      "DER",
+      "-out",
+      files.signature,
+    ]);
     return readFile(/* turbopackIgnore: true */ files.signature);
   });
 }
@@ -485,7 +663,9 @@ export function createWalletSigner(env: Record<string, string | undefined>) {
     updateOrigin,
     deliver: push.send,
     close: push.close,
-    async available() { return Boolean(await material()); },
+    async available() {
+      return Boolean(await material());
+    },
     async issue(brand: PassBrand, card: WalletCard, profile?: PassProfile) {
       const signer = await material();
       if (!signer) return null;

@@ -30,14 +30,25 @@ const live = (overrides: Partial<Omit<LiveVenue, "stamp">> = {}): LiveVenue => {
   return { ...value, stamp: JSON.stringify(value) };
 };
 
-const storeStub = { wallet: {}, rateLimit: async () => true, guest: async () => null, countReviewClick: async () => {} } as unknown as GuestStore;
+const storeStub = {
+  wallet: {},
+  rateLimit: async () => true,
+  guest: async () => null,
+  countReviewClick: async () => {},
+} as unknown as GuestStore;
 
 function api(catalog: (id: string) => Promise<LiveVenue | null>) {
   return createPapupayApi({
     env: { NODE_ENV: "test" },
     catalog,
     openStore: () => storeStub,
-    wallet: { passTypeId: undefined, updateOrigin: null, available: async () => false, issue: async () => null, close() {} },
+    wallet: {
+      passTypeId: undefined,
+      updateOrigin: null,
+      available: async () => false,
+      issue: async () => null,
+      close() {},
+    },
   });
 }
 
@@ -83,8 +94,14 @@ test("venues that aren't live are not found", async () => {
 test("a venue with nothing uploaded gets no built-in fallbacks", async () => {
   const bare = live({
     settings: {
-      ...live().settings, id: "corner-bakery", name: "Corner Bakery", address: "Marszałkowska 2, Warszawa",
-      mapUrl: null, logoUrl: null, photoUrl: null, theme: { motionTheme: "retired-theme" },
+      ...live().settings,
+      id: "corner-bakery",
+      name: "Corner Bakery",
+      address: "Marszałkowska 2, Warszawa",
+      mapUrl: null,
+      logoUrl: null,
+      photoUrl: null,
+      theme: { motionTheme: "retired-theme" },
     },
   });
   const service = api(async (id) => (id === "corner-bakery" ? bare : null));
@@ -126,17 +143,52 @@ test("the web app's checkout simulation and staff endpoints are gone", async () 
 });
 
 test("only Google review links and valid Wi-Fi settings reach guests", async () => {
-  assert.equal(configuredReviewLink("https://g.page/r/example/review"), "https://g.page/r/example/review");
+  assert.equal(
+    configuredReviewLink("https://g.page/r/example/review"),
+    "https://g.page/r/example/review",
+  );
   assert.equal(configuredReviewLink("https://g.page/r/example/review@fraud.test"), null);
   assert.equal(configuredReviewLink("https://g.page@fraud.test/r/example/review"), null);
   assert.equal(configuredReviewLink("http://g.page/r/example/review"), null);
 
   const wifi = (settings: { ssid: string; security: string; password: string; hidden?: string }) =>
     api(async () => live({ wifi: { hidden: "false", ...settings } }));
-  assert.deepEqual((await get(wifi({ ssid: "ż".repeat(17), security: "WPA", password: "example-pass" }), "/api/v/cafe-lumi/venue/wifi")).body, { wifi: null });
-  assert.deepEqual((await get(wifi({ ssid: "Test", security: "WPA", password: "secret\ntext" }), "/api/v/cafe-lumi/venue/wifi")).body, { wifi: null });
-  assert.deepEqual((await get(wifi({ ssid: "Test", security: "WPA", password: "abc" }), "/api/v/cafe-lumi/venue/wifi")).body, { wifi: null });
-  assert.deepEqual((await get(wifi({ ssid: "Open", security: "NOPASS", password: "", hidden: "false" }), "/api/v/cafe-lumi/venue/wifi")).body, {
-    wifi: { ssid: "Open", security: "nopass", hidden: false, password: "" },
-  });
+  assert.deepEqual(
+    (
+      await get(
+        wifi({ ssid: "ż".repeat(17), security: "WPA", password: "example-pass" }),
+        "/api/v/cafe-lumi/venue/wifi",
+      )
+    ).body,
+    { wifi: null },
+  );
+  assert.deepEqual(
+    (
+      await get(
+        wifi({ ssid: "Test", security: "WPA", password: "secret\ntext" }),
+        "/api/v/cafe-lumi/venue/wifi",
+      )
+    ).body,
+    { wifi: null },
+  );
+  assert.deepEqual(
+    (
+      await get(
+        wifi({ ssid: "Test", security: "WPA", password: "abc" }),
+        "/api/v/cafe-lumi/venue/wifi",
+      )
+    ).body,
+    { wifi: null },
+  );
+  assert.deepEqual(
+    (
+      await get(
+        wifi({ ssid: "Open", security: "NOPASS", password: "", hidden: "false" }),
+        "/api/v/cafe-lumi/venue/wifi",
+      )
+    ).body,
+    {
+      wifi: { ssid: "Open", security: "nopass", hidden: false, password: "" },
+    },
+  );
 });

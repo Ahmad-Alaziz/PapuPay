@@ -2,11 +2,11 @@
 
 Each project keeps its editable design alongside a `runtime/` directory containing the approved files used by customers and staff. Public web URLs point to those files using repository-relative symbolic links. Native targets reference the same `.riv` files by their existing bundle names. The browser and App Clip therefore share the exported animation without maintaining copies of the same binary.
 
-| Project | Runtime URL | Rive contract |
-| --- | --- | --- |
-| PapuPay launch | `/assets/papupay-arrival.webp` (one-shot first paint); native `papupay-arrival.riv` | `PapuPay`, `Arrival`. The 53-frame timeline animates the outlined brand letters and fruit. |
-| Shared guest stamp | `/assets/guest-feedback.riv` | `LoyaltySeal`, `Feedback`; static fallback `/assets/guest-loyalty-seal.webp` |
-| Wallet pocket | `/assets/wallet-pocket.riv` | `Pocket`, `Preview` or `Handoff`; static fallback `/assets/wallet-pocket-still.svg` |
+| Project            | Runtime URL                                                                         | Rive contract                                                                              |
+| ------------------ | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| PapuPay launch     | `/assets/papupay-arrival.webp` (one-shot first paint); native `papupay-arrival.riv` | `PapuPay`, `Arrival`. The 53-frame timeline animates the outlined brand letters and fruit. |
+| Shared guest stamp | `/assets/guest-feedback.riv`                                                        | `LoyaltySeal`, `Feedback`; static fallback `/assets/guest-loyalty-seal.webp`               |
+| Wallet pocket      | `/assets/wallet-pocket.riv`                                                         | `Pocket`, `Preview` or `Handoff`; static fallback `/assets/wallet-pocket-still.svg`        |
 
 Every venue uses the same motion: the shared guest stamp on the web and the PapuPay launch animation in the app.
 

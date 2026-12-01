@@ -48,7 +48,11 @@ function LossCard({ title, items, icons, variant }: LossCardProps) {
               >
                 <Icon className="size-5" aria-hidden="true" />
               </span>
-              <span className={cn("pt-2 leading-relaxed", owners ? "text-cream/90" : "text-leaf/90")}>{item}</span>
+              <span
+                className={cn("pt-2 leading-relaxed", owners ? "text-cream/90" : "text-leaf/90")}
+              >
+                {item}
+              </span>
             </li>
           );
         })}
@@ -60,13 +64,28 @@ function LossCard({ title, items, icons, variant }: LossCardProps) {
 export function Problem({ problem }: { problem: Dictionary["problem"] }) {
   return (
     <Section id={sectionIds.problem} aria-labelledby="problem-title">
-      <SectionHeading id="problem-title" eyebrow={problem.eyebrow} title={problem.title} intro={problem.intro} />
+      <SectionHeading
+        id="problem-title"
+        eyebrow={problem.eyebrow}
+        title={problem.title}
+        intro={problem.intro}
+      />
       <div className="mt-12 grid gap-4 md:grid-cols-2 md:gap-5">
         <Reveal className="h-full">
-          <LossCard title={problem.owners.title} items={problem.owners.items} icons={ownerIcons} variant="owners" />
+          <LossCard
+            title={problem.owners.title}
+            items={problem.owners.items}
+            icons={ownerIcons}
+            variant="owners"
+          />
         </Reveal>
         <Reveal className="h-full" delay={0.12}>
-          <LossCard title={problem.guests.title} items={problem.guests.items} icons={guestIcons} variant="guests" />
+          <LossCard
+            title={problem.guests.title}
+            items={problem.guests.items}
+            icons={guestIcons}
+            variant="guests"
+          />
         </Reveal>
       </div>
     </Section>

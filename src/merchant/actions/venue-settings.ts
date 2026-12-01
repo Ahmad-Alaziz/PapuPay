@@ -6,7 +6,13 @@ import type { Prisma } from "@/generated/prisma/client";
 import { audit } from "@/merchant/audit";
 import { db } from "@/merchant/db";
 import { encryptSecret } from "@/merchant/secrets";
-import { createSignedUpload, deleteStoredObject, matchesSignature, readFileStart, storedObject } from "@/merchant/storage";
+import {
+  createSignedUpload,
+  deleteStoredObject,
+  matchesSignature,
+  readFileStart,
+  storedObject,
+} from "@/merchant/storage";
 import {
   brandingSchema,
   firstIssue,
@@ -115,7 +121,11 @@ export async function saveWifi(venueId: string, values: WifiValues): Promise<Act
     // Hidden networks aren't offered: guests' phones can't see them in the list anyway.
     wifiHidden: false,
     wifiPasswordEncrypted:
-      security === "NOPASS" ? null : keepPassword ? current!.wifiPasswordEncrypted : encryptSecret(password, venue.id),
+      security === "NOPASS"
+        ? null
+        : keepPassword
+          ? current!.wifiPasswordEncrypted
+          : encryptSecret(password, venue.id),
   });
   refreshDashboard();
   return { ok: true };
@@ -142,7 +152,9 @@ export async function saveReviews(venueId: string, values: ReviewsValues): Promi
   if (!parsed.success) return firstIssue(parsed.error);
   const { context, venue } = access;
   const reviewUrl = validReviewLink(parsed.data.reviewUrl);
-  await saveDraft(venue.id, context.organization.id, context.user.id, "venue.reviews_updated", { reviewUrl });
+  await saveDraft(venue.id, context.organization.id, context.user.id, "venue.reviews_updated", {
+    reviewUrl,
+  });
   refreshDashboard();
   return { ok: true };
 }
@@ -152,7 +164,9 @@ export async function clearReviews(venueId: string): Promise<ActionResult> {
   const access = await requireVenueById(venueId);
   if (!access) return forbidden;
   const { context, venue } = access;
-  await saveDraft(venue.id, context.organization.id, context.user.id, "venue.reviews_updated", { reviewUrl: null });
+  await saveDraft(venue.id, context.organization.id, context.user.id, "venue.reviews_updated", {
+    reviewUrl: null,
+  });
   refreshDashboard();
   return { ok: true };
 }
@@ -168,9 +182,18 @@ const menuLanguage = z.enum(menuLanguages);
 
 function column(kind: UploadKind, language?: MenuLanguage) {
   if (kind === "MENU_PDF") {
-    return ({ pl: "menuPdfPlAssetId", en: "menuPdfEnAssetId", ru: "menuPdfRuAssetId", uk: "menuPdfUkAssetId" } as const)[language ?? "pl"];
+    return (
+      {
+        pl: "menuPdfPlAssetId",
+        en: "menuPdfEnAssetId",
+        ru: "menuPdfRuAssetId",
+        uk: "menuPdfUkAssetId",
+      } as const
+    )[language ?? "pl"];
   }
-  return ({ LOGO: "logoAssetId", LOGO_WHITE: "logoWhiteAssetId", BANNER: "bannerAssetId" } as const)[kind];
+  return (
+    { LOGO: "logoAssetId", LOGO_WHITE: "logoWhiteAssetId", BANNER: "bannerAssetId" } as const
+  )[kind];
 }
 
 function pathPattern(venueId: string, kind: UploadKind) {
@@ -187,7 +210,8 @@ export async function prepareUpload(input: {
   const kind = uploadKind.safeParse(input.kind);
   if (!access || !kind.success) return { ok: false, error: "forbidden" };
   const rules = uploadRules[kind.data];
-  if (!(rules.types as readonly string[]).includes(input.contentType)) return { ok: false, error: "type" };
+  if (!(rules.types as readonly string[]).includes(input.contentType))
+    return { ok: false, error: "type" };
   if (!Number.isSafeInteger(input.size) || input.size <= 0 || input.size > rules.maxBytes) {
     return { ok: false, error: "size" };
   }
@@ -212,7 +236,8 @@ export async function confirmUpload(input: {
   const access = await requireVenueById(input.venueId);
   const kind = uploadKind.safeParse(input.kind);
   const language = input.kind === "MENU_PDF" ? menuLanguage.safeParse(input.language) : null;
-  if (!access || !kind.success || (language && !language.success)) return { ok: false, error: "forbidden" };
+  if (!access || !kind.success || (language && !language.success))
+    return { ok: false, error: "forbidden" };
   const { context, venue } = access;
   if (typeof input.path !== "string" || !pathPattern(venue.id, kind.data).test(input.path)) {
     return { ok: false, error: "forbidden" };
@@ -236,7 +261,9 @@ export async function confirmUpload(input: {
   }
 
   const dimension = (value: unknown) =>
-    typeof value === "number" && Number.isInteger(value) && value > 0 && value <= 20_000 ? value : null;
+    typeof value === "number" && Number.isInteger(value) && value > 0 && value <= 20_000
+      ? value
+      : null;
   const field = column(kind.data, language?.data);
 
   await db.$transaction(async (tx) => {
@@ -275,11 +302,16 @@ export async function confirmUpload(input: {
 }
 
 /** Detaches a file from the draft. The file stays, in case a published release uses it. */
-export async function removeUpload(input: { venueId: string; kind: UploadKind; language?: MenuLanguage }): Promise<UploadResult> {
+export async function removeUpload(input: {
+  venueId: string;
+  kind: UploadKind;
+  language?: MenuLanguage;
+}): Promise<UploadResult> {
   const access = await requireVenueById(input.venueId);
   const kind = uploadKind.safeParse(input.kind);
   const language = input.kind === "MENU_PDF" ? menuLanguage.safeParse(input.language) : null;
-  if (!access || !kind.success || (language && !language.success)) return { ok: false, error: "forbidden" };
+  if (!access || !kind.success || (language && !language.success))
+    return { ok: false, error: "forbidden" };
   const { context, venue } = access;
 
   await saveDraft(venue.id, context.organization.id, context.user.id, "venue.file_removed", {

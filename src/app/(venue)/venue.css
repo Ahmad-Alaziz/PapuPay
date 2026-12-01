@@ -8,8 +8,7 @@ body {
   min-height: 100svh;
 }
 
-.venue-entry:has(.guest-guest, .guest-venue-status, .staff-shell)
-  .venue-bootstrap {
+.venue-entry:has(.guest-guest, .guest-venue-status, .staff-shell) .venue-bootstrap {
   display: none;
 }
 
@@ -89,8 +88,7 @@ body {
   justify-items: center;
   align-items: center;
   gap: 14px;
-  padding: max(20px, env(safe-area-inset-top)) 22px
-    max(28px, env(safe-area-inset-bottom));
+  padding: max(20px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom));
   background: #faf6ed;
   color: #102e24;
 }
@@ -114,9 +112,15 @@ body {
     animation: papu-launch-arrival 480ms cubic-bezier(0.18, 0.8, 0.32, 1) both;
   }
   @keyframes papu-launch-arrival {
-    0% { transform: translateY(3px) rotate(-12deg) scale(0.92); }
-    62% { transform: translateY(-4px) rotate(4deg) scale(1.05); }
-    100% { transform: none; }
+    0% {
+      transform: translateY(3px) rotate(-12deg) scale(0.92);
+    }
+    62% {
+      transform: translateY(-4px) rotate(4deg) scale(1.05);
+    }
+    100% {
+      transform: none;
+    }
   }
 }
 
@@ -148,7 +152,9 @@ body {
   font-size: 0.875rem;
 }
 
-.papu-launch-film { display: none; }
+.papu-launch-film {
+  display: none;
+}
 @media (prefers-reduced-motion: no-preference) {
   .papu-launch-film {
     position: fixed;
@@ -165,9 +171,17 @@ body {
     width: min(80vw, 306px);
     height: auto;
   }
-  .venue-entry:focus-within .papu-launch-film { visibility: hidden; }
+  .venue-entry:focus-within .papu-launch-film {
+    visibility: hidden;
+  }
   @keyframes papu-launch-depart {
-    0%, 84% { opacity: 1; }
-    100% { opacity: 0; visibility: hidden; }
+    0%,
+    84% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      visibility: hidden;
+    }
   }
 }

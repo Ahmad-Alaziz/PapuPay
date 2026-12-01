@@ -21,12 +21,15 @@ function adminHeaders(key: string) {
 /** A URL the browser can PUT one file to. Valid for two hours; can't overwrite. */
 export async function createSignedUpload(path: string) {
   const { url, key, bucket } = config();
-  const response = await fetch(`${url}/storage/v1/object/upload/sign/${bucket}/${encodePath(path)}`, {
-    method: "POST",
-    headers: { ...adminHeaders(key), "Content-Type": "application/json" },
-    body: "{}",
-    signal: AbortSignal.timeout(10_000),
-  });
+  const response = await fetch(
+    `${url}/storage/v1/object/upload/sign/${bucket}/${encodePath(path)}`,
+    {
+      method: "POST",
+      headers: { ...adminHeaders(key), "Content-Type": "application/json" },
+      body: "{}",
+      signal: AbortSignal.timeout(10_000),
+    },
+  );
   if (!response.ok) throw new Error(`Storage signing failed with HTTP ${response.status}`);
   const { url: signed } = (await response.json()) as { url: string };
   return `${url}/storage/v1${signed}`;
@@ -50,11 +53,14 @@ export async function storedObject(path: string) {
 /** The first bytes of a stored file, to check it really is what it claims to be. */
 export async function readFileStart(path: string, length = 16) {
   const { url, key, bucket } = config();
-  const response = await fetch(`${url}/storage/v1/object/authenticated/${bucket}/${encodePath(path)}`, {
-    headers: { ...adminHeaders(key), Range: `bytes=0-${length - 1}` },
-    cache: "no-store",
-    signal: AbortSignal.timeout(10_000),
-  });
+  const response = await fetch(
+    `${url}/storage/v1/object/authenticated/${bucket}/${encodePath(path)}`,
+    {
+      headers: { ...adminHeaders(key), Range: `bytes=0-${length - 1}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    },
+  );
   if (!response.ok) return null;
   return new Uint8Array(await response.arrayBuffer()).slice(0, length);
 }

@@ -56,7 +56,9 @@ export async function generateMetadata({ params }: LayoutProps<"/[lang]">): Prom
       title: meta.title,
       description: meta.description,
       locale: ogLocales[lang],
-      alternateLocale: locales.filter((locale) => locale !== lang).map((locale) => ogLocales[locale]),
+      alternateLocale: locales
+        .filter((locale) => locale !== lang)
+        .map((locale) => ogLocales[locale]),
     },
     twitter: {
       card: "summary_large_image",

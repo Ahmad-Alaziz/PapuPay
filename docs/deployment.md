@@ -8,15 +8,15 @@ Source: https://github.com/Ahmad-Alaziz/PapuPay
 
 The repository is connected to the `papupay` project in the existing `ahmadalazizs-projects` Vercel workspace (Hobby). The root `vercel.json` supplies the build settings:
 
-| Setting | Value |
-| --- | --- |
-| Production branch | `main` |
-| Root directory | repository root (`./`) |
-| Framework | Next.js |
-| Install command | `npm ci` |
-| Build command | `node scripts/prepare-vercel-assets.mjs && npm run build` |
-| Output directory | `.next` |
-| Node | 24.x |
+| Setting               | Value                                                                                                 |
+| --------------------- | ----------------------------------------------------------------------------------------------------- |
+| Production branch     | `main`                                                                                                |
+| Root directory        | repository root (`./`)                                                                                |
+| Framework             | Next.js                                                                                               |
+| Install command       | `npm ci`                                                                                              |
+| Build command         | `node scripts/prepare-vercel-assets.mjs && npm run build`                                             |
+| Output directory      | `.next`                                                                                               |
+| Node                  | 24.x                                                                                                  |
 | Environment variables | `DATABASE_URL`, `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `MAILJET_SENDER_EMAIL`, `CONTACT_RECIPIENTS` |
 
 Pushes to `main` deploy production at https://papupay.com/. Other branches get preview deployments.
@@ -47,9 +47,9 @@ Run `npm run test:routes` against a running local build. Set `PAPUPAY_BASE_URL=h
 
 Namecheap BasicDNS remains authoritative. Only the original website parking/redirect records were changed:
 
-| Type | Host | Value | TTL |
-| --- | --- | --- | --- |
-| A | @ | 216.198.79.1 | 30 min |
-| CNAME | www | 2fcb2930e95c2df0.vercel-dns-017.com. | 30 min |
+| Type  | Host | Value                                | TTL    |
+| ----- | ---- | ------------------------------------ | ------ |
+| A     | @    | 216.198.79.1                         | 30 min |
+| CNAME | www  | 2fcb2930e95c2df0.vercel-dns-017.com. | 30 min |
 
 Vercel supplied these values for the existing `papupay` project. Email forwarding and its SPF record were preserved. Vercel manages HTTPS certificates.

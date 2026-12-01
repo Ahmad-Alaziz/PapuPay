@@ -25,7 +25,8 @@ export const pl: DashboardDictionary = {
     merchant: "Firma",
     yourMerchants: "Twoje firmy",
     viewingAsAdmin: "Widok administratora PapuPay",
-    adminStrip: (merchant: string) => `Tryb administratora PapuPay · Widzisz ${merchant} tak jak jej właściciel. Zmiany dotyczą jej lokalu.`,
+    adminStrip: (merchant: string) =>
+      `Tryb administratora PapuPay · Widzisz ${merchant} tak jak jej właściciel. Zmiany dotyczą jej lokalu.`,
     dismiss: "Ukryj ten komunikat",
     collapse: "Zwiń panel boczny",
     expand: "Rozwiń panel boczny",
@@ -44,8 +45,14 @@ export const pl: DashboardDictionary = {
   },
   roles: {
     OWNER: { name: "Właściciel", body: "Wszystko, łącznie z dodawaniem i usuwaniem właścicieli." },
-    MANAGER: { name: "Menedżer", body: "Wszystkie ustawienia lokalu, także jego widoczność dla gości. Może zapraszać i usuwać obsługę." },
-    STAFF: { name: "Obsługa", body: "Bez dostępu do ustawień. Przyznaje pieczątki na ekranie przy ladzie." },
+    MANAGER: {
+      name: "Menedżer",
+      body: "Wszystkie ustawienia lokalu, także jego widoczność dla gości. Może zapraszać i usuwać obsługę.",
+    },
+    STAFF: {
+      name: "Obsługa",
+      body: "Bez dostępu do ustawień. Przyznaje pieczątki na ekranie przy ladzie.",
+    },
   },
   login: {
     title: "Zaloguj się do PapuPay",
@@ -53,7 +60,8 @@ export const pl: DashboardDictionary = {
     emailLabel: "Adres e-mail",
     submit: "Wyślij kod do logowania",
     sentTitle: "Sprawdź skrzynkę",
-    sentBody: (email: string) => `Wysłaliśmy 6-cyfrowy kod na adres ${email}, jeśli ma on dostęp do panelu PapuPay. Możesz też otworzyć link z tej wiadomości na tym urządzeniu.`,
+    sentBody: (email: string) =>
+      `Wysłaliśmy 6-cyfrowy kod na adres ${email}, jeśli ma on dostęp do panelu PapuPay. Możesz też otworzyć link z tej wiadomości na tym urządzeniu.`,
     codeLabel: "Kod logowania",
     codeSubmit: "Zaloguj się",
     resend: "Wyślij nowy kod",
@@ -78,10 +86,13 @@ export const pl: DashboardDictionary = {
     acceptedTitle: "Już dołączono",
     states: {
       usable: "",
-      accepted: "To zaproszenie zostało już przyjęte. Zaloguj się tym samym adresem e-mail, aby kontynuować.",
-      withdrawn: "To zaproszenie wycofano lub zastąpiono nowszym. Użyj najnowszego e-maila z zaproszeniem albo poproś o nowe.",
+      accepted:
+        "To zaproszenie zostało już przyjęte. Zaloguj się tym samym adresem e-mail, aby kontynuować.",
+      withdrawn:
+        "To zaproszenie wycofano lub zastąpiono nowszym. Użyj najnowszego e-maila z zaproszeniem albo poproś o nowe.",
       expired: "To zaproszenie wygasło. Poproś osobę, która Cię zaprosiła, o wysłanie nowego.",
-      unknown: "Ten link z zaproszeniem jest nieprawidłowy. Sprawdź, czy otwarto cały link z wiadomości.",
+      unknown:
+        "Ten link z zaproszeniem jest nieprawidłowy. Sprawdź, czy otwarto cały link z wiadomości.",
     },
   },
   home: {
@@ -113,9 +124,23 @@ export const pl: DashboardDictionary = {
     notices: { saved: "Zapisano.", cleared: "Usunięto." },
     previewTitle: "Podgląd dla gości",
     previewNote: "Aplikacja dla klientów może się nieco różnić.",
-    preview: { menu: "Menu", loyalty: "Karta lojalnościowa", reviews: "Wystaw opinię", wifi: "Połącz z Wi-Fi", noBanner: "Zdjęcie banera", stamps: (goal: number) => stamps(goal) },
+    preview: {
+      menu: "Menu",
+      loyalty: "Karta lojalnościowa",
+      reviews: "Wystaw opinię",
+      wifi: "Połącz z Wi-Fi",
+      noBanner: "Zdjęcie banera",
+      stamps: (goal: number) => stamps(goal),
+    },
     checklistTitle: "Konfiguracja",
-    checklist: { banner: "Zdjęcie banera", logo: "Logo", wifi: "Wi-Fi", reviews: "Link do opinii Google", menu: "Menu", loyalty: "Karta lojalnościowa" },
+    checklist: {
+      banner: "Zdjęcie banera",
+      logo: "Logo",
+      wifi: "Wi-Fi",
+      reviews: "Link do opinii Google",
+      menu: "Menu",
+      loyalty: "Karta lojalnościowa",
+    },
     edit: "Edytuj",
     branding: {
       title: "Wygląd",
@@ -127,7 +152,8 @@ export const pl: DashboardDictionary = {
       mapLabel: "Link do Map Google",
       mapHint: "Opcjonalnie. W Mapach Google otwórz lokal, naciśnij Udostępnij i skopiuj link.",
       bannerTitle: "Zdjęcie banera",
-      bannerBody: "Zdjęcie u góry ekranu gościa. Po wybraniu przesuń je i przybliż, aby wskazać fragment, który zobaczą goście. Najlepiej co najmniej 1200 pikseli szerokości.",
+      bannerBody:
+        "Zdjęcie u góry ekranu gościa. Po wybraniu przesuń je i przybliż, aby wskazać fragment, który zobaczą goście. Najlepiej co najmniej 1200 pikseli szerokości.",
       logoTitle: "Logo",
       logoBody: "Wyświetlane na jasnym tle. Najlepiej PNG lub WebP z przezroczystym tłem.",
       logoWhiteTitle: "Białe logo",
@@ -138,7 +164,13 @@ export const pl: DashboardDictionary = {
       presets: { default: "Niebieski", berry: "Jagodowy", forest: "Leśny" },
       fontLabel: "Czcionka",
       fontDefault: "Domyślna dla motywu",
-      fonts: { bricolage: "Bricolage", "dm-sans": "DM Sans", manrope: "Manrope", serif: "Szeryfowa", system: "Czcionka telefonu" },
+      fonts: {
+        bricolage: "Bricolage",
+        "dm-sans": "DM Sans",
+        manrope: "Manrope",
+        serif: "Szeryfowa",
+        system: "Czcionka telefonu",
+      },
       errors: {
         name: "Nazwa lokalu musi mieć 2–80 znaków.",
         address: "Adres może mieć maksymalnie 160 znaków.",
@@ -153,12 +185,17 @@ export const pl: DashboardDictionary = {
       ssidLabel: "Nazwa sieci",
       ssidHint: "Dokładnie tak, jak widać ją na liście Wi-Fi w telefonie, z wielkimi literami.",
       securityLabel: "Zabezpieczenia",
-      security: { WPA: "WPA, WPA2 lub WPA3 (większość sieci)", WEP: "WEP (starsze routery)", NOPASS: "Bez hasła" },
+      security: {
+        WPA: "WPA, WPA2 lub WPA3 (większość sieci)",
+        WEP: "WEP (starsze routery)",
+        NOPASS: "Bez hasła",
+      },
       passwordLabel: "Hasło",
       passwordHint: "8–63 znaki dla WPA.",
       passwordKeep: "Hasło jest zapisane. Zostaw puste, aby je zachować.",
       testTitle: "Sprawdź telefonem",
-      testBody: "Otwórz aparat w telefonie i skieruj go na ten kod. Jeśli telefon połączy się z siecią, goście też się połączą.",
+      testBody:
+        "Otwórz aparat w telefonie i skieruj go na ten kod. Jeśli telefon połączy się z siecią, goście też się połączą.",
       testShow: "Pokaż kod testowy",
       clear: "Usuń Wi-Fi",
       errors: {
@@ -213,14 +250,21 @@ export const pl: DashboardDictionary = {
         type: "Ten typ pliku nie jest tu obsługiwany.",
         size: "Ten plik jest za duży.",
         failed: "Przesyłanie się nie udało. Spróbuj ponownie.",
-        mismatch: "Zawartość pliku nie zgadza się z jego typem. Wyeksportuj go ponownie i spróbuj jeszcze raz.",
+        mismatch:
+          "Zawartość pliku nie zgadza się z jego typem. Wyeksportuj go ponownie i spróbuj jeszcze raz.",
       },
     },
   },
   loyalty: {
     title: "Karta lojalnościowa",
     body: "Ustal nagrodę, sposób zbierania pieczątek i ewentualne limity. Goście widzą te zasady, zanim dołączą.",
-    steps: { reward: "Nagroda", earning: "Zbieranie", limits: "Limity", expiry: "Ważność", review: "Podsumowanie" },
+    steps: {
+      reward: "Nagroda",
+      earning: "Zbieranie",
+      limits: "Limity",
+      expiry: "Ważność",
+      review: "Podsumowanie",
+    },
     stepOf: (current: number, total: number) => `Krok ${current} z ${total}`,
     next: "Zapisz i dalej",
     back: "Wstecz",
@@ -238,7 +282,8 @@ export const pl: DashboardDictionary = {
       rewardPlaceholder: "darmową kawę",
       descriptionLabel: "Krótki opis (opcjonalnie)",
       descriptionPlaceholder: "Pieczątka za każdą wizytę.",
-      languageNote: "Polski jest wymagany; goście z telefonem w innym języku zobaczą wersję polską, jeśli brakuje ich języka.",
+      languageNote:
+        "Polski jest wymagany; goście z telefonem w innym języku zobaczą wersję polską, jeśli brakuje ich języka.",
       moreLanguages: "Rosyjski i ukraiński (opcjonalnie)",
     },
     earning: {
@@ -261,14 +306,16 @@ export const pl: DashboardDictionary = {
       amountLabel: "Kwota za pieczątkę (zł)",
       amountHint: "Na przykład 20: zakup za 45 zł daje 2 pieczątki.",
       receiptLabel: "Obsługa wpisuje numer paragonu przy każdej pieczątce",
-      receiptHint: "Każdy paragon można użyć tylko raz. Pomaga uniknąć powtórnych pieczątek, ale zajmuje obsłudze kilka sekund więcej.",
+      receiptHint:
+        "Każdy paragon można użyć tylko raz. Pomaga uniknąć powtórnych pieczątek, ale zajmuje obsłudze kilka sekund więcej.",
       recommended: "Polecane",
     },
     limits: {
       title: "Ustaw opcjonalne limity",
       body: "Zostaw pole puste, jeśli nie chcesz limitu. Limity możesz dodać później.",
       perTransactionLabel: "Maksymalna liczba pieczątek na transakcję",
-      perTransactionFixed: "Przy jednej pieczątce za zakup każda transakcja daje dokładnie jedną pieczątkę.",
+      perTransactionFixed:
+        "Przy jednej pieczątce za zakup każda transakcja daje dokładnie jedną pieczątkę.",
       perDayLabel: "Maksymalna liczba pieczątek dziennie na gościa",
       perDayHint: "Liczona w dniu kalendarzowym według strefy czasowej lokalu.",
       noLimit: "Bez limitu",
@@ -279,7 +326,8 @@ export const pl: DashboardDictionary = {
       never: "Pieczątki nigdy nie wygasają",
       neverHint: "Polecane. Goście nie tracą postępów.",
       after: "Każda pieczątka wygasa po określonej liczbie miesięcy",
-      afterHint: "Każda pieczątka wygasa osobno, licząc od dnia jej zdobycia. Goście widzą zbliżające się wygaśnięcie na karcie.",
+      afterHint:
+        "Każda pieczątka wygasa osobno, licząc od dnia jej zdobycia. Goście widzą zbliżające się wygaśnięcie na karcie.",
       monthsLabel: "Miesiące",
     },
     review: {
@@ -288,7 +336,8 @@ export const pl: DashboardDictionary = {
       rulesTitle: "Zasady",
       previewTitle: "Karta gościa",
       done: "Gotowe",
-      changedNotice: "Te zmiany obejmą nowych członków. Obecni członkowie zachowają swój dotychczasowy program.",
+      changedNotice:
+        "Te zmiany obejmą nowych członków. Obecni członkowie zachowają swój dotychczasowy program.",
       versionsTitle: "Wersje",
       versionsEmpty: "Brak wersji. Goście zobaczą program po kliknięciu Gotowe.",
       newVersionPending: "Zmienione zasady staną się nową wersją po kliknięciu Gotowe.",
@@ -307,7 +356,10 @@ export const pl: DashboardDictionary = {
       receipt: "Przy każdej pieczątce potrzebny jest numer paragonu",
       carryOver: "Nadmiarowe pieczątki przechodzą na kolejną nagrodę",
     },
-    card: { stamps: (count: number, goal: number) => `${count} z ${stamps(goal)}`, join: "Dołącz jednym dotknięciem" },
+    card: {
+      stamps: (count: number, goal: number) => `${count} z ${stamps(goal)}`,
+      join: "Dołącz jednym dotknięciem",
+    },
     errors: {
       name: "Podaj nazwę programu (2–60 znaków).",
       reward: "Opisz nagrodę (2–80 znaków).",
@@ -329,7 +381,8 @@ export const pl: DashboardDictionary = {
     open: "Otwórz Ladę",
     scanHint: "Skieruj aparat na kod QR na telefonie gościa.",
     startCamera: "Włącz aparat",
-    cameraDenied: "Aparat jest zablokowany dla tej strony. Zezwól na niego w ustawieniach przeglądarki albo wpisz kod.",
+    cameraDenied:
+      "Aparat jest zablokowany dla tej strony. Zezwól na niego w ustawieniach przeglądarki albo wpisz kod.",
     cameraUnavailable: "Brak dostępnego aparatu. Wpisz kod spod kodu QR gościa.",
     torchOn: "Włącz latarkę",
     torchOff: "Wyłącz latarkę",
@@ -339,7 +392,8 @@ export const pl: DashboardDictionary = {
     find: "Znajdź kartę",
     looking: "Szukam karty…",
     progress: (count: number, goal: number) => `${count} z ${stamps(goal)}`,
-    rewardsReady: (count: number) => (count === 1 ? "1 nagroda do odebrania" : `Nagrody do odebrania: ${count}`),
+    rewardsReady: (count: number) =>
+      count === 1 ? "1 nagroda do odebrania" : `Nagrody do odebrania: ${count}`,
     reward: (reward: string) => `Nagroda: ${reward}`,
     expires: (date: string) => `Najbliższe pieczątki wygasają ${date}`,
     joined: (date: string) => `Karta od ${date}`,
@@ -407,13 +461,15 @@ export const pl: DashboardDictionary = {
     changeRole: "Zmień rolę",
     remove: "Usuń z zespołu",
     removeTitle: (email: string) => `Usunąć ${email}?`,
-    removeBody: "Ta osoba od razu straci dostęp do panelu tej firmy. Później możesz zaprosić ją ponownie.",
+    removeBody:
+      "Ta osoba od razu straci dostęp do panelu tej firmy. Później możesz zaprosić ją ponownie.",
     cancel: "Anuluj",
     resend: "Wyślij nowe zaproszenie",
     resendShort: "Wyślij ponownie",
     revoke: "Wycofaj zaproszenie",
     inviteTitle: "Zaproś członka zespołu",
-    inviteBody: "Dostanie e-mail z linkiem do dołączenia. Nowe zaproszenie na ten sam adres zastępuje poprzednie.",
+    inviteBody:
+      "Dostanie e-mail z linkiem do dołączenia. Nowe zaproszenie na ten sam adres zastępuje poprzednie.",
     emailLabel: "Adres e-mail",
     languageLabel: "Język wiadomości",
     inviteSubmit: "Wyślij zaproszenie",
@@ -431,7 +487,8 @@ export const pl: DashboardDictionary = {
       email: "Podaj prawidłowy adres e-mail.",
       send: "Nie udało się wysłać zaproszenia. Spróbuj ponownie.",
       self: "Nie możesz zmienić własnej roli ani usunąć siebie.",
-      "last-owner": "Firma musi mieć co najmniej jednego właściciela. Najpierw nadaj tę rolę komuś innemu.",
+      "last-owner":
+        "Firma musi mieć co najmniej jednego właściciela. Najpierw nadaj tę rolę komuś innemu.",
     },
   },
   admin: {
@@ -439,10 +496,17 @@ export const pl: DashboardDictionary = {
     body: "Wszystkie kawiarnie i restauracje korzystające z PapuPay. Otwórz jedną, aby skonfigurować ją razem z właścicielem.",
     searchLabel: "Szukaj firm",
     searchPlaceholder: "Szukaj po nazwie…",
-    columns: { merchant: "Firma", venues: "Lokale", team: "Zespół", invitations: "Zaproszenia", created: "Dodano" },
+    columns: {
+      merchant: "Firma",
+      venues: "Lokale",
+      team: "Zespół",
+      invitations: "Zaproszenia",
+      created: "Dodano",
+    },
     live: (count: number) => `${count} widoczne`,
     emptyTitle: "Nie ma jeszcze firm",
-    listEmpty: "Dodaj pierwszą kawiarnię lub restaurację. Jej właściciel dostanie zaproszenie e-mailem.",
+    listEmpty:
+      "Dodaj pierwszą kawiarnię lub restaurację. Jej właściciel dostanie zaproszenie e-mailem.",
     noResults: (query: string) => `Żadna firma nie pasuje do „${query}”.`,
     showing: (from: number, to: number, total: number) => `${from}–${to} z ${total}`,
     previous: "Poprzednia",
@@ -450,7 +514,8 @@ export const pl: DashboardDictionary = {
     open: (name: string) => `Otwórz ${name}`,
     add: "Dodaj firmę",
     createTitle: "Nowa firma",
-    createBody: "Na podstawie nazwy tworzymy firmę, jej pierwszy lokal i ich adresy, a potem wysyłamy zaproszenie do właściciela.",
+    createBody:
+      "Na podstawie nazwy tworzymy firmę, jej pierwszy lokal i ich adresy, a potem wysyłamy zaproszenie do właściciela.",
     merchantName: "Nazwa firmy",
     merchantHint: "Tak, jak znają ją goście, np. Café Lumi. Nazwę lokalu możesz później zmienić.",
     ownerEmail: "E-mail właściciela",

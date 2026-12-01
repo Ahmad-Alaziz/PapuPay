@@ -59,10 +59,15 @@ export async function issueInvitation({
     );
     return created;
   });
-  await sendInvitationEmail(email, locale, `${appOrigin()}/dashboard/invite/${token}`, organizationName, role);
+  await sendInvitationEmail(
+    email,
+    locale,
+    `${appOrigin()}/dashboard/invite/${token}`,
+    organizationName,
+    role,
+  );
   return invitation;
 }
-
 
 export type InvitationLinkState = "usable" | "accepted" | "withdrawn" | "expired" | "unknown";
 

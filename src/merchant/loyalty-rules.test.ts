@@ -11,7 +11,10 @@ import {
   type LoyaltyRules,
 } from "./loyalty-rules";
 
-const base: LoyaltyRules = { ...defaultRules, reward: { pl: "Darmowa kawa", en: "One free coffee" } };
+const base: LoyaltyRules = {
+  ...defaultRules,
+  reward: { pl: "Darmowa kawa", en: "One free coffee" },
+};
 
 describe("earning stamps (examples from the business rules)", () => {
   it("gives one stamp per purchase regardless of items", () => {
@@ -33,7 +36,9 @@ describe("earning stamps (examples from the business rules)", () => {
   });
 
   it("never gives more than one stamp per purchase, whatever limit is stored", () => {
-    expect(stampsForPurchase({ ...base, earnMethod: "PER_PURCHASE", maxPerTransaction: 5 }, {})).toBe(1);
+    expect(
+      stampsForPurchase({ ...base, earnMethod: "PER_PURCHASE", maxPerTransaction: 5 }, {}),
+    ).toBe(1);
   });
 });
 
@@ -47,7 +52,9 @@ describe("versioning", () => {
   });
 
   it("creates a new version when the reward wording changes", () => {
-    expect(needsNewVersion({ ...base, reward: { ...base.reward, pl: "Darmowe ciastko" } }, base)).toBe(true);
+    expect(
+      needsNewVersion({ ...base, reward: { ...base.reward, pl: "Darmowe ciastko" } }, base),
+    ).toBe(true);
   });
 
   it("creates new versions for earning, limits, expiry and receipt changes", () => {
@@ -62,7 +69,12 @@ describe("versioning", () => {
   });
 
   it("ignores fields that don't apply to the earning method", () => {
-    const stored = { ...base, earnMethod: "PER_PURCHASE" as const, amountPerStampMinor: 2000, maxPerTransaction: 3 };
+    const stored = {
+      ...base,
+      earnMethod: "PER_PURCHASE" as const,
+      amountPerStampMinor: 2000,
+      maxPerTransaction: 3,
+    };
     expect(needsNewVersion(stored, base)).toBe(false);
   });
 
@@ -97,7 +109,10 @@ describe("wizard input", () => {
   });
 
   it("requires Polish, and a name and reward for any other language that's started", () => {
-    const fields: Record<string, string> = { "pl.name": "Kawowe nagrody", "pl.reward": "Darmowa kawa" };
+    const fields: Record<string, string> = {
+      "pl.name": "Kawowe nagrody",
+      "pl.reward": "Darmowa kawa",
+    };
     const read = (language: string, field: string) => fields[`${language}.${field}`] ?? "";
     expect(parseCopy(read)).toMatchObject({ ok: true, copy: { pl: { name: "Kawowe nagrody" } } });
 

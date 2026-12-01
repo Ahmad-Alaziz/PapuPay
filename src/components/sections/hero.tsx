@@ -38,7 +38,10 @@ export function Hero({ hero, mockup }: Props) {
           >
             {hero.subtitle}
           </p>
-          <div className="mt-9 flex animate-fade-up flex-col gap-3 sm:flex-row" style={{ animationDelay: "460ms" }}>
+          <div
+            className="mt-9 flex animate-fade-up flex-col gap-3 sm:flex-row"
+            style={{ animationDelay: "460ms" }}
+          >
             <Button asChild size="xl">
               <a href={`#${sectionIds.contact}`}>
                 {hero.primaryCta}

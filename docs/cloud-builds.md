@@ -33,12 +33,12 @@ Build numbers are `<workflow run number>.<attempt>`. The app and the embedded Ap
 2. Create a dedicated **team** API key named `PapuPay GitHub Actions`, with **App Manager** access. Individual keys cannot use Apple's provisioning endpoints. Team API keys can access all apps on the personal team; Apple does not support limiting them to PapuPay alone. Do not use an employer's team.
 3. Put the following in the GitHub repository's **apple-signing environment secrets**, not source files:
 
-| Secret | Value |
-| --- | --- |
-| `APP_STORE_CONNECT_KEY_IDENTIFIER` | Apple key ID |
-| `APP_STORE_CONNECT_ISSUER_ID` | Personal team's API issuer UUID |
-| `APP_STORE_CONNECT_PRIVATE_KEY` | Contents of the downloaded `.p8` key |
-| `CERTIFICATE_PRIVATE_KEY` | A dedicated 2048-bit RSA PEM private key, reused across builds |
+| Secret                             | Value                                                          |
+| ---------------------------------- | -------------------------------------------------------------- |
+| `APP_STORE_CONNECT_KEY_IDENTIFIER` | Apple key ID                                                   |
+| `APP_STORE_CONNECT_ISSUER_ID`      | Personal team's API issuer UUID                                |
+| `APP_STORE_CONNECT_PRIVATE_KEY`    | Contents of the downloaded `.p8` key                           |
+| `CERTIFICATE_PRIVATE_KEY`          | A dedicated 2048-bit RSA PEM private key, reused across builds |
 
 4. Restrict the environment to the `main` branch. The approved key destination is GitHub encrypted environment secrets; no extra local backup copies are created. Apple permits only one `.p8` download. Never paste keys in chat or commit them.
 5. Run **Upload PapuPay to TestFlight**. The open-source Codemagic CLI runs on GitHub's runner and communicates with Apple; no Codemagic account/service is used. The first run creates a distribution certificate and the two profiles if necessary. It never revokes existing certificates. If Apple's certificate quota is full, stop and review the team's existing certificates instead of revoking them automatically.
@@ -51,10 +51,10 @@ The **PapuPay Demo** internal group contains **two testers**. Build **1.0 (10.1)
 
 The App Clip knows no venue in advance; each invocation URL names one. To test, enter a live venue's slug as **clip_venue** when you run the workflow, and it registers that venue's links as the build's App Clip invocations:
 
-| Title | Invocation URL |
-| --- | --- |
-| `<slug>` · Table | https://papupay.com/go/&lt;slug&gt;/table |
-| `<slug>` · Menu | https://papupay.com/go/&lt;slug&gt;/menu |
+| Title              | Invocation URL                              |
+| ------------------ | ------------------------------------------- |
+| `<slug>` · Table   | https://papupay.com/go/&lt;slug&gt;/table   |
+| `<slug>` · Menu    | https://papupay.com/go/&lt;slug&gt;/menu    |
 | `<slug>` · Counter | https://papupay.com/go/&lt;slug&gt;/counter |
 
 On the iPhone, install TestFlight and accept the invitation to the personal App Store Connect account. Choose the full app or the Clip, then select an invocation. Apple permits one of the full app and Clip on a device at a time. See the [guest-flow guide](architecture/02-guest-flows.md) for the current product paths to exercise.

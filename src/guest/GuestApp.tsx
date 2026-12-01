@@ -7,12 +7,7 @@ import {
   type ReactNode,
   type MouseEvent,
 } from "react";
-import {
-  AnimatePresence,
-  motion,
-  MotionConfig,
-  useReducedMotion,
-} from "papu-guest-motion/react";
+import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "papu-guest-motion/react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -79,7 +74,9 @@ function VenueLanguage({
         onChange={(event) => onChange(event.target.value as Language)}
       >
         {Object.entries(guestLanguages).map(([code, name]) => (
-          <option key={code} value={code} lang={code}>{name}</option>
+          <option key={code} value={code} lang={code}>
+            {name}
+          </option>
         ))}
       </select>
     </label>
@@ -136,10 +133,7 @@ function Sheet({
       data-view={view}
       aria-label={label}
       onKeyDown={(event) => {
-        if (
-          onArrow &&
-          (event.key === "ArrowLeft" || event.key === "ArrowRight")
-        ) {
+        if (onArrow && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
           event.preventDefault();
           onArrow(event.key === "ArrowLeft" ? -1 : 1);
         }
@@ -157,12 +151,7 @@ function Sheet({
       transition={{ duration: 0.3, ease }}
     >
       {navigation ?? (
-        <button
-          className="guest-close"
-          type="button"
-          aria-label={closeLabel}
-          onClick={onClose}
-        >
+        <button className="guest-close" type="button" aria-label={closeLabel} onClick={onClose}>
           {returnsToSheet ? <ArrowLeft size={20} /> : <X size={20} />}
         </button>
       )}
@@ -233,12 +222,7 @@ function FooterBrand() {
   return (
     <span className="papu-footer-brand">
       <PapuWelcomeMark />
-      <img
-        src="/assets/papupay-wordmark.svg"
-        alt="Papupay"
-        width="115"
-        height="29"
-      />
+      <img src="/assets/papupay-wordmark.svg" alt="Papupay" width="115" height="29" />
     </span>
   );
 }
@@ -283,9 +267,7 @@ function HomeAction({
         {detail && <span className="papu-action-detail">{detail}</span>}
       </span>
       <span
-        className={
-          pullable ? "papu-action-tail papu-ticket-stub" : "papu-action-tail"
-        }
+        className={pullable ? "papu-action-tail papu-ticket-stub" : "papu-action-tail"}
         aria-hidden="true"
       >
         <span className="papu-action-arrow">
@@ -298,9 +280,7 @@ function HomeAction({
 
 export default function GuestApp() {
   const [language, setLanguage] = useState(initialLanguage);
-  const [view, setView] = useState<View>(
-    () => guestRoute(location.pathname).view,
-  );
+  const [view, setView] = useState<View>(() => guestRoute(location.pathname).view);
   const [restoreLink, setRestoreLink] = useState(() =>
     parseRecoveryLink(location.pathname, location.hash),
   );
@@ -309,12 +289,16 @@ export default function GuestApp() {
       const { pathname, hash, search } = location;
       const route = guestRoute(pathname);
       const link = parseRecoveryLink(pathname, hash);
-      if (route.view === "restore" && hash) history.replaceState(history.state, "", pathname + search);
+      if (route.view === "restore" && hash)
+        history.replaceState(history.state, "", pathname + search);
       // Strict Mode may repeat this effect after the bearer fragment was removed.
       if (!initial || hash || route.view !== "restore") setRestoreLink(link);
       setView(route.view);
     }
-    const sync = () => { setLanguage(initialLanguage()); resolveLocation(); };
+    const sync = () => {
+      setLanguage(initialLanguage());
+      resolveLocation();
+    };
     resolveLocation(true);
     window.addEventListener("hashchange", sync);
     window.addEventListener("popstate", sync);
@@ -368,8 +352,7 @@ export default function GuestApp() {
   }, [apiBase]);
   useEffect(() => {
     document.documentElement.lang = language;
-    document.title =
-      view === "home" ? venueName : `${screenTitle} · ${venueName}`;
+    document.title = view === "home" ? venueName : `${screenTitle} · ${venueName}`;
     try {
       localStorage.setItem("papupay-language", language);
     } catch {
@@ -424,11 +407,7 @@ export default function GuestApp() {
       return;
     }
     setRestoreLink(null);
-    history.pushState(
-      { papupaySheet: true, papupayParentView: view },
-      "",
-      path(next),
-    );
+    history.pushState({ papupaySheet: true, papupayParentView: view }, "", path(next));
     setView(next);
   }
   function enterRecoveredCard() {
@@ -444,17 +423,8 @@ export default function GuestApp() {
       history.replaceState(history.state, "", url);
     }
   }
-  function route(
-    event: MouseEvent<HTMLAnchorElement>,
-    next: Exclude<View, "missing">,
-  ) {
-    if (
-      event.metaKey ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      event.altKey ||
-      event.button !== 0
-    )
+  function route(event: MouseEvent<HTMLAnchorElement>, next: Exclude<View, "missing">) {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0)
       return;
     event.preventDefault();
     navigate(next);
@@ -462,9 +432,7 @@ export default function GuestApp() {
   if (!id || !apiBase || !venue || venueError)
     return (
       <main className="guest-venue-status">
-        <h1>
-          {venueError ? t.missing : t.openingVenue}
-        </h1>
+        <h1>{venueError ? t.missing : t.openingVenue}</h1>
         <p>{venueError ? t.missingText : ""}</p>
         {venueError && (
           <button className="guest-button" onClick={() => location.reload()}>
@@ -499,9 +467,7 @@ export default function GuestApp() {
         destination="reviews"
         href={reviewUrl || path("reviews")}
         external={Boolean(reviewUrl)}
-        onClick={(event) =>
-          reviewUrl ? reviewClick(apiBase) : route(event, "reviews")
-        }
+        onClick={(event) => (reviewUrl ? reviewClick(apiBase) : route(event, "reviews"))}
       />
     </>
   );
@@ -539,10 +505,7 @@ export default function GuestApp() {
                 {menuAction}
               </div>
             </section>
-            <nav
-              className="papu-home-actions papu-home-width"
-              aria-label={t.guestServices}
-            >
+            <nav className="papu-home-actions papu-home-width" aria-label={t.guestServices}>
               <div className="papu-home-action-group">
                 <HomeAction
                   icon={Badge}
@@ -568,11 +531,7 @@ export default function GuestApp() {
               <div className="papu-footer-location">
                 <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
                 {venue.mapUrl ? (
-                  <a
-                    href={venue.mapUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
+                  <a href={venue.mapUrl} target="_blank" rel="noopener noreferrer">
                     {venue.address}
                     <ArrowUpRight size={13} aria-hidden="true" />
                   </a>
@@ -601,32 +560,27 @@ export default function GuestApp() {
                       <span className="guest-destination-venue guest-destination-custom-venue">
                         <VenueMark venue={venue} />
                       </span>
-                      <VenueLanguage
-                        language={language}
-                        onChange={changeLanguage}
-                      />
+                      <VenueLanguage language={language} onChange={changeLanguage} />
                     </header>
                   ) : undefined
                 }
                 label={screenTitle}
-                closeLabel={
-                  parentView && parentView !== "home"
-                    ? t.returnToPrevious
-                    : t.close
-                }
+                closeLabel={parentView && parentView !== "home" ? t.returnToPrevious : t.close}
                 onClose={closeSheet}
                 view={view === "restore" ? "card" : view}
                 returnsToSheet={Boolean(parentView && parentView !== "home")}
               >
-                {(view === "card" || view === "restore") && (
-                  view === "restore" ? (
-                    <RestoreCard key={restoreLink?.token ?? "invalid"} language={language}
+                {(view === "card" || view === "restore") &&
+                  (view === "restore" ? (
+                    <RestoreCard
+                      key={restoreLink?.token ?? "invalid"}
+                      language={language}
                       token={restoreLink?.token ?? ""}
-                      onRestored={() => enterRecoveredCard()} />
+                      onRestored={() => enterRecoveredCard()}
+                    />
                   ) : (
                     <Loyalty language={language} />
-                  )
-                )}
+                  ))}
                 {view === "wifi" && <Wifi language={language} />}
                 {view === "wallet" && <Wallet language={language} />}
                 {view === "menu" && <MenuReader language={language} />}
@@ -657,10 +611,7 @@ export default function GuestApp() {
                   <section className="guest-detail">
                     <h2>{t.missing}</h2>
                     <p>{t.missingText}</p>
-                    <button
-                      className="guest-button"
-                      onClick={() => navigate("home")}
-                    >
+                    <button className="guest-button" onClick={() => navigate("home")}>
                       <ArrowLeft size={18} />
                       {t.back}
                     </button>

@@ -3,10 +3,18 @@ import type { Inks } from "./wallet-stamp-sheet.ts";
 // A venue's look on its Wallet passes, from its dashboard theme and logo.
 // Nothing here is configured per venue: every pass is built from the same rules.
 
-export type VenueTheme = Partial<Record<"background" | "ink" | "accent" | "muted" | "surface", string>>;
+export type VenueTheme = Partial<
+  Record<"background" | "ink" | "accent" | "muted" | "surface", string>
+>;
 type Rgb = [number, number, number];
 
-const fallback = { background: "#fff9ee", ink: "#102e24", accent: "#ff9b66", muted: "#486253", surface: "#f2e7d4" };
+const fallback = {
+  background: "#fff9ee",
+  ink: "#102e24",
+  accent: "#ff9b66",
+  muted: "#486253",
+  surface: "#f2e7d4",
+};
 
 function hex(value: string | undefined, otherwise: string) {
   return /^#[0-9a-f]{6}$/i.test(value ?? "") ? value!.toLowerCase() : otherwise;
@@ -84,7 +92,10 @@ const maxLogoBytes = 5 * 1024 * 1024;
  * Downloads venue logos for passes. Only the dashboard's own storage is trusted,
  * so a saved URL can't make the server fetch anything else. Results are cached.
  */
-export function createLogoLoader(env: Record<string, string | undefined>, fetchImpl: typeof fetch = fetch) {
+export function createLogoLoader(
+  env: Record<string, string | undefined>,
+  fetchImpl: typeof fetch = fetch,
+) {
   let storageHost: string | null = null;
   try {
     storageHost = env.SUPABASE_URL ? new URL(env.SUPABASE_URL).host : null;
@@ -109,12 +120,15 @@ export function createLogoLoader(env: Record<string, string | undefined>, fetchI
     } catch {
       return Promise.resolve(null);
     }
-    if (url.protocol !== "https:" || url.host !== storageHost || url.username || url.password) return Promise.resolve(null);
+    if (url.protocol !== "https:" || url.host !== storageHost || url.username || url.password)
+      return Promise.resolve(null);
     const cached = cache.get(url.href);
     if (cached) return cached;
     const pending = download(url).catch(() => null);
     // A failed download is retried on the next pass rather than remembered.
-    pending.then((logo) => { if (!logo) cache.delete(url.href); });
+    pending.then((logo) => {
+      if (!logo) cache.delete(url.href);
+    });
     if (cache.size >= 200) cache.delete(cache.keys().next().value!);
     cache.set(url.href, pending);
     return pending;
@@ -128,16 +142,32 @@ export async function renderLogoArtwork(logo: Buffer, body: Rgb) {
   for (const scale of [1, 2, 3]) {
     const suffix = scale === 1 ? "" : `@${scale}x`;
     // Apple fits the logo into 160 × 50 points at the top left of the pass.
-    files.push([`logo${suffix}.png`, await sharp(logo)
-      .resize({ width: 160 * scale, height: 50 * scale, fit: "inside" })
-      .png().toBuffer()]);
+    files.push([
+      `logo${suffix}.png`,
+      await sharp(logo)
+        .resize({ width: 160 * scale, height: 50 * scale, fit: "inside" })
+        .png()
+        .toBuffer(),
+    ]);
     const side = 38 * scale;
     const mark = await sharp(logo)
       .resize({ width: Math.round(side * 0.8), height: Math.round(side * 0.8), fit: "inside" })
-      .png().toBuffer();
-    files.push([`icon${suffix}.png`, await sharp({
-      create: { width: side, height: side, channels: 4, background: { r: body[0], g: body[1], b: body[2], alpha: 1 } },
-    }).composite([{ input: mark, gravity: "center" }]).png().toBuffer()]);
+      .png()
+      .toBuffer();
+    files.push([
+      `icon${suffix}.png`,
+      await sharp({
+        create: {
+          width: side,
+          height: side,
+          channels: 4,
+          background: { r: body[0], g: body[1], b: body[2], alpha: 1 },
+        },
+      })
+        .composite([{ input: mark, gravity: "center" }])
+        .png()
+        .toBuffer(),
+    ]);
   }
   return files;
 }

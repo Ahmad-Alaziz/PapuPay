@@ -39,17 +39,38 @@ export function PhonePreview({
 }) {
   const theme = themePresets[draft.themePreset];
   const ready = draftChecklist(draft);
-  const loyaltyDetail = loyalty ? `${t.preview.stamps(loyalty.stampsRequired)} → ${loyalty.reward}` : undefined;
-  const actions: { key: "menu" | "loyalty" | "reviews" | "wifi"; icon: LucideIcon; on: boolean; detail?: string; value: string }[] = [
+  const loyaltyDetail = loyalty
+    ? `${t.preview.stamps(loyalty.stampsRequired)} → ${loyalty.reward}`
+    : undefined;
+  const actions: {
+    key: "menu" | "loyalty" | "reviews" | "wifi";
+    icon: LucideIcon;
+    on: boolean;
+    detail?: string;
+    value: string;
+  }[] = [
     {
       key: "menu",
       icon: BookOpen,
       on: ready.menu,
-      value: Object.values(draft.menuPdf).map((pdf) => pdf?.id ?? "").join("|"),
+      value: Object.values(draft.menuPdf)
+        .map((pdf) => pdf?.id ?? "")
+        .join("|"),
     },
-    { key: "loyalty", icon: Stamp, on: Boolean(loyalty), detail: loyaltyDetail, value: loyaltyDetail ?? "" },
+    {
+      key: "loyalty",
+      icon: Stamp,
+      on: Boolean(loyalty),
+      detail: loyaltyDetail,
+      value: loyaltyDetail ?? "",
+    },
     { key: "reviews", icon: Star, on: ready.reviews, value: draft.reviewUrl },
-    { key: "wifi", icon: Wifi, on: ready.wifi, value: draft.wifi ? `${draft.wifi.ssid}|${draft.wifi.security}` : "" },
+    {
+      key: "wifi",
+      icon: Wifi,
+      on: ready.wifi,
+      value: draft.wifi ? `${draft.wifi.ssid}|${draft.wifi.security}` : "",
+    },
   ];
   // Over a photo the status bar is white, as in the App Clip.
   const statusInk = draft.banner ? "#ffffff" : theme.ink;
@@ -69,7 +90,10 @@ export function PhonePreview({
           />
         ))}
         <div className="rounded-[2.75rem] bg-[#151a17] p-[0.5rem] shadow-[0_30px_60px_-30px_rgb(23_61_43/0.65),inset_0_0_0_1.5px_#3a433e]">
-          <div className="relative overflow-hidden rounded-[2.3rem]" style={{ background: theme.background }}>
+          <div
+            className="relative overflow-hidden rounded-[2.3rem]"
+            style={{ background: theme.background }}
+          >
             {/* Status bar and Dynamic Island, above whatever the screen shows. */}
             <div
               className="absolute inset-x-0 top-0 z-10 flex h-9 items-center justify-between px-6 pt-0.5 text-[0.62rem] font-semibold tracking-tight"
@@ -98,9 +122,15 @@ export function PhonePreview({
               >
                 {draft.banner ? (
                   // eslint-disable-next-line @next/next/no-img-element -- user upload from Storage
-                  <img src={draft.banner.url} alt="" className="absolute inset-0 size-full object-cover" />
+                  <img
+                    src={draft.banner.url}
+                    alt=""
+                    className="absolute inset-0 size-full object-cover"
+                  />
                 ) : (
-                  <span className="pt-6 text-xs font-semibold opacity-60">{t.preview.noBanner}</span>
+                  <span className="pt-6 text-xs font-semibold opacity-60">
+                    {t.preview.noBanner}
+                  </span>
                 )}
                 {draft.banner ? (
                   // Keeps the status bar readable on bright photos.
@@ -108,7 +138,11 @@ export function PhonePreview({
                 ) : null}
                 {draft.banner && draft.logoWhite ? (
                   // eslint-disable-next-line @next/next/no-img-element -- user upload from Storage
-                  <img src={draft.logoWhite.url} alt="" className="absolute top-10 left-4 h-7 max-w-[60%] object-contain" />
+                  <img
+                    src={draft.logoWhite.url}
+                    alt=""
+                    className="absolute top-10 left-4 h-7 max-w-[60%] object-contain"
+                  />
                 ) : null}
               </SwapTarget>
 
@@ -121,7 +155,11 @@ export function PhonePreview({
                 >
                   {draft.logo ? (
                     // eslint-disable-next-line @next/next/no-img-element -- user upload from Storage
-                    <img src={draft.logo.url} alt="" className="mb-2 h-8 max-w-[70%] object-contain object-left" />
+                    <img
+                      src={draft.logo.url}
+                      alt=""
+                      className="mb-2 h-8 max-w-[70%] object-contain object-left"
+                    />
                   ) : null}
                   <p className="text-lg leading-tight font-bold">{name}</p>
                   {draft.address ? (
@@ -140,14 +178,24 @@ export function PhonePreview({
                           style={
                             on
                               ? { background: theme.surface, color: theme.ink }
-                              : { border: `1px dashed ${theme.muted}`, color: theme.muted, opacity: 0.55 }
+                              : {
+                                  border: `1px dashed ${theme.muted}`,
+                                  color: theme.muted,
+                                  opacity: 0.55,
+                                }
                           }
                         >
-                          <Icon className="size-3.5 shrink-0" style={{ color: on ? theme.accent : undefined }} />
+                          <Icon
+                            className="size-3.5 shrink-0"
+                            style={{ color: on ? theme.accent : undefined }}
+                          />
                           <span className="min-w-0">
                             {t.preview[key]}
                             {detail ? (
-                              <span className="block truncate text-[0.65rem] font-medium" style={{ color: theme.muted }}>
+                              <span
+                                className="block truncate text-[0.65rem] font-medium"
+                                style={{ color: theme.muted }}
+                              >
                                 {detail}
                               </span>
                             ) : null}

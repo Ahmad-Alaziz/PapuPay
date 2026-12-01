@@ -1,7 +1,13 @@
 import { BookOpen, Layers, Repeat, Stamp, Star, Wallet, type LucideIcon } from "lucide-react";
 import { Container, Eyebrow } from "@/components/section";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
-import { AreaChart, CountUp, FeatureToggles, ProgressRing, RisingBars } from "@/components/charts/charts";
+import {
+  AreaChart,
+  CountUp,
+  FeatureToggles,
+  ProgressRing,
+  RisingBars,
+} from "@/components/charts/charts";
 import { benefitStats, type Stat } from "@/content/stats";
 import { sectionIds } from "@/lib/site";
 import { cn } from "@/lib/utils";
@@ -36,7 +42,12 @@ function BentoCard({ tag, Icon, tone, className, children }: CardProps) {
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <span className={cn("-rotate-2 rounded-md px-2 py-1 font-mono text-[11px] font-semibold tracking-wide uppercase", style.chip)}>
+        <span
+          className={cn(
+            "-rotate-2 rounded-md px-2 py-1 font-mono text-[11px] font-semibold tracking-wide uppercase",
+            style.chip,
+          )}
+        >
           {tag}
         </span>
         <Icon className={cn("size-5 shrink-0", style.icon)} aria-hidden="true" />
@@ -49,7 +60,10 @@ function BentoCard({ tag, Icon, tone, className, children }: CardProps) {
 function Metric({ stat, label, className }: { stat: Stat; label: string; className?: string }) {
   return (
     <p className={cn("flex flex-wrap items-baseline gap-x-2", className)}>
-      <CountUp stat={stat} className="font-heading text-5xl leading-none font-extrabold tracking-tight" />
+      <CountUp
+        stat={stat}
+        className="font-heading text-5xl leading-none font-extrabold tracking-tight"
+      />
       <span className="text-sm font-semibold">
         {label}
         <span aria-hidden="true">*</span>
@@ -67,9 +81,18 @@ export function Benefits({ benefits }: { benefits: Dictionary["benefits"] }) {
       <Container>
         <Stagger className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12 lg:gap-5">
           {/* Loyalty: tall card, left */}
-          <BentoCard tag={owners.loyalty.tag} Icon={Repeat} tone="leaf" className="lg:col-span-3 lg:row-span-2">
+          <BentoCard
+            tag={owners.loyalty.tag}
+            Icon={Repeat}
+            tone="leaf"
+            className="lg:col-span-3 lg:row-span-2"
+          >
             <h3 className="mt-6 text-2xl font-bold">{owners.loyalty.title}</h3>
-            <Metric stat={benefitStats.loyalty} label={owners.loyalty.metric} className="mt-4 text-lime" />
+            <Metric
+              stat={benefitStats.loyalty}
+              label={owners.loyalty.metric}
+              className="mt-4 text-lime"
+            />
             <div className="mt-6 flex flex-1 flex-col text-cream">
               <AreaChart
                 series={benefitStats.loyalty.series}
@@ -104,11 +127,18 @@ export function Benefits({ benefits }: { benefits: Dictionary["benefits"] }) {
                 <span aria-hidden="true">*</span>
               </p>
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{owners.menus.body}</p>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+              {owners.menus.body}
+            </p>
           </BentoCard>
 
           {/* All in one: tall card, right */}
-          <BentoCard tag={owners.allInOne.tag} Icon={Layers} tone="lime" className="sm:max-lg:order-last lg:col-span-3 lg:row-span-2">
+          <BentoCard
+            tag={owners.allInOne.tag}
+            Icon={Layers}
+            tone="lime"
+            className="sm:max-lg:order-last lg:col-span-3 lg:row-span-2"
+          >
             <h3 className="mt-6 text-2xl font-bold">{owners.allInOne.title}</h3>
             <div className="mt-6 flex flex-1 flex-col">
               <FeatureToggles features={owners.allInOne.features} />

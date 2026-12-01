@@ -19,15 +19,29 @@ export default function WifiPage(props: PageProps<"/dashboard/[org]/[venue]/wifi
 async function WifiSettings({ params, searchParams }: PageProps<"/dashboard/[org]/[venue]/wifi">) {
   const { org, venue: venueSlug } = await params;
   const { context, venue } = await requireVenue(org, venueSlug);
-  const [{ locale, t }, query, draft] = await Promise.all([getDashboardDictionary(), searchParams, getVenueDraft(venue.id)]);
+  const [{ locale, t }, query, draft] = await Promise.all([
+    getDashboardDictionary(),
+    searchParams,
+    getVenueDraft(venue.id),
+  ]);
   const copy = t.venue.wifi;
   const wifi = draft.wifi;
 
   // The test code needs the real password, so it's only built for people who can edit the venue.
   const testCode = wifi
     ? await QRCode.toString(
-        wifiQrPayload(wifi.ssid, wifi.security, wifi.security === "NOPASS" ? "" : await getWifiPassword(venue.id), wifi.hidden),
-        { type: "svg", margin: 1, errorCorrectionLevel: "M", color: { dark: "#173d2b", light: "#ffffff" } },
+        wifiQrPayload(
+          wifi.ssid,
+          wifi.security,
+          wifi.security === "NOPASS" ? "" : await getWifiPassword(venue.id),
+          wifi.hidden,
+        ),
+        {
+          type: "svg",
+          margin: 1,
+          errorCorrectionLevel: "M",
+          color: { dark: "#173d2b", light: "#ffffff" },
+        },
       )
     : null;
 

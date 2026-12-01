@@ -5,7 +5,13 @@ import { useParams, usePathname } from "next/navigation";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 import { paths } from "@/merchant/paths";
 import { cn } from "@/lib/utils";
-import { LinkPending, MerchantNav, navItemClass, type MerchantNavLabels, type NavMerchant } from "./merchant-nav";
+import {
+  LinkPending,
+  MerchantNav,
+  navItemClass,
+  type MerchantNavLabels,
+  type NavMerchant,
+} from "./merchant-nav";
 import { SidebarLabel } from "./shell-client";
 
 /**
@@ -34,7 +40,9 @@ export function MemberNav({
       {current ? (
         <>
           <div className="hidden rounded-2xl bg-muted/70 p-4 lg:block lg:group-data-[collapsed=true]/sidebar:hidden">
-            <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">{merchantLabel}</p>
+            <p className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+              {merchantLabel}
+            </p>
             <p className="mt-1 font-heading text-lg leading-tight font-bold">{current.name}</p>
             <p className="mt-1 text-sm text-muted-foreground">{roleNames[current.role]}</p>
           </div>
@@ -42,8 +50,16 @@ export function MemberNav({
         </>
       ) : null}
       {others.length > 0 ? (
-        <nav aria-label={yourMerchantsLabel} className={cn(current && "hidden lg:block", "lg:group-data-[collapsed=true]/sidebar:hidden")}>
-          <p className="mb-1.5 px-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">{yourMerchantsLabel}</p>
+        <nav
+          aria-label={yourMerchantsLabel}
+          className={cn(
+            current && "hidden lg:block",
+            "lg:group-data-[collapsed=true]/sidebar:hidden",
+          )}
+        >
+          <p className="mb-1.5 px-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">
+            {yourMerchantsLabel}
+          </p>
           <ul className="grid gap-1">
             {others.map((merchant) => (
               <li key={merchant.slug}>
@@ -75,7 +91,10 @@ export function AdminNav({ label, navLabel }: { label: string; navLabel: string 
             href={paths.home()}
             title={label}
             aria-current={atHome ? "page" : undefined}
-            className={cn(navItemClass, atHome ? "bg-leaf text-cream" : "bg-leaf/[0.07] text-leaf hover:bg-leaf/[0.12]")}
+            className={cn(
+              navItemClass,
+              atHome ? "bg-leaf text-cream" : "bg-leaf/[0.07] text-leaf hover:bg-leaf/[0.12]",
+            )}
           >
             <ShieldCheck aria-hidden="true" className="size-4.5 shrink-0" />
             <SidebarLabel>{label}</SidebarLabel>

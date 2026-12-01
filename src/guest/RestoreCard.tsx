@@ -13,12 +13,10 @@ const copy = {
     open: "Otwórz moją kartę",
     keepCurrent: "Zachowaj obecną kartę",
     invalid: "Ten link już nie działa",
-    invalidBody:
-      "Otwórz link z najnowszej karty w Portfelu lub poproś obsługę o pomoc.",
+    invalidBody: "Otwórz link z najnowszej karty w Portfelu lub poproś obsługę o pomoc.",
     error: "Nie udało się połączyć. Spróbuj ponownie.",
     retry: "Spróbuj ponownie",
-    replace:
-      "W tej przeglądarce masz inną kartę. Po otwarciu przełączymy się na kartę poniżej.",
+    replace: "W tej przeglądarce masz inną kartę. Po otwarciu przełączymy się na kartę poniżej.",
   },
   en: {
     loading: "Checking your card…",
@@ -27,12 +25,10 @@ const copy = {
     open: "Open my card",
     keepCurrent: "Keep current card",
     invalid: "This link has expired",
-    invalidBody:
-      "Open the link in your latest Wallet pass or ask the team for help.",
+    invalidBody: "Open the link in your latest Wallet pass or ask the team for help.",
     error: "Couldn’t connect. Please try again.",
     retry: "Try again",
-    replace:
-      "This browser has a different card. Opening this card will switch to the one below.",
+    replace: "This browser has a different card. Opening this card will switch to the one below.",
   },
   ru: {
     loading: "Проверяем карту…",
@@ -41,8 +37,7 @@ const copy = {
     open: "Открыть мою карту",
     keepCurrent: "Оставить текущую карту",
     invalid: "Эта ссылка больше не действует",
-    invalidBody:
-      "Откройте ссылку в последней версии карты в Wallet или обратитесь к сотруднику.",
+    invalidBody: "Откройте ссылку в последней версии карты в Wallet или обратитесь к сотруднику.",
     error: "Не удалось подключиться. Попробуйте ещё раз.",
     retry: "Попробовать снова",
     replace:
@@ -95,19 +90,27 @@ export async function checkRestore(
   if (target.status === "fulfilled" && invalidStatus(target.value.status)) {
     return { status: "invalid" };
   }
-  if (
-    target.status !== "fulfilled" ||
-    !target.value.ok ||
-    session.status !== "fulfilled"
-  ) {
+  if (target.status !== "fulfilled" || !target.value.ok || session.status !== "fulfilled") {
     return { status: "error" };
   }
   const preview: Preview = await target.value.json();
-  if (!preview || typeof preview.code !== "string" || !/^[A-Z0-9]{8}$/.test(preview.code) ||
-      !Number.isSafeInteger(preview.goal) || preview.goal < 1 || !Number.isSafeInteger(preview.stamps) ||
-      preview.stamps < 0 || preview.stamps > preview.goal) return { status: "error" };
-  if (!session.value || !("card" in session.value) ||
-      (session.value.card !== null && !/^[A-Z0-9]{8}$/.test(session.value.card?.code ?? ""))) return { status: "error" };
+  if (
+    !preview ||
+    typeof preview.code !== "string" ||
+    !/^[A-Z0-9]{8}$/.test(preview.code) ||
+    !Number.isSafeInteger(preview.goal) ||
+    preview.goal < 1 ||
+    !Number.isSafeInteger(preview.stamps) ||
+    preview.stamps < 0 ||
+    preview.stamps > preview.goal
+  )
+    return { status: "error" };
+  if (
+    !session.value ||
+    !("card" in session.value) ||
+    (session.value.card !== null && !/^[A-Z0-9]{8}$/.test(session.value.card?.code ?? ""))
+  )
+    return { status: "error" };
   return { status: "ready", preview, currentCode: session.value.card?.code };
 }
 
@@ -117,11 +120,15 @@ function CardSummary({ preview, language }: { preview: Preview; language: Langua
     <dl className="papu-restore-summary">
       <div>
         <dt>{t.code}</dt>
-        <dd><bdi>{preview.code}</bdi></dd>
+        <dd>
+          <bdi>{preview.code}</bdi>
+        </dd>
       </div>
       <div>
         <dt>{t.stamps}</dt>
-        <dd>{preview.stamps} / {preview.goal}</dd>
+        <dd>
+          {preview.stamps} / {preview.goal}
+        </dd>
       </div>
     </dl>
   );
@@ -129,7 +136,12 @@ function CardSummary({ preview, language }: { preview: Preview; language: Langua
 
 type ReadyCheck = Extract<RestoreCheck, { status: "ready" }>;
 
-export async function openMembership(apiBase: string, token: string, checked: ReadyCheck, signal: AbortSignal) {
+export async function openMembership(
+  apiBase: string,
+  token: string,
+  checked: ReadyCheck,
+  signal: AbortSignal,
+) {
   if (checked.currentCode === checked.preview.code) return;
   const response = await fetch(`${apiBase}/loyalty/restore`, {
     method: "POST",
@@ -144,12 +156,20 @@ export async function openMembership(apiBase: string, token: string, checked: Re
   if (!response.ok) throw new Error(response.status === 409 ? "session_changed" : "unavailable");
   const result: { card?: LoyaltyCard } = await response.json();
   if (result.card?.code !== checked.preview.code) throw new Error("unavailable");
-  const session = await guestRequest<{ card: LoyaltyCard | null }>(`${apiBase}/loyalty/card`, { signal });
+  const session = await guestRequest<{ card: LoyaltyCard | null }>(`${apiBase}/loyalty/card`, {
+    signal,
+  });
   if (session.card?.code !== checked.preview.code) throw new Error("unavailable");
 }
 
-export default function RestoreCard({ language, token, onRestored }: {
-  language: Language; token: string; onRestored: () => void;
+export default function RestoreCard({
+  language,
+  token,
+  onRestored,
+}: {
+  language: Language;
+  token: string;
+  onRestored: () => void;
 }) {
   const { apiBase } = useVenue();
   const [attempt, setAttempt] = useState(0);
@@ -158,10 +178,15 @@ export default function RestoreCard({ language, token, onRestored }: {
   const onSuccess = useRef(onRestored);
   const heading = useId();
   const t = copy[language];
-  useEffect(() => { onSuccess.current = onRestored; }, [onRestored]);
+  useEffect(() => {
+    onSuccess.current = onRestored;
+  }, [onRestored]);
 
   useEffect(() => {
-    if (!token) { setCheck({ status: "invalid" }); return; }
+    if (!token) {
+      setCheck({ status: "invalid" });
+      return;
+    }
     const controller = new AbortController();
     const { signal } = controller;
     setCheck({ status: "loading" });
@@ -169,7 +194,12 @@ export default function RestoreCard({ language, token, onRestored }: {
       try {
         const checked = await checkRestore(apiBase, token, signal);
         if (signal.aborted) return;
-        if (checked.status !== "ready" || (checked.currentCode && checked.currentCode !== checked.preview.code && checked.currentCode !== approvedCode)) {
+        if (
+          checked.status !== "ready" ||
+          (checked.currentCode &&
+            checked.currentCode !== checked.preview.code &&
+            checked.currentCode !== approvedCode)
+        ) {
           setCheck(checked);
           return;
         }
@@ -180,33 +210,65 @@ export default function RestoreCard({ language, token, onRestored }: {
         if (error instanceof Error && error.message === "session_changed") {
           // Membership changed in another tab. Read the new identity before offering a switch.
           setApprovedCode(null);
-          setAttempt(n => n + 1);
-        } else setCheck({ status: error instanceof Error && error.message === "invalid" ? "invalid" : "error" });
+          setAttempt((n) => n + 1);
+        } else
+          setCheck({
+            status: error instanceof Error && error.message === "invalid" ? "invalid" : "error",
+          });
       }
     }
     void enter();
     return () => controller.abort();
   }, [apiBase, token, attempt, approvedCode]);
 
-  if (check.status === "loading") return <p className="guest-loading" role="status">{t.loading}</p>;
+  if (check.status === "loading")
+    return (
+      <p className="guest-loading" role="status">
+        {t.loading}
+      </p>
+    );
   return (
     <section className="papu-restore" aria-labelledby={heading}>
-      {check.status === "invalid" ? <>
-        <h2 id={heading}>{t.invalid}</h2><p>{t.invalidBody}</p>
-      </> : check.status === "ready" ? <>
-        <h2 id={heading}>{t.open}</h2>
-        <p>{t.replace}</p>
-        <CardSummary preview={check.preview} language={language} />
-        <button className="guest-button" type="button" onClick={() => setApprovedCode(check.currentCode ?? null)}>
-          {t.open}<ArrowRight size={18} aria-hidden="true" />
-        </button>
-        <button className="papu-restore-keep" type="button" onClick={onRestored}>{t.keepCurrent}</button>
-      </> : <>
-        <p role="alert" id={heading}>{t.error}</p>
-        <button className="guest-button" type="button" onClick={() => { setApprovedCode(null); setAttempt(n => n + 1); }}>
-          {t.retry}<RefreshCw size={18} aria-hidden="true" />
-        </button>
-      </>}
+      {check.status === "invalid" ? (
+        <>
+          <h2 id={heading}>{t.invalid}</h2>
+          <p>{t.invalidBody}</p>
+        </>
+      ) : check.status === "ready" ? (
+        <>
+          <h2 id={heading}>{t.open}</h2>
+          <p>{t.replace}</p>
+          <CardSummary preview={check.preview} language={language} />
+          <button
+            className="guest-button"
+            type="button"
+            onClick={() => setApprovedCode(check.currentCode ?? null)}
+          >
+            {t.open}
+            <ArrowRight size={18} aria-hidden="true" />
+          </button>
+          <button className="papu-restore-keep" type="button" onClick={onRestored}>
+            {t.keepCurrent}
+          </button>
+        </>
+      ) : (
+        <>
+          <p role="alert" id={heading}>
+            {t.error}
+          </p>
+          <button
+            className="guest-button"
+            type="button"
+            onClick={() => {
+              setApprovedCode(null);
+              setAttempt((n) => n + 1);
+            }}
+          >
+            {t.retry}
+            <RefreshCw size={18} aria-hidden="true" />
+          </button>
+        </>
+      )}
     </section>
   );
 }

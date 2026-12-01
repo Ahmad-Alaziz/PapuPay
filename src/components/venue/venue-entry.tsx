@@ -7,14 +7,29 @@ import dynamic from "next/dynamic";
 // storage. Retain an accessible, useful server-rendered shell while it loads.
 const VenueRouter = dynamic(() => import("./venue-router"), { ssr: false });
 
-export default function VenueEntry({ children, arrival = false }: { children: ReactNode; arrival?: boolean }) {
+export default function VenueEntry({
+  children,
+  arrival = false,
+}: {
+  children: ReactNode;
+  arrival?: boolean;
+}) {
   return (
     <div className="venue-entry">
       {arrival && (
         <div className="papu-launch-film" aria-hidden="true">
           <picture>
-            <source media="(prefers-reduced-motion: no-preference)" srcSet="/assets/papupay-arrival.webp" />
-            <img alt="" width={340} height={110} src="/assets/papupay-wordmark.svg" fetchPriority="high" />
+            <source
+              media="(prefers-reduced-motion: no-preference)"
+              srcSet="/assets/papupay-arrival.webp"
+            />
+            <img
+              alt=""
+              width={340}
+              height={110}
+              src="/assets/papupay-wordmark.svg"
+              fetchPriority="high"
+            />
           </picture>
         </div>
       )}

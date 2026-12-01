@@ -2,7 +2,12 @@
 
 import { z } from "zod";
 import { canEditSettings } from "@/merchant/auth/organization";
-import { openCardStore, type CounterAction, type CounterCard, type CounterResult } from "@/merchant/cards/store";
+import {
+  openCardStore,
+  type CounterAction,
+  type CounterCard,
+  type CounterResult,
+} from "@/merchant/cards/store";
 import { pushWalletUpdates } from "@/merchant/cards/wallet-push";
 import { parseAmountMinor } from "@/merchant/loyalty-rules";
 import { requireCounterVenueById } from "@/merchant/venues";
@@ -34,7 +39,9 @@ type Outcome<T> = ({ ok: true } & T) | { ok: false; error: CounterError };
 const presentedCode = z
   .string()
   .trim()
-  .transform((value) => (value.startsWith("pp_") ? value : value.replace(/[\s-]/g, "").toUpperCase()))
+  .transform((value) =>
+    value.startsWith("pp_") ? value : value.replace(/[\s-]/g, "").toUpperCase(),
+  )
   .pipe(z.union([z.string().regex(/^pp_[\w-]{24}$/), z.string().regex(/^[2-9A-HJ-NP-Z]{8}$/)]));
 
 const actionSchema = z.discriminatedUnion("kind", [
@@ -45,7 +52,11 @@ const actionSchema = z.discriminatedUnion("kind", [
     receipt: z.string().trim().max(80).optional(),
   }),
   z.object({ kind: z.literal("redeem") }),
-  z.object({ kind: z.literal("reverse"), eventId: z.uuid(), reason: z.string().trim().min(3).max(160) }),
+  z.object({
+    kind: z.literal("reverse"),
+    eventId: z.uuid(),
+    reason: z.string().trim().min(3).max(160),
+  }),
 ]);
 export type CounterInput = z.input<typeof actionSchema>;
 
@@ -55,7 +66,10 @@ function failure(error: unknown): { ok: false; error: CounterError } {
   return { ok: false, error: "failed" };
 }
 
-export async function lookupCard(venueId: string, presented: string): Promise<Outcome<{ card: CounterCard }>> {
+export async function lookupCard(
+  venueId: string,
+  presented: string,
+): Promise<Outcome<{ card: CounterCard }>> {
   const access = await requireCounterVenueById(venueId);
   if (!access) return { ok: false, error: "forbidden" };
   const code = presentedCode.safeParse(presented);
@@ -80,20 +94,29 @@ export async function cardAction(
   const parsed = actionSchema.safeParse(input);
   if (!code.success || !id.success || !parsed.success) return { ok: false, error: "invalid" };
   const { context } = access;
-  if (parsed.data.kind === "reverse" && !canEditSettings(context.role)) return { ok: false, error: "forbidden" };
+  if (parsed.data.kind === "reverse" && !canEditSettings(context.role))
+    return { ok: false, error: "forbidden" };
 
   let action: CounterAction;
   if (parsed.data.kind === "stamp") {
     const amountMinor = parsed.data.amount ? parseAmountMinor(parsed.data.amount) : undefined;
     if (amountMinor === null) return { ok: false, error: "amount_too_low" };
-    action = { kind: "stamp", items: parsed.data.items, amountMinor, receipt: parsed.data.receipt || null };
+    action = {
+      kind: "stamp",
+      items: parsed.data.items,
+      amountMinor,
+      receipt: parsed.data.receipt || null,
+    };
   } else {
     action = parsed.data;
   }
 
   const store = openCardStore(access.venue.id);
   try {
-    const result = await store.act(code.data, id.data, action, { id: context.user.id, role: context.role });
+    const result = await store.act(code.data, id.data, action, {
+      id: context.user.id,
+      role: context.role,
+    });
     pushWalletUpdates(store);
     return { ok: true, ...result };
   } catch (error) {

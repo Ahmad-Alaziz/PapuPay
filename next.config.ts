@@ -13,25 +13,27 @@ const nextConfig: NextConfig = {
   outputFileTracingIncludes: {
     "/api/\\[...venue\\]": ["./src/guest-api/wallet-assets/*.png"],
     // The Counter's QR reader for Safari (src/app/dashboard/scanner).
-    "/dashboard/scanner/zxing_reader.wasm": ["./node_modules/zxing-wasm/dist/reader/zxing_reader.wasm"],
+    "/dashboard/scanner/zxing_reader.wasm": [
+      "./node_modules/zxing-wasm/dist/reader/zxing_reader.wasm",
+    ],
   },
   outputFileTracingExcludes: {
     "/api/\\[...venue\\]": ["./build/**/*", "./.env*", "./**/*.{p8,p12}"],
   },
   env: {
     NEXT_PUBLIC_APPLE_WALLET_BADGES: ["en", "pl", "ru", "uk"]
-      .filter((language) => existsSync(join(process.cwd(), "public/assets/wallet", `apple-${language}.svg`)))
+      .filter((language) =>
+        existsSync(join(process.cwd(), "public/assets/wallet", `apple-${language}.svg`)),
+      )
       .join(","),
   },
   async redirects() {
     return [
-      ...["/app.html", "/en/app", "/pl/app", "/clip", "/clip.html"].map(
-        (source) => ({
-          source,
-          destination: "/app",
-          permanent: true,
-        }),
-      ),
+      ...["/app.html", "/en/app", "/pl/app", "/clip", "/clip.html"].map((source) => ({
+        source,
+        destination: "/app",
+        permanent: true,
+      })),
       // The merchant list moved to the dashboard's home.
       { source: "/dashboard/admin", destination: "/dashboard", permanent: false },
     ];

@@ -181,7 +181,15 @@ export function ProgressRing({ stat }: { stat: Stat }) {
   return (
     <div className="relative size-32 shrink-0">
       <svg viewBox="0 0 120 120" className="size-full -rotate-90" aria-hidden="true">
-        <circle cx="60" cy="60" r="50" fill="none" stroke="var(--leaf)" strokeOpacity="0.12" strokeWidth="14" />
+        <circle
+          cx="60"
+          cy="60"
+          r="50"
+          fill="none"
+          stroke="var(--leaf)"
+          strokeOpacity="0.12"
+          strokeWidth="14"
+        />
         <m.circle
           cx="60"
           cy="60"
@@ -209,7 +217,10 @@ export function FeatureToggles({ features }: { features: string[] }) {
   return (
     <ul aria-hidden="true" className="flex flex-1 flex-col justify-evenly gap-3">
       {features.map((feature, index) => (
-        <li key={feature} className="flex items-center justify-between gap-3 rounded-2xl bg-white/60 px-4 py-3">
+        <li
+          key={feature}
+          className="flex items-center justify-between gap-3 rounded-2xl bg-white/60 px-4 py-3"
+        >
           <span className="text-sm font-bold">{feature}</span>
           <m.span
             className="relative h-6 w-11 shrink-0 rounded-full"
@@ -223,7 +234,12 @@ export function FeatureToggles({ features }: { features: string[] }) {
               initial={{ x: 0 }}
               whileInView={{ x: 20 }}
               viewport={viewport}
-              transition={{ type: "spring", stiffness: 500, damping: 30, delay: 0.5 + index * 0.45 }}
+              transition={{
+                type: "spring",
+                stiffness: 500,
+                damping: 30,
+                delay: 0.5 + index * 0.45,
+              }}
             />
           </m.span>
         </li>

@@ -36,8 +36,13 @@ export function wifiSchema(savedSecurity: string | null) {
       password: z.string(),
     })
     .superRefine((value, context) => {
-      const keep = !value.password && value.security !== "NOPASS" && savedSecurity === value.security;
-      const problem = wifiProblem(value.ssid, value.security, keep ? "unchanged-placeholder" : value.password);
+      const keep =
+        !value.password && value.security !== "NOPASS" && savedSecurity === value.security;
+      const problem = wifiProblem(
+        value.ssid,
+        value.security,
+        keep ? "unchanged-placeholder" : value.password,
+      );
       if (problem) context.addIssue({ code: "custom", path: [problem], message: problem });
     });
 }
@@ -96,7 +101,11 @@ export const rewardStepSchema = z
         context.addIssue({ code: "custom", path: [language, "reward"], message: "reward" });
       }
       if (entry.description.trim().length > limits.description.max) {
-        context.addIssue({ code: "custom", path: [language, "description"], message: "description" });
+        context.addIssue({
+          code: "custom",
+          path: [language, "description"],
+          message: "description",
+        });
       }
     }
   });
@@ -118,9 +127,16 @@ export function limitsStepSchema(earnMethod: EarnMethod) {
     .object({ maxPerTransaction: z.string(), maxPerDay: z.string() })
     .superRefine((value, context) => {
       const perTransaction =
-        earnMethod === "PER_PURCHASE" ? { ok: true as const, value: null } : parseCount(value.maxPerTransaction, limits.perTransaction);
+        earnMethod === "PER_PURCHASE"
+          ? { ok: true as const, value: null }
+          : parseCount(value.maxPerTransaction, limits.perTransaction);
       const perDay = parseCount(value.maxPerDay, limits.perDay);
-      if (!perTransaction.ok) context.addIssue({ code: "custom", path: ["maxPerTransaction"], message: "perTransaction" });
+      if (!perTransaction.ok)
+        context.addIssue({
+          code: "custom",
+          path: ["maxPerTransaction"],
+          message: "perTransaction",
+        });
       if (!perDay.ok) context.addIssue({ code: "custom", path: ["maxPerDay"], message: "perDay" });
       if (perTransaction.ok && perDay.ok) {
         const cap = effectivePerTransaction(earnMethod, perTransaction.value);
@@ -147,7 +163,11 @@ export type ActionResult = { ok: true } | { ok: false; error: string; field?: st
 /** Turns the first schema issue into an action result. */
 export function firstIssue(error: z.ZodError): ActionResult {
   const issue = error.issues[0];
-  return { ok: false, error: issue?.message ?? "invalid", field: issue?.path.join(".") || undefined };
+  return {
+    ok: false,
+    error: issue?.message ?? "invalid",
+    field: issue?.path.join(".") || undefined,
+  };
 }
 
 export type RewardValues = z.infer<typeof rewardStepSchema>;

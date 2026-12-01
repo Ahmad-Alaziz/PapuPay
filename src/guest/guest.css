@@ -214,13 +214,7 @@ body:has(.guest-guest) {
   z-index: -1;
   background:
     linear-gradient(180deg, #0c180fa8, transparent 26%),
-    linear-gradient(
-      90deg,
-      #12251b 15%,
-      #12251bf2 24%,
-      #12251b8c 39%,
-      #12251b00 65%
-    ),
+    linear-gradient(90deg, #12251b 15%, #12251bf2 24%, #12251b8c 39%, #12251b00 65%),
     linear-gradient(0deg, #0b1c14e0, transparent 28%);
 }
 .papu-cover-copy {

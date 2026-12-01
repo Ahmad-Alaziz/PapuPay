@@ -29,7 +29,14 @@ export function createWalletRecovery({
   const origin = secret ? publicHttpsOrigin(env.PAPUPAY_WALLET_RECOVERY_ORIGIN) : null;
 
   function signature(entry: RecoveryEntry) {
-    const material = JSON.stringify(["wallet-recovery", brand.id, entry.card_id, entry.reference, entry.version, entry.expires_at]);
+    const material = JSON.stringify([
+      "wallet-recovery",
+      brand.id,
+      entry.card_id,
+      entry.reference,
+      entry.version,
+      entry.expires_at,
+    ]);
     return createHmac("sha256", secret!).update(material).digest("base64url");
   }
 
@@ -50,20 +57,33 @@ export function createWalletRecovery({
 
   const urlFor = (entry: RecoveryEntry) => new URL(pathFor(entry), origin!).href;
 
-  async function validate(input: unknown, remote?: string): Promise<{ entry: RecoveryEntry | null; limited?: false } | { entry?: undefined; limited: true }> {
+  async function validate(
+    input: unknown,
+    remote?: string,
+  ): Promise<
+    { entry: RecoveryEntry | null; limited?: false } | { entry?: undefined; limited: true }
+  > {
     const now = clock();
     const match = typeof input === "string" ? recoveryPattern.exec(input) : null;
     const entry = match ? await store.restore(match[1]) : null;
-    const valid = entry && match && timingSafeEqual(Buffer.from(match[3]), Buffer.from(signature(entry)))
-      && entry.version === Number(match[2]) && entry.expires_at > now;
-    const allowed = await rateLimit("recovery", remote ?? "unknown", Boolean(valid), { limit: 12, windowMs: throttleWindow, now });
+    const valid =
+      entry &&
+      match &&
+      timingSafeEqual(Buffer.from(match[3]), Buffer.from(signature(entry))) &&
+      entry.version === Number(match[2]) &&
+      entry.expires_at > now;
+    const allowed = await rateLimit("recovery", remote ?? "unknown", Boolean(valid), {
+      limit: 12,
+      windowMs: throttleWindow,
+      now,
+    });
     return allowed ? { entry: valid ? entry : null } : { limited: true };
   }
 
   return {
     enabled: Boolean(secret),
     origin,
-    issuanceWindow: () => origin ? window() : undefined,
+    issuanceWindow: () => (origin ? window() : undefined),
     url: async (checkout: string) => (origin ? urlFor(await current(checkout)) : undefined),
     async boundUrl(pass: Pick<WalletPassRow, "card_id" | "recovery_version">) {
       if (!origin || pass.recovery_version === null) return undefined;

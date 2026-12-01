@@ -2,7 +2,7 @@
 
 > **Current architecture:** use the [architecture guide](architecture/README.md) for current behavior, especially live venue data, Counter permissions, database integrity and guest API behavior. The setup, role, fallback and publish statements below were reconciled against current code; the new guide supersedes this document's end-to-end architecture coverage.
 
-`/dashboard` is where merchants (the cafés and restaurants using PapuPay) configure what their guests see in the App Clip and the Android web app. PapuPay onboards each merchant by hand, so there's no public sign-up. The code calls a merchant an *organization*; the interface says *merchant*.
+`/dashboard` is where merchants (the cafés and restaurants using PapuPay) configure what their guests see in the App Clip and the Android web app. PapuPay onboards each merchant by hand, so there's no public sign-up. The code calls a merchant an _organization_; the interface says _merchant_.
 
 ## Setup
 
@@ -19,12 +19,12 @@ Prisma manages the whole app database: dashboard, venues, and guest cards and Wa
 
 The merchant, and the venue where relevant, are always in the address, so a page never depends on hidden state, links can be shared, and several cafés can be open in different tabs.
 
-| Address | Page |
-| --- | --- |
-| `/dashboard` | Home. For platform admins: the merchant list (search by name, 20 per page) and "Add merchant". For café members: their merchant, or a list if they belong to several. |
-| `/dashboard/<merchant>` | The merchant's overview: venues and setup checklist. |
-| `/dashboard/<merchant>/team` | One table of members and invitations, with Active / Invited / Expired pills and a "…" menu per row (change role, remove, send a new invitation, withdraw). |
-| `/dashboard/<merchant>/<venue>/<section>` | Venue settings: `branding`, `wifi`, `reviews`, `menu`, `loyalty`. |
+| Address                                   | Page                                                                                                                                                                  |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/dashboard`                              | Home. For platform admins: the merchant list (search by name, 20 per page) and "Add merchant". For café members: their merchant, or a list if they belong to several. |
+| `/dashboard/<merchant>`                   | The merchant's overview: venues and setup checklist.                                                                                                                  |
+| `/dashboard/<merchant>/team`              | One table of members and invitations, with Active / Invited / Expired pills and a "…" menu per row (change role, remove, send a new invitation, withdraw).            |
+| `/dashboard/<merchant>/<venue>/<section>` | Venue settings: `branding`, `wifi`, `reviews`, `menu`, `loyalty`.                                                                                                     |
 
 Every page and action checks access against the merchant in the address (or, for actions, the ID in the form): members get their role, platform admins act as owner with their second panel saying so, and anyone else gets a 404. Merchant and venue web names follow the same rules (3–32 lower-case letters, digits and hyphens) and can't be words the dashboard uses, such as `team` or `login`.
 
@@ -49,12 +49,12 @@ The dashboard and its emails are in Polish, English, Ukrainian and Russian (`src
 
 ## Roles
 
-| Role | Can do |
-| --- | --- |
+| Role           | Can do                                                                                                           |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- |
 | Platform admin | PapuPay team. Adds merchants (with their first venue), invites the owner, and can open any merchant as an owner. |
-| Owner | Everything in their merchant, including adding and removing owners. A merchant always keeps at least one owner. |
-| Manager | All venue settings, including whether the venue is live for guests. Invites and removes staff. |
-| Staff | No venue settings. Can use the implemented Counter to stamp and redeem; reversals require owner/manager access. |
+| Owner          | Everything in their merchant, including adding and removing owners. A merchant always keeps at least one owner.  |
+| Manager        | All venue settings, including whether the venue is live for guests. Invites and removes staff.                   |
+| Staff          | No venue settings. Can use the implemented Counter to stamp and redeem; reversals require owner/manager access.  |
 
 Nobody can change their own role or remove themselves.
 
@@ -62,12 +62,12 @@ Nobody can change their own role or remove themselves.
 
 Owners and managers edit each venue under `/dashboard/<merchant>/<venue>/`:
 
-| Page | Draft fields | Guest app field |
-| --- | --- | --- |
-| Branding | Name, address, Google Maps link, banner photo, logo, white logo, colour theme, font | `name`, `address`, `mapUrl`, `photoUrl`, `logoUrl`, `logoWhiteUrl`, `theme` |
-| Wi-Fi | Network name, security, password, hidden | `wifi` (the password is served separately) |
-| Google reviews | Review link | `reviewUrl` |
-| Menu | PDF per language: Polish, English, Russian, Ukrainian | `menuPdf` |
+| Page           | Draft fields                                                                        | Guest app field                                                             |
+| -------------- | ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Branding       | Name, address, Google Maps link, banner photo, logo, white logo, colour theme, font | `name`, `address`, `mapUrl`, `photoUrl`, `logoUrl`, `logoWhiteUrl`, `theme` |
+| Wi-Fi          | Network name, security, password, hidden                                            | `wifi` (the password is served separately)                                  |
+| Google reviews | Review link                                                                         | `reviewUrl`                                                                 |
+| Menu           | PDF per language: Polish, English, Russian, Ukrainian                               | `menuPdf`                                                                   |
 
 Saves are live: there's no publish step. A venue is shown to guests once an owner or manager switches it to live on Overview (`venues.status = LIVE`); from then on every save reaches the App Clip and the Android web app on the next request. Guest-facing URLs are filtered by `src/guest-api/api.ts` and `src/guest-api/venues.ts`; Wi-Fi passwords are served separately from other venue data.
 

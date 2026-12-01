@@ -7,7 +7,10 @@ import { useInView, useReducedMotion } from "motion/react";
  * Cycles through `durations.length` phases while the element is on screen.
  * With reduced motion it stays on `stillPhase` (by default the last one).
  */
-export function usePhaseLoop<T extends Element>(durations: number[], stillPhase = durations.length - 1) {
+export function usePhaseLoop<T extends Element>(
+  durations: number[],
+  stillPhase = durations.length - 1,
+) {
   const ref = useRef<T>(null);
   const inView = useInView(ref, { amount: 0.4 });
   const reduce = useReducedMotion();

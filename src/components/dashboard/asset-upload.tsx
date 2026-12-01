@@ -11,7 +11,12 @@ import { ImageCropDialog } from "./image-crop-dialog";
 import { usePreviewUpdate, type PreviewPart } from "./preview-swap";
 
 /** The part of the phone preview each kind of file appears in. */
-const previewPart: Record<UploadKind, PreviewPart> = { BANNER: "banner", LOGO_WHITE: "banner", LOGO: "identity", MENU_PDF: "menu" };
+const previewPart: Record<UploadKind, PreviewPart> = {
+  BANNER: "banner",
+  LOGO_WHITE: "banner",
+  LOGO: "identity",
+  MENU_PDF: "menu",
+};
 
 /**
  * Photos that are framed before upload: the banner fills the top of the guest
@@ -74,14 +79,18 @@ export function AssetUpload({
   const crop = cropping[kind];
 
   // Free the picked photo's object URL when it's replaced or the form goes away.
-  useEffect(() => () => {
-    if (picked) URL.revokeObjectURL(picked.url);
-  }, [picked]);
+  useEffect(
+    () => () => {
+      if (picked) URL.revokeObjectURL(picked.url);
+    },
+    [picked],
+  );
 
   function pick(file: File) {
     setError(null);
     if (!crop) return upload(file);
-    if (!(uploadRules[kind].types as readonly string[]).includes(file.type)) return setError("type");
+    if (!(uploadRules[kind].types as readonly string[]).includes(file.type))
+      return setError("type");
     if (file.size > maxOriginalBytes) return setError("size");
     setPicked({ file, url: URL.createObjectURL(file) });
   }
@@ -91,7 +100,12 @@ export function AssetUpload({
     uploadingPreview([previewPart[kind]]);
     startUploading(async () => {
       try {
-        const prepared = await prepareUpload({ venueId, kind, contentType: file.type, size: file.size });
+        const prepared = await prepareUpload({
+          venueId,
+          kind,
+          contentType: file.type,
+          size: file.size,
+        });
         if (!prepared.ok) return setError(prepared.error);
         const sent = await fetch(prepared.uploadUrl, {
           method: "PUT",
@@ -100,7 +114,13 @@ export function AssetUpload({
         }).catch(() => null);
         if (!sent?.ok) return setError("failed");
         const dimensions = file.type.startsWith("image/") ? await imageSize(file) : {};
-        const confirmed = await confirmUpload({ venueId, kind, language, path: prepared.path, ...dimensions });
+        const confirmed = await confirmUpload({
+          venueId,
+          kind,
+          language,
+          path: prepared.path,
+          ...dimensions,
+        });
         if (!confirmed.ok) setError(confirmed.error);
       } catch {
         setError("failed");
@@ -135,8 +155,12 @@ export function AssetUpload({
               src={current.url}
               alt={title}
               className={cn(
-                crop ? "aspect-[5/4] h-24 rounded-2xl border border-border object-cover" : "h-24 max-w-56 rounded-2xl border border-border object-contain p-2",
-                surface === "dark" ? "bg-leaf" : "bg-[repeating-conic-gradient(#f3e4d0_0_25%,#fffbf5_0_50%)] bg-[length:16px_16px]",
+                crop
+                  ? "aspect-[5/4] h-24 rounded-2xl border border-border object-cover"
+                  : "h-24 max-w-56 rounded-2xl border border-border object-contain p-2",
+                surface === "dark"
+                  ? "bg-leaf"
+                  : "bg-[repeating-conic-gradient(#f3e4d0_0_25%,#fffbf5_0_50%)] bg-[length:16px_16px]",
               )}
             />
           )

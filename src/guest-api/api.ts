@@ -9,7 +9,10 @@ import { createWalletProtocol } from "./wallet-protocol.ts";
 import { createWalletRecovery } from "./wallet-recovery.ts";
 
 type Env = Record<string, string | undefined>;
-type Wallet = Pick<ReturnType<typeof createWalletSigner>, "passTypeId" | "updateOrigin" | "available" | "issue" | "close">;
+type Wallet = Pick<
+  ReturnType<typeof createWalletSigner>,
+  "passTypeId" | "updateOrigin" | "available" | "issue" | "close"
+>;
 
 // The guest API behind /api/v/<venue>/…, used by the App Clip and the web app.
 // Venues, their settings and their loyalty cards all come from the merchant
@@ -26,10 +29,19 @@ export function configuredReviewLink(value: unknown) {
     if (url.protocol !== "https:" || url.port || url.username || url.password) return null;
     const { hostname, pathname } = url;
     if (hostname === "g.page" && /^\/r\/[\w-]+\/review\/?$/.test(pathname)) return url.href;
-    if (hostname === "search.google.com" && pathname === "/local/writereview" && url.searchParams.get("placeid")) return url.href;
+    if (
+      hostname === "search.google.com" &&
+      pathname === "/local/writereview" &&
+      url.searchParams.get("placeid")
+    )
+      return url.href;
     if (hostname === "maps.app.goo.gl" && /^\/[\w-]+\/?$/.test(pathname)) return url.href;
     if (hostname === "goo.gl" && /^\/maps\/[\w-]+\/?$/.test(pathname)) return url.href;
-    if (["www.google.com", "www.google.pl"].includes(hostname) && pathname.startsWith("/maps/place/")) return url.href;
+    if (
+      ["www.google.com", "www.google.pl"].includes(hostname) &&
+      pathname.startsWith("/maps/place/")
+    )
+      return url.href;
     return null;
   } catch {
     return null;
@@ -47,10 +59,17 @@ function configuredMenuPdf(value: unknown) {
 }
 
 function configuredWifi(ssid: unknown, password: unknown, security: unknown, hidden: unknown) {
-  const validText = (value: unknown, maxBytes: number): value is string => typeof value === "string" && value.length > 0
-    && Buffer.byteLength(value, "utf8") <= maxBytes && !/[\u0000-\u001f\u007f-\u009f]/.test(value);
+  const validText = (value: unknown, maxBytes: number): value is string =>
+    typeof value === "string" &&
+    value.length > 0 &&
+    Buffer.byteLength(value, "utf8") <= maxBytes &&
+    !/[\u0000-\u001f\u007f-\u009f]/.test(value);
   if (!validText(ssid, 32)) return null;
-  if ((security != null && typeof security !== "string") || (hidden != null && typeof hidden !== "string")) return null;
+  if (
+    (security != null && typeof security !== "string") ||
+    (hidden != null && typeof hidden !== "string")
+  )
+    return null;
 
   const type = ((security as string | null | undefined) || "WPA").trim().toUpperCase();
   if (!["WPA", "WEP", "NOPASS"].includes(type)) return null;
@@ -63,13 +82,20 @@ function configuredWifi(ssid: unknown, password: unknown, security: unknown, hid
   }
 
   return {
-    settings: { ssid, security: type === "NOPASS" ? "nopass" : type, hidden: isHidden === "1" || isHidden === "true" },
+    settings: {
+      ssid,
+      security: type === "NOPASS" ? "nopass" : type,
+      hidden: isHidden === "1" || isHidden === "true",
+    },
     password: type === "NOPASS" ? "" : (password as string),
   };
 }
 
 function readCookie(request: Request, name: string) {
-  const pair = request.headers.get("cookie")?.split(";").find((part) => part.trimStart().startsWith(`${name}=`));
+  const pair = request.headers
+    .get("cookie")
+    ?.split(";")
+    .find((part) => part.trimStart().startsWith(`${name}=`));
   const value = pair?.trim().slice(name.length + 1);
   return value && /^[\w-]{43}$/.test(value) ? value : null;
 }
@@ -79,9 +105,16 @@ function cookie(name: string, token: string, age: number, secure: boolean) {
 }
 
 function respond(status: number, payload?: unknown, headers: Record<string, string> = {}) {
-  const baseHeaders = { "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", ...headers };
+  const baseHeaders = {
+    "Cache-Control": "no-store",
+    "X-Content-Type-Options": "nosniff",
+    ...headers,
+  };
   if (status === 204) return new Response(null, { status, headers: baseHeaders });
-  return Response.json(payload, { status, headers: { ...baseHeaders, "Content-Type": "application/json; charset=utf-8" } });
+  return Response.json(payload, {
+    status,
+    headers: { ...baseHeaders, "Content-Type": "application/json; charset=utf-8" },
+  });
 }
 
 function validOrigin(request: Request, url: URL) {
@@ -97,7 +130,8 @@ async function readBody(request: Request): Promise<Record<string, unknown>> {
     throw new ApiError(415, "invalid_request");
   }
   const limit = 4096;
-  if (Number(request.headers.get("content-length")) > limit) throw new ApiError(413, "invalid_request");
+  if (Number(request.headers.get("content-length")) > limit)
+    throw new ApiError(413, "invalid_request");
   const reader = request.body?.getReader();
   if (!reader) throw new ApiError(400, "invalid_request");
   const chunks: Uint8Array[] = [];
@@ -148,19 +182,53 @@ type VenueApiOptions = {
   loyaltyProgram?: unknown;
 };
 
-type VenueHandler = (request: Request, url: URL, path: string, clientIP: string) => Promise<Response>;
+type VenueHandler = (
+  request: Request,
+  url: URL,
+  path: string,
+  clientIP: string,
+) => Promise<Response>;
 
 function createVenueApi({
-  brand, store, secureCookies, reviewLink, englishMenu, polishMenu, russianMenu, ukrainianMenu,
-  wifiSsid, wifiPassword, wifiSecurity, wifiHidden, wallet, googleWallet, env, recoveryClock,
+  brand,
+  store,
+  secureCookies,
+  reviewLink,
+  englishMenu,
+  polishMenu,
+  russianMenu,
+  ukrainianMenu,
+  wifiSsid,
+  wifiPassword,
+  wifiSecurity,
+  wifiHidden,
+  wallet,
+  googleWallet,
+  env,
+  recoveryClock,
   loyaltyProgram = null,
 }: VenueApiOptions): VenueHandler {
   const guestCookie = `papupay_${brand.id}_card`;
-  const recovery = createWalletRecovery({ env, brand, store: store.wallet, clock: recoveryClock, rateLimit: store.rateLimit });
-  const walletProtocol = createWalletProtocol({ brand, store: store.wallet, wallet, recovery, readBody, respond });
+  const recovery = createWalletRecovery({
+    env,
+    brand,
+    store: store.wallet,
+    clock: recoveryClock,
+    rateLimit: store.rateLimit,
+  });
+  const walletProtocol = createWalletProtocol({
+    brand,
+    store: store.wallet,
+    wallet,
+    recovery,
+    readBody,
+    respond,
+  });
   const reviewUrl = configuredReviewLink(reviewLink);
   const menuPdf: Partial<Record<"en" | "pl" | "ru" | "uk", string | null>> = {
-    en: configuredMenuPdf(englishMenu), pl: configuredMenuPdf(polishMenu), ru: configuredMenuPdf(russianMenu),
+    en: configuredMenuPdf(englishMenu),
+    pl: configuredMenuPdf(polishMenu),
+    ru: configuredMenuPdf(russianMenu),
   };
   if (ukrainianMenu) menuPdf.uk = configuredMenuPdf(ukrainianMenu);
   const wifi = configuredWifi(wifiSsid, wifiPassword, wifiSecurity, wifiHidden);
@@ -196,16 +264,24 @@ function createVenueApi({
       if (current || method === "GET") return respond(200, { card: current });
       const token = privateToken();
       const card = await store.createGuest(token, Date.now() + guestLifetime * 1000);
-      return respond(201, { card }, { "Set-Cookie": cookie(guestCookie, token, guestLifetime, secure) });
+      return respond(
+        201,
+        { card },
+        { "Set-Cookie": cookie(guestCookie, token, guestLifetime, secure) },
+      );
     }
     if (path === "/api/loyalty/wallet" && method === "GET") {
       const card = await guest(request);
-      const status = !await wallet.available() ? "unconfigured" : card ? "ready" : "requires_card";
+      const status = !(await wallet.available())
+        ? "unconfigured"
+        : card
+          ? "ready"
+          : "requires_card";
       return respond(200, {
         status,
         passUrl: status === "ready" ? `/api/v/${brand.id}/loyalty/apple-wallet.pkpass` : null,
         updatesEnabled: status !== "unconfigured" && Boolean(wallet.updateOrigin),
-        recoveryEnabled: status !== "unconfigured" && await walletProtocol.offersRecovery(card),
+        recoveryEnabled: status !== "unconfigured" && (await walletProtocol.offersRecovery(card)),
         ...(googleWallet.available() ? { googleStatus: card ? "ready" : "requires_card" } : {}),
       });
     }
@@ -230,7 +306,14 @@ function createVenueApi({
 
     if (path.startsWith("/api/wallet/v1/")) return walletProtocol.handle(request, path);
 
-    if (method === "POST" && ["/api/loyalty/restore", "/api/loyalty/restore/preview", "/api/loyalty/restore/revoke"].includes(path)) {
+    if (
+      method === "POST" &&
+      [
+        "/api/loyalty/restore",
+        "/api/loyalty/restore/preview",
+        "/api/loyalty/restore/revoke",
+      ].includes(path)
+    ) {
       if (!recovery.enabled) throw new ApiError(503, "recovery_unavailable");
       if (path === "/api/loyalty/restore/revoke") {
         const card = await guest(request);
@@ -246,13 +329,25 @@ function createVenueApi({
         const { code, stamps, goal } = (await store.wallet.card(check.entry))!;
         return respond(200, { code, stamps, goal, name: brand.name });
       }
-      if (expectedCurrentCode !== undefined && expectedCurrentCode !== ((await guest(request))?.code ?? null)) {
+      if (
+        expectedCurrentCode !== undefined &&
+        expectedCurrentCode !== ((await guest(request))?.code ?? null)
+      ) {
         throw new ApiError(409, "membership_changed");
       }
       const session = privateToken();
-      const card = await store.wallet.recover(check.entry.reference, check.entry.version, digest(session), Date.now() + guestLifetime * 1000);
+      const card = await store.wallet.recover(
+        check.entry.reference,
+        check.entry.version,
+        digest(session),
+        Date.now() + guestLifetime * 1000,
+      );
       if (!card) throw new ApiError(401, "invalid_restore");
-      return respond(200, { card }, { "Set-Cookie": cookie(guestCookie, session, guestLifetime, secure) });
+      return respond(
+        200,
+        { card },
+        { "Set-Cookie": cookie(guestCookie, session, guestLifetime, secure) },
+      );
     }
 
     throw new ApiError(404, "not_found");
@@ -275,7 +370,8 @@ export type GuestApiOptions = {
 export function createPapupayApi(options: GuestApiOptions) {
   const env = options.env ?? process.env;
   const { catalog, openStore } = options;
-  if (!catalog || !openStore) throw new Error("The guest API needs the dashboard's venue catalog and card store.");
+  if (!catalog || !openStore)
+    throw new Error("The guest API needs the dashboard's venue catalog and card store.");
   const wallet = options.wallet ?? createWalletSigner(env);
   const googleWallet = createGoogleWalletSigner(env, options.googleFetch);
 
@@ -293,15 +389,22 @@ export function createPapupayApi(options: GuestApiOptions) {
     if (cached?.stamp === live.stamp) return cached.handle;
     const { settings } = live;
     const handle = createVenueApi({
-      brand: guestBrand(settings), store: openStore(live), wallet, googleWallet, env, recoveryClock: options.recoveryClock,
+      brand: guestBrand(settings),
+      store: openStore(live),
+      wallet,
+      googleWallet,
+      env,
+      recoveryClock: options.recoveryClock,
       secureCookies: options.secureCookies ?? env.NODE_ENV === "production",
       reviewLink: settings.reviewUrl,
       englishMenu: settings.menuPdf?.en,
       polishMenu: settings.menuPdf?.pl,
       ukrainianMenu: settings.menuPdf?.uk,
       russianMenu: settings.menuPdf?.ru,
-      wifiSsid: live.wifi?.ssid, wifiPassword: live.wifi?.password,
-      wifiSecurity: live.wifi?.security, wifiHidden: live.wifi?.hidden,
+      wifiSsid: live.wifi?.ssid,
+      wifiPassword: live.wifi?.password,
+      wifiSecurity: live.wifi?.security,
+      wifiHidden: live.wifi?.hidden,
       loyaltyProgram: live.loyalty,
     });
     services.set(id, { stamp: live.stamp, handle });
@@ -309,7 +412,8 @@ export function createPapupayApi(options: GuestApiOptions) {
   }
 
   const resources = new Set(["venue", "loyalty", "wallet", "test"]);
-  const clientIPHeader = env.VERCEL === "1" ? "x-vercel-forwarded-for" : env.PAPUPAY_TRUSTED_CLIENT_IP_HEADER;
+  const clientIPHeader =
+    env.VERCEL === "1" ? "x-vercel-forwarded-for" : env.PAPUPAY_TRUSTED_CLIENT_IP_HEADER;
 
   return {
     async handle(request: Request, { clientIP }: { clientIP?: string } = {}) {
@@ -327,7 +431,8 @@ export function createPapupayApi(options: GuestApiOptions) {
       if (!resources.has(endpoint.split("/")[2])) return respond(404, { error: "not_found" });
       // Only a trusted ingress may provide this header. Local requests and
       // self-hosted requests without one use a shared fallback bucket.
-      const address = clientIP ?? (clientIPHeader ? request.headers.get(clientIPHeader)?.trim() : undefined);
+      const address =
+        clientIP ?? (clientIPHeader ? request.headers.get(clientIPHeader)?.trim() : undefined);
       try {
         const handle = await service(id);
         if (!handle) return respond(404, { error: "venue_not_found" });
@@ -336,8 +441,10 @@ export function createPapupayApi(options: GuestApiOptions) {
         if (caught instanceof ApiError) return respond(caught.status, { error: caught.message });
         const error = caught as { code?: string; name?: string; message?: string };
         console.error("PapuPay venue request failed", error.code ?? error.name);
-        if (/^(08|57P0[123]|ECONN|ETIMEDOUT|ENOTFOUND|P10)/.test(error.code ?? "")
-          || error.message === "Connection terminated due to connection timeout") {
+        if (
+          /^(08|57P0[123]|ECONN|ETIMEDOUT|ENOTFOUND|P10)/.test(error.code ?? "") ||
+          error.message === "Connection terminated due to connection timeout"
+        ) {
           return respond(503, { error: "venue_service_unavailable" });
         }
         return respond(500, { error: "server_error" });

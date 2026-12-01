@@ -26,14 +26,7 @@ describe("Venue signage", () => {
 
   it("keeps the venue identity through guest and printed routes", () => {
     for (const id of ["a", "counter-two", "cafe-lumi"]) {
-      for (const view of [
-        "home",
-        "menu",
-        "card",
-        "wallet",
-        "restore",
-        "wifi",
-      ] as const) {
+      for (const view of ["home", "menu", "card", "wallet", "restore", "wifi"] as const) {
         const path = guestPath(view, id);
         expect(venueId(path)).toBe(id);
         expect(guestRoute(path)).toEqual({ view });

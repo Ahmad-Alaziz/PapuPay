@@ -1,7 +1,13 @@
-"use client"
+"use client";
 
-import { Toaster as Sonner, type ToasterProps } from "sonner"
-import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
+import { Toaster as Sonner, type ToasterProps } from "sonner";
+import {
+  CircleCheckIcon,
+  InfoIcon,
+  TriangleAlertIcon,
+  OctagonXIcon,
+  Loader2Icon,
+} from "lucide-react";
 
 // Light theme only: the dashboard has no dark mode, so no next-themes.
 const Toaster = ({ ...props }: ToasterProps) => {
@@ -27,7 +33,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{ classNames: { toast: "cn-toast font-semibold" } }}
       {...props}
     />
-  )
-}
+  );
+};
 
-export { Toaster }
+export { Toaster };

@@ -62,7 +62,11 @@ export function ContactForm({ copy, locale }: { copy: Copy; locale: Locale }) {
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...values, locale, [honeypotField]: String(data.get(honeypotField) ?? "") }),
+        body: JSON.stringify({
+          ...values,
+          locale,
+          [honeypotField]: String(data.get(honeypotField) ?? ""),
+        }),
       });
       const result = (await response.json().catch(() => null)) as ContactResponse | null;
 
@@ -132,7 +136,8 @@ export function ContactForm({ copy, locale }: { copy: Copy; locale: Locale }) {
 
       <div>
         <Label htmlFor={`${id}-message`} className="mb-2 text-sm font-bold text-leaf">
-          {copy.message} <span className="font-medium text-muted-foreground">({copy.required})</span>
+          {copy.message}{" "}
+          <span className="font-medium text-muted-foreground">({copy.required})</span>
         </Label>
         <Textarea
           {...fieldProps("message")}

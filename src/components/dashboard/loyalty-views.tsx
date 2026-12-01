@@ -11,10 +11,17 @@ export function formatMoney(minor: number, currency: string, locale: Locale) {
   const tag = intlLocale[locale];
   const fractionDigits = minor % 100 === 0 ? 0 : 2;
   if (currency === "PLN") {
-    const amount = new Intl.NumberFormat(tag, { minimumFractionDigits: fractionDigits, maximumFractionDigits: 2 }).format(minor / 100);
+    const amount = new Intl.NumberFormat(tag, {
+      minimumFractionDigits: fractionDigits,
+      maximumFractionDigits: 2,
+    }).format(minor / 100);
     return `${amount} zł`;
   }
-  return new Intl.NumberFormat(tag, { style: "currency", currency, minimumFractionDigits: fractionDigits }).format(minor / 100);
+  return new Intl.NumberFormat(tag, {
+    style: "currency",
+    currency,
+    minimumFractionDigits: fractionDigits,
+  }).format(minor / 100);
 }
 
 /** The rules as short sentences, in the order a guest needs them, with the wizard step that sets each. */
@@ -23,7 +30,8 @@ export function describeRuleItems(rules: LoyaltyRules, copy: ProgramCopy, locale
   const items: { text: string; step: WizardStep | null }[] = [
     { text: t.summary.goal(rules.stampsRequired, reward), step: "reward" },
   ];
-  if (rules.earnMethod === "PER_PURCHASE") items.push({ text: t.summary.perPurchase, step: "earning" });
+  if (rules.earnMethod === "PER_PURCHASE")
+    items.push({ text: t.summary.perPurchase, step: "earning" });
   if (rules.earnMethod === "PER_ITEM") items.push({ text: t.summary.perItem, step: "earning" });
   if (rules.earnMethod === "PER_AMOUNT" && rules.amountPerStampMinor) {
     const amount = formatMoney(rules.amountPerStampMinor, rules.currency, locale);
@@ -33,7 +41,10 @@ export function describeRuleItems(rules: LoyaltyRules, copy: ProgramCopy, locale
     items.push({ text: t.summary.perTransaction(rules.maxPerTransaction), step: "limits" });
   }
   if (rules.maxPerDay) items.push({ text: t.summary.perDay(rules.maxPerDay), step: "limits" });
-  items.push({ text: rules.expiryMonths ? t.summary.expire(rules.expiryMonths) : t.summary.neverExpire, step: "expiry" });
+  items.push({
+    text: rules.expiryMonths ? t.summary.expire(rules.expiryMonths) : t.summary.neverExpire,
+    step: "expiry",
+  });
   if (rules.requireReceipt) items.push({ text: t.summary.receipt, step: "earning" });
   items.push({ text: t.summary.carryOver, step: null });
   return items;
@@ -65,7 +76,11 @@ export function GuestCardPreview({
   return (
     <div
       className="rounded-[1.75rem] p-5 shadow-[0_20px_40px_-28px_rgb(23_61_43/0.5)]"
-      style={{ background: colours.background, color: colours.ink, border: `1px solid ${colours.surface}` }}
+      style={{
+        background: colours.background,
+        color: colours.ink,
+        border: `1px solid ${colours.surface}`,
+      }}
     >
       <p className="text-xs font-semibold tracking-wide uppercase" style={{ color: colours.muted }}>
         {venueName}
@@ -82,7 +97,10 @@ export function GuestCardPreview({
             <li
               key={slot}
               className="aspect-square rounded-full border-2 border-dashed"
-              style={{ borderColor: slot === shown - 1 ? colours.accent : colours.muted, opacity: 0.6 }}
+              style={{
+                borderColor: slot === shown - 1 ? colours.accent : colours.muted,
+                opacity: 0.6,
+              }}
             />
           ))}
         </ul>
@@ -98,7 +116,10 @@ export function GuestCardPreview({
           </li>
         ))}
       </ul>
-      <p className="mt-5 rounded-full px-4 py-2.5 text-center text-sm font-bold" style={{ background: colours.accent, color: "#fff" }}>
+      <p
+        className="mt-5 rounded-full px-4 py-2.5 text-center text-sm font-bold"
+        style={{ background: colours.accent, color: "#fff" }}
+      >
         {t.card.join}
       </p>
     </div>

@@ -1,12 +1,5 @@
 import { useVenue } from "./VenueContext";
-import {
-  Check,
-  Copy,
-  Eye,
-  EyeOff,
-  QrCode,
-  Wifi as WifiIcon,
-} from "papu-guest-icons";
+import { Check, Copy, Eye, EyeOff, QrCode, Wifi as WifiIcon } from "papu-guest-icons";
 import { lazy, Suspense, useEffect, useId, useRef, useState } from "react";
 import { guestRequest } from "./api";
 import type { Language } from "./catalog";
@@ -50,8 +43,7 @@ const copy = {
     copy: "Copy",
     copied: "Password copied",
     manual: "Select the password and copy it manually.",
-    settings:
-      "Open Settings → Wi-Fi, select this network and paste the password.",
+    settings: "Open Settings → Wi-Fi, select this network and paste the password.",
     settingsOpen: "Open Settings → Wi-Fi and select this network.",
     settingsHidden:
       "Open Settings → Wi-Fi, choose to add a network and enter its name and details.",
@@ -75,8 +67,7 @@ const copy = {
     copy: "Копировать",
     copied: "Пароль скопирован",
     manual: "Выделите пароль и скопируйте его вручную.",
-    settings:
-      "Откройте Настройки → Wi-Fi, выберите эту сеть и вставьте пароль.",
+    settings: "Откройте Настройки → Wi-Fi, выберите эту сеть и вставьте пароль.",
     settingsOpen: "Откройте Настройки → Wi-Fi и выберите эту сеть.",
     settingsHidden:
       "Откройте Настройки → Wi-Fi, выберите добавление сети и введите её название и данные.",
@@ -100,8 +91,7 @@ const copy = {
     copy: "Копіювати",
     copied: "Пароль скопійовано",
     manual: "Виділіть пароль і скопіюйте його вручну.",
-    settings:
-      "Відкрийте «Параметри» → Wi-Fi, виберіть цю мережу й вставте пароль.",
+    settings: "Відкрийте «Параметри» → Wi-Fi, виберіть цю мережу й вставте пароль.",
     settingsOpen: "Відкрийте «Параметри» → Wi-Fi і виберіть цю мережу.",
     settingsHidden:
       "Відкрийте «Параметри» → Wi-Fi, виберіть додавання мережі й введіть її назву та інші дані.",
@@ -236,10 +226,7 @@ export default function Wifi({ language }: { language: Language }) {
                         )}
                         {revealed ? t.hide : t.show}
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => void copyPassword(result.password)}
-                      >
+                      <button type="button" onClick={() => void copyPassword(result.password)}>
                         {copyStatus === "copied" ? (
                           <Check size={18} aria-hidden="true" />
                         ) : (
@@ -250,17 +237,11 @@ export default function Wifi({ language }: { language: Language }) {
                     </div>
                     <span
                       className={
-                        copyStatus === "manual"
-                          ? "papu-wifi-copy-status"
-                          : "guest-sr-only"
+                        copyStatus === "manual" ? "papu-wifi-copy-status" : "guest-sr-only"
                       }
                       role="status"
                     >
-                      {copyStatus === "copied"
-                        ? t.copied
-                        : copyStatus === "manual"
-                          ? t.manual
-                          : ""}
+                      {copyStatus === "copied" ? t.copied : copyStatus === "manual" ? t.manual : ""}
                     </span>
                   </dd>
                 </>
@@ -277,11 +258,7 @@ export default function Wifi({ language }: { language: Language }) {
       {!error && result && (
         <>
           <p className="papu-wifi-instructions">
-            {result.hidden
-              ? t.settingsHidden
-              : secured
-                ? t.settings
-                : t.settingsOpen}
+            {result.hidden ? t.settingsHidden : secured ? t.settings : t.settingsOpen}
           </p>
           <div className="papu-wifi-actions">
             <button
@@ -300,11 +277,7 @@ export default function Wifi({ language }: { language: Language }) {
               <figure className="papu-wifi-qr">
                 <div className="papu-wifi-qr-frame">
                   <Suspense fallback={<p role="status">{t.loadingQr}</p>}>
-                    <QRCode
-                      value={wifiQrPayload(result)}
-                      label={t.qrLabel}
-                      reveal
-                    />
+                    <QRCode value={wifiQrPayload(result)} label={t.qrLabel} reveal />
                   </Suspense>
                 </div>
                 <figcaption>{t.scan}</figcaption>

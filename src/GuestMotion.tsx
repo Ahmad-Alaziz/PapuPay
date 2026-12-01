@@ -1,11 +1,4 @@
-import {
-  lazy,
-  Suspense,
-  useCallback,
-  useEffect,
-  useState,
-  useSyncExternalStore,
-} from "react";
+import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useVenue } from "./guest/VenueContext";
 
 const GuestAnimation = lazy(() =>
@@ -31,13 +24,7 @@ function prefersReducedMotion() {
 }
 
 function MotionStill({ src }: { src: string }) {
-  return (
-    <img
-      src={src}
-      alt=""
-      style={{ width: "100%", height: "100%", display: "block" }}
-    />
-  );
+  return <img src={src} alt="" style={{ width: "100%", height: "100%", display: "block" }} />;
 }
 
 function MotionPlayback({ animation }: { animation: typeof guestStamp }) {

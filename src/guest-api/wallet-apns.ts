@@ -5,18 +5,30 @@ import type { NotificationJob, PushResult, WalletStore } from "./types.ts";
 // Apple Wallet update pushes through production APNs, authenticated with the
 // Pass Type ID certificate.
 
-export type SigningMaterial = { certificate: X509Certificate; key: Buffer | string; wwdr: X509Certificate };
+export type SigningMaterial = {
+  certificate: X509Certificate;
+  key: Buffer | string;
+  wwdr: X509Certificate;
+};
 
 const retryable: PushResult = { outcome: "retry" };
 const invalidTokens = new Set(["BadDeviceToken", "DeviceTokenNotForTopic", "Unregistered"]);
 
 function retryAfter(header: unknown) {
   if (typeof header !== "string") return 0;
-  const milliseconds = /^\d+$/.test(header) ? Number(header) * 1000 : Date.parse(header) - Date.now();
-  return Number.isFinite(milliseconds) ? Math.min(24 * 60 * 60 * 1000, Math.max(0, milliseconds)) : 0;
+  const milliseconds = /^\d+$/.test(header)
+    ? Number(header) * 1000
+    : Date.parse(header) - Date.now();
+  return Number.isFinite(milliseconds)
+    ? Math.min(24 * 60 * 60 * 1000, Math.max(0, milliseconds))
+    : 0;
 }
 
-export function classifyAPNsResponse(status: number | undefined, headers: Record<string, unknown>, body: string): PushResult {
+export function classifyAPNsResponse(
+  status: number | undefined,
+  headers: Record<string, unknown>,
+  body: string,
+): PushResult {
   if (status === 200) return { outcome: "sent" };
   let reason: string | undefined;
   try {
@@ -24,13 +36,20 @@ export function classifyAPNsResponse(status: number | undefined, headers: Record
   } catch {
     // Invalid bodies are retried without logging content.
   }
-  if (status === 410 || (status === 400 && invalidTokens.has(reason ?? ""))) return { outcome: "unregistered" };
+  if (status === 410 || (status === 400 && invalidTokens.has(reason ?? "")))
+    return { outcome: "unregistered" };
   return { outcome: "retry", status, afterMs: retryAfter(headers["retry-after"]) };
 }
 
-type Connect = (authority: string, options: { cert: string; key: Buffer | string }) => ClientHttp2Session;
+type Connect = (
+  authority: string,
+  options: { cert: string; key: Buffer | string },
+) => ClientHttp2Session;
 
-export function createApnsSender(credentials: () => Promise<SigningMaterial | null>, connectSession: Connect = connect) {
+export function createApnsSender(
+  credentials: () => Promise<SigningMaterial | null>,
+  connectSession: Connect = connect,
+) {
   let active: ClientHttp2Session | undefined;
   let closed = false;
   const sockets = new Set<ClientHttp2Session>();
@@ -76,8 +95,11 @@ export function createApnsSender(credentials: () => Promise<SigningMaterial | nu
         try {
           // Wallet uses its Pass Type ID topic and an empty JSON object, per the Wallet update protocol.
           const stream = socket.request({
-            ":method": "POST", ":path": `/3/device/${token}`,
-            "apns-topic": topic, "apns-priority": "5", "content-type": "application/json",
+            ":method": "POST",
+            ":path": `/3/device/${token}`,
+            "apns-topic": topic,
+            "apns-priority": "5",
+            "content-type": "application/json",
           });
           let headers: IncomingHttpHeaders = {};
           let body = "";
@@ -96,7 +118,9 @@ export function createApnsSender(credentials: () => Promise<SigningMaterial | nu
           stream.on("data", (part: string) => {
             body += part.slice(0, Math.max(0, 1024 - body.length));
           });
-          stream.once("end", () => settle(classifyAPNsResponse(headers[":status"] as number | undefined, headers, body)));
+          stream.once("end", () =>
+            settle(classifyAPNsResponse(headers[":status"] as number | undefined, headers, body)),
+          );
           stream.once("error", () => settle(retryable));
           stream.once("close", () => settle(retryable));
           stream.end("{}");

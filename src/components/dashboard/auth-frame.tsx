@@ -21,7 +21,10 @@ export function AuthFrame({
         <Logo className="[&_svg]:size-8 [&>span]:text-[1.45rem]" />
         <LanguageMenu locale={locale} label={languageLabel} pendingLabel={pendingLabel} />
       </div>
-      <main id="content" className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12">
+      <main
+        id="content"
+        className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center py-12"
+      >
         <div className="rounded-[2rem] border border-border bg-card p-6 shadow-[0_24px_60px_-40px_rgb(23_61_43/0.45)] sm:p-9">
           {children}
         </div>

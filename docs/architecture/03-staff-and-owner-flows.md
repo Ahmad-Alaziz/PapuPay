@@ -53,12 +53,12 @@ sequenceDiagram
 
 **What to notice:** the URL alone is insufficient to accept an invitation: acceptance is an explicit POST and the signed-in email must match. ([accept action](../../src/merchant/invitations.ts))
 
-| Role | Main capabilities | Source |
-| --- | --- | --- |
-| Platform admin | Create organizations/first venues; act as an owner when opening an organization. | [Admin actions](../../src/merchant/actions/admin.ts), [organization access](../../src/merchant/auth/organization.ts) |
-| Owner | Manage organization membership and venue settings; Counter actions including reversals. | [Organization access](../../src/merchant/auth/organization.ts), [Counter actions](../../src/merchant/actions/counter.ts) |
-| Manager | Edit venue settings, manage staff and use Counter; may reverse a Counter action. | [Organization access](../../src/merchant/auth/organization.ts), [Counter actions](../../src/merchant/actions/counter.ts) |
-| Staff | Use Counter to stamp/redeem; no venue-setting access. | [Organization access](../../src/merchant/auth/organization.ts), [Counter page](../../src/app/dashboard/%28app%29/%5Borg%5D/%5Bvenue%5D/counter/page.tsx) |
+| Role           | Main capabilities                                                                       | Source                                                                                                                                                   |
+| -------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Platform admin | Create organizations/first venues; act as an owner when opening an organization.        | [Admin actions](../../src/merchant/actions/admin.ts), [organization access](../../src/merchant/auth/organization.ts)                                     |
+| Owner          | Manage organization membership and venue settings; Counter actions including reversals. | [Organization access](../../src/merchant/auth/organization.ts), [Counter actions](../../src/merchant/actions/counter.ts)                                 |
+| Manager        | Edit venue settings, manage staff and use Counter; may reverse a Counter action.        | [Organization access](../../src/merchant/auth/organization.ts), [Counter actions](../../src/merchant/actions/counter.ts)                                 |
+| Staff          | Use Counter to stamp/redeem; no venue-setting access.                                   | [Organization access](../../src/merchant/auth/organization.ts), [Counter page](../../src/app/dashboard/%28app%29/%5Borg%5D/%5Bvenue%5D/counter/page.tsx) |
 
 ## Venue setup and going live
 

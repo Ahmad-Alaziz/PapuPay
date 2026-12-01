@@ -26,8 +26,7 @@ export const copy = {
     missing: "Ten link jest nieaktywny",
     missingText: "Zeskanuj aktualny kod QR lub poproś obsługę o pomoc.",
     joinIntro: "Zbieraj pieczątki",
-    joinText:
-      "Pokaż kod przy kasie, żeby zebrać pieczątkę. Pełna karta to nagroda.",
+    joinText: "Pokaż kod przy kasie, żeby zebrać pieczątkę. Pełna karta to nagroda.",
     join: "Załóż moją kartę",
     creating: "Tworzymy kartę…",
     loading: "Szukamy Twojej karty…",
@@ -158,8 +157,7 @@ export const copy = {
     missing: "Це посилання неактивне",
     missingText: "Відскануйте актуальний QR-код або зверніться до персоналу.",
     joinIntro: "Збирайте штампи",
-    joinText:
-      "Показуйте код на касі, щоб збирати штампи. Заповніть картку й отримайте винагороду.",
+    joinText: "Показуйте код на касі, щоб збирати штампи. Заповніть картку й отримайте винагороду.",
     join: "Отримати картку",
     creating: "Створюємо картку…",
     loading: "Шукаємо вашу картку…",

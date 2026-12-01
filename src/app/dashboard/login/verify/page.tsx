@@ -19,12 +19,20 @@ export default function VerifyPage({ searchParams }: PageProps<"/dashboard/login
   );
 }
 
-async function Verify({ searchParams }: Pick<PageProps<"/dashboard/login/verify">, "searchParams">) {
+async function Verify({
+  searchParams,
+}: Pick<PageProps<"/dashboard/login/verify">, "searchParams">) {
   const [{ locale, t }, { token }] = await Promise.all([getDashboardDictionary(), searchParams]);
 
   return (
-    <AuthFrame locale={locale} languageLabel={t.shell.languageLabel} pendingLabel={t.shell.changingLanguage}>
-      <h1 className="font-heading text-3xl font-extrabold tracking-[-0.03em]">{t.login.verifyTitle}</h1>
+    <AuthFrame
+      locale={locale}
+      languageLabel={t.shell.languageLabel}
+      pendingLabel={t.shell.changingLanguage}
+    >
+      <h1 className="font-heading text-3xl font-extrabold tracking-[-0.03em]">
+        {t.login.verifyTitle}
+      </h1>
       {isWellFormedToken(token) ? (
         <>
           <p className="mt-3 leading-relaxed text-muted-foreground">{t.login.verifyBody}</p>
@@ -36,7 +44,10 @@ async function Verify({ searchParams }: Pick<PageProps<"/dashboard/login/verify"
       ) : (
         <div className="mt-6 grid gap-5">
           <Notice tone="error">{t.login.errors.expired}</Notice>
-          <Link href="/dashboard/login" className="text-sm font-semibold text-leaf underline underline-offset-4">
+          <Link
+            href="/dashboard/login"
+            className="text-sm font-semibold text-leaf underline underline-offset-4"
+          >
             {t.login.title}
           </Link>
         </div>

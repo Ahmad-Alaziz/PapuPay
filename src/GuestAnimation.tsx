@@ -1,10 +1,4 @@
-import {
-  Alignment,
-  Fit,
-  Layout,
-  RuntimeLoader,
-  useRive,
-} from "@rive-app/react-canvas";
+import { Alignment, Fit, Layout, RuntimeLoader, useRive } from "@rive-app/react-canvas";
 import { useEffect, useState } from "react";
 
 RuntimeLoader.setWasmUrl("/assets/rive.wasm");
@@ -83,10 +77,7 @@ export default function GuestAnimation({
         opacity: started ? 1 : 0,
       }}
     >
-      <canvas
-        ref={setCanvasRef}
-        style={{ display: "block", width: "100%", height: "100%" }}
-      />
+      <canvas ref={setCanvasRef} style={{ display: "block", width: "100%", height: "100%" }} />
     </span>
   );
 }

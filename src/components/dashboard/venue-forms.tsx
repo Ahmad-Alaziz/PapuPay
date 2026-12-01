@@ -1,13 +1,26 @@
 "use client";
 
 import { useTransition } from "react";
-import { Controller, useForm, useWatch, type FieldValues, type Path, type UseFormReturn } from "react-hook-form";
+import {
+  Controller,
+  useForm,
+  useWatch,
+  type FieldValues,
+  type Path,
+  type UseFormReturn,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Button } from "@/components/ui/button";
-import { clearReviews, clearWifi, saveBranding, saveReviews, saveWifi } from "@/merchant/actions/venue-settings";
+import {
+  clearReviews,
+  clearWifi,
+  saveBranding,
+  saveReviews,
+  saveWifi,
+} from "@/merchant/actions/venue-settings";
 import {
   brandingSchema,
   reviewsSchema,
@@ -58,7 +71,11 @@ function useSave<T extends FieldValues>(form: UseFormReturn<T>, messages: Record
 export function BrandingForm({ venueId, defaults }: { venueId: string; defaults: BrandingValues }) {
   const { t } = useDictionary();
   const copy = t.venue.branding;
-  const form = useForm<BrandingValues>({ resolver: zodResolver(brandingSchema), defaultValues: defaults, mode: "onTouched" });
+  const form = useForm<BrandingValues>({
+    resolver: zodResolver(brandingSchema),
+    defaultValues: defaults,
+    mode: "onTouched",
+  });
   const { pending, run } = useSave(form, copy.errors);
 
   return (
@@ -68,17 +85,28 @@ export function BrandingForm({ venueId, defaults }: { venueId: string; defaults:
       onSubmit={form.handleSubmit((values) => {
         // Only the parts of the phone whose fields changed show as updating.
         const saved = form.formState.defaultValues ?? {};
-        const changed = (keys: (keyof BrandingValues)[]) => keys.some((key) => values[key] !== saved[key]);
+        const changed = (keys: (keyof BrandingValues)[]) =>
+          keys.some((key) => values[key] !== saved[key]);
         const parts: PreviewPart[] = [
           ...(changed(["venueName", "address"]) ? (["identity"] as const) : []),
           ...(changed(["themePreset", "font"]) ? (["theme"] as const) : []),
         ];
-        run(parts, () => saveBranding(venueId, values), () => form.reset(values));
+        run(
+          parts,
+          () => saveBranding(venueId, values),
+          () => form.reset(values),
+        );
       })}
     >
       <Panel id="details-title" title={copy.detailsTitle}>
         <div className="grid gap-5">
-          <TextField control={form.control} name="venueName" label={copy.nameLabel} messages={copy.errors} maxLength={80} />
+          <TextField
+            control={form.control}
+            name="venueName"
+            label={copy.nameLabel}
+            messages={copy.errors}
+            maxLength={80}
+          />
           <TextField
             control={form.control}
             name="address"
@@ -107,7 +135,11 @@ export function BrandingForm({ venueId, defaults }: { venueId: string; defaults:
           render={({ field }) => (
             <Field className="gap-3">
               <FieldLabel className="text-sm font-semibold text-leaf">{copy.themeLabel}</FieldLabel>
-              <RadioGroup value={field.value} onValueChange={field.onChange} className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3">
+              <RadioGroup
+                value={field.value}
+                onValueChange={field.onChange}
+                className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3"
+              >
                 {themePresetNames.map((preset) => {
                   const colours = themePresets[preset];
                   return (
@@ -117,9 +149,15 @@ export function BrandingForm({ venueId, defaults }: { venueId: string; defaults:
                     >
                       <RadioGroupItem value={preset} className="sr-only" />
                       <span aria-hidden="true" className="flex -space-x-1.5">
-                        {[colours.background, colours.surface, colours.accent, colours.ink].map((colour) => (
-                          <span key={colour} className="size-6 rounded-full border-2 border-white shadow-sm" style={{ background: colour }} />
-                        ))}
+                        {[colours.background, colours.surface, colours.accent, colours.ink].map(
+                          (colour) => (
+                            <span
+                              key={colour}
+                              className="size-6 rounded-full border-2 border-white shadow-sm"
+                              style={{ background: colour }}
+                            />
+                          ),
+                        )}
                       </span>
                       <span className="text-sm font-semibold">{copy.presets[preset]}</span>
                     </label>
@@ -135,7 +173,10 @@ export function BrandingForm({ venueId, defaults }: { venueId: string; defaults:
           label={copy.fontLabel}
           className="mt-6 max-w-sm"
           // Radix selects can't hold an empty value, so "theme" stands for the preset's own font.
-          options={[{ value: "theme", label: copy.fontDefault }, ...fonts.map((font) => ({ value: font, label: copy.fonts[font] }))]}
+          options={[
+            { value: "theme", label: copy.fontDefault },
+            ...fonts.map((font) => ({ value: font, label: copy.fonts[font] })),
+          ]}
         />
       </Panel>
 
@@ -162,7 +203,11 @@ export function WifiForm({
 }) {
   const { t } = useDictionary();
   const copy = t.venue.wifi;
-  const form = useForm<WifiValues>({ resolver: zodResolver(wifiSchema(savedSecurity)), defaultValues: defaults, mode: "onTouched" });
+  const form = useForm<WifiValues>({
+    resolver: zodResolver(wifiSchema(savedSecurity)),
+    defaultValues: defaults,
+    mode: "onTouched",
+  });
   const { pending, run } = useSave(form, copy.errors);
   const [clearing, startClearing] = useTransition();
   const clearingPreview = usePreviewUpdate(clearing);
@@ -173,7 +218,13 @@ export function WifiForm({
       <form
         noValidate
         className="grid gap-5"
-        onSubmit={form.handleSubmit((values) => run(["wifi"], () => saveWifi(venueId, values), () => form.reset({ ...values, password: "" })))}
+        onSubmit={form.handleSubmit((values) =>
+          run(
+            ["wifi"],
+            () => saveWifi(venueId, values),
+            () => form.reset({ ...values, password: "" }),
+          ),
+        )}
       >
         <TextField
           control={form.control}
@@ -189,7 +240,10 @@ export function WifiForm({
           control={form.control}
           name="security"
           label={copy.securityLabel}
-          options={(["WPA", "WEP", "NOPASS"] as const).map((value) => ({ value, label: copy.security[value] }))}
+          options={(["WPA", "WEP", "NOPASS"] as const).map((value) => ({
+            value,
+            label: copy.security[value],
+          }))}
         />
         {security !== "NOPASS" ? (
           <TextField
@@ -233,10 +287,22 @@ export function WifiForm({
   );
 }
 
-export function ReviewsForm({ venueId, defaults, testLabel }: { venueId: string; defaults: ReviewsValues; testLabel: string }) {
+export function ReviewsForm({
+  venueId,
+  defaults,
+  testLabel,
+}: {
+  venueId: string;
+  defaults: ReviewsValues;
+  testLabel: string;
+}) {
   const { t } = useDictionary();
   const copy = t.venue.reviews;
-  const form = useForm<ReviewsValues>({ resolver: zodResolver(reviewsSchema), defaultValues: defaults, mode: "onTouched" });
+  const form = useForm<ReviewsValues>({
+    resolver: zodResolver(reviewsSchema),
+    defaultValues: defaults,
+    mode: "onTouched",
+  });
   const { pending, run } = useSave(form, copy.errors);
   const [clearing, startClearing] = useTransition();
   const clearingPreview = usePreviewUpdate(clearing);
@@ -248,7 +314,13 @@ export function ReviewsForm({ venueId, defaults, testLabel }: { venueId: string;
       <form
         noValidate
         className="grid gap-5"
-        onSubmit={form.handleSubmit((values) => run(["reviews"], () => saveReviews(venueId, values), () => form.reset(values)))}
+        onSubmit={form.handleSubmit((values) =>
+          run(
+            ["reviews"],
+            () => saveReviews(venueId, values),
+            () => form.reset(values),
+          ),
+        )}
       >
         <TextField
           control={form.control}
@@ -285,7 +357,12 @@ export function ReviewsForm({ venueId, defaults, testLabel }: { venueId: string;
             </Button>
           ) : null}
           {saved && !form.formState.isDirty ? (
-            <a href={saved} target="_blank" rel="noreferrer" className="ml-1 text-sm font-semibold underline underline-offset-4">
+            <a
+              href={saved}
+              target="_blank"
+              rel="noreferrer"
+              className="ml-1 text-sm font-semibold underline underline-offset-4"
+            >
               {testLabel}
             </a>
           ) : null}

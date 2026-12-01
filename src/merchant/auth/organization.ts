@@ -29,7 +29,12 @@ export function canManageMember(actor: Role, target: Role) {
 
 export type OrganizationContext = {
   user: CurrentUser;
-  organization: { id: string; name: string; slug: string; venues: { id: string; slug: string; name: string; status: "DRAFT" | "LIVE" }[] };
+  organization: {
+    id: string;
+    name: string;
+    slug: string;
+    venues: { id: string; slug: string; name: string; status: "DRAFT" | "LIVE" }[];
+  };
   role: Role;
   /** True when a platform admin is working in an organisation they don't belong to. */
   viaPlatformAdmin: boolean;
@@ -39,7 +44,10 @@ const organizationSelect = {
   id: true,
   name: true,
   slug: true,
-  venues: { select: { id: true, slug: true, name: true, status: true }, orderBy: { createdAt: "asc" } },
+  venues: {
+    select: { id: true, slug: true, name: true, status: true },
+    orderBy: { createdAt: "asc" },
+  },
 } as const;
 
 /**
@@ -47,21 +55,26 @@ const organizationSelect = {
  * get their own role; platform admins act as owner. Everyone else gets null,
  * so a page can't even confirm the organisation exists.
  */
-const loadOrganization = cache(async (by: "slug" | "id", value: string): Promise<OrganizationContext | null> => {
-  const user = await requireUser();
-  const organization = await db.organization.findUnique({
-    where: by === "slug" ? { slug: value } : { id: value },
-    select: organizationSelect,
-  });
-  if (!organization) return null;
-  const membership = user.memberships.find((m) => m.organization.id === organization.id);
-  if (membership) return { user, organization, role: membership.role, viaPlatformAdmin: false };
-  if (user.isPlatformAdmin) return { user, organization, role: "OWNER", viaPlatformAdmin: true };
-  return null;
-});
+const loadOrganization = cache(
+  async (by: "slug" | "id", value: string): Promise<OrganizationContext | null> => {
+    const user = await requireUser();
+    const organization = await db.organization.findUnique({
+      where: by === "slug" ? { slug: value } : { id: value },
+      select: organizationSelect,
+    });
+    if (!organization) return null;
+    const membership = user.memberships.find((m) => m.organization.id === organization.id);
+    if (membership) return { user, organization, role: membership.role, viaPlatformAdmin: false };
+    if (user.isPlatformAdmin) return { user, organization, role: "OWNER", viaPlatformAdmin: true };
+    return null;
+  },
+);
 
 /** For pages: the organisation in the URL, or a 404 if it doesn't exist or isn't the user's. */
-export async function requireOrganization(slug: string, check: (role: Role) => boolean = () => true) {
+export async function requireOrganization(
+  slug: string,
+  check: (role: Role) => boolean = () => true,
+) {
   const context = await loadOrganization("slug", slug);
   if (!context) notFound();
   if (!check(context.role)) redirect(`/dashboard/${context.organization.slug}`);
@@ -69,7 +82,10 @@ export async function requireOrganization(slug: string, check: (role: Role) => b
 }
 
 /** For actions, which receive the organisation's ID in a hidden field. */
-export async function requireOrganizationById(id: unknown, check: (role: Role) => boolean = () => true) {
+export async function requireOrganizationById(
+  id: unknown,
+  check: (role: Role) => boolean = () => true,
+) {
   if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) redirect("/dashboard");
   const context = await loadOrganization("id", id);
   if (!context || !check(context.role)) redirect("/dashboard");

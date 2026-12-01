@@ -2,7 +2,7 @@
   --arrival-size: 48px;
   --arrival-leading: 5px;
   --arrival-lift: 27px;
-  --arrival-settled-scale: 0.40;
+  --arrival-settled-scale: 0.4;
   position: relative;
   display: inline-flex;
   flex: none;
@@ -10,8 +10,12 @@
 }
 
 @keyframes papu-fruit-arrival {
-  from { transform: translate(calc(-50% - var(--arrival-leading)), calc(-50% - var(--arrival-lift))); }
-  to { transform: translate(-50%, -50%) scale(var(--arrival-settled-scale)); }
+  from {
+    transform: translate(calc(-50% - var(--arrival-leading)), calc(-50% - var(--arrival-lift)));
+  }
+  to {
+    transform: translate(-50%, -50%) scale(var(--arrival-settled-scale));
+  }
 }
 
 /* Keep the one-shot mark entirely in the paper footer on short phones. */

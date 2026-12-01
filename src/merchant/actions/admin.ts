@@ -4,7 +4,12 @@ import { audit } from "@/merchant/audit";
 import { requirePlatformAdmin } from "@/merchant/auth/organization";
 import { db } from "@/merchant/db";
 import { issueInvitation } from "@/merchant/invitations";
-import { firstIssue, merchantFormSchema, type ActionResult, type MerchantValues } from "@/merchant/forms";
+import {
+  firstIssue,
+  merchantFormSchema,
+  type ActionResult,
+  type MerchantValues,
+} from "@/merchant/forms";
 import { slugify, venueSlugSchema } from "@/merchant/validation";
 import { refreshDashboard } from "@/merchant/refresh";
 
@@ -29,14 +34,28 @@ export async function createOrganization(values: MerchantValues): Promise<Action
   if (!parsed.success) return firstIssue(parsed.error);
   const { organizationName: name, ownerEmail, locale } = parsed.data;
 
-  const organizationSlug = await freeSlug(name, async (slug) => (await db.organization.count({ where: { slug } })) > 0);
-  const venueSlug = await freeSlug(name, async (slug) => (await db.venue.count({ where: { slug } })) > 0);
+  const organizationSlug = await freeSlug(
+    name,
+    async (slug) => (await db.organization.count({ where: { slug } })) > 0,
+  );
+  const venueSlug = await freeSlug(
+    name,
+    async (slug) => (await db.venue.count({ where: { slug } })) > 0,
+  );
 
   const organization = await db.$transaction(async (tx) => {
     const created = await tx.organization.create({ data: { name, slug: organizationSlug } });
-    const venue = await tx.venue.create({ data: { organizationId: created.id, name, slug: venueSlug } });
+    const venue = await tx.venue.create({
+      data: { organizationId: created.id, name, slug: venueSlug },
+    });
     await audit(
-      { action: "organization.created", actorId: admin.id, organizationId: created.id, targetType: "organization", targetId: created.id },
+      {
+        action: "organization.created",
+        actorId: admin.id,
+        organizationId: created.id,
+        targetType: "organization",
+        targetId: created.id,
+      },
       tx,
     );
     await audit(

@@ -1,11 +1,6 @@
 export default function PapayaMark({ className }: { className?: string }) {
   return (
-    <svg
-      className={className}
-      viewBox="0 0 100 104"
-      fill="none"
-      aria-hidden="true"
-    >
+    <svg className={className} viewBox="0 0 100 104" fill="none" aria-hidden="true">
       <path d="M72 30C70 16 79 5 96 4C97 21 86 31 72 30Z" fill="#32754C" />
       <path
         d="M55 22C70 13 83 21 85 38C86 47 83 55 84 67C85 87 73 99 53 101C31 103 11 95 8 79C4 61 19 47 33 37C42 31 48 26 55 22Z"

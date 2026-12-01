@@ -8,7 +8,13 @@ import { LoaderCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 
 /** PapuPay's field look, applied on top of the shadcn primitives. */
@@ -79,7 +85,10 @@ export function TextField<T extends FieldValues>({
             <Input
               id={id}
               aria-invalid={Boolean(error)}
-              aria-describedby={[description && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") || undefined}
+              aria-describedby={
+                [description && `${id}-hint`, error && `${id}-error`].filter(Boolean).join(" ") ||
+                undefined
+              }
               className={fieldInputClass}
               {...input}
               {...field}
@@ -124,7 +133,10 @@ export function SelectField<T extends FieldValues>({
               {label}
             </FieldLabel>
             <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger id={id} className={cn(fieldInputClass, "w-full data-[size=default]:h-12")}>
+              <SelectTrigger
+                id={id}
+                className={cn(fieldInputClass, "w-full data-[size=default]:h-12")}
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -151,8 +163,18 @@ export function SubmitButton({
 }: { pending: boolean; children: ReactNode } & ComponentProps<typeof Button>) {
   // Spread first: a caller's disabled={false} must not cancel "disabled while pending".
   return (
-    <Button type="submit" size="lg" variant="primary" {...props} disabled={pending || props.disabled} aria-busy={pending} className={className}>
-      {pending ? <LoaderCircle data-icon="inline-start" aria-hidden="true" className="animate-spin" /> : null}
+    <Button
+      type="submit"
+      size="lg"
+      variant="primary"
+      {...props}
+      disabled={pending || props.disabled}
+      aria-busy={pending}
+      className={className}
+    >
+      {pending ? (
+        <LoaderCircle data-icon="inline-start" aria-hidden="true" className="animate-spin" />
+      ) : null}
       {children}
     </Button>
   );

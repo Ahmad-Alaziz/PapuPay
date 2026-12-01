@@ -10,7 +10,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { setDashboardLocale } from "@/merchant/actions/locale";
-import { dashboardLocaleNames, dashboardLocales, type DashboardLocale } from "@/merchant/i18n/config";
+import {
+  dashboardLocaleNames,
+  dashboardLocales,
+  type DashboardLocale,
+} from "@/merchant/i18n/config";
 
 /**
  * Languages listed in their own script; no flags, since flags stand for
@@ -53,12 +57,20 @@ export function LanguageMenu({
           )}
           {/* In a collapsed sidebar only the icon shows. */}
           <span className="lg:group-data-[collapsed=true]/sidebar:hidden">{locale}</span>
-          <ChevronDown aria-hidden="true" className="size-3.5 opacity-60 lg:group-data-[collapsed=true]/sidebar:hidden" />
+          <ChevronDown
+            aria-hidden="true"
+            className="size-3.5 opacity-60 lg:group-data-[collapsed=true]/sidebar:hidden"
+          />
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="min-w-44">
           <DropdownMenuLabel className="text-xs text-muted-foreground">{label}</DropdownMenuLabel>
           {dashboardLocales.map((code) => (
-            <DropdownMenuItem key={code} lang={code} onSelect={() => choose(code)} className="justify-between gap-6">
+            <DropdownMenuItem
+              key={code}
+              lang={code}
+              onSelect={() => choose(code)}
+              className="justify-between gap-6"
+            >
               <span>{dashboardLocaleNames[code]}</span>
               {code === locale ? (
                 <Check aria-hidden="true" className="size-4" />

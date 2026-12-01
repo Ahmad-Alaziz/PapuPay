@@ -4,15 +4,15 @@ PapuPay runs as one web service: venue marketing pages, the merchant dashboard, 
 
 ## Deployable pieces
 
-| Piece | Responsibility | Source |
-| --- | --- | --- |
-| Next.js app | Marketing, dashboard, guest UI, contact handler and API routes. | [App tree](../../src/app), [contact route](../../src/app/api/contact/route.ts) |
-| PostgreSQL via Supabase | Organizations, venues, loyalty cards/events, sessions, Wallet registrations and queue state. | [Prisma schema](../../prisma/schema.prisma) |
-| Supabase Storage | Venue logos, banners and menu files. | [Storage integration](../../src/merchant/storage.ts) |
-| iOS app / App Clip | Native presentation, API client, Wi-Fi join and Wallet/recovery controls. | [Swift shared code](../../apps/ios/Shared) |
-| Apple Wallet / APNs | PassKit asks for updates; APNs notifies devices to fetch replacement passes. | [Protocol](../../src/guest-api/wallet-protocol.ts), [APNs sender](../../src/guest-api/wallet-apns.ts) |
-| Google Wallet | Server signs a save URL for a venue's configured class. | [Google signer](../../src/guest-api/google-wallet.ts) |
-| Mailjet | Sends sign-in, invitation and contact messages. | [Merchant email](../../src/merchant/email.ts), [contact mail](../../src/lib/mailjet.ts) |
+| Piece                   | Responsibility                                                                               | Source                                                                                                |
+| ----------------------- | -------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| Next.js app             | Marketing, dashboard, guest UI, contact handler and API routes.                              | [App tree](../../src/app), [contact route](../../src/app/api/contact/route.ts)                        |
+| PostgreSQL via Supabase | Organizations, venues, loyalty cards/events, sessions, Wallet registrations and queue state. | [Prisma schema](../../prisma/schema.prisma)                                                           |
+| Supabase Storage        | Venue logos, banners and menu files.                                                         | [Storage integration](../../src/merchant/storage.ts)                                                  |
+| iOS app / App Clip      | Native presentation, API client, Wi-Fi join and Wallet/recovery controls.                    | [Swift shared code](../../apps/ios/Shared)                                                            |
+| Apple Wallet / APNs     | PassKit asks for updates; APNs notifies devices to fetch replacement passes.                 | [Protocol](../../src/guest-api/wallet-protocol.ts), [APNs sender](../../src/guest-api/wallet-apns.ts) |
+| Google Wallet           | Server signs a save URL for a venue's configured class.                                      | [Google signer](../../src/guest-api/google-wallet.ts)                                                 |
+| Mailjet                 | Sends sign-in, invitation and contact messages.                                              | [Merchant email](../../src/merchant/email.ts), [contact mail](../../src/lib/mailjet.ts)               |
 
 The guest API route creates the API with a database-backed live venue catalog and card store; its route exports GET, HEAD, POST and DELETE. ([route handler](../../src/app/api/%5B...venue%5D/route.ts))
 

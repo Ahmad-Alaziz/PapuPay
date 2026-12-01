@@ -3,12 +3,7 @@ import { cache } from "react";
 import type { Prisma } from "@/generated/prisma/client";
 import { audit } from "./audit";
 import { db } from "./db";
-import {
-  needsNewVersion,
-  rewardOf,
-  type LoyaltyRules,
-  type ProgramCopy,
-} from "./loyalty-rules";
+import { needsNewVersion, rewardOf, type LoyaltyRules, type ProgramCopy } from "./loyalty-rules";
 
 export { wizardSteps, type WizardStep } from "./loyalty-rules";
 
@@ -68,7 +63,11 @@ export type LoyaltyDraft = NonNullable<Awaited<ReturnType<typeof getLoyalty>>>;
  * one, and returns the version new members should join. Call inside the
  * publish transaction (step 4), so the release and its version land together.
  */
-export async function freezeLoyaltyVersion(tx: Prisma.TransactionClient, venueId: string, actorId: string) {
+export async function freezeLoyaltyVersion(
+  tx: Prisma.TransactionClient,
+  venueId: string,
+  actorId: string,
+) {
   const program = await tx.loyaltyProgram.findUnique({ where: { venueId } });
   if (!program) return null;
   const latest = await tx.loyaltyProgramVersion.findFirst({

@@ -21,7 +21,9 @@ export async function startSession(userId: string) {
   const { token, hash } = newToken();
   const userAgent = (await headers()).get("user-agent")?.slice(0, 300) ?? null;
   const now = Date.now();
-  await db.session.create({ data: { userId, tokenHash: hash, expiresAt: new Date(now + idleLifetime), userAgent } });
+  await db.session.create({
+    data: { userId, tokenHash: hash, expiresAt: new Date(now + idleLifetime), userAgent },
+  });
   (await cookies()).set(sessionCookie, token, {
     httpOnly: true,
     secure: production,
@@ -34,8 +36,15 @@ export async function startSession(userId: string) {
 export async function endSession() {
   const store = await cookies();
   const token = store.get(sessionCookie)?.value;
-  if (isWellFormedToken(token)) await db.session.deleteMany({ where: { tokenHash: hashToken(token) } });
-  store.delete({ name: sessionCookie, path: "/", secure: production, httpOnly: true, sameSite: "lax" });
+  if (isWellFormedToken(token))
+    await db.session.deleteMany({ where: { tokenHash: hashToken(token) } });
+  store.delete({
+    name: sessionCookie,
+    path: "/",
+    secure: production,
+    httpOnly: true,
+    sameSite: "lax",
+  });
 }
 
 /**
@@ -68,12 +77,20 @@ export const getCurrentUser = cache(async () => {
     },
   });
   const now = Date.now();
-  if (!session || session.expiresAt.getTime() <= now || session.createdAt.getTime() + maxLifetime <= now) return null;
+  if (
+    !session ||
+    session.expiresAt.getTime() <= now ||
+    session.createdAt.getTime() + maxLifetime <= now
+  )
+    return null;
   if (now - session.renewedAt.getTime() >= renewEvery) {
     // After the response, so the page doesn't wait for it.
     after(() =>
       db.session
-        .update({ where: { id: session.id }, data: { renewedAt: new Date(now), expiresAt: new Date(now + idleLifetime) } })
+        .update({
+          where: { id: session.id },
+          data: { renewedAt: new Date(now), expiresAt: new Date(now + idleLifetime) },
+        })
         .catch(() => {}),
     );
   }

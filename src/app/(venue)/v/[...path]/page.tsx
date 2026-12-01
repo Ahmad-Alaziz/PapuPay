@@ -1,9 +1,6 @@
 import { notFound } from "next/navigation";
 import VenueEntry from "@/components/venue/venue-entry";
-import VenueBootstrap, {
-  venueScreens,
-  type VenueScreen,
-} from "@/components/venue/venue-bootstrap";
+import VenueBootstrap, { venueScreens, type VenueScreen } from "@/components/venue/venue-bootstrap";
 
 const slug = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
 
@@ -17,11 +14,7 @@ export function generateStaticParams() {
   }));
 }
 
-export default async function VenuePage({
-  params,
-}: {
-  params: Promise<{ path: string[] }>;
-}) {
+export default async function VenuePage({ params }: { params: Promise<{ path: string[] }> }) {
   const { path } = await params;
   const [venue, destination = "home"] = path;
   if (

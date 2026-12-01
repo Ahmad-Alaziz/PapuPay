@@ -20,7 +20,11 @@ export default function BrandingPage(props: PageProps<"/dashboard/[org]/[venue]/
 async function Branding({ params, searchParams }: PageProps<"/dashboard/[org]/[venue]/branding">) {
   const { org, venue: venueSlug } = await params;
   const { context, venue } = await requireVenue(org, venueSlug);
-  const [{ locale, t }, query, draft] = await Promise.all([getDashboardDictionary(), searchParams, getVenueDraft(venue.id)]);
+  const [{ locale, t }, query, draft] = await Promise.all([
+    getDashboardDictionary(),
+    searchParams,
+    getVenueDraft(venue.id),
+  ]);
   const copy = t.venue.branding;
   const imageTypes = uploadRules.BANNER.types.join(",");
 
@@ -61,7 +65,9 @@ async function Branding({ params, searchParams }: PageProps<"/dashboard/[org]/[v
         />
         <div className="mt-8 border-t border-border pt-6">
           <h3 className="font-semibold">{copy.logoWhiteTitle}</h3>
-          <p className="mt-1 mb-4 text-sm leading-relaxed text-muted-foreground">{copy.logoWhiteBody}</p>
+          <p className="mt-1 mb-4 text-sm leading-relaxed text-muted-foreground">
+            {copy.logoWhiteBody}
+          </p>
           <AssetUpload
             venueId={venue.id}
             kind="LOGO_WHITE"

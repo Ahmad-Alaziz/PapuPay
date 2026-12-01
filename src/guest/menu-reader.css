@@ -88,9 +88,7 @@
   text-decoration: none;
 }
 
-.guest-menu-reader
-  .guest-reader-controls
-  > :is(button:not(:disabled), a):hover {
+.guest-menu-reader .guest-reader-controls > :is(button:not(:disabled), a):hover {
   border-color: var(--ink);
 }
 
@@ -331,7 +329,9 @@
   border-radius: 20px;
   color: var(--ink);
   background: var(--surface);
-  box-shadow: 0 4px 0 var(--ink), 0 12px 32px #102e2426;
+  box-shadow:
+    0 4px 0 var(--ink),
+    0 12px 32px #102e2426;
 }
 
 .papu-menu-overlay::backdrop {
@@ -403,7 +403,7 @@
 }
 .papu-menu-facts dt {
   color: var(--muted);
-  font-size: .85rem;
+  font-size: 0.85rem;
 }
 .papu-menu-facts dd {
   margin: 4px 0 0;

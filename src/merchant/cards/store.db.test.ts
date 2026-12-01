@@ -33,7 +33,9 @@ describe.skipIf(!url)("card store (PostgreSQL)", () => {
 
   afterAll(async () => {
     if (!db) return;
-    await db.venue.deleteMany({ where: { organizationId: { in: organizationIds } } }).catch(() => {});
+    await db.venue
+      .deleteMany({ where: { organizationId: { in: organizationIds } } })
+      .catch(() => {});
     await db.$disconnect();
   });
 
@@ -42,9 +44,16 @@ describe.skipIf(!url)("card store (PostgreSQL)", () => {
     const slug = `cards-${randomBytes(4).toString("hex")}`;
     const organization = await db.organization.create({ data: { name: slug, slug } });
     organizationIds.push(organization.id);
-    const venue = await db.venue.create({ data: { organizationId: organization.id, slug, name: slug, status: "LIVE" } });
+    const venue = await db.venue.create({
+      data: { organizationId: organization.id, slug, name: slug, status: "LIVE" },
+    });
     const program = await db.loyaltyProgram.create({
-      data: { venueId: venue.id, copy: { pl: { name: "Kawa", reward: "kawa", description: "" } }, stampsRequired: rules.stampsRequired ?? 6, completedSteps: [] },
+      data: {
+        venueId: venue.id,
+        copy: { pl: { name: "Kawa", reward: "kawa", description: "" } },
+        stampsRequired: rules.stampsRequired ?? 6,
+        completedSteps: [],
+      },
     });
     await db.loyaltyProgramVersion.create({
       data: {
@@ -67,8 +76,12 @@ describe.skipIf(!url)("card store (PostgreSQL)", () => {
     return { venue, store, token, card };
   }
 
-  const stamp = (store: Store, code: string, extra: Record<string, unknown> = {}, actionId: string = randomUUID()) =>
-    store.act(code, actionId, { kind: "stamp", ...extra }, actor);
+  const stamp = (
+    store: Store,
+    code: string,
+    extra: Record<string, unknown> = {},
+    actionId: string = randomUUID(),
+  ) => store.act(code, actionId, { kind: "stamp", ...extra }, actor);
 
   it("creates a card the guest app can read back", async () => {
     const { store, token, card } = await venueWithCard();
@@ -95,36 +108,64 @@ describe.skipIf(!url)("card store (PostgreSQL)", () => {
   });
 
   it("turns a full card into a reward, gives it once, and carries over", async () => {
-    const { store, card } = await venueWithCard({ stampsRequired: 3, earnMethod: "PER_ITEM", maxPerTransaction: 5 });
+    const { store, card } = await venueWithCard({
+      stampsRequired: 3,
+      earnMethod: "PER_ITEM",
+      maxPerTransaction: 5,
+    });
     const full = await stamp(store, card.checkout, { items: 4 });
     expect(full.card.balance).toMatchObject({ stamps: 1, rewardsAvailable: 1 });
     const given = await store.act(card.checkout, randomUUID(), { kind: "redeem" }, actor);
     expect(given.card.balance).toMatchObject({ stamps: 1, rewardsAvailable: 0 });
-    await expect(store.act(card.checkout, randomUUID(), { kind: "redeem" }, actor)).rejects.toMatchObject({ message: "reward_unavailable" });
+    await expect(
+      store.act(card.checkout, randomUUID(), { kind: "redeem" }, actor),
+    ).rejects.toMatchObject({ message: "reward_unavailable" });
   });
 
   it("caps at the per-transaction and daily limits", async () => {
-    const { store, card } = await venueWithCard({ stampsRequired: 20, earnMethod: "PER_ITEM", maxPerTransaction: 3, maxPerDay: 4 });
+    const { store, card } = await venueWithCard({
+      stampsRequired: 20,
+      earnMethod: "PER_ITEM",
+      maxPerTransaction: 3,
+      maxPerDay: 4,
+    });
     expect((await stamp(store, card.checkout, { items: 5 })).stampsAdded).toBe(3);
     const second = await stamp(store, card.checkout, { items: 3 });
     expect(second).toMatchObject({ stampsAdded: 1, limitedByDay: true });
-    await expect(stamp(store, card.checkout, { items: 1 })).rejects.toMatchObject({ message: "daily_limit_reached" });
+    await expect(stamp(store, card.checkout, { items: 1 })).rejects.toMatchObject({
+      message: "daily_limit_reached",
+    });
   });
 
   it("stamps by amount, ignoring the remainder", async () => {
-    const { store, card } = await venueWithCard({ earnMethod: "PER_AMOUNT", amountPerStampMinor: 2000, stampsRequired: 10 });
+    const { store, card } = await venueWithCard({
+      earnMethod: "PER_AMOUNT",
+      amountPerStampMinor: 2000,
+      stampsRequired: 10,
+    });
     expect((await stamp(store, card.checkout, { amountMinor: 4500 })).stampsAdded).toBe(2);
-    await expect(stamp(store, card.checkout, { amountMinor: 1500 })).rejects.toMatchObject({ message: "amount_too_low" });
+    await expect(stamp(store, card.checkout, { amountMinor: 1500 })).rejects.toMatchObject({
+      message: "amount_too_low",
+    });
   });
 
   it("needs a receipt when the rules say so, and uses each one once", async () => {
     const { store, card } = await venueWithCard({ requireReceipt: true });
-    await expect(stamp(store, card.checkout)).rejects.toMatchObject({ message: "receipt_required" });
+    await expect(stamp(store, card.checkout)).rejects.toMatchObject({
+      message: "receipt_required",
+    });
     const first = await stamp(store, card.checkout, { receipt: "FV/1/2026" });
-    await expect(stamp(store, card.checkout, { receipt: "FV/1/2026" })).rejects.toMatchObject({ message: "receipt_already_used" });
+    await expect(stamp(store, card.checkout, { receipt: "FV/1/2026" })).rejects.toMatchObject({
+      message: "receipt_already_used",
+    });
     // Undoing the stamp frees its receipt.
     const event = first.card.history[0];
-    await store.act(card.checkout, randomUUID(), { kind: "reverse", eventId: event.id, reason: "wrong card" }, actor);
+    await store.act(
+      card.checkout,
+      randomUUID(),
+      { kind: "reverse", eventId: event.id, reason: "wrong card" },
+      actor,
+    );
     expect((await stamp(store, card.checkout, { receipt: "FV/1/2026" })).stampsAdded).toBe(1);
   });
 
@@ -135,33 +176,63 @@ describe.skipIf(!url)("card store (PostgreSQL)", () => {
     await store.act(card.checkout, randomUUID(), { kind: "redeem" }, actor);
     const target = one.card.history[0];
     await expect(
-      store.act(card.checkout, randomUUID(), { kind: "reverse", eventId: target.id, reason: "test" }, actor),
+      store.act(
+        card.checkout,
+        randomUUID(),
+        { kind: "reverse", eventId: target.id, reason: "test" },
+        actor,
+      ),
     ).rejects.toMatchObject({ message: "correction_not_possible" });
 
     const { store: other, card: fresh } = await venueWithCard();
     const wrong = await stamp(other, fresh.checkout);
-    const undone = await other.act(fresh.checkout, randomUUID(), { kind: "reverse", eventId: wrong.card.history[0].id, reason: "test" }, actor);
+    const undone = await other.act(
+      fresh.checkout,
+      randomUUID(),
+      { kind: "reverse", eventId: wrong.card.history[0].id, reason: "test" },
+      actor,
+    );
     expect(undone.card.balance.stamps).toBe(0);
-    expect(undone.card.history.find((event) => event.id === wrong.card.history[0].id)?.reversed).toBe(true);
+    expect(
+      undone.card.history.find((event) => event.id === wrong.card.history[0].id)?.reversed,
+    ).toBe(true);
     await expect(
-      other.act(fresh.checkout, randomUUID(), { kind: "reverse", eventId: wrong.card.history[0].id, reason: "again" }, actor),
+      other.act(
+        fresh.checkout,
+        randomUUID(),
+        { kind: "reverse", eventId: wrong.card.history[0].id, reason: "again" },
+        actor,
+      ),
     ).rejects.toMatchObject({ message: "event_already_reversed" });
   });
 
   it("only finds cards of its own venue", async () => {
     const { card } = await venueWithCard();
     const { store: elsewhere } = await venueWithCard();
-    await expect(elsewhere.lookup(card.checkout)).rejects.toMatchObject({ message: "card_not_found" });
+    await expect(elsewhere.lookup(card.checkout)).rejects.toMatchObject({
+      message: "card_not_found",
+    });
   });
 
   it("keeps the rules a card joined under when the programme changes", async () => {
     const { venue, store, card } = await venueWithCard({ stampsRequired: 6 });
     const program = await db.loyaltyProgram.findUniqueOrThrow({ where: { venueId: venue.id } });
     await db.loyaltyProgramVersion.create({
-      data: { programId: program.id, version: 2, reward: { pl: "kawa" }, stampsRequired: 10, earnMethod: "PER_PURCHASE", currency: "PLN", requireReceipt: false },
+      data: {
+        programId: program.id,
+        version: 2,
+        reward: { pl: "kawa" },
+        stampsRequired: 10,
+        earnMethod: "PER_PURCHASE",
+        currency: "PLN",
+        requireReceipt: false,
+      },
     });
     expect((await store.lookup(card.checkout)).balance.goal).toBe(6);
-    const newcomer = await store.createGuest(randomBytes(32).toString("base64url"), Date.now() + 60_000);
+    const newcomer = await store.createGuest(
+      randomBytes(32).toString("base64url"),
+      Date.now() + 60_000,
+    );
     expect(newcomer?.goal).toBe(10);
   });
 
@@ -186,11 +257,23 @@ describe.skipIf(!url)("card store (PostgreSQL)", () => {
     const { store, card } = await venueWithCard();
     const entry = await store.wallet.restoreLink(card.checkout, Date.now(), Date.now() + 60_000);
     const session = randomBytes(32).toString("base64url");
-    const restored = await store.wallet.recover(entry!.reference, entry!.version, (await import("node:crypto")).createHash("sha256").update(session).digest("hex"), Date.now() + 60_000);
+    const restored = await store.wallet.recover(
+      entry!.reference,
+      entry!.version,
+      (await import("node:crypto")).createHash("sha256").update(session).digest("hex"),
+      Date.now() + 60_000,
+    );
     expect(restored?.code).toBe(card.code);
     expect((await store.guest(session))?.code).toBe(card.code);
     await store.wallet.revoke(card.checkout);
-    expect(await store.wallet.recover(entry!.reference, entry!.version, "x".repeat(64), Date.now() + 60_000)).toBeNull();
+    expect(
+      await store.wallet.recover(
+        entry!.reference,
+        entry!.version,
+        "x".repeat(64),
+        Date.now() + 60_000,
+      ),
+    ).toBeNull();
   });
 
   it("rate-limits failed attempts per client", async () => {

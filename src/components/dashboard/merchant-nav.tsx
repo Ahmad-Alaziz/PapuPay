@@ -39,13 +39,21 @@ export type NavMerchant = {
 };
 
 export type MerchantNavLabels = {
-  nav: Record<"overview" | "counter" | "branding" | "wifi" | "reviews" | "menu" | "loyalty" | "team", string>;
+  nav: Record<
+    "overview" | "counter" | "branding" | "wifi" | "reviews" | "menu" | "loyalty" | "team",
+    string
+  >;
   soon: string;
   venue: string;
   navLabel: string;
 };
 
-const sections: { key: keyof MerchantNavLabels["nav"]; icon: LucideIcon; settings?: boolean; later?: boolean }[] = [
+const sections: {
+  key: keyof MerchantNavLabels["nav"];
+  icon: LucideIcon;
+  settings?: boolean;
+  later?: boolean;
+}[] = [
   { key: "overview", icon: LayoutDashboard },
   // Everyone stamps; staff see only these two.
   { key: "counter", icon: ScanLine },
@@ -57,7 +65,8 @@ const sections: { key: keyof MerchantNavLabels["nav"]; icon: LucideIcon; setting
   { key: "team", icon: Users, settings: true },
 ];
 
-const isVenueSection = (key: string): key is VenueSection => (venueSections as readonly string[]).includes(key);
+const isVenueSection = (key: string): key is VenueSection =>
+  (venueSections as readonly string[]).includes(key);
 
 /** A sidebar item; in a collapsed sidebar, a centred square around its icon. */
 export const navItemClass =
@@ -68,13 +77,23 @@ export const navItemClass =
  * first venue when none is selected yet. Stays mounted between pages, so only
  * the highlighted item changes.
  */
-export function MerchantNav({ merchant, labels }: { merchant: NavMerchant; labels: MerchantNavLabels }) {
+export function MerchantNav({
+  merchant,
+  labels,
+}: {
+  merchant: NavMerchant;
+  labels: MerchantNavLabels;
+}) {
   const pathname = usePathname();
   const params = useParams<{ venue?: string }>();
   const venue = merchant.venues.find((v) => v.slug === params.venue) ?? merchant.venues[0];
   // Switching venue keeps the section open; staff land on the Counter.
   const openSection = pathname.split("/")[4];
-  const switchTo: VenueSection = isVenueSection(openSection) ? openSection : merchant.canEdit ? "branding" : "counter";
+  const switchTo: VenueSection = isVenueSection(openSection)
+    ? openSection
+    : merchant.canEdit
+      ? "branding"
+      : "counter";
 
   const hrefFor = (key: keyof MerchantNavLabels["nav"]) => {
     if (key === "overview") return paths.organization(merchant.slug);
@@ -87,8 +106,13 @@ export function MerchantNav({ merchant, labels }: { merchant: NavMerchant; label
     // minmax(0, 1fr): grid cells may shrink, so the nav row scrolls on phones instead of widening the page.
     <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       {merchant.venues.length > 1 ? (
-        <nav aria-label={labels.venue} className="rounded-2xl bg-muted/70 p-3 lg:group-data-[collapsed=true]/sidebar:hidden">
-          <p className="px-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">{labels.venue}</p>
+        <nav
+          aria-label={labels.venue}
+          className="rounded-2xl bg-muted/70 p-3 lg:group-data-[collapsed=true]/sidebar:hidden"
+        >
+          <p className="px-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">
+            {labels.venue}
+          </p>
           <ul className="mt-1.5 grid gap-1">
             {merchant.venues.map((option) => (
               <li key={option.slug}>
@@ -110,7 +134,9 @@ export function MerchantNav({ merchant, labels }: { merchant: NavMerchant; label
             .filter((section) => merchant.canEdit || !section.settings)
             .map(({ key, icon: Icon, later }) => {
               const href = later ? null : hrefFor(key);
-              const active = href !== null && (key === "overview" ? pathname === href : pathname.startsWith(href));
+              const active =
+                href !== null &&
+                (key === "overview" ? pathname === href : pathname.startsWith(href));
               return (
                 <li key={key}>
                   {href ? (
@@ -118,14 +144,21 @@ export function MerchantNav({ merchant, labels }: { merchant: NavMerchant; label
                       href={href}
                       title={labels.nav[key]}
                       aria-current={active ? "page" : undefined}
-                      className={cn(navItemClass, active ? "bg-leaf text-cream" : "text-leaf hover:bg-leaf/[0.07]")}
+                      className={cn(
+                        navItemClass,
+                        active ? "bg-leaf text-cream" : "text-leaf hover:bg-leaf/[0.07]",
+                      )}
                     >
                       <Icon aria-hidden="true" className="size-4.5 shrink-0" />
                       <SidebarLabel>{labels.nav[key]}</SidebarLabel>
                       <LinkPending />
                     </Link>
                   ) : (
-                    <span aria-disabled="true" title={labels.nav[key]} className={cn(navItemClass, "text-leaf/45")}>
+                    <span
+                      aria-disabled="true"
+                      title={labels.nav[key]}
+                      className={cn(navItemClass, "text-leaf/45")}
+                    >
                       <Icon aria-hidden="true" className="size-4.5 shrink-0" />
                       <SidebarLabel>{labels.nav[key]}</SidebarLabel>
                       <span className="ml-auto shrink-0 rounded-full bg-leaf/[0.06] px-2 py-0.5 text-[0.68rem] font-bold tracking-wide text-leaf/55 uppercase lg:group-data-[collapsed=true]/sidebar:hidden">

@@ -15,7 +15,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { cardAction, lookupCard, type CounterError, type CounterInput } from "@/merchant/actions/counter";
+import {
+  cardAction,
+  lookupCard,
+  type CounterError,
+  type CounterInput,
+} from "@/merchant/actions/counter";
 import type { CounterCard } from "@/merchant/cards/store";
 import { intlLocale } from "@/merchant/i18n/config";
 import { parseAmountMinor, stampsForPurchase } from "@/merchant/loyalty-rules";
@@ -51,7 +56,10 @@ export function CounterScreen({ venueId, canUndo }: { venueId: string; canUndo: 
     setDone(null);
     setPresented(value);
     startLooking(async () => {
-      const result = await lookupCard(venueId, value).catch(() => ({ ok: false as const, error: "failed" as const }));
+      const result = await lookupCard(venueId, value).catch(() => ({
+        ok: false as const,
+        error: "failed" as const,
+      }));
       if (result.ok) setCard(result.card);
       else {
         setPresented(null);
@@ -88,9 +96,17 @@ export function CounterScreen({ venueId, canUndo }: { venueId: string; canUndo: 
             transition={{ duration: 0.18, ease: "easeOut" }}
             className="grid gap-5"
           >
-            <QrScanner active={scanning && !looking} accept={isCardQr} onCode={lookUp} labels={copy} />
+            <QrScanner
+              active={scanning && !looking}
+              accept={isCardQr}
+              onCode={lookUp}
+              labels={copy}
+            />
             {error ? (
-              <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
+              <p
+                role="alert"
+                className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
+              >
                 {error}
               </p>
             ) : null}
@@ -116,8 +132,20 @@ export function CounterScreen({ venueId, canUndo }: { venueId: string; canUndo: 
                   maxLength={12}
                   className={cn(fieldInputClass, "font-mono tracking-[0.2em] uppercase")}
                 />
-                <Button type="submit" size="lg" variant="primary" className="h-12" disabled={looking || manual.trim().length < 8}>
-                  {looking ? <LoaderCircle data-icon="inline-start" aria-hidden="true" className="animate-spin" /> : null}
+                <Button
+                  type="submit"
+                  size="lg"
+                  variant="primary"
+                  className="h-12"
+                  disabled={looking || manual.trim().length < 8}
+                >
+                  {looking ? (
+                    <LoaderCircle
+                      data-icon="inline-start"
+                      aria-hidden="true"
+                      className="animate-spin"
+                    />
+                  ) : null}
                   {copy.find}
                 </Button>
               </div>
@@ -147,7 +175,10 @@ export function CounterScreen({ venueId, canUndo }: { venueId: string; canUndo: 
                 locale={locale}
               />
             ) : (
-              <div role="status" className="grid h-64 place-items-center rounded-[1.75rem] bg-card text-muted-foreground">
+              <div
+                role="status"
+                className="grid h-64 place-items-center rounded-[1.75rem] bg-card text-muted-foreground"
+              >
                 <span className="inline-flex items-center gap-2 text-sm font-semibold">
                   <LoaderCircle aria-hidden="true" className="size-4 animate-spin" />
                   {copy.looking}
@@ -193,13 +224,23 @@ function CardPanel({
   const actionId = useRef<string>(crypto.randomUUID());
 
   const reward = rules.reward[locale] ?? rules.reward.pl ?? "";
-  const leftToday = rules.maxPerDay === null ? null : Math.max(0, rules.maxPerDay - card.stampsToday);
+  const leftToday =
+    rules.maxPerDay === null ? null : Math.max(0, rules.maxPerDay - card.stampsToday);
   const maxItems = rules.maxPerTransaction ?? 50;
   const amountMinor = parseAmountMinor(amount);
   const wouldStamp = stampsForPurchase(rules, { items, amountMinor: amountMinor ?? 0 });
   const stamps = leftToday === null ? wouldStamp : Math.min(wouldStamp, leftToday);
-  const date = (iso: string) => new Intl.DateTimeFormat(intlLocale[locale], { day: "numeric", month: "short" }).format(new Date(iso));
-  const time = (iso: string) => new Intl.DateTimeFormat(intlLocale[locale], { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
+  const date = (iso: string) =>
+    new Intl.DateTimeFormat(intlLocale[locale], { day: "numeric", month: "short" }).format(
+      new Date(iso),
+    );
+  const time = (iso: string) =>
+    new Intl.DateTimeFormat(intlLocale[locale], {
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(iso));
 
   function run(input: CounterInput, outcome: (stampsAdded: number, limitedByDay: boolean) => Done) {
     setError(null);
@@ -234,13 +275,20 @@ function CardPanel({
         ...(rules.earnMethod === "PER_AMOUNT" ? { amount } : {}),
         ...(rules.requireReceipt || receipt.trim() ? { receipt } : {}),
       },
-      (added, limited) => ({ message: copy.stamped(added), note: limited ? copy.limitedByDay : undefined, tone: "stamp" }),
+      (added, limited) => ({
+        message: copy.stamped(added),
+        note: limited ? copy.limitedByDay : undefined,
+        tone: "stamp",
+      }),
     );
 
   const canStamp = stamps > 0 && (!rules.requireReceipt || receipt.trim().length >= 2) && !pending;
 
   return (
-    <section aria-label={formatCode(card.code)} className="overflow-hidden rounded-[1.75rem] border border-border bg-card">
+    <section
+      aria-label={formatCode(card.code)}
+      className="overflow-hidden rounded-[1.75rem] border border-border bg-card"
+    >
       <header className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
         <div>
           <p className="font-mono text-lg font-bold tracking-[0.15em]">{formatCode(card.code)}</p>
@@ -260,7 +308,9 @@ function CardPanel({
         <div className="grid gap-3">
           <Stamps count={balance.stamps} goal={balance.goal} />
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <p className="font-heading text-2xl font-bold">{copy.progress(balance.stamps, balance.goal)}</p>
+            <p className="font-heading text-2xl font-bold">
+              {copy.progress(balance.stamps, balance.goal)}
+            </p>
             {balance.rewardsAvailable > 0 ? (
               <span className="inline-flex items-center gap-1.5 rounded-full bg-papaya px-3 py-1 text-sm font-bold text-leaf">
                 <Gift aria-hidden="true" className="size-4" />
@@ -288,7 +338,11 @@ function CardPanel({
               )}
             >
               <span className="grid size-10 shrink-0 place-items-center rounded-full bg-leaf text-cream">
-                {done.tone === "undo" ? <Undo2 aria-hidden="true" className="size-5" /> : <Check aria-hidden="true" className="size-5" />}
+                {done.tone === "undo" ? (
+                  <Undo2 aria-hidden="true" className="size-5" />
+                ) : (
+                  <Check aria-hidden="true" className="size-5" />
+                )}
               </span>
               <span>
                 <span className="block font-bold">{done.message}</span>
@@ -299,7 +353,10 @@ function CardPanel({
         </AnimatePresence>
 
         {error ? (
-          <p role="alert" className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive">
+          <p
+            role="alert"
+            className="rounded-2xl bg-destructive/10 px-4 py-3 text-sm font-medium text-destructive"
+          >
             {error}
           </p>
         ) : null}
@@ -310,7 +367,9 @@ function CardPanel({
             size="xl"
             variant="leaf"
             disabled={pending}
-            onClick={() => run({ kind: "redeem" }, () => ({ message: copy.redeemed, tone: "reward" }))}
+            onClick={() =>
+              run({ kind: "redeem" }, () => ({ message: copy.redeemed, tone: "reward" }))
+            }
           >
             <Gift data-icon="inline-start" aria-hidden="true" />
             {copy.giveReward}
@@ -330,13 +389,30 @@ function CardPanel({
                 {copy.itemsLabel}
               </span>
               <div role="group" aria-labelledby="counter-items" className="flex items-center gap-3">
-                <Button type="button" variant="outline" size="icon-lg" aria-label={copy.fewer} disabled={items <= 1} onClick={() => setItems((n) => n - 1)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-lg"
+                  aria-label={copy.fewer}
+                  disabled={items <= 1}
+                  onClick={() => setItems((n) => n - 1)}
+                >
                   <Minus aria-hidden="true" />
                 </Button>
-                <output aria-live="polite" className="min-w-10 text-center font-heading text-3xl font-bold">
+                <output
+                  aria-live="polite"
+                  className="min-w-10 text-center font-heading text-3xl font-bold"
+                >
                   {items}
                 </output>
-                <Button type="button" variant="outline" size="icon-lg" aria-label={copy.more} disabled={items >= maxItems} onClick={() => setItems((n) => n + 1)}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon-lg"
+                  aria-label={copy.more}
+                  disabled={items >= maxItems}
+                  onClick={() => setItems((n) => n + 1)}
+                >
                   <Plus aria-hidden="true" />
                 </Button>
               </div>
@@ -364,7 +440,10 @@ function CardPanel({
               </div>
               {rules.amountPerStampMinor ? (
                 <p className="text-sm text-muted-foreground">
-                  {t.loyalty.summary.perAmount(formatMoney(rules.amountPerStampMinor, rules.currency, locale))}. {copy.amountRemainder}
+                  {t.loyalty.summary.perAmount(
+                    formatMoney(rules.amountPerStampMinor, rules.currency, locale),
+                  )}
+                  . {copy.amountRemainder}
                 </p>
               ) : null}
             </div>
@@ -391,12 +470,22 @@ function CardPanel({
           ) : null}
 
           {leftToday !== null && leftToday <= (rules.maxPerTransaction ?? 1) ? (
-            <p className="text-sm font-medium text-papaya-ink">{leftToday === 0 ? copy.dayLimitReached : copy.dayLimit(leftToday)}</p>
+            <p className="text-sm font-medium text-papaya-ink">
+              {leftToday === 0 ? copy.dayLimitReached : copy.dayLimit(leftToday)}
+            </p>
           ) : null}
 
           <Button type="submit" size="xl" variant="primary" disabled={!canStamp}>
-            {pending ? <LoaderCircle data-icon="inline-start" aria-hidden="true" className="animate-spin" /> : <Plus data-icon="inline-start" aria-hidden="true" />}
-            {pending ? copy.working : rules.earnMethod === "PER_PURCHASE" ? copy.stampOne : copy.stampMany(Math.max(stamps, 0))}
+            {pending ? (
+              <LoaderCircle data-icon="inline-start" aria-hidden="true" className="animate-spin" />
+            ) : (
+              <Plus data-icon="inline-start" aria-hidden="true" />
+            )}
+            {pending
+              ? copy.working
+              : rules.earnMethod === "PER_PURCHASE"
+                ? copy.stampOne
+                : copy.stampMany(Math.max(stamps, 0))}
           </Button>
         </form>
 
@@ -408,13 +497,21 @@ function CardPanel({
 
       {card.history.length > 0 ? (
         <div className="border-t border-border px-5 py-4">
-          <h3 className="text-xs font-bold tracking-wide text-muted-foreground uppercase">{copy.history}</h3>
+          <h3 className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+            {copy.history}
+          </h3>
           <ul className="mt-2 divide-y divide-border">
             {card.history.slice(0, 8).map((event) => (
               <li key={event.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
-                <span className={cn("min-w-0", event.reversed && "text-muted-foreground line-through")}>
+                <span
+                  className={cn("min-w-0", event.reversed && "text-muted-foreground line-through")}
+                >
                   <span className="font-semibold">
-                    {event.kind === "STAMP" ? copy.historyStamp(event.stamps) : event.kind === "REDEEM" ? copy.historyRedeem : copy.historyReversal}
+                    {event.kind === "STAMP"
+                      ? copy.historyStamp(event.stamps)
+                      : event.kind === "REDEEM"
+                        ? copy.historyRedeem
+                        : copy.historyReversal}
                   </span>
                   <span className="text-muted-foreground">
                     {" "}
@@ -424,7 +521,9 @@ function CardPanel({
                   </span>
                 </span>
                 {event.reversed ? (
-                  <span className="shrink-0 text-xs font-semibold text-muted-foreground">{copy.reversedTag}</span>
+                  <span className="shrink-0 text-xs font-semibold text-muted-foreground">
+                    {copy.reversedTag}
+                  </span>
                 ) : canUndo && event.kind !== "REVERSAL" ? (
                   <button
                     type="button"
@@ -440,7 +539,10 @@ function CardPanel({
         </div>
       ) : null}
 
-      <AlertDialog open={undoing !== null} onOpenChange={(open) => !open && !pending && setUndoing(null)}>
+      <AlertDialog
+        open={undoing !== null}
+        onOpenChange={(open) => !open && !pending && setUndoing(null)}
+      >
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>{copy.undoTitle}</AlertDialogTitle>
@@ -452,7 +554,9 @@ function CardPanel({
                 <Input
                   id="counter-undo-reason"
                   value={undoing?.reason ?? ""}
-                  onChange={(event) => setUndoing((current) => current && { ...current, reason: event.target.value })}
+                  onChange={(event) =>
+                    setUndoing((current) => current && { ...current, reason: event.target.value })
+                  }
                   placeholder={copy.undoReasonPlaceholder}
                   maxLength={160}
                   className={fieldInputClass}
@@ -475,7 +579,13 @@ function CardPanel({
                 });
               }}
             >
-              {pending ? <LoaderCircle data-icon="inline-start" aria-hidden="true" className="animate-spin" /> : null}
+              {pending ? (
+                <LoaderCircle
+                  data-icon="inline-start"
+                  aria-hidden="true"
+                  className="animate-spin"
+                />
+              ) : null}
               {copy.undoConfirm}
             </AlertDialogAction>
           </AlertDialogFooter>
@@ -490,7 +600,10 @@ function Stamps({ count, goal }: { count: number; goal: number }) {
   if (goal > 12) {
     return (
       <div aria-hidden="true" className="h-3 overflow-hidden rounded-full bg-leaf/10">
-        <div className="h-full rounded-full bg-papaya transition-[width] duration-500" style={{ width: `${(count / goal) * 100}%` }} />
+        <div
+          className="h-full rounded-full bg-papaya transition-[width] duration-500"
+          style={{ width: `${(count / goal) * 100}%` }}
+        />
       </div>
     );
   }
@@ -500,8 +613,16 @@ function Stamps({ count, goal }: { count: number; goal: number }) {
         <motion.span
           key={index}
           initial={false}
-          animate={{ scale: index < count ? 1 : 0.85, backgroundColor: index < count ? "#ff762f" : "rgba(23,61,43,0.08)" }}
-          transition={{ type: "spring", stiffness: 420, damping: 24, delay: index < count ? index * 0.03 : 0 }}
+          animate={{
+            scale: index < count ? 1 : 0.85,
+            backgroundColor: index < count ? "#ff762f" : "rgba(23,61,43,0.08)",
+          }}
+          transition={{
+            type: "spring",
+            stiffness: 420,
+            damping: 24,
+            delay: index < count ? index * 0.03 : 0,
+          }}
           className="grid size-9 place-items-center rounded-full"
         >
           {index < count ? <Check className="size-4 text-leaf" /> : null}

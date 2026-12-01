@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Controller, useForm, useWatch, type FieldValues, type Path, type UseFormReturn } from "react-hook-form";
+import {
+  Controller,
+  useForm,
+  useWatch,
+  type FieldValues,
+  type Path,
+  type UseFormReturn,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { Check, CloudCheck, LoaderCircle } from "lucide-react";
@@ -43,7 +50,12 @@ import { Notice, Panel } from "./form";
 import { TextField } from "./form-fields";
 import { GuestCardPreview, describeRuleItems, formatMoney } from "./loyalty-views";
 
-type StepValues = { reward: RewardValues; earning: EarningValues; limits: LimitsValues; expiry: ExpiryValues };
+type StepValues = {
+  reward: RewardValues;
+  earning: EarningValues;
+  limits: LimitsValues;
+  expiry: ExpiryValues;
+};
 
 export type WizardVersion = {
   id: string;
@@ -60,7 +72,10 @@ export type WizardVersion = {
 export function valuesToRules(values: StepValues): { rules: LoyaltyRules; copy: ProgramCopy } {
   const copy = Object.fromEntries(
     programLanguages
-      .filter((language) => language === "pl" || Object.values(values.reward[language]).some((v) => v.trim()))
+      .filter(
+        (language) =>
+          language === "pl" || Object.values(values.reward[language]).some((v) => v.trim()),
+      )
       .map((language) => [
         language,
         {
@@ -77,14 +92,26 @@ export function valuesToRules(values: StepValues): { rules: LoyaltyRules; copy: 
   return {
     copy,
     rules: {
-      reward: Object.fromEntries(Object.entries(copy).map(([language, text]) => [language, text.reward])),
-      stampsRequired: count(values.reward.stampsRequired, limits.stamps) ?? defaultRules.stampsRequired,
+      reward: Object.fromEntries(
+        Object.entries(copy).map(([language, text]) => [language, text.reward]),
+      ),
+      stampsRequired:
+        count(values.reward.stampsRequired, limits.stamps) ?? defaultRules.stampsRequired,
       earnMethod: values.earning.earnMethod,
-      amountPerStampMinor: values.earning.earnMethod === "PER_AMOUNT" ? parseAmountMinor(values.earning.amountPerStamp) : null,
+      amountPerStampMinor:
+        values.earning.earnMethod === "PER_AMOUNT"
+          ? parseAmountMinor(values.earning.amountPerStamp)
+          : null,
       currency: "PLN",
-      maxPerTransaction: values.earning.earnMethod === "PER_PURCHASE" ? null : count(values.limits.maxPerTransaction, limits.perTransaction),
+      maxPerTransaction:
+        values.earning.earnMethod === "PER_PURCHASE"
+          ? null
+          : count(values.limits.maxPerTransaction, limits.perTransaction),
       maxPerDay: count(values.limits.maxPerDay, limits.perDay),
-      expiryMonths: values.expiry.expiry === "months" ? count(values.expiry.expiryMonths, limits.expiryMonths) : null,
+      expiryMonths:
+        values.expiry.expiry === "months"
+          ? count(values.expiry.expiryMonths, limits.expiryMonths)
+          : null,
       requireReceipt: values.earning.requireReceipt,
     },
   };
@@ -126,7 +153,11 @@ export function LoyaltyWizard({
   const [step, setStep] = useState<WizardStep>(initialStep);
   const [direction, setDirection] = useState(1);
   const [completed, setCompleted] = useState(new Set<WizardStep>(initialCompleted));
-  const [failure, setFailure] = useState<{ step: WizardStep; field?: string; error: string } | null>(null);
+  const [failure, setFailure] = useState<{
+    step: WizardStep;
+    field?: string;
+    error: string;
+  } | null>(null);
   // Saves run one after another, in step order: the limits step is checked
   // against the earning method, so it must not overtake the earning save.
   const queue = useRef<Promise<void>>(Promise.resolve());
@@ -149,7 +180,10 @@ export function LoyaltyWizard({
   }
 
   /** Accepts a valid step: move on now, save behind the scenes. */
-  function complete<K extends keyof StepValues | "review">(current: K, stepValues: K extends keyof StepValues ? StepValues[K] : null) {
+  function complete<K extends keyof StepValues | "review">(
+    current: K,
+    stepValues: K extends keyof StepValues ? StepValues[K] : null,
+  ) {
     if (current !== "review") setValues((previous) => ({ ...previous, [current]: stepValues }));
     setCompleted((previous) => new Set(previous).add(current));
     setFailure(null);
@@ -158,16 +192,19 @@ export function LoyaltyWizard({
     setSaving((count) => count + 1);
     if (current === "reward") updatingPreview(["loyalty"]);
     queue.current = queue.current.then(async () => {
-      const result: ActionResult = await saveLoyaltyStep(venueId, current, stepValues ?? {}).catch(() => ({
-        ok: false,
-        error: "invalid",
-      }));
+      const result: ActionResult = await saveLoyaltyStep(venueId, current, stepValues ?? {}).catch(
+        () => ({
+          ok: false,
+          error: "invalid",
+        }),
+      );
       setSaving((count) => count - 1);
       if (result.ok) {
         if (current === "review") toast.success(t.venue.notices.saved);
         return;
       }
-      const message = copy.errors[result.error as keyof typeof copy.errors] ?? t.venue.branding.errors.invalid;
+      const message =
+        copy.errors[result.error as keyof typeof copy.errors] ?? t.venue.branding.errors.invalid;
       toast.error(message);
       setFailure({ step: current, field: result.field, error: result.error });
       setCompleted((previous) => {
@@ -203,14 +240,22 @@ export function LoyaltyWizard({
                     onClick={() => goTo(target)}
                     className={cn(
                       "inline-flex items-center gap-2 rounded-full py-1.5 pr-4 pl-1.5 text-sm font-semibold transition-colors outline-none focus-visible:outline-3 focus-visible:outline-leaf",
-                      active ? "bg-leaf text-cream" : canGo ? "bg-white/70 text-leaf hover:bg-white" : "bg-white/40 text-leaf/45",
+                      active
+                        ? "bg-leaf text-cream"
+                        : canGo
+                          ? "bg-white/70 text-leaf hover:bg-white"
+                          : "bg-white/40 text-leaf/45",
                     )}
                   >
                     <span
                       aria-hidden="true"
                       className={cn(
                         "grid size-6 place-items-center rounded-full text-xs font-bold",
-                        active ? "bg-cream text-leaf" : done ? "bg-leaf text-cream" : "bg-leaf/10 text-leaf/60",
+                        active
+                          ? "bg-cream text-leaf"
+                          : done
+                            ? "bg-leaf text-cream"
+                            : "bg-leaf/10 text-leaf/60",
                       )}
                     >
                       {done ? <Check className="size-3.5" /> : position + 1}
@@ -222,7 +267,10 @@ export function LoyaltyWizard({
             })}
           </ol>
         </nav>
-        <p aria-live="polite" className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+        <p
+          aria-live="polite"
+          className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"
+        >
           {saving > 0 ? (
             <>
               <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" />
@@ -249,7 +297,11 @@ export function LoyaltyWizard({
             transition={{ duration: 0.18, ease: "easeOut" }}
           >
             {step === "reward" ? (
-              <RewardStep defaults={values.reward} failure={stepFailure} onDone={(stepValues) => complete("reward", stepValues)} />
+              <RewardStep
+                defaults={values.reward}
+                failure={stepFailure}
+                onDone={(stepValues) => complete("reward", stepValues)}
+              />
             ) : null}
             {step === "earning" ? (
               <EarningStep
@@ -278,43 +330,69 @@ export function LoyaltyWizard({
             ) : null}
             {step === "review" ? (
               <div className="grid gap-6">
-                {versions.length > 0 && changed ? <Notice tone="warning">{copy.review.changedNotice}</Notice> : null}
+                {versions.length > 0 && changed ? (
+                  <Notice tone="warning">{copy.review.changedNotice}</Notice>
+                ) : null}
                 <Panel id="review-title" title={copy.review.title} description={copy.review.body}>
                   <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,20rem)]">
                     <div>
                       <h3 className="font-semibold">{copy.review.rulesTitle}</h3>
                       <ul className="mt-3 divide-y divide-border">
-                        {describeRuleItems(draft.rules, draft.copy, locale, copy).map(({ text, step: target }) => (
-                          <li key={text} className="flex items-start justify-between gap-4 py-3 text-sm leading-relaxed first:pt-0">
-                            <span>{text}</span>
-                            {target ? (
-                              <button
-                                type="button"
-                                onClick={() => goTo(target)}
-                                className="shrink-0 font-semibold underline-offset-4 hover:underline"
-                              >
-                                {copy.edit}
-                              </button>
-                            ) : null}
-                          </li>
-                        ))}
+                        {describeRuleItems(draft.rules, draft.copy, locale, copy).map(
+                          ({ text, step: target }) => (
+                            <li
+                              key={text}
+                              className="flex items-start justify-between gap-4 py-3 text-sm leading-relaxed first:pt-0"
+                            >
+                              <span>{text}</span>
+                              {target ? (
+                                <button
+                                  type="button"
+                                  onClick={() => goTo(target)}
+                                  className="shrink-0 font-semibold underline-offset-4 hover:underline"
+                                >
+                                  {copy.edit}
+                                </button>
+                              ) : null}
+                            </li>
+                          ),
+                        )}
                       </ul>
                     </div>
                     <div>
                       <h3 className="mb-3 font-semibold">{copy.review.previewTitle}</h3>
-                      <GuestCardPreview copy={draft.copy} rules={draft.rules} locale={locale} theme={theme} venueName={venueName} t={copy} />
+                      <GuestCardPreview
+                        copy={draft.copy}
+                        rules={draft.rules}
+                        locale={locale}
+                        theme={theme}
+                        venueName={venueName}
+                        t={copy}
+                      />
                     </div>
                   </div>
                 </Panel>
                 <Panel id="versions-title" title={copy.review.versionsTitle}>
                   {versions.length ? (
                     <ul className="divide-y divide-border">
-                      {changed ? <li className="py-3 text-sm font-semibold text-papaya-ink first:pt-0">{copy.review.newVersionPending}</li> : null}
+                      {changed ? (
+                        <li className="py-3 text-sm font-semibold text-papaya-ink first:pt-0">
+                          {copy.review.newVersionPending}
+                        </li>
+                      ) : null}
                       {versions.map((version) => (
-                        <li key={version.id} className="flex flex-wrap justify-between gap-2 py-3 text-sm first:pt-0">
-                          <span className="font-semibold">{copy.review.version(version.version)}</span>
+                        <li
+                          key={version.id}
+                          className="flex flex-wrap justify-between gap-2 py-3 text-sm first:pt-0"
+                        >
+                          <span className="font-semibold">
+                            {copy.review.version(version.version)}
+                          </span>
                           <span className="text-muted-foreground">
-                            {copy.summary.goal(version.stampsRequired, version.reward[locale] ?? version.reward.pl)}
+                            {copy.summary.goal(
+                              version.stampsRequired,
+                              version.reward[locale] ?? version.reward.pl,
+                            )}
                             {version.earnMethod === "PER_AMOUNT" && version.amountPerStampMinor
                               ? ` · ${formatMoney(version.amountPerStampMinor, version.currency, locale)}`
                               : ""}
@@ -327,11 +405,24 @@ export function LoyaltyWizard({
                   ) : (
                     <p className="text-muted-foreground">{copy.review.versionsEmpty}</p>
                   )}
-                  <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{copy.review.versionNote}</p>
+                  <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+                    {copy.review.versionNote}
+                  </p>
                 </Panel>
                 <StepButtons onBack={() => goTo("expiry")}>
-                  <Button type="button" size="lg" variant="primary" onClick={() => complete("review", null)}>
-                    {saving > 0 ? <LoaderCircle data-icon="inline-start" aria-hidden="true" className="animate-spin" /> : null}
+                  <Button
+                    type="button"
+                    size="lg"
+                    variant="primary"
+                    onClick={() => complete("review", null)}
+                  >
+                    {saving > 0 ? (
+                      <LoaderCircle
+                        data-icon="inline-start"
+                        aria-hidden="true"
+                        className="animate-spin"
+                      />
+                    ) : null}
                     {copy.review.done}
                   </Button>
                 </StepButtons>
@@ -352,9 +443,13 @@ type StepProps<T> = {
 };
 
 /** Puts a server-side error back on its field after the wizard returns to the step. */
-function useFailure<T extends FieldValues>(form: UseFormReturn<T>, failure: StepProps<T>["failure"]) {
+function useFailure<T extends FieldValues>(
+  form: UseFormReturn<T>,
+  failure: StepProps<T>["failure"],
+) {
   useEffect(() => {
-    if (failure?.field) form.setError(failure.field as Path<T>, { message: failure.error }, { shouldFocus: true });
+    if (failure?.field)
+      form.setError(failure.field as Path<T>, { message: failure.error }, { shouldFocus: true });
   }, [failure, form]);
 }
 
@@ -364,7 +459,11 @@ function StepButtons({ onBack, children }: { onBack?: () => void; children: Reac
     <div className="flex flex-wrap items-center gap-4">
       {children}
       {onBack ? (
-        <button type="button" onClick={onBack} className="text-sm font-semibold underline-offset-4 hover:underline">
+        <button
+          type="button"
+          onClick={onBack}
+          className="text-sm font-semibold underline-offset-4 hover:underline"
+        >
           {t.loyalty.back}
         </button>
       ) : null}
@@ -375,7 +474,11 @@ function StepButtons({ onBack, children }: { onBack?: () => void; children: Reac
 function RewardStep({ defaults, failure, onDone }: StepProps<RewardValues>) {
   const { t } = useDictionary();
   const copy = t.loyalty;
-  const form = useForm<RewardValues>({ resolver: zodResolver(rewardStepSchema), defaultValues: defaults, mode: "onTouched" });
+  const form = useForm<RewardValues>({
+    resolver: zodResolver(rewardStepSchema),
+    defaultValues: defaults,
+    mode: "onTouched",
+  });
   useFailure(form, failure);
   const others = defaults.ru.name || defaults.uk.name;
 
@@ -431,11 +534,19 @@ function RewardStep({ defaults, failure, onDone }: StepProps<RewardValues>) {
             max={limits.stamps.max}
             className="max-w-xs"
           />
-          <p className="text-sm leading-relaxed text-muted-foreground">{copy.reward.languageNote}</p>
-          <div className="grid gap-4 lg:grid-cols-2">{(["pl", "en"] as const).map(languageFields)}</div>
+          <p className="text-sm leading-relaxed text-muted-foreground">
+            {copy.reward.languageNote}
+          </p>
+          <div className="grid gap-4 lg:grid-cols-2">
+            {(["pl", "en"] as const).map(languageFields)}
+          </div>
           <details className="group" open={Boolean(others)}>
-            <summary className="cursor-pointer text-sm font-semibold underline-offset-4 hover:underline">{copy.reward.moreLanguages}</summary>
-            <div className="mt-4 grid gap-4 lg:grid-cols-2">{(["ru", "uk"] as const).map(languageFields)}</div>
+            <summary className="cursor-pointer text-sm font-semibold underline-offset-4 hover:underline">
+              {copy.reward.moreLanguages}
+            </summary>
+            <div className="mt-4 grid gap-4 lg:grid-cols-2">
+              {(["ru", "uk"] as const).map(languageFields)}
+            </div>
           </details>
         </div>
       </Panel>
@@ -454,7 +565,11 @@ const choiceCard =
 function EarningStep({ defaults, failure, onDone, onBack }: StepProps<EarningValues>) {
   const { t } = useDictionary();
   const copy = t.loyalty;
-  const form = useForm<EarningValues>({ resolver: zodResolver(earningStepSchema), defaultValues: defaults, mode: "onTouched" });
+  const form = useForm<EarningValues>({
+    resolver: zodResolver(earningStepSchema),
+    defaultValues: defaults,
+    mode: "onTouched",
+  });
   useFailure(form, failure);
   const method = useWatch({ control: form.control, name: "earnMethod" });
 
@@ -465,17 +580,26 @@ function EarningStep({ defaults, failure, onDone, onBack }: StepProps<EarningVal
           control={form.control}
           name="earnMethod"
           render={({ field }) => (
-            <RadioGroup value={field.value} onValueChange={field.onChange} className="grid gap-3" aria-label={copy.earning.title}>
+            <RadioGroup
+              value={field.value}
+              onValueChange={field.onChange}
+              className="grid gap-3"
+              aria-label={copy.earning.title}
+            >
               {(["PER_PURCHASE", "PER_ITEM", "PER_AMOUNT"] as const).map((value) => (
                 <label key={value} className={choiceCard}>
                   <span className="flex items-center gap-3">
                     <RadioGroupItem value={value} />
                     <span className="font-semibold">{copy.earning.methods[value].label}</span>
                     {value === "PER_PURCHASE" ? (
-                      <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold">{copy.earning.recommended}</span>
+                      <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs font-bold">
+                        {copy.earning.recommended}
+                      </span>
                     ) : null}
                   </span>
-                  <span className="pl-7 text-sm leading-relaxed text-muted-foreground">{copy.earning.methods[value].body}</span>
+                  <span className="pl-7 text-sm leading-relaxed text-muted-foreground">
+                    {copy.earning.methods[value].body}
+                  </span>
                 </label>
               ))}
             </RadioGroup>
@@ -483,7 +607,12 @@ function EarningStep({ defaults, failure, onDone, onBack }: StepProps<EarningVal
         />
         <AnimatePresence initial={false}>
           {method === "PER_AMOUNT" ? (
-            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="overflow-hidden"
+            >
               <TextField
                 control={form.control}
                 name="amountPerStamp"
@@ -502,10 +631,16 @@ function EarningStep({ defaults, failure, onDone, onBack }: StepProps<EarningVal
           name="requireReceipt"
           render={({ field }) => (
             <label className="mt-6 flex items-start gap-3 rounded-2xl bg-muted/50 p-5">
-              <Checkbox checked={field.value} onCheckedChange={(checked) => field.onChange(checked === true)} className="mt-0.5" />
+              <Checkbox
+                checked={field.value}
+                onCheckedChange={(checked) => field.onChange(checked === true)}
+                className="mt-0.5"
+              />
               <span>
                 <span className="block font-semibold">{copy.earning.receiptLabel}</span>
-                <span className="text-sm leading-relaxed text-muted-foreground">{copy.earning.receiptHint}</span>
+                <span className="text-sm leading-relaxed text-muted-foreground">
+                  {copy.earning.receiptHint}
+                </span>
               </span>
             </label>
           )}
@@ -520,10 +655,20 @@ function EarningStep({ defaults, failure, onDone, onBack }: StepProps<EarningVal
   );
 }
 
-function LimitsStep({ defaults, failure, onDone, onBack, earnMethod }: StepProps<LimitsValues> & { earnMethod: EarningValues["earnMethod"] }) {
+function LimitsStep({
+  defaults,
+  failure,
+  onDone,
+  onBack,
+  earnMethod,
+}: StepProps<LimitsValues> & { earnMethod: EarningValues["earnMethod"] }) {
   const { t } = useDictionary();
   const copy = t.loyalty;
-  const form = useForm<LimitsValues>({ resolver: zodResolver(limitsStepSchema(earnMethod)), defaultValues: defaults, mode: "onTouched" });
+  const form = useForm<LimitsValues>({
+    resolver: zodResolver(limitsStepSchema(earnMethod)),
+    defaultValues: defaults,
+    mode: "onTouched",
+  });
   useFailure(form, failure);
 
   return (
@@ -532,8 +677,12 @@ function LimitsStep({ defaults, failure, onDone, onBack, earnMethod }: StepProps
         <div className="grid gap-6 sm:grid-cols-2">
           {earnMethod === "PER_PURCHASE" ? (
             <Field className="gap-2">
-              <FieldLabel className="text-sm font-semibold text-leaf">{copy.limits.perTransactionLabel}</FieldLabel>
-              <p className="rounded-2xl bg-muted/60 px-4 py-3 text-sm leading-relaxed">1 · {copy.limits.perTransactionFixed}</p>
+              <FieldLabel className="text-sm font-semibold text-leaf">
+                {copy.limits.perTransactionLabel}
+              </FieldLabel>
+              <p className="rounded-2xl bg-muted/60 px-4 py-3 text-sm leading-relaxed">
+                1 · {copy.limits.perTransactionFixed}
+              </p>
             </Field>
           ) : (
             <TextField
@@ -574,7 +723,11 @@ function LimitsStep({ defaults, failure, onDone, onBack, earnMethod }: StepProps
 function ExpiryStep({ defaults, failure, onDone, onBack }: StepProps<ExpiryValues>) {
   const { t } = useDictionary();
   const copy = t.loyalty;
-  const form = useForm<ExpiryValues>({ resolver: zodResolver(expiryStepSchema), defaultValues: defaults, mode: "onTouched" });
+  const form = useForm<ExpiryValues>({
+    resolver: zodResolver(expiryStepSchema),
+    defaultValues: defaults,
+    mode: "onTouched",
+  });
   useFailure(form, failure);
   const mode = useWatch({ control: form.control, name: "expiry" });
 
@@ -585,7 +738,12 @@ function ExpiryStep({ defaults, failure, onDone, onBack }: StepProps<ExpiryValue
           control={form.control}
           name="expiry"
           render={({ field }) => (
-            <RadioGroup value={field.value} onValueChange={field.onChange} className="grid gap-3" aria-label={copy.expiry.title}>
+            <RadioGroup
+              value={field.value}
+              onValueChange={field.onChange}
+              className="grid gap-3"
+              aria-label={copy.expiry.title}
+            >
               <label className={choiceCard}>
                 <span className="flex items-center gap-3">
                   <RadioGroupItem value="never" />
@@ -598,14 +756,21 @@ function ExpiryStep({ defaults, failure, onDone, onBack }: StepProps<ExpiryValue
                   <RadioGroupItem value="months" />
                   <span className="font-semibold">{copy.expiry.after}</span>
                 </span>
-                <span className="pl-7 text-sm leading-relaxed text-muted-foreground">{copy.expiry.afterHint}</span>
+                <span className="pl-7 text-sm leading-relaxed text-muted-foreground">
+                  {copy.expiry.afterHint}
+                </span>
               </label>
             </RadioGroup>
           )}
         />
         <AnimatePresence initial={false}>
           {mode === "months" ? (
-            <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: "auto" }} exit={{ opacity: 0, height: 0 }} className="overflow-hidden">
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              className="overflow-hidden"
+            >
               <TextField
                 control={form.control}
                 name="expiryMonths"

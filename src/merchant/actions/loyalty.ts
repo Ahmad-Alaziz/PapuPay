@@ -31,7 +31,11 @@ import { refreshDashboard } from "@/merchant/refresh";
  * step passes the browser's checks and saves in the background; the same
  * schemas run here, and a failure sends the wizard back to that step.
  */
-export async function saveLoyaltyStep(venueId: string, step: WizardStep, values: unknown): Promise<ActionResult> {
+export async function saveLoyaltyStep(
+  venueId: string,
+  step: WizardStep,
+  values: unknown,
+): Promise<ActionResult> {
   const access = await requireVenueById(venueId);
   if (!access) return { ok: false, error: "forbidden" };
   if (!wizardSteps.includes(step)) return { ok: false, error: "invalid" };
@@ -43,7 +47,10 @@ export async function saveLoyaltyStep(venueId: string, step: WizardStep, values:
   });
   if (!program && step !== "reward") return { ok: false, error: "order" };
   // Going live needs every rule set first.
-  if (step === "review" && !wizardSteps.filter((s) => s !== "review").every((s) => program!.completedSteps.includes(s))) {
+  if (
+    step === "review" &&
+    !wizardSteps.filter((s) => s !== "review").every((s) => program!.completedSteps.includes(s))
+  ) {
     return { ok: false, error: "order" };
   }
 
@@ -54,9 +61,15 @@ export async function saveLoyaltyStep(venueId: string, step: WizardStep, values:
     if (!parsed.success) return firstIssue(parsed.error);
     const texts = parsed.data as unknown as Record<ProgramLanguage, ProgramText>;
     const copy = parseCopy((language, field) => texts[language]?.[field] ?? "");
-    if (!copy.ok) return { ok: false, error: copy.problem.field, field: `${copy.problem.language}.${copy.problem.field}` };
+    if (!copy.ok)
+      return {
+        ok: false,
+        error: copy.problem.field,
+        field: `${copy.problem.language}.${copy.problem.field}`,
+      };
     const stamps = parseCount(parsed.data.stampsRequired, limits.stamps);
-    if (!stamps.ok || stamps.value === null) return { ok: false, error: "stamps", field: "stampsRequired" };
+    if (!stamps.ok || stamps.value === null)
+      return { ok: false, error: "stamps", field: "stampsRequired" };
     data = { copy: copy.copy, stampsRequired: stamps.value };
   }
 
@@ -77,7 +90,8 @@ export async function saveLoyaltyStep(venueId: string, step: WizardStep, values:
     const perTransaction = parseCount(parsed.data.maxPerTransaction, limits.perTransaction);
     const perDay = parseCount(parsed.data.maxPerDay, limits.perDay);
     data = {
-      maxPerTransaction: program!.earnMethod === "PER_PURCHASE" || !perTransaction.ok ? null : perTransaction.value,
+      maxPerTransaction:
+        program!.earnMethod === "PER_PURCHASE" || !perTransaction.ok ? null : perTransaction.value,
       maxPerDay: perDay.ok ? perDay.value : null,
     };
   }

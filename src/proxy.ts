@@ -34,8 +34,5 @@ export function proxy(request: NextRequest) {
 export const config = {
   // Keep the full app, venue invocation URLs and the merchant dashboard outside
   // the marketing locales.
-  matcher: [
-    "/((?!(?:api|app|clip|go|v|dashboard)(?:/|$)|_next/|.*\\..*).*)",
-    "/v/:path*",
-  ],
+  matcher: ["/((?!(?:api|app|clip|go|v|dashboard)(?:/|$)|_next/|.*\\..*).*)", "/v/:path*"],
 };

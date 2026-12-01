@@ -1,6 +1,16 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { LoaderCircle } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -13,7 +23,10 @@ type PendingContextValue = {
   begin: (parts: PreviewPart[]) => () => void;
 };
 
-const PendingContext = createContext<PendingContextValue>({ pending: new Set(), begin: () => () => {} });
+const PendingContext = createContext<PendingContextValue>({
+  pending: new Set(),
+  begin: () => () => {},
+});
 
 /**
  * Shared by a settings page's forms and its phone preview: forms say which
@@ -41,7 +54,12 @@ export function PreviewProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo(
-    () => ({ pending: new Set((Object.keys(counts) as PreviewPart[]).filter((part) => (counts[part] ?? 0) > 0)), begin }),
+    () => ({
+      pending: new Set(
+        (Object.keys(counts) as PreviewPart[]).filter((part) => (counts[part] ?? 0) > 0),
+      ),
+      begin,
+    }),
     [counts, begin],
   );
   return <PendingContext value={value}>{children}</PendingContext>;
@@ -60,9 +78,12 @@ export function usePreviewUpdate(pending: boolean) {
   useEffect(() => {
     if (!pending) for (const end of ends.current.splice(0)) end();
   }, [pending]);
-  useEffect(() => () => {
-    for (const end of ends.current.splice(0)) end();
-  }, []);
+  useEffect(
+    () => () => {
+      for (const end of ends.current.splice(0)) end();
+    },
+    [],
+  );
   return useCallback(
     (parts: PreviewPart[]) => {
       if (parts.length > 0) ends.current.push(begin(parts));
@@ -104,7 +125,12 @@ export function SwapTarget({
   const busy = pending.has(part) && (part === "theme" || !pending.has("theme"));
 
   return (
-    <div data-swap="" data-part={part} aria-busy={busy || undefined} className={cn("relative overflow-hidden", frameClassName)}>
+    <div
+      data-swap=""
+      data-part={part}
+      aria-busy={busy || undefined}
+      className={cn("relative overflow-hidden", frameClassName)}
+    >
       <AnimatePresence initial={false} mode="popLayout">
         <motion.div
           key={value}

@@ -18,7 +18,10 @@ export async function requireVenue(organizationSlug: string, venueSlug: string) 
 /** Same check for actions, which receive the venue's ID. */
 export async function requireVenueById(venueId: unknown) {
   if (typeof venueId !== "string" || !/^[0-9a-f-]{36}$/.test(venueId)) return null;
-  const owner = await db.venue.findUnique({ where: { id: venueId }, select: { organizationId: true } });
+  const owner = await db.venue.findUnique({
+    where: { id: venueId },
+    select: { organizationId: true },
+  });
   if (!owner) return null;
   const context = await requireOrganizationById(owner.organizationId, canEditSettings);
   const venue = context.organization.venues.find((v) => v.id === venueId);
@@ -38,7 +41,10 @@ export async function requireCounterVenue(organizationSlug: string, venueSlug: s
 
 export async function requireCounterVenueById(venueId: unknown) {
   if (typeof venueId !== "string" || !/^[0-9a-f-]{36}$/.test(venueId)) return null;
-  const owner = await db.venue.findUnique({ where: { id: venueId }, select: { organizationId: true } });
+  const owner = await db.venue.findUnique({
+    where: { id: venueId },
+    select: { organizationId: true },
+  });
   if (!owner) return null;
   const context = await requireOrganizationById(owner.organizationId);
   const venue = context.organization.venues.find((v) => v.id === venueId);
@@ -59,12 +65,21 @@ export const getVenueDraft = cache(async (venueId: string) => {
   ].filter((id): id is string => Boolean(id));
   const rows = await db.asset.findMany({
     where: { id: { in: assetIds }, venueId },
-    select: { id: true, storagePath: true, contentType: true, width: true, height: true, byteSize: true },
+    select: {
+      id: true,
+      storagePath: true,
+      contentType: true,
+      width: true,
+      height: true,
+      byteSize: true,
+    },
   });
   const assets = new Map(rows.map((row) => [row.id, { ...row, url: publicUrl(row.storagePath) }]));
   const asset = (id: string | null | undefined) => (id ? (assets.get(id) ?? null) : null);
 
-  const preset = (Object.hasOwn(themePresets, settings?.themePreset ?? "") ? settings!.themePreset : "default") as ThemePreset;
+  const preset = (
+    Object.hasOwn(themePresets, settings?.themePreset ?? "") ? settings!.themePreset : "default"
+  ) as ThemePreset;
   const menuPdf = Object.fromEntries(
     menuLanguages.map((language) => [
       language,
@@ -87,14 +102,15 @@ export const getVenueDraft = cache(async (venueId: string) => {
     banner: asset(settings?.bannerAssetId),
     themePreset: preset,
     font: settings?.font ?? null,
-    wifi: settings?.wifiSsid && settings.wifiSecurity
-      ? {
-          ssid: settings.wifiSsid,
-          security: settings.wifiSecurity,
-          hidden: settings.wifiHidden,
-          hasPassword: Boolean(settings.wifiPasswordEncrypted),
-        }
-      : null,
+    wifi:
+      settings?.wifiSsid && settings.wifiSecurity
+        ? {
+            ssid: settings.wifiSsid,
+            security: settings.wifiSecurity,
+            hidden: settings.wifiHidden,
+            hasPassword: Boolean(settings.wifiPasswordEncrypted),
+          }
+        : null,
     reviewUrl: settings?.reviewUrl ?? "",
     menuPdf,
     updatedAt: settings?.updatedAt ?? null,
@@ -109,7 +125,9 @@ export async function getWifiPassword(venueId: string) {
     where: { venueId },
     select: { wifiPasswordEncrypted: true },
   });
-  return settings?.wifiPasswordEncrypted ? decryptSecret(settings.wifiPasswordEncrypted, venueId) : "";
+  return settings?.wifiPasswordEncrypted
+    ? decryptSecret(settings.wifiPasswordEncrypted, venueId)
+    : "";
 }
 
 /** What's set up, for the overview checklist and the phone preview. */

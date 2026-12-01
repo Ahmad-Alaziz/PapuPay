@@ -9,7 +9,7 @@
 }
 .papu-restore-summary dt {
   margin: 0 0 6px;
-  font-size: .75rem;
+  font-size: 0.75rem;
 }
 .papu-restore > p:not(.guest-error) {
   color: var(--muted);

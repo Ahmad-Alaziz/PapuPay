@@ -12,7 +12,9 @@ export const programLanguages = ["pl", "en", "ru", "uk"] as const;
 export type ProgramLanguage = (typeof programLanguages)[number];
 
 export type ProgramText = { name: string; description: string; reward: string };
-export type ProgramCopy = { pl: ProgramText } & Partial<Record<Exclude<ProgramLanguage, "pl">, ProgramText>>;
+export type ProgramCopy = { pl: ProgramText } & Partial<
+  Record<Exclude<ProgramLanguage, "pl">, ProgramText>
+>;
 
 /** The contractual part: what a customer was promised when they joined. */
 export type LoyaltyRules = {
@@ -59,7 +61,9 @@ export function parseCount(raw: unknown, range: { min: number; max: number }) {
   if (!value) return { ok: true as const, value: null };
   if (!/^\d{1,6}$/.test(value)) return { ok: false as const };
   const number = Number(value);
-  return number >= range.min && number <= range.max ? { ok: true as const, value: number } : { ok: false as const };
+  return number >= range.min && number <= range.max
+    ? { ok: true as const, value: number }
+    : { ok: false as const };
 }
 
 /** Parses "20", "20,50" or "20.5" into minor units (2000, 2050, 2050). */
@@ -89,12 +93,22 @@ export function parseCopy(read: (language: ProgramLanguage, field: keyof Program
     if (language !== "pl" && !started) continue;
     for (const field of ["name", "reward"] as const) {
       const bounds = limits[field];
-      if (text[field].length < bounds.min || text[field].length > bounds.max || hasControlCharacters(text[field])) {
+      if (
+        text[field].length < bounds.min ||
+        text[field].length > bounds.max ||
+        hasControlCharacters(text[field])
+      ) {
         return { ok: false as const, problem: { language, field } satisfies TextProblem };
       }
     }
-    if (text.description.length > limits.description.max || hasControlCharacters(text.description)) {
-      return { ok: false as const, problem: { language, field: "description" } satisfies TextProblem };
+    if (
+      text.description.length > limits.description.max ||
+      hasControlCharacters(text.description)
+    ) {
+      return {
+        ok: false as const,
+        problem: { language, field: "description" } satisfies TextProblem,
+      };
     }
     copy[language] = text;
   }
@@ -110,14 +124,20 @@ export function effectivePerTransaction(earnMethod: EarnMethod, maxPerTransactio
 }
 
 /** A daily limit below the per-transaction limit would make the latter meaningless. */
-export function limitsConflict(earnMethod: EarnMethod, maxPerTransaction: number | null, maxPerDay: number | null) {
+export function limitsConflict(
+  earnMethod: EarnMethod,
+  maxPerTransaction: number | null,
+  maxPerDay: number | null,
+) {
   const perTransaction = effectivePerTransaction(earnMethod, maxPerTransaction);
   return perTransaction !== null && maxPerDay !== null && maxPerDay < perTransaction;
 }
 
 export function rewardOf(copy: ProgramCopy): LoyaltyRules["reward"] {
   return Object.fromEntries(
-    programLanguages.filter((language) => copy[language]).map((language) => [language, copy[language]!.reward]),
+    programLanguages
+      .filter((language) => copy[language])
+      .map((language) => [language, copy[language]!.reward]),
   );
 }
 
@@ -125,7 +145,9 @@ export function rewardOf(copy: ProgramCopy): LoyaltyRules["reward"] {
 export function canonicalRules(rules: LoyaltyRules): LoyaltyRules {
   return {
     reward: Object.fromEntries(
-      programLanguages.filter((language) => rules.reward[language]).map((language) => [language, rules.reward[language]!]),
+      programLanguages
+        .filter((language) => rules.reward[language])
+        .map((language) => [language, rules.reward[language]!]),
     ),
     stampsRequired: rules.stampsRequired,
     earnMethod: rules.earnMethod,

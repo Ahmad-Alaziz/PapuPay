@@ -3,9 +3,30 @@
 // so anything saved here is something the App Clip and web app can show.
 
 export const themePresets = {
-  default: { background: "#fffcf7", ink: "#0c477b", accent: "#1765a8", muted: "#647382", surface: "#e8f0f8", font: "bricolage" },
-  berry: { background: "#fff8fb", ink: "#64344e", accent: "#98546d", muted: "#7c5970", surface: "#f1dde7", font: "serif" },
-  forest: { background: "#f7faf4", ink: "#173c2b", accent: "#3d735a", muted: "#5c7060", surface: "#e2ede4", font: "system" },
+  default: {
+    background: "#fffcf7",
+    ink: "#0c477b",
+    accent: "#1765a8",
+    muted: "#647382",
+    surface: "#e8f0f8",
+    font: "bricolage",
+  },
+  berry: {
+    background: "#fff8fb",
+    ink: "#64344e",
+    accent: "#98546d",
+    muted: "#7c5970",
+    surface: "#f1dde7",
+    font: "serif",
+  },
+  forest: {
+    background: "#f7faf4",
+    ink: "#173c2b",
+    accent: "#3d735a",
+    muted: "#5c7060",
+    surface: "#e2ede4",
+    font: "system",
+  },
 } as const;
 export type ThemePreset = keyof typeof themePresets;
 export const themePresetNames = Object.keys(themePresets) as ThemePreset[];
@@ -39,12 +60,20 @@ export function validReviewLink(value: string) {
     if (url.protocol !== "https:" || url.port || url.username || url.password) return null;
     const { hostname, pathname } = url;
     if (hostname === "g.page" && /^\/r\/[\w-]+\/review\/?$/.test(pathname)) return url.href;
-    if (hostname === "search.google.com" && pathname === "/local/writereview" && url.searchParams.get("placeid")) {
+    if (
+      hostname === "search.google.com" &&
+      pathname === "/local/writereview" &&
+      url.searchParams.get("placeid")
+    ) {
       return url.href;
     }
     if (hostname === "maps.app.goo.gl" && /^\/[\w-]+\/?$/.test(pathname)) return url.href;
     if (hostname === "goo.gl" && /^\/maps\/[\w-]+\/?$/.test(pathname)) return url.href;
-    if (["www.google.com", "www.google.pl"].includes(hostname) && pathname.startsWith("/maps/place/")) return url.href;
+    if (
+      ["www.google.com", "www.google.pl"].includes(hostname) &&
+      pathname.startsWith("/maps/place/")
+    )
+      return url.href;
     return null;
   } catch {
     return null;
@@ -57,9 +86,11 @@ export function validMapLink(value: string) {
     const url = new URL(value);
     if (url.protocol !== "https:" || url.port || url.username || url.password) return null;
     const { hostname, pathname } = url;
-    if (hostname === "maps.app.goo.gl" || (hostname === "goo.gl" && pathname.startsWith("/maps/"))) return url.href;
+    if (hostname === "maps.app.goo.gl" || (hostname === "goo.gl" && pathname.startsWith("/maps/")))
+      return url.href;
     if (hostname === "maps.google.com") return url.href;
-    if (/^(www\.)?google\.[a-z.]{2,6}$/.test(hostname) && pathname.startsWith("/maps")) return url.href;
+    if (/^(www\.)?google\.[a-z.]{2,6}$/.test(hostname) && pathname.startsWith("/maps"))
+      return url.href;
     return null;
   } catch {
     return null;
@@ -73,7 +104,8 @@ const hasControlCharacters = (value: string) => /[\u0000-\u001f\u007f-\u009f]/.t
 export function wifiProblem(ssid: string, security: "WPA" | "WEP" | "NOPASS", password: string) {
   if (!ssid || byteLength(ssid) > 32 || hasControlCharacters(ssid)) return "ssid" as const;
   if (security === "NOPASS") return null;
-  if (!password || byteLength(password) > 64 || hasControlCharacters(password)) return "password" as const;
+  if (!password || byteLength(password) > 64 || hasControlCharacters(password))
+    return "password" as const;
   if (security === "WPA") {
     const bytes = byteLength(password);
     if (bytes < 8 || (bytes > 63 && !/^[\da-f]{64}$/i.test(password))) return "password" as const;
@@ -82,7 +114,12 @@ export function wifiProblem(ssid: string, security: "WPA" | "WEP" | "NOPASS", pa
 }
 
 /** Escapes a value for the WIFI: QR format phones understand. */
-export function wifiQrPayload(ssid: string, security: "WPA" | "WEP" | "NOPASS", password: string, hidden: boolean) {
+export function wifiQrPayload(
+  ssid: string,
+  security: "WPA" | "WEP" | "NOPASS",
+  password: string,
+  hidden: boolean,
+) {
   const escape = (value: string) => value.replace(/([\\;,:"])/g, "\\$1");
   const type = security === "NOPASS" ? "nopass" : security;
   return `WIFI:T:${type};S:${escape(ssid)};${security === "NOPASS" ? "" : `P:${escape(password)};`}${hidden ? "H:true;" : ""};`;

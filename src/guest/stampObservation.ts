@@ -5,9 +5,7 @@ type Checkpoint = Pick<LoyaltyCard, "stamps" | "goal" | "visits"> & {
   updated: number;
 };
 type Change =
-  | { kind: "quiet" }
-  | { kind: "earned"; count: number }
-  | { kind: "stale"; previous: Checkpoint };
+  { kind: "quiet" } | { kind: "earned"; count: number } | { kind: "stale"; previous: Checkpoint };
 
 const quiet: Change = { kind: "quiet" };
 const memory = new Map<string, Checkpoint>();
@@ -25,9 +23,7 @@ function read(key: string, persistent: boolean): Checkpoint | undefined {
         value.stamps >= 0 &&
         value.stamps <= value.goal &&
         value.stamps <= value.visits &&
-        [value.stamps, value.goal, value.visits, value.updated].every(
-          Number.isSafeInteger,
-        )
+        [value.stamps, value.goal, value.visits, value.updated].every(Number.isSafeInteger)
       )
         return value;
     } catch {
@@ -37,11 +33,7 @@ function read(key: string, persistent: boolean): Checkpoint | undefined {
   return memory.get(key);
 }
 
-function write(
-  key: string,
-  value: Checkpoint | undefined,
-  persistent: boolean,
-) {
+function write(key: string, value: Checkpoint | undefined, persistent: boolean) {
   if (value) memory.set(key, value);
   else memory.delete(key);
   if (!persistent) return;
@@ -69,9 +61,7 @@ export async function observeStampBalance(
     const updated = Date.parse(card.updatedAt);
     if (
       !card.checkout ||
-      ![card.stamps, card.goal, card.visits, updated].every(
-        Number.isSafeInteger,
-      ) ||
+      ![card.stamps, card.goal, card.visits, updated].every(Number.isSafeInteger) ||
       card.stamps < 0 ||
       card.goal < 1 ||
       card.stamps > card.goal ||
@@ -92,9 +82,7 @@ export async function observeStampBalance(
     }
     // In an insecure local preview, keep the membership comparison in page memory only.
     const membership = digest
-      ? Array.from(new Uint8Array(digest), (byte) =>
-          byte.toString(16).padStart(2, "0"),
-        ).join("")
+      ? Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("")
       : card.checkout;
     next = {
       membership,
@@ -111,10 +99,7 @@ export async function observeStampBalance(
       return quiet;
     }
     const previous = read(key, persistent);
-    if (
-      previous?.membership === next.membership &&
-      next.updated < previous.updated
-    ) {
+    if (previous?.membership === next.membership && next.updated < previous.updated) {
       return { kind: "stale", previous };
     }
     if (
@@ -127,11 +112,7 @@ export async function observeStampBalance(
     )
       return quiet;
     write(key, next, persistent);
-    if (
-      !previous ||
-      previous.membership !== next.membership ||
-      previous.goal !== next.goal
-    )
+    if (!previous || previous.membership !== next.membership || previous.goal !== next.goal)
       return quiet;
     const gained = next.stamps - previous.stamps;
     return gained > 0 && next.visits - previous.visits === gained
@@ -140,8 +121,7 @@ export async function observeStampBalance(
   }
   // Serialize the read and write when two visible tabs receive the same stamp.
   try {
-    if (globalThis.navigator?.locks)
-      return await navigator.locks.request(key, record);
+    if (globalThis.navigator?.locks) return await navigator.locks.request(key, record);
   } catch {
     /* Some browsing modes restrict Web Locks. */
   }

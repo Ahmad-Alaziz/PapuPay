@@ -4,11 +4,11 @@ PapuPay lets a venue publish its information and loyalty programme, while guests
 
 ## Who uses it
 
-| Person | What they do | Source |
-| --- | --- | --- |
-| Guest | Opens a venue from a QR/link, browses details, holds a card and presents its checkout code. | [Guest web app](../../src/guest/GuestApp.tsx), [iOS client](../../apps/ios/Shared/VenueGuestAPI.swift) |
-| Venue owner, manager or staff | Configures a venue and/or uses the Counter, according to their role. | [Organization access](../../src/merchant/auth/organization.ts), [Counter actions](../../src/merchant/actions/counter.ts) |
-| PapuPay platform administrator | Creates an organization and its first venue, and invites its owner. | [Admin actions](../../src/merchant/actions/admin.ts) |
+| Person                         | What they do                                                                                | Source                                                                                                                   |
+| ------------------------------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Guest                          | Opens a venue from a QR/link, browses details, holds a card and presents its checkout code. | [Guest web app](../../src/guest/GuestApp.tsx), [iOS client](../../apps/ios/Shared/VenueGuestAPI.swift)                   |
+| Venue owner, manager or staff  | Configures a venue and/or uses the Counter, according to their role.                        | [Organization access](../../src/merchant/auth/organization.ts), [Counter actions](../../src/merchant/actions/counter.ts) |
+| PapuPay platform administrator | Creates an organization and its first venue, and invites its owner.                         | [Admin actions](../../src/merchant/actions/admin.ts)                                                                     |
 
 ## System context
 
@@ -46,17 +46,17 @@ flowchart LR
 
 ## Documentation map
 
-| Document | What it explains |
-| --- | --- |
-| [01 — System overview](01-system-overview.md) | Deployables, routing, caching and how saving changes guest-visible data |
-| [02 — Guest flows](02-guest-flows.md) | Web, iOS and App Clip customer journeys |
-| [03 — Staff and owner flows](03-staff-and-owner-flows.md) | Sign-in, roles, venue setup, invitations and Counter |
-| [04 — Database](04-database.md) | Tables, relations, balance rules, triggers and data consumers |
-| [05 — Guest API reference](05-guest-api-reference.md) | Guest endpoints and PassKit web-service routes |
-| [06 — Wallet](06-wallet.md) | Apple/Google pass creation, updates, APNs and recovery |
-| [07 — Security and privacy](07-security-and-privacy.md) | Identity, secrets, boundaries, limits and stored guest data |
-| [08 — Build, deploy and operate](08-build-deploy-operate.md) | Environment variables, CI, deploys, tests and diagnostics |
-| [Glossary](glossary.md) | Shared product and technical terms |
-| [Open questions](open-questions.md) | Stale-doc conflicts, code risks and unresolved operational questions |
+| Document                                                     | What it explains                                                        |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------- |
+| [01 — System overview](01-system-overview.md)                | Deployables, routing, caching and how saving changes guest-visible data |
+| [02 — Guest flows](02-guest-flows.md)                        | Web, iOS and App Clip customer journeys                                 |
+| [03 — Staff and owner flows](03-staff-and-owner-flows.md)    | Sign-in, roles, venue setup, invitations and Counter                    |
+| [04 — Database](04-database.md)                              | Tables, relations, balance rules, triggers and data consumers           |
+| [05 — Guest API reference](05-guest-api-reference.md)        | Guest endpoints and PassKit web-service routes                          |
+| [06 — Wallet](06-wallet.md)                                  | Apple/Google pass creation, updates, APNs and recovery                  |
+| [07 — Security and privacy](07-security-and-privacy.md)      | Identity, secrets, boundaries, limits and stored guest data             |
+| [08 — Build, deploy and operate](08-build-deploy-operate.md) | Environment variables, CI, deploys, tests and diagnostics               |
+| [Glossary](glossary.md)                                      | Shared product and technical terms                                      |
+| [Open questions](open-questions.md)                          | Stale-doc conflicts, code risks and unresolved operational questions    |
 
 Older focused guides remain available: [merchant dashboard](../merchant-dashboard.md), [venues and Wallet](../venues-and-wallet.md), [deployment](../deployment.md), [iOS cloud builds](../cloud-builds.md). Their current status and corrections are summarized in [Open questions](open-questions.md).

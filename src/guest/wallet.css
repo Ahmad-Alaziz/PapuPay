@@ -368,10 +368,8 @@ button.guest-wallet-secondary {
   height: 3px;
   pointer-events: none;
   background:
-    linear-gradient(var(--pass-accent), var(--pass-accent)) left / 5px 3px
-      no-repeat,
-    linear-gradient(var(--pass-accent), var(--pass-accent)) right / 5px 3px
-      no-repeat;
+    linear-gradient(var(--pass-accent), var(--pass-accent)) left / 5px 3px no-repeat,
+    linear-gradient(var(--pass-accent), var(--pass-accent)) right / 5px 3px no-repeat;
   animation: guest-test-scan 440ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 

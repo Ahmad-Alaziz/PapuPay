@@ -4,9 +4,7 @@ export function attachTicketPull(ticket: HTMLAnchorElement | null) {
   if (!ticket || !stub) return;
   const link = ticket;
   const handle = stub;
-  let pull:
-    | { id: number; x: number; y: number; threshold: number; dragging: boolean }
-    | undefined;
+  let pull: { id: number; x: number; y: number; threshold: number; dragging: boolean } | undefined;
   let blockPointerClick = false;
 
   function modified(event: MouseEvent) {
@@ -18,19 +16,13 @@ export function attachTicketPull(ticket: HTMLAnchorElement | null) {
     pull = undefined;
     delete link.dataset.pulling;
     link.style.removeProperty("--ticket-pull");
-    if (id !== undefined && handle.hasPointerCapture(id))
-      handle.releasePointerCapture(id);
+    if (id !== undefined && handle.hasPointerCapture(id)) handle.releasePointerCapture(id);
   }
 
   function down(event: PointerEvent) {
     if (!event.isPrimary) return;
     blockPointerClick = false;
-    if (
-      event.button !== 0 ||
-      modified(event) ||
-      !event.composedPath().includes(handle)
-    )
-      return;
+    if (event.button !== 0 || modified(event) || !event.composedPath().includes(handle)) return;
     const edgeSpace = document.documentElement.clientWidth - event.clientX;
     pull = {
       id: event.pointerId,
@@ -80,13 +72,7 @@ export function attachTicketPull(ticket: HTMLAnchorElement | null) {
 
   function click(event: MouseEvent) {
     // Keyboard, assistive activation and the call above all have zero click detail.
-    if (
-      !blockPointerClick ||
-      event.detail === 0 ||
-      modified(event) ||
-      event.button !== 0
-    )
-      return;
+    if (!blockPointerClick || event.detail === 0 || modified(event) || event.button !== 0) return;
     blockPointerClick = false;
     event.preventDefault();
     event.stopPropagation();

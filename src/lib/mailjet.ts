@@ -45,7 +45,12 @@ function escapeHtml(value: string): string {
 }
 
 /** Sends a contact form submission to CONTACT_RECIPIENTS via the Mailjet Send API v3.1. */
-export async function sendContactEmail({ name, email, message, locale }: ContactEmail): Promise<void> {
+export async function sendContactEmail({
+  name,
+  email,
+  message,
+  locale,
+}: ContactEmail): Promise<void> {
   const config = readConfig();
   const from = name ? `${name} <${email}>` : email;
   const subject = `PapuPay contact form: ${name || email}`;
@@ -102,8 +107,8 @@ type TransactionalEmail = {
 export function transactionalEmailConfigured() {
   return Boolean(
     process.env.MAILJET_API_KEY &&
-      process.env.MAILJET_SECRET_KEY &&
-      (process.env.MAILJET_ACCOUNT_SENDER_EMAIL || process.env.MAILJET_SENDER_EMAIL),
+    process.env.MAILJET_SECRET_KEY &&
+    (process.env.MAILJET_ACCOUNT_SENDER_EMAIL || process.env.MAILJET_SENDER_EMAIL),
   );
 }
 
@@ -111,12 +116,20 @@ export function transactionalEmailConfigured() {
  * Sends one email to one recipient, such as a sign-in link or an invitation.
  * Uses MAILJET_ACCOUNT_SENDER_EMAIL when set, otherwise MAILJET_SENDER_EMAIL.
  */
-export async function sendTransactionalEmail({ to, subject, text, html, campaign }: TransactionalEmail) {
+export async function sendTransactionalEmail({
+  to,
+  subject,
+  text,
+  html,
+  campaign,
+}: TransactionalEmail) {
   const apiKey = process.env.MAILJET_API_KEY;
   const secretKey = process.env.MAILJET_SECRET_KEY;
   const sender = process.env.MAILJET_ACCOUNT_SENDER_EMAIL || process.env.MAILJET_SENDER_EMAIL;
   if (!apiKey || !secretKey || !sender) {
-    throw new MailjetConfigError("Missing MAILJET_API_KEY, MAILJET_SECRET_KEY or MAILJET_SENDER_EMAIL.");
+    throw new MailjetConfigError(
+      "Missing MAILJET_API_KEY, MAILJET_SECRET_KEY or MAILJET_SENDER_EMAIL.",
+    );
   }
 
   const response = await fetch(MAILJET_SEND_URL, {

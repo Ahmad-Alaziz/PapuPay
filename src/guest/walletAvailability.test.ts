@@ -12,9 +12,7 @@ const googleSave =
 
 describe("wallet links", () => {
   it("keeps Apple downloads tenant-scoped while allowing Google independently", () => {
-    expect(
-      readWalletAvailability({ status: "ready", passUrl: applePass }, base),
-    ).toMatchObject({
+    expect(readWalletAvailability({ status: "ready", passUrl: applePass }, base)).toMatchObject({
       status: "ready",
       passUrl: applePass,
       googleStatus: "unconfigured",
@@ -25,10 +23,7 @@ describe("wallet links", () => {
       null,
     ]) {
       expect(
-        readWalletAvailability(
-          { status: "ready", passUrl, googleStatus: "ready" },
-          base,
-        ),
+        readWalletAvailability({ status: "ready", passUrl, googleStatus: "ready" }, base),
       ).toMatchObject({
         status: "error",
         passUrl: null,
@@ -55,22 +50,12 @@ describe("wallet links", () => {
   });
 
   it("offers on-device Apple add on iPhone, iPad and Mac only", () => {
-    expect(
-      canOpenAppleWallet(
-        "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)",
-      ),
-    ).toBe(true);
-    expect(
-      canOpenAppleWallet("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)"),
-    ).toBe(true);
-    expect(canOpenAppleWallet("Mozilla/5.0 (Linux; Android 15; Pixel 8)")).toBe(
+    expect(canOpenAppleWallet("Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X)")).toBe(true);
+    expect(canOpenAppleWallet("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)")).toBe(true);
+    expect(canOpenAppleWallet("Mozilla/5.0 (Linux; Android 15; Pixel 8)")).toBe(false);
+    expect(canOpenAppleWallet("Mozilla/5.0 (Windows Phone 10.0; Android 4.2.1; iPhone)")).toBe(
       false,
     );
-    expect(
-      canOpenAppleWallet(
-        "Mozilla/5.0 (Windows Phone 10.0; Android 4.2.1; iPhone)",
-      ),
-    ).toBe(false);
     expect(canOpenAppleWallet("")).toBe(false);
   });
 });

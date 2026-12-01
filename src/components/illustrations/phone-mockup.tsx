@@ -9,9 +9,20 @@ type Props = {
 };
 
 /** Phone frame with a status bar. Content is decorative unless the caller labels it. */
-export function PhoneFrame({ className, children }: { className?: string; children: React.ReactNode }) {
+export function PhoneFrame({
+  className,
+  children,
+}: {
+  className?: string;
+  children: React.ReactNode;
+}) {
   return (
-    <div className={cn("rounded-[2.75rem] bg-leaf p-2.5 shadow-[0_40px_80px_-30px_rgb(23_61_43/0.65)]", className)}>
+    <div
+      className={cn(
+        "rounded-[2.75rem] bg-leaf p-2.5 shadow-[0_40px_80px_-30px_rgb(23_61_43/0.65)]",
+        className,
+      )}
+    >
       <div aria-hidden="true" className="relative overflow-hidden rounded-[2.2rem] bg-cream">
         <div className="flex items-center justify-between px-6 pt-3 text-[10px] font-bold text-leaf">
           <span>9:41</span>
@@ -29,7 +40,15 @@ export function PhoneFrame({ className, children }: { className?: string; childr
 }
 
 /** Row of loyalty stamps; filled ones show a check. */
-export function StampRow({ filled, total, className }: { filled: number; total: number; className?: string }) {
+export function StampRow({
+  filled,
+  total,
+  className,
+}: {
+  filled: number;
+  total: number;
+  className?: string;
+}) {
   return (
     <span className={cn("grid grid-cols-5 gap-1.5", className)}>
       {Array.from({ length: total }, (_, index) => (
@@ -58,7 +77,9 @@ export function PhoneMockup({ copy, className }: Props) {
               MK
             </span>
             <span className="min-w-0">
-              <span className="block font-heading text-[15px] leading-tight font-bold">{copy.venue}</span>
+              <span className="block font-heading text-[15px] leading-tight font-bold">
+                {copy.venue}
+              </span>
               <span className="block text-[11px] text-muted-foreground">{copy.greeting}</span>
             </span>
           </div>
@@ -69,7 +90,9 @@ export function PhoneMockup({ copy, className }: Props) {
             </span>
             <span className="min-w-0 flex-1">
               <span className="block text-[12px] font-bold">{copy.menu}</span>
-              <span className="block truncate text-[10px] text-muted-foreground">{copy.menuSub}</span>
+              <span className="block truncate text-[10px] text-muted-foreground">
+                {copy.menuSub}
+              </span>
             </span>
             <ChevronRight className="size-4 text-leaf/50" />
           </span>

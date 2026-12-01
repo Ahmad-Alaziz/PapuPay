@@ -1,22 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "papu-guest-motion/react";
-import {
-  ArrowRight,
-  Check,
-  Gift,
-  MoreHorizontal,
-  RefreshCw,
-  WalletCards,
-} from "papu-guest-icons";
+import { ArrowRight, Check, Gift, MoreHorizontal, RefreshCw, WalletCards } from "papu-guest-icons";
 import type { Language } from "./catalog";
 import { copy } from "./copy";
 import GuestMotion from "../GuestMotion";
 import { observeStampBalance } from "./stampObservation";
-import {
-  guestRequest,
-  isGuestServiceUnavailable,
-  type LoyaltyCard,
-} from "./api";
+import { guestRequest, isGuestServiceUnavailable, type LoyaltyCard } from "./api";
 import { GuestLink, useVenue } from "./VenueContext";
 import { AppleWalletLink, GoogleWalletButton } from "./WalletActions";
 import {
@@ -52,8 +41,7 @@ const cardLinks = {
     cardNumber: "Card number",
     useNumber: "Use the card number below",
     rewardReady: "Reward ready",
-    receipt: (n: number) =>
-      n === 1 ? "Stamp collected." : `${n} stamps collected.`,
+    receipt: (n: number) => (n === 1 ? "Stamp collected." : `${n} stamps collected.`),
     lastBalance: "Last known balance",
     stale: "Couldn’t refresh your stamps. Your code is still available.",
     nouns: { one: "stamp", few: "stamps", other: "stamps" },
@@ -69,8 +57,7 @@ const cardLinks = {
     cardNumber: "Numer karty",
     useNumber: "Podaj numer karty przy kasie",
     rewardReady: "Nagroda do odbioru",
-    receipt: (n: number) =>
-      n === 1 ? "Pieczątka dodana." : `Nowe pieczątki: ${n}.`,
+    receipt: (n: number) => (n === 1 ? "Pieczątka dodana." : `Nowe pieczątki: ${n}.`),
     lastBalance: "Ostatni znany stan karty",
     stale: "Nie udało się odświeżyć pieczątek. Nadal możesz pokazać kod.",
     nouns: { one: "pieczątka", few: "pieczątki", other: "pieczątek" },
@@ -86,8 +73,7 @@ const cardLinks = {
     cardNumber: "Номер карты",
     useNumber: "Назовите номер карты на кассе",
     rewardReady: "Награда готова",
-    receipt: (n: number) =>
-      n === 1 ? "Отметка получена." : `Новых отметок: ${n}.`,
+    receipt: (n: number) => (n === 1 ? "Отметка получена." : `Новых отметок: ${n}.`),
     lastBalance: "При последнем обновлении",
     stale: "Не удалось обновить отметки. Код по-прежнему доступен.",
     nouns: { one: "отметка", few: "отметки", other: "отметок" },
@@ -103,8 +89,7 @@ const cardLinks = {
     cardNumber: "Номер картки",
     useNumber: "Назвіть номер картки на касі",
     rewardReady: "Винагорода готова",
-    receipt: (n: number) =>
-      n === 1 ? "Ви отримали штамп." : `Нових штампів: ${n}.`,
+    receipt: (n: number) => (n === 1 ? "Ви отримали штамп." : `Нових штампів: ${n}.`),
     lastBalance: "Баланс на час останнього оновлення",
     stale: "Не вдалося оновити штампи. Код і далі доступний.",
     nouns: { one: "штамп", few: "штампи", other: "штампів" },
@@ -118,8 +103,7 @@ function rewardProgress(card: LoyaltyCard, language: Language) {
   if (card.rewardAvailable) return labels.rewardReady;
   const remaining = Math.max(0, card.goal - card.stamps);
   const plural = new Intl.PluralRules(language).select(remaining);
-  const noun =
-    labels.nouns[plural === "one" || plural === "few" ? plural : "other"];
+  const noun = labels.nouns[plural === "one" || plural === "few" ? plural : "other"];
   return labels.untilReward(remaining, noun);
 }
 
@@ -135,19 +119,13 @@ export default function Loyalty({ language }: { language: Language }) {
   const { venue, apiBase } = useVenue();
   const cardPath = `${apiBase}/loyalty/card`;
   const [card, setCard] = useState<LoyaltyCard | null>(null);
-  const [status, setStatus] = useState<
-    "loading" | "ready" | "error" | "unavailable"
-  >("loading");
-  const [QRCode, setQRCode] = useState<
-    CodeRenderer | "loading" | "unavailable"
-  >("loading");
+  const [status, setStatus] = useState<"loading" | "ready" | "error" | "unavailable">("loading");
+  const [QRCode, setQRCode] = useState<CodeRenderer | "loading" | "unavailable">("loading");
   const [qrAttempt, setQrAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
-  const [receipt, setReceipt] = useState<{ count: number; key: string } | null>(
-    null,
-  );
+  const [receipt, setReceipt] = useState<{ count: number; key: string } | null>(null);
   const [wallet, setWallet] = useState<{
     path: string;
     code: string;
@@ -161,17 +139,14 @@ export default function Loyalty({ language }: { language: Language }) {
   const labels = cardLinks[language];
   const cardCode = card?.code;
   const walletPass =
-    !error && wallet?.path === apiBase && wallet.code === cardCode
-      ? wallet.pass
-      : null;
+    !error && wallet?.path === apiBase && wallet.code === cardCode ? wallet.pass : null;
   const appleDevice = canOpenAppleWallet(navigator.userAgent);
   const googleReady = walletPass?.googleStatus === "ready";
   const applePass =
     appleDevice || (!googleReady && !/Android/i.test(navigator.userAgent))
       ? walletPass?.passUrl
       : null;
-  const walletIssue =
-    walletPass?.status === "error" || walletPass?.googleStatus === "error";
+  const walletIssue = walletPass?.status === "error" || walletPass?.googleStatus === "error";
   const hasOtherWallet = Boolean(walletPass?.passUrl && googleReady);
   const focusHeading = useCallback((heading: HTMLHeadingElement | null) => {
     if (heading && focusCreatedCard.current) {
@@ -207,8 +182,7 @@ export default function Loyalty({ language }: { language: Language }) {
           guestRequest<CardResponse>(cardPath, { signal: controller.signal }));
         if (id !== request.current) return;
         const previous = current.current;
-        const isVisibleRequest = () =>
-          id === request.current && !document.hidden;
+        const isVisibleRequest = () => id === request.current && !document.hidden;
         // Only a visible page records what the guest has seen, so a stamp
         // given while it was hidden still gets its confirmation.
         if (!isVisibleRequest()) return;
@@ -254,9 +228,7 @@ export default function Loyalty({ language }: { language: Language }) {
             setReceipt(null);
             setError(true);
           } else if (!silent)
-            setStatus(
-              isGuestServiceUnavailable(failure) ? "unavailable" : "error",
-            );
+            setStatus(isGuestServiceUnavailable(failure) ? "unavailable" : "error");
         }
       } finally {
         if (pending.current === controller) pending.current = null;
@@ -331,11 +303,7 @@ export default function Loyalty({ language }: { language: Language }) {
       const { card: created } = await joinCard(cardPath);
       if (id !== request.current) return;
       if (!created) throw new Error("Missing card");
-      await observeStampBalance(
-        apiBase,
-        created,
-        () => id === request.current && !document.hidden,
-      );
+      await observeStampBalance(apiBase, created, () => id === request.current && !document.hidden);
       if (id !== request.current) return;
       current.current = created;
       focusCreatedCard.current = true;
@@ -354,9 +322,7 @@ export default function Loyalty({ language }: { language: Language }) {
     (typeof QRCode === "function" ? (
       <QRCode value={card.checkout} label={t.qr} />
     ) : (
-      <span role="status">
-        {QRCode === "unavailable" ? labels.useNumber : t.loadingCode}
-      </span>
+      <span role="status">{QRCode === "unavailable" ? labels.useNumber : t.loadingCode}</span>
     ));
   const cardMeta = (
     <div className="guest-card-meta">
@@ -364,21 +330,17 @@ export default function Loyalty({ language }: { language: Language }) {
         {error ? labels.stale : receipt ? labels.receipt(receipt.count) : t.cardSaved}
       </span>
       <button
-          className="guest-refresh"
-          type="button"
-          disabled={refreshing}
-          onClick={() => {
-            if (QRCode === "unavailable")
-              setQrAttempt((attempt) => attempt + 1);
-            void load();
-          }}
-        >
-          <RefreshCw
-            size={15}
-            className={refreshing ? "guest-spinning" : ""}
-          />
-          {t.refresh}
-        </button>
+        className="guest-refresh"
+        type="button"
+        disabled={refreshing}
+        onClick={() => {
+          if (QRCode === "unavailable") setQrAttempt((attempt) => attempt + 1);
+          void load();
+        }}
+      >
+        <RefreshCw size={15} className={refreshing ? "guest-spinning" : ""} />
+        {t.refresh}
+      </button>
     </div>
   );
   return (
@@ -389,75 +351,61 @@ export default function Loyalty({ language }: { language: Language }) {
             className="papu-member-pass"
             data-reward={(!error && card.rewardAvailable) || undefined}
           >
-              <>
-                <header className="papu-pass-heading">
-                  <PassIdentity name={venue.name} logo={venue.logoWhiteUrl} />
-                  <h2 id="papu-loyalty-title" tabIndex={-1} ref={focusHeading}>
-                    {labels.checkout}
-                  </h2>
-                </header>
-                <div className="papu-checkout-stub">
-                  {!error && (card.rewardAvailable || card.visits === 0) && (
-                    <p className="papu-checkout-prompt">
-                      {card.rewardAvailable
-                        ? labels.claimReward
-                        : labels.firstStamp}
-                    </p>
-                  )}
-                  <div
-                    className="papu-qr-mount"
-                    data-unavailable={QRCode === "unavailable" || undefined}
-                  >
-                    {qr}
-                  </div>
-                  <p className="papu-checkout-number">
-                    <span>{labels.cardNumber}</span>{" "}
-                    <code dir="ltr">{card.code}</code>
+            <>
+              <header className="papu-pass-heading">
+                <PassIdentity name={venue.name} logo={venue.logoWhiteUrl} />
+                <h2 id="papu-loyalty-title" tabIndex={-1} ref={focusHeading}>
+                  {labels.checkout}
+                </h2>
+              </header>
+              <div className="papu-checkout-stub">
+                {!error && (card.rewardAvailable || card.visits === 0) && (
+                  <p className="papu-checkout-prompt">
+                    {card.rewardAvailable ? labels.claimReward : labels.firstStamp}
                   </p>
-                </div>
+                )}
                 <div
-                  className="papu-member-face"
-                  data-reward={(!error && card.rewardAvailable) || undefined}
+                  className="papu-qr-mount"
+                  data-unavailable={QRCode === "unavailable" || undefined}
                 >
-                  <div
-                    className="papu-stamp-count"
-                    role="status"
-                    aria-atomic="true"
-                  >
-                    <strong>
-                      {error
-                        ? labels.lastBalance
-                        : rewardProgress(card, language)}
-                    </strong>
-                    <span className="papu-earned-total">
-                      {`${card.stamps} ${t.from} ${card.goal}`}
-                      <span className="guest-sr-only">{` ${t.progress}`}</span>
-                    </span>
-                  </div>
-                  <ol className="papu-member-stamps" aria-hidden="true">
-                    {Array.from({ length: card.goal }, (_, i) => {
-                      const earned = i < card.stamps;
-                      const newest =
-                        !!receipt && i === Math.min(card.stamps, card.goal) - 1;
-                      return (
-                        <li
-                          key={`${i}-${earned}`}
-                          className={earned ? "earned" : ""}
-                          data-fresh={newest || undefined}
-                        >
-                          {earned ? (
-                            <GuestMotion
-                              playKey={newest ? receipt.key : undefined}
-                            />
-                          ) : i === card.goal - 1 ? (
-                            <Gift size={18} strokeWidth={1.7} />
-                          ) : null}
-                        </li>
-                      );
-                    })}
-                  </ol>
+                  {qr}
                 </div>
-              </>
+                <p className="papu-checkout-number">
+                  <span>{labels.cardNumber}</span> <code dir="ltr">{card.code}</code>
+                </p>
+              </div>
+              <div
+                className="papu-member-face"
+                data-reward={(!error && card.rewardAvailable) || undefined}
+              >
+                <div className="papu-stamp-count" role="status" aria-atomic="true">
+                  <strong>{error ? labels.lastBalance : rewardProgress(card, language)}</strong>
+                  <span className="papu-earned-total">
+                    {`${card.stamps} ${t.from} ${card.goal}`}
+                    <span className="guest-sr-only">{` ${t.progress}`}</span>
+                  </span>
+                </div>
+                <ol className="papu-member-stamps" aria-hidden="true">
+                  {Array.from({ length: card.goal }, (_, i) => {
+                    const earned = i < card.stamps;
+                    const newest = !!receipt && i === Math.min(card.stamps, card.goal) - 1;
+                    return (
+                      <li
+                        key={`${i}-${earned}`}
+                        className={earned ? "earned" : ""}
+                        data-fresh={newest || undefined}
+                      >
+                        {earned ? (
+                          <GuestMotion playKey={newest ? receipt.key : undefined} />
+                        ) : i === card.goal - 1 ? (
+                          <Gift size={18} strokeWidth={1.7} />
+                        ) : null}
+                      </li>
+                    );
+                  })}
+                </ol>
+              </div>
+            </>
             {(applePass || googleReady || walletIssue) && (
               <div className="papu-loyalty-wallet">
                 {applePass ? (
@@ -467,11 +415,7 @@ export default function Loyalty({ language }: { language: Language }) {
                     supported={appleDevice}
                   />
                 ) : googleReady ? (
-                  <GoogleWalletButton
-                    key={card.checkout}
-                    apiBase={apiBase}
-                    language={language}
-                  />
+                  <GoogleWalletButton key={card.checkout} apiBase={apiBase} language={language} />
                 ) : (
                   <GuestLink className="papu-loyalty-save" view="wallet">
                     <span>{labels.walletOptions}</span>
@@ -481,9 +425,7 @@ export default function Loyalty({ language }: { language: Language }) {
                 {hasOtherWallet && (
                   <GuestLink className="papu-other-wallets" view="wallet">
                     <MoreHorizontal size={20} aria-hidden="true" />
-                    <span className="guest-sr-only">
-                      {labels.walletOptions}
-                    </span>
+                    <span className="guest-sr-only">{labels.walletOptions}</span>
                   </GuestLink>
                 )}
               </div>

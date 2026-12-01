@@ -29,7 +29,11 @@ async function Invite({ params }: Pick<PageProps<"/dashboard/invite/[token]">, "
     : ({ state: "unknown", invitation: null } as const);
 
   return (
-    <AuthFrame locale={locale} languageLabel={t.shell.languageLabel} pendingLabel={t.shell.changingLanguage}>
+    <AuthFrame
+      locale={locale}
+      languageLabel={t.shell.languageLabel}
+      pendingLabel={t.shell.changingLanguage}
+    >
       {state === "usable" && invitation ? (
         <>
           <h1 className="font-heading text-3xl font-extrabold tracking-[-0.03em] text-balance">
@@ -38,7 +42,9 @@ async function Invite({ params }: Pick<PageProps<"/dashboard/invite/[token]">, "
           <p className="mt-3 leading-relaxed text-muted-foreground">
             {t.invite.body(invitation.email, t.roles[invitation.role].name.toLowerCase())}
           </p>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{t.roles[invitation.role].body}</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            {t.roles[invitation.role].body}
+          </p>
           <form action={acceptInvitation} className="mt-7">
             <input type="hidden" name="token" value={token} />
             <FormSubmit className="w-full">{t.invite.accept}</FormSubmit>
@@ -50,8 +56,13 @@ async function Invite({ params }: Pick<PageProps<"/dashboard/invite/[token]">, "
             {state === "accepted" ? t.invite.acceptedTitle : t.invite.invalidTitle}
           </h1>
           <div className="mt-6 grid gap-5">
-            <Notice tone={state === "accepted" ? "success" : "error"}>{t.invite.states[state]}</Notice>
-            <Link href="/dashboard/login" className="text-sm font-semibold text-leaf underline underline-offset-4">
+            <Notice tone={state === "accepted" ? "success" : "error"}>
+              {t.invite.states[state]}
+            </Notice>
+            <Link
+              href="/dashboard/login"
+              className="text-sm font-semibold text-leaf underline underline-offset-4"
+            >
               {t.login.title}
             </Link>
           </div>

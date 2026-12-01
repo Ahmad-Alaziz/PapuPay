@@ -31,7 +31,12 @@ import type { ActionResult } from "@/merchant/forms";
 import { useDictionary } from "./dictionary-context";
 
 type Props = { organizationId: string; who: string } & (
-  | { kind: "member"; membershipId: string; role: string; roles: { value: string; label: string }[] }
+  | {
+      kind: "member";
+      membershipId: string;
+      role: string;
+      roles: { value: string; label: string }[];
+    }
   | { kind: "invitation"; invitationId: string }
 );
 
@@ -46,13 +51,15 @@ export function TeamRowActions(props: Props) {
     startTransition(async () => {
       const result: ActionResult = await action().catch(() => ({ ok: false, error: "invalid" }));
       if (result.ok) toast.success(success);
-      else toast.error(copy.errors[result.error as keyof typeof copy.errors] ?? copy.errors.invalid);
+      else
+        toast.error(copy.errors[result.error as keyof typeof copy.errors] ?? copy.errors.invalid);
       setConfirming(false);
     });
   }
 
   const resend = () =>
-    props.kind === "invitation" && run(() => resendInvitation(props.organizationId, props.invitationId), copy.notices.resent);
+    props.kind === "invitation" &&
+    run(() => resendInvitation(props.organizationId, props.invitationId), copy.notices.resent);
 
   return (
     <div className="flex items-center justify-end gap-1">
@@ -91,7 +98,10 @@ export function TeamRowActions(props: Props) {
                     value={props.role}
                     onValueChange={(role) =>
                       role !== props.role &&
-                      run(() => changeMemberRole(props.organizationId, props.membershipId, role), copy.notices["role-changed"])
+                      run(
+                        () => changeMemberRole(props.organizationId, props.membershipId, role),
+                        copy.notices["role-changed"],
+                      )
                     }
                   >
                     {props.roles.map((role) => (
@@ -109,13 +119,16 @@ export function TeamRowActions(props: Props) {
             </>
           ) : (
             <>
-              <DropdownMenuItem onSelect={resend}>
-                {copy.resend}
-              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={resend}>{copy.resend}</DropdownMenuItem>
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 variant="destructive"
-                onSelect={() => run(() => revokeInvitation(props.organizationId, props.invitationId), copy.notices.revoked)}
+                onSelect={() =>
+                  run(
+                    () => revokeInvitation(props.organizationId, props.invitationId),
+                    copy.notices.revoked,
+                  )
+                }
               >
                 {copy.revoke}
               </DropdownMenuItem>
@@ -139,10 +152,19 @@ export function TeamRowActions(props: Props) {
                 onClick={(event) => {
                   // Keep the dialog open, with a spinner, until the removal is done.
                   event.preventDefault();
-                  run(() => removeMember(props.organizationId, props.membershipId), copy.notices.removed);
+                  run(
+                    () => removeMember(props.organizationId, props.membershipId),
+                    copy.notices.removed,
+                  );
                 }}
               >
-                {pending ? <LoaderCircle data-icon="inline-start" aria-hidden="true" className="animate-spin" /> : null}
+                {pending ? (
+                  <LoaderCircle
+                    data-icon="inline-start"
+                    aria-hidden="true"
+                    className="animate-spin"
+                  />
+                ) : null}
                 {copy.remove}
               </AlertDialogAction>
             </AlertDialogFooter>

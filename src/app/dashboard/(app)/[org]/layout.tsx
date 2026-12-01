@@ -17,13 +17,20 @@ export default function MerchantLayout({ children, params }: LayoutProps<"/dashb
   );
 }
 
-async function Merchant({ children, params }: Pick<LayoutProps<"/dashboard/[org]">, "children" | "params">) {
+async function Merchant({
+  children,
+  params,
+}: Pick<LayoutProps<"/dashboard/[org]">, "children" | "params">) {
   const context = await requireOrganization((await params).org);
   if (!context.viaPlatformAdmin) return children;
   const [{ t }, cookieStore] = await Promise.all([getDashboardDictionary(), cookies()]);
   return (
     <div className="lg:flex">
-      <MerchantPanel context={context} t={t} collapsed={cookieStore.get(sidebarCookie.merchant)?.value === "collapsed"} />
+      <MerchantPanel
+        context={context}
+        t={t}
+        collapsed={cookieStore.get(sidebarCookie.merchant)?.value === "collapsed"}
+      />
       <div className="min-w-0 flex-1">{children}</div>
     </div>
   );

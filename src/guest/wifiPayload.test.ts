@@ -22,26 +22,51 @@ function readNetworkCode(settings: WifiSettings) {
   const scanned = jsQR(buffer, size, size)?.data;
   if (!scanned) throw new Error("Could not decode the Wi-Fi QR code");
   expect(scanned).toMatch(/^WIFI:.*;;$/);
-  return Object.fromEntries([...scanned.slice(5).matchAll(/([A-Z]):((?:\\.|[^\\;])*);/gu)]
-    .map(([, tag, value]) => [tag, value.replace(/\\(.)/gu, "$1")]));
+  return Object.fromEntries(
+    [...scanned.slice(5).matchAll(/([A-Z]):((?:\\.|[^\\;])*);/gu)].map(([, tag, value]) => [
+      tag,
+      value.replace(/\\(.)/gu, "$1"),
+    ]),
+  );
 }
 
 describe("Wi-Fi QR payload", () => {
   it("round-trips Unicode credentials and literal reserved characters through a scanned QR", () => {
-    const settings = { ssid: 'Gość;"Cafe"', password: "example:,\\suffix", security: "WPA", hidden: false } as const;
-    expect(readNetworkCode(settings)).toEqual({ T: settings.security, S: settings.ssid, P: settings.password, H: "false" });
+    const settings = {
+      ssid: 'Gość;"Cafe"',
+      password: "example:,\\suffix",
+      security: "WPA",
+      hidden: false,
+    } as const;
+    expect(readNetworkCode(settings)).toEqual({
+      T: settings.security,
+      S: settings.ssid,
+      P: settings.password,
+      H: "false",
+    });
   });
 
   it("preserves numeric WPA passphrases, hexadecimal-looking SSIDs and raw keys exactly", () => {
-    const settings = { ssid: "CAFE", password: "12345678901234567890", security: "WPA", hidden: true } as const;
-    expect(readNetworkCode(settings)).toEqual({ T: settings.security, S: settings.ssid, P: settings.password, H: "true" });
+    const settings = {
+      ssid: "CAFE",
+      password: "12345678901234567890",
+      security: "WPA",
+      hidden: true,
+    } as const;
+    expect(readNetworkCode(settings)).toEqual({
+      T: settings.security,
+      S: settings.ssid,
+      P: settings.password,
+      H: "true",
+    });
 
     const rawKey = "abc12345".repeat(8);
     expect(readNetworkCode({ ...settings, password: rawKey }).P).toBe(rawKey);
   });
 
   it("omits the password field for an open network", () => {
-    expect(readNetworkCode({ ssid: "Guest", password: "", security: "nopass", hidden: false }))
-      .toEqual({ T: "nopass", S: "Guest", H: "false" });
+    expect(
+      readNetworkCode({ ssid: "Guest", password: "", security: "nopass", hidden: false }),
+    ).toEqual({ T: "nopass", S: "Guest", H: "false" });
   });
 });

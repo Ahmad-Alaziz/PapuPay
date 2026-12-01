@@ -49,9 +49,7 @@ it("observes 2 → 3 on return, 3 → 4 live, and each duplicate quietly", async
     count: 1,
   });
   expect(await fresh(venue, card(4), shown)).toEqual({ kind: "quiet" });
-  expect([...storage.values()].join("")).not.toMatch(
-    /MANUAL123|counter-secret/,
-  );
+  expect([...storage.values()].join("")).not.toMatch(/MANUAL123|counter-secret/);
 });
 
 it("ignores redemption, its reversal and an undone stamp", async () => {
@@ -72,13 +70,13 @@ it("keeps venues, replacement memberships and unauthenticated sessions separate"
   expect(await observeStampBalance(venue + "-other", card(3), shown)).toEqual({
     kind: "quiet",
   });
-  expect(
-    await observeStampBalance(venue, card(3, 3, 3, "new-member"), shown),
-  ).toEqual({ kind: "quiet" });
+  expect(await observeStampBalance(venue, card(3, 3, 3, "new-member"), shown)).toEqual({
+    kind: "quiet",
+  });
   await observeStampBalance(venue, null, shown);
-  expect(
-    await observeStampBalance(venue, card(4, 4, 4, "new-member"), shown),
-  ).toEqual({ kind: "quiet" });
+  expect(await observeStampBalance(venue, card(4, 4, 4, "new-member"), shown)).toEqual({
+    kind: "quiet",
+  });
 });
 
 it("preserves unseen gains during hidden or superseded requests and rejects an older reply", async () => {
@@ -101,12 +99,12 @@ it("preserves unseen gains during hidden or superseded requests and rejects an o
 
 it("does not print a receipt for historical, malformed or changed reward programs", async () => {
   await observeStampBalance(venue, card(2), shown);
-  expect(
-    await observeStampBalance(venue, { ...card(4), updatedAt: "" }, shown),
-  ).toEqual({ kind: "quiet" });
-  expect(
-    await observeStampBalance(venue, { ...card(4), goal: 8 }, shown),
-  ).toEqual({ kind: "quiet" });
+  expect(await observeStampBalance(venue, { ...card(4), updatedAt: "" }, shown)).toEqual({
+    kind: "quiet",
+  });
+  expect(await observeStampBalance(venue, { ...card(4), goal: 8 }, shown)).toEqual({
+    kind: "quiet",
+  });
 });
 
 it("handles storage restrictions with in-page confirmation", async () => {

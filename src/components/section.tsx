@@ -52,13 +52,7 @@ export function SectionHeading({
 }: SectionHeadingProps) {
   const dark = tone === "dark";
   return (
-    <Reveal
-      className={cn(
-        "max-w-2xl",
-        align === "center" && "mx-auto text-center",
-        className,
-      )}
-    >
+    <Reveal className={cn("max-w-2xl", align === "center" && "mx-auto text-center", className)}>
       <Eyebrow tone={dark ? "cream" : "leaf"}>{eyebrow}</Eyebrow>
       <h2
         id={id}
@@ -70,7 +64,12 @@ export function SectionHeading({
         {title}
       </h2>
       {intro ? (
-        <p className={cn("mt-5 text-lg leading-relaxed", dark ? "text-cream/85" : "text-muted-foreground")}>
+        <p
+          className={cn(
+            "mt-5 text-lg leading-relaxed",
+            dark ? "text-cream/85" : "text-muted-foreground",
+          )}
+        >
           {intro}
         </p>
       ) : null}

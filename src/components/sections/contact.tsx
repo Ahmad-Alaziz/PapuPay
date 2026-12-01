@@ -16,8 +16,14 @@ export function Contact({ locale, contact }: Props) {
     <section id={sectionIds.contact} aria-labelledby="contact-title" className="py-16 sm:py-24">
       <Container>
         <Reveal className="relative overflow-hidden rounded-[2.5rem] bg-papaya p-3 sm:p-4">
-          <div aria-hidden="true" className="absolute -top-24 -left-24 size-80 rounded-full bg-[#ff8d52]" />
-          <div aria-hidden="true" className="absolute -bottom-20 -left-12 size-56 rounded-full bg-[#ffb347]" />
+          <div
+            aria-hidden="true"
+            className="absolute -top-24 -left-24 size-80 rounded-full bg-[#ff8d52]"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute -bottom-20 -left-12 size-56 rounded-full bg-[#ffb347]"
+          />
 
           <div className="relative grid gap-4 lg:grid-cols-2">
             <div className="flex flex-col p-6 text-leaf sm:p-10">

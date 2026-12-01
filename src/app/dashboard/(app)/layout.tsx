@@ -33,7 +33,9 @@ async function Shell({ children }: { children: ReactNode }) {
     slug: m.organization.slug,
     name: m.organization.name,
     role: m.role,
-    venues: venues.filter((v) => v.organizationId === m.organization.id).map(({ slug, name }) => ({ slug, name })),
+    venues: venues
+      .filter((v) => v.organizationId === m.organization.id)
+      .map(({ slug, name }) => ({ slug, name })),
   }));
 
   return (

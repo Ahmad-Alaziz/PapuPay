@@ -12,7 +12,10 @@ export function HeroVisual({ copy }: { copy: Dictionary["mockup"] }) {
   return (
     <div className="relative mx-auto w-full max-w-[26rem] pt-6 pb-10 sm:pt-10">
       {/* Bento backdrop */}
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 bottom-0 overflow-hidden rounded-[2.5rem] bg-papaya">
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 top-0 bottom-0 overflow-hidden rounded-[2.5rem] bg-papaya"
+      >
         <div className="absolute -top-16 -left-20 size-64 rounded-full bg-[#ff8d52]" />
         <div className="absolute -right-16 bottom-10 size-56 rounded-full bg-peach/60" />
         <div className="absolute -right-12 -bottom-12 size-44 rounded-full bg-lime" />
@@ -39,8 +42,12 @@ export function HeroVisual({ copy }: { copy: Dictionary["mockup"] }) {
             <Stamp className="size-4.5" />
           </span>
           <span className="min-w-0">
-            <span className="block text-[13px] leading-tight font-bold text-leaf">{copy.notificationTitle}</span>
-            <span className="mt-0.5 block text-[11px] text-muted-foreground">{copy.notificationBody}</span>
+            <span className="block text-[13px] leading-tight font-bold text-leaf">
+              {copy.notificationTitle}
+            </span>
+            <span className="mt-0.5 block text-[11px] text-muted-foreground">
+              {copy.notificationBody}
+            </span>
           </span>
         </div>
       </m.div>
@@ -61,7 +68,9 @@ export function HeroVisual({ copy }: { copy: Dictionary["mockup"] }) {
             </span>
             <Nfc className="size-7 text-lime" />
           </span>
-          <span className="text-[9px] leading-tight font-semibold text-cream/85">{copy.sticker}</span>
+          <span className="text-[9px] leading-tight font-semibold text-cream/85">
+            {copy.sticker}
+          </span>
         </div>
       </m.div>
     </div>

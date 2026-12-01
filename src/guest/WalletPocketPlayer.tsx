@@ -1,10 +1,4 @@
-import {
-  Alignment,
-  Fit,
-  Layout,
-  RuntimeLoader,
-  useRive,
-} from "@rive-app/react-canvas";
+import { Alignment, Fit, Layout, RuntimeLoader, useRive } from "@rive-app/react-canvas";
 import { useEffect, useRef } from "react";
 
 RuntimeLoader.setWasmUrl("/assets/rive.wasm");

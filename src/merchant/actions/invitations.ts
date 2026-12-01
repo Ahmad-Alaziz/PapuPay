@@ -11,7 +11,12 @@ import {
 import { startSession } from "@/merchant/auth/session";
 import { hashToken, isWellFormedToken } from "@/merchant/auth/tokens";
 import { db } from "@/merchant/db";
-import { firstIssue, invitationFormSchema, type ActionResult, type InvitationValues } from "@/merchant/forms";
+import {
+  firstIssue,
+  invitationFormSchema,
+  type ActionResult,
+  type InvitationValues,
+} from "@/merchant/forms";
 import { issueInvitation } from "@/merchant/invitations";
 import { paths } from "@/merchant/paths";
 import { idSchema } from "@/merchant/validation";
@@ -20,7 +25,10 @@ import { refreshDashboard } from "@/merchant/refresh";
 // Team actions answer with a result and refresh the team table in place; the
 // drawer and row menus show the outcome without leaving the page.
 
-async function sendInvitation(context: Awaited<ReturnType<typeof requireOrganizationById>>, invitation: InvitationValues): Promise<ActionResult> {
+async function sendInvitation(
+  context: Awaited<ReturnType<typeof requireOrganizationById>>,
+  invitation: InvitationValues,
+): Promise<ActionResult> {
   try {
     await issueInvitation({
       organizationId: context.organization.id,
@@ -39,11 +47,15 @@ async function sendInvitation(context: Awaited<ReturnType<typeof requireOrganiza
   return { ok: true };
 }
 
-export async function inviteMember(organizationId: string, values: InvitationValues): Promise<ActionResult> {
+export async function inviteMember(
+  organizationId: string,
+  values: InvitationValues,
+): Promise<ActionResult> {
   const context = await requireOrganizationById(organizationId, canEditSettings);
   const parsed = invitationFormSchema.safeParse(values);
   if (!parsed.success) return firstIssue(parsed.error);
-  if (!invitableRoles(context.role).includes(parsed.data.role)) return { ok: false, error: "forbidden", field: "role" };
+  if (!invitableRoles(context.role).includes(parsed.data.role))
+    return { ok: false, error: "forbidden", field: "role" };
 
   const existing = await db.membership.findFirst({
     where: { organizationId: context.organization.id, user: { email: parsed.data.email } },
@@ -59,15 +71,24 @@ async function manageableInvitation(organizationId: string, invitationId: string
   const id = idSchema.safeParse(invitationId);
   if (!id.success) return { context, error: "invalid" as const };
   const invitation = await db.invitation.findFirst({
-    where: { id: id.data, organizationId: context.organization.id, acceptedAt: null, revokedAt: null },
+    where: {
+      id: id.data,
+      organizationId: context.organization.id,
+      acceptedAt: null,
+      revokedAt: null,
+    },
     select: { id: true, email: true, role: true, locale: true },
   });
   if (!invitation) return { context, error: "invalid" as const };
-  if (!canManageMember(context.role, invitation.role)) return { context, error: "forbidden" as const };
+  if (!canManageMember(context.role, invitation.role))
+    return { context, error: "forbidden" as const };
   return { context, invitation };
 }
 
-export async function revokeInvitation(organizationId: string, invitationId: string): Promise<ActionResult> {
+export async function revokeInvitation(
+  organizationId: string,
+  invitationId: string,
+): Promise<ActionResult> {
   const found = await manageableInvitation(organizationId, invitationId);
   if (!found.invitation) return { ok: false, error: found.error };
   const { context, invitation } = found;
@@ -89,7 +110,10 @@ export async function revokeInvitation(organizationId: string, invitationId: str
 }
 
 /** Sends a fresh invitation (new link, new 7 days) to replace a pending or expired one. */
-export async function resendInvitation(organizationId: string, invitationId: string): Promise<ActionResult> {
+export async function resendInvitation(
+  organizationId: string,
+  invitationId: string,
+): Promise<ActionResult> {
   const found = await manageableInvitation(organizationId, invitationId);
   if (!found.invitation) return { ok: false, error: found.error };
   return sendInvitation(found.context, found.invitation);
@@ -105,7 +129,8 @@ export async function acceptInvitation(formData: FormData) {
 
   const result = await db.$transaction(async (tx) => {
     const invitation = await tx.invitation.findUnique({ where: { tokenHash: hashToken(token) } });
-    if (!invitation || invitation.revokedAt || invitation.expiresAt.getTime() <= Date.now()) return null;
+    if (!invitation || invitation.revokedAt || invitation.expiresAt.getTime() <= Date.now())
+      return null;
 
     // Guard against the link being used twice at the same moment.
     const claimed = await tx.invitation.updateMany({
@@ -122,7 +147,9 @@ export async function acceptInvitation(formData: FormData) {
     });
     // Someone who already belongs keeps their current role.
     await tx.membership.upsert({
-      where: { userId_organizationId: { userId: user.id, organizationId: invitation.organizationId } },
+      where: {
+        userId_organizationId: { userId: user.id, organizationId: invitation.organizationId },
+      },
       create: { userId: user.id, organizationId: invitation.organizationId, role: invitation.role },
       update: {},
     });
@@ -150,4 +177,3 @@ export async function acceptInvitation(formData: FormData) {
   refreshDashboard();
   redirect(paths.organization(result.organizationSlug));
 }
-

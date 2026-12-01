@@ -61,7 +61,13 @@ const copy = {
   },
 } as const;
 
-function layout(intro: string, button: string, url: string, footer: string, code?: { label: string; value: string }) {
+function layout(
+  intro: string,
+  button: string,
+  url: string,
+  footer: string,
+  code?: { label: string; value: string },
+) {
   const text = `${intro}\n\n${code ? `${code.label}: ${code.value}\n\n` : ""}${url}\n\n${footer}\n\nPapuPay`;
   const codeBlock = code
     ? `<p style="margin:0 0 6px;font-size:13px;color:#46594e">${escapeHtml(code.label)}</p>
@@ -80,7 +86,13 @@ ${codeBlock}<p style="margin:0 0 28px"><a href="${escapeHtml(url)}" style="displ
   return { text, html };
 }
 
-async function deliver(to: string, subject: string, body: { text: string; html: string }, url: string, campaign: string) {
+async function deliver(
+  to: string,
+  subject: string,
+  body: { text: string; html: string },
+  url: string,
+  campaign: string,
+) {
   if (!transactionalEmailConfigured()) {
     if (process.env.NODE_ENV === "production") throw new Error("Account email is not configured.");
     // Local development without Mailjet keys: print the link instead of sending it.
@@ -95,7 +107,10 @@ export function sendLoginEmail(to: string, locale: Locale, url: string, code: st
   return deliver(
     to,
     t.loginSubject(code),
-    layout(t.loginIntro, t.loginButton, url, t.loginIgnore, { label: t.loginCodeLabel, value: code }),
+    layout(t.loginIntro, t.loginButton, url, t.loginIgnore, {
+      label: t.loginCodeLabel,
+      value: code,
+    }),
     `${url}\n(code ${code})`,
     "papupay_sign_in",
   );

@@ -1,7 +1,11 @@
 import { BookOpen, Check, Stamp, Star, type LucideIcon } from "lucide-react";
 import { Section, SectionHeading } from "@/components/section";
 import { Reveal } from "@/components/motion/reveal";
-import { LoyaltyMockup, MenuEditorMockup, ReviewMockup } from "@/components/illustrations/feature-mockups";
+import {
+  LoyaltyMockup,
+  MenuEditorMockup,
+  ReviewMockup,
+} from "@/components/illustrations/feature-mockups";
 import { sectionIds } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import type { Dictionary } from "@/i18n/dictionaries";
@@ -50,7 +54,13 @@ function FeatureRow({ feature, Icon, panel, reverse, badge, children }: RowProps
           ))}
         </ul>
       </Reveal>
-      <Reveal delay={0.1} className={cn("relative overflow-hidden rounded-[2rem] px-5 py-10 sm:px-10 sm:py-12", panel)}>
+      <Reveal
+        delay={0.1}
+        className={cn(
+          "relative overflow-hidden rounded-[2rem] px-5 py-10 sm:px-10 sm:py-12",
+          panel,
+        )}
+      >
         {children}
       </Reveal>
     </li>
@@ -74,7 +84,12 @@ export function Features({ features }: { features: Dictionary["features"] }) {
         <FeatureRow feature={features.reviews} Icon={Star} panel="bg-lime" reverse>
           <ReviewMockup copy={features.reviews.mock} />
         </FeatureRow>
-        <FeatureRow feature={features.loyalty} Icon={Stamp} panel="bg-papaya" badge={features.earlyAccess}>
+        <FeatureRow
+          feature={features.loyalty}
+          Icon={Stamp}
+          panel="bg-papaya"
+          badge={features.earlyAccess}
+        >
           <LoyaltyMockup copy={features.loyalty.mock} />
         </FeatureRow>
       </ul>

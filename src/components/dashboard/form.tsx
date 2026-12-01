@@ -31,7 +31,13 @@ export function Field({
 }
 
 /** Result of the last action, read from the URL after a redirect. */
-export function Notice({ tone, children }: { tone: "success" | "error" | "warning"; children: ReactNode }) {
+export function Notice({
+  tone,
+  children,
+}: {
+  tone: "success" | "error" | "warning";
+  children: ReactNode;
+}) {
   const Icon = tone === "success" ? CircleCheck : tone === "warning" ? Info : CircleAlert;
   return (
     <p
@@ -63,17 +69,30 @@ export function Panel({
   id: string;
 }) {
   return (
-    <section aria-labelledby={id} className={cn("rounded-[2rem] border border-border bg-card p-6 sm:p-8", className)}>
+    <section
+      aria-labelledby={id}
+      className={cn("rounded-[2rem] border border-border bg-card p-6 sm:p-8", className)}
+    >
       <h2 id={id} className="font-heading text-2xl font-bold tracking-[-0.02em]">
         {title}
       </h2>
-      {description ? <p className="mt-2 leading-relaxed text-muted-foreground">{description}</p> : null}
+      {description ? (
+        <p className="mt-2 leading-relaxed text-muted-foreground">{description}</p>
+      ) : null}
       <div className="mt-6">{children}</div>
     </section>
   );
 }
 
-export function PageHeading({ eyebrow, title, body }: { eyebrow?: string; title: string; body?: string }) {
+export function PageHeading({
+  eyebrow,
+  title,
+  body,
+}: {
+  eyebrow?: string;
+  title: string;
+  body?: string;
+}) {
   return (
     <header className="mb-10">
       {eyebrow ? (
@@ -82,12 +101,19 @@ export function PageHeading({ eyebrow, title, body }: { eyebrow?: string; title:
       <h1 className="mt-3 font-heading text-4xl leading-[1.05] font-extrabold tracking-[-0.03em] text-balance sm:text-5xl">
         {title}
       </h1>
-      {body ? <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{body}</p> : null}
+      {body ? (
+        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-muted-foreground">{body}</p>
+      ) : null}
     </header>
   );
 }
 
 /** Picks a known message for a ?notice= or ?error= value, ignoring anything else. */
-export function pickMessage<T extends Record<string, string>>(messages: T, key: string | string[] | undefined) {
-  return typeof key === "string" && Object.hasOwn(messages, key) ? messages[key as keyof T] : undefined;
+export function pickMessage<T extends Record<string, string>>(
+  messages: T,
+  key: string | string[] | undefined,
+) {
+  return typeof key === "string" && Object.hasOwn(messages, key)
+    ? messages[key as keyof T]
+    : undefined;
 }

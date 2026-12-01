@@ -20,7 +20,11 @@ export default function LoginPage({ searchParams }: PageProps<"/dashboard/login"
 
 async function Login({ searchParams }: Pick<PageProps<"/dashboard/login">, "searchParams">) {
   if (await getCurrentUser()) redirect("/dashboard");
-  const [{ locale, t }, query, pendingEmail] = await Promise.all([getDashboardDictionary(), searchParams, pendingSignInEmail()]);
+  const [{ locale, t }, query, pendingEmail] = await Promise.all([
+    getDashboardDictionary(),
+    searchParams,
+    pendingSignInEmail(),
+  ]);
   const error = pickMessage(t.login.errors, query.error);
   const errorNotice = error ? (
     <div className="mt-6">
@@ -29,11 +33,17 @@ async function Login({ searchParams }: Pick<PageProps<"/dashboard/login">, "sear
   ) : null;
 
   return (
-    <AuthFrame locale={locale} languageLabel={t.shell.languageLabel} pendingLabel={t.shell.changingLanguage}>
+    <AuthFrame
+      locale={locale}
+      languageLabel={t.shell.languageLabel}
+      pendingLabel={t.shell.changingLanguage}
+    >
       {query.sent && pendingEmail ? (
         <div>
           <MailCheck aria-hidden="true" className="size-10 text-papaya-ink" />
-          <h1 className="mt-5 font-heading text-3xl font-extrabold tracking-[-0.03em]">{t.login.sentTitle}</h1>
+          <h1 className="mt-5 font-heading text-3xl font-extrabold tracking-[-0.03em]">
+            {t.login.sentTitle}
+          </h1>
           <p role="status" className="mt-3 leading-relaxed text-muted-foreground">
             {t.login.sentBody(pendingEmail)}
           </p>
@@ -57,18 +67,26 @@ async function Login({ searchParams }: Pick<PageProps<"/dashboard/login">, "sear
           <div className="mt-6 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 text-sm">
             <form action={requestSignInLink}>
               <input type="hidden" name="email" value={pendingEmail} />
-              <button type="submit" className="font-semibold text-leaf underline underline-offset-4">
+              <button
+                type="submit"
+                className="font-semibold text-leaf underline underline-offset-4"
+              >
                 {t.login.resend}
               </button>
             </form>
-            <Link href="/dashboard/login" className="font-semibold text-leaf underline underline-offset-4">
+            <Link
+              href="/dashboard/login"
+              className="font-semibold text-leaf underline underline-offset-4"
+            >
               {t.login.tryAgain}
             </Link>
           </div>
         </div>
       ) : (
         <>
-          <h1 className="font-heading text-3xl font-extrabold tracking-[-0.03em]">{t.login.title}</h1>
+          <h1 className="font-heading text-3xl font-extrabold tracking-[-0.03em]">
+            {t.login.title}
+          </h1>
           <p className="mt-3 leading-relaxed text-muted-foreground">{t.login.body}</p>
           {errorNotice}
           <form action={requestSignInLink} className="mt-7 grid gap-5">

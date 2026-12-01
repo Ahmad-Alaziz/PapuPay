@@ -33,14 +33,20 @@ async function isLastOwner(organizationId: string, role: string) {
   return (await db.membership.count({ where: { organizationId, role: "OWNER" } })) <= 1;
 }
 
-export async function changeMemberRole(organizationId: string, membershipId: string, role: string): Promise<ActionResult> {
+export async function changeMemberRole(
+  organizationId: string,
+  membershipId: string,
+  role: string,
+): Promise<ActionResult> {
   const found = await manageableMember(organizationId, membershipId);
   if (!found.member) return { ok: false, error: found.error };
   const { context, member } = found;
   const next = roleSchema.safeParse(role);
-  if (!next.success || !invitableRoles(context.role).includes(next.data)) return { ok: false, error: "forbidden" };
+  if (!next.success || !invitableRoles(context.role).includes(next.data))
+    return { ok: false, error: "forbidden" };
   if (next.data === member.role) return { ok: true };
-  if (await isLastOwner(context.organization.id, member.role)) return { ok: false, error: "last-owner" };
+  if (await isLastOwner(context.organization.id, member.role))
+    return { ok: false, error: "last-owner" };
 
   await db.$transaction(async (tx) => {
     await tx.membership.update({ where: { id: member.id }, data: { role: next.data } });
@@ -60,11 +66,15 @@ export async function changeMemberRole(organizationId: string, membershipId: str
   return { ok: true };
 }
 
-export async function removeMember(organizationId: string, membershipId: string): Promise<ActionResult> {
+export async function removeMember(
+  organizationId: string,
+  membershipId: string,
+): Promise<ActionResult> {
   const found = await manageableMember(organizationId, membershipId);
   if (!found.member) return { ok: false, error: found.error };
   const { context, member } = found;
-  if (await isLastOwner(context.organization.id, member.role)) return { ok: false, error: "last-owner" };
+  if (await isLastOwner(context.organization.id, member.role))
+    return { ok: false, error: "last-owner" };
 
   await db.$transaction(async (tx) => {
     await tx.membership.delete({ where: { id: member.id } });

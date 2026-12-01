@@ -16,7 +16,12 @@ import { AdminNav, MemberNav } from "./member-nav";
 import { AdminModeProvider, AdminStrip, CollapsibleSidebar, SidebarLabel } from "./shell-client";
 
 export function merchantNavLabels(t: DashboardDictionary): MerchantNavLabels {
-  return { nav: t.nav, soon: t.shell.soon, venue: t.venue.switchLabel, navLabel: t.shell.merchantNavLabel };
+  return {
+    nav: t.nav,
+    soon: t.shell.soon,
+    venue: t.venue.switchLabel,
+    navLabel: t.shell.merchantNavLabel,
+  };
 }
 
 /**
@@ -33,19 +38,29 @@ export function AppShell({
   children,
 }: {
   user: CurrentUser;
-  merchants: { slug: string; name: string; role: string; venues: { slug: string; name: string }[] }[];
+  merchants: {
+    slug: string;
+    name: string;
+    role: string;
+    venues: { slug: string; name: string }[];
+  }[];
   locale: DashboardLocale;
   t: DashboardDictionary;
   /** The main sidebar's saved state. */
   collapsed: boolean;
   children: ReactNode;
 }) {
-  const roleNames = Object.fromEntries(Object.entries(t.roles).map(([role, copy]) => [role, copy.name]));
+  const roleNames = Object.fromEntries(
+    Object.entries(t.roles).map(([role, copy]) => [role, copy.name]),
+  );
   return (
     <DictionaryProvider locale={locale}>
       <AdminModeProvider>
         {/* --strip-height is 0 until the admin strip shows; the sidebars and preview stick below it. */}
-        <div lang={locale} className="flex min-h-dvh flex-col [--strip-height:0px] has-data-admin-strip:[--strip-height:2.25rem]">
+        <div
+          lang={locale}
+          className="flex min-h-dvh flex-col [--strip-height:0px] has-data-admin-strip:[--strip-height:2.25rem]"
+        >
           <a
             href="#content"
             className="sr-only z-50 rounded-full bg-leaf px-5 py-3 font-semibold text-cream focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
@@ -54,7 +69,12 @@ export function AppShell({
           </a>
           <AdminStrip />
           <div className="flex-1 lg:flex">
-            <CollapsibleSidebar id="primary" initiallyCollapsed={collapsed} expandedWidth="lg:w-[16.5rem]" className="bg-card/70">
+            <CollapsibleSidebar
+              id="primary"
+              initiallyCollapsed={collapsed}
+              expandedWidth="lg:w-[16.5rem]"
+              className="bg-card/70"
+            >
               <div className="mb-4 flex items-center justify-between gap-3 lg:mt-6 lg:mb-0 lg:group-data-[collapsed=true]/sidebar:mt-0 lg:group-data-[collapsed=true]/sidebar:flex-col lg:group-data-[collapsed=true]/sidebar:gap-4">
                 <Link
                   href={paths.home()}
@@ -66,13 +86,20 @@ export function AppShell({
                     papupay
                   </SidebarLabel>
                 </Link>
-                <LanguageMenu locale={locale} label={t.shell.languageLabel} pendingLabel={t.shell.changingLanguage} />
+                <LanguageMenu
+                  locale={locale}
+                  label={t.shell.languageLabel}
+                  pendingLabel={t.shell.changingLanguage}
+                />
               </div>
               {user.isPlatformAdmin ? (
                 <AdminNav label={t.shell.admin} navLabel={t.shell.navLabel} />
               ) : (
                 <MemberNav
-                  merchants={merchants.map((merchant) => ({ ...merchant, canEdit: canEditSettings(merchant.role as never) }))}
+                  merchants={merchants.map((merchant) => ({
+                    ...merchant,
+                    canEdit: canEditSettings(merchant.role as never),
+                  }))}
                   labels={merchantNavLabels(t)}
                   roleNames={roleNames}
                   merchantLabel={t.shell.merchant}
@@ -80,7 +107,9 @@ export function AppShell({
                 />
               )}
               <div className="mt-auto hidden border-t border-border pt-5 lg:block lg:group-data-[collapsed=true]/sidebar:w-full lg:group-data-[collapsed=true]/sidebar:text-center">
-                <SidebarLabel className="block text-xs text-muted-foreground">{t.shell.signedInAs}</SidebarLabel>
+                <SidebarLabel className="block text-xs text-muted-foreground">
+                  {t.shell.signedInAs}
+                </SidebarLabel>
                 <SidebarLabel className="block text-sm font-semibold">{user.email}</SidebarLabel>
                 <form action={signOut} className="mt-3">
                   <button
@@ -124,7 +153,11 @@ export function AppShellSkeleton() {
 export function ContentArea({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
     <main id="content" tabIndex={-1} className="px-4 py-8 outline-none sm:px-8 lg:px-12 lg:py-12">
-      <div className={`mx-auto animate-in duration-300 fade-in ${wide ? "max-w-6xl" : "max-w-4xl"}`}>{children}</div>
+      <div
+        className={`mx-auto animate-in duration-300 fade-in ${wide ? "max-w-6xl" : "max-w-4xl"}`}
+      >
+        {children}
+      </div>
     </main>
   );
 }

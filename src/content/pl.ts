@@ -6,7 +6,8 @@ import type { Dictionary } from "./en";
  */
 export const pl: Dictionary = {
   meta: {
-    title: "PapuPay: cyfrowe menu, opinie Google i karty lojalnościowe dla restauracji, barów i kawiarni",
+    title:
+      "PapuPay: cyfrowe menu, opinie Google i karty lojalnościowe dla restauracji, barów i kawiarni",
     description:
       "Jedna naklejka na stoliku, jeden panel. Z PapuPay goście otwierają Twoje cyfrowe menu, w kilka sekund wystawiają opinię w Google i zbierają pieczątki lojalnościowe jednym dotknięciem lub skanem.",
     ogAlt: "PapuPay: menu, opinie i stali goście jednym dotknięciem.",
@@ -83,7 +84,8 @@ export const pl: Dictionary = {
   features: {
     eyebrow: "Funkcje",
     title: "Trzy narzędzia. Jedno dotknięcie.",
-    intro: "Zacznij od tego, czego potrzebujesz dziś, a resztę włącz, kiedy będziesz gotowy. Wszystko działa z tej samej naklejki i tego samego panelu.",
+    intro:
+      "Zacznij od tego, czego potrzebujesz dziś, a resztę włącz, kiedy będziesz gotowy. Wszystko działa z tej samej naklejki i tego samego panelu.",
     earlyAccess: "Wczesny dostęp",
     menu: {
       tag: "Cyfrowe menu",
@@ -192,7 +194,10 @@ export const pl: Dictionary = {
       title: "Lepiej dla ludzi przy stoliku",
       items: [
         { title: "Zawsze aktualne menu", body: "Dzisiejsze dania i ceny, za każdym razem." },
-        { title: "Karty, które się nie gubią", body: "Pieczątki są w telefonie, nie w szufladzie." },
+        {
+          title: "Karty, które się nie gubią",
+          body: "Pieczątki są w telefonie, nie w szufladzie.",
+        },
         { title: "Wszystko w jednym miejscu", body: "Wszystkie lokale i karty PapuPay razem." },
         { title: "Podziękuj w kilka sekund", body: "Opinia jest o jedno dotknięcie." },
       ],
@@ -203,7 +208,8 @@ export const pl: Dictionary = {
   pricing: {
     eyebrow: "Cennik",
     title: "Zacznij od małego. Resztę włącz, kiedy zechcesz.",
-    intro: "Proste plany dla restauracji, barów i kawiarni każdej wielkości. Pomożemy we wdrożeniu.",
+    intro:
+      "Proste plany dla restauracji, barów i kawiarni każdej wielkości. Pomożemy we wdrożeniu.",
     featured: "Najczęściej wybierany",
   },
 
@@ -253,7 +259,8 @@ export const pl: Dictionary = {
       email: "E-mail",
       emailPlaceholder: "ty@twojakawiarnia.pl",
       message: "Wiadomość",
-      messagePlaceholder: "Opowiedz o swoim lokalu: rodzaj, lokalizacja, które funkcje Cię interesują…",
+      messagePlaceholder:
+        "Opowiedz o swoim lokalu: rodzaj, lokalizacja, które funkcje Cię interesują…",
       required: "wymagane",
       optional: "opcjonalne",
       submit: "Wyślij wiadomość",

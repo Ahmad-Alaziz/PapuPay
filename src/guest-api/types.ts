@@ -25,7 +25,12 @@ export type WalletPassRow = {
   recovery_version: string | number | null;
 };
 
-export type RecoveryEntry = { card_id: string; reference: string; version: number; expires_at: number };
+export type RecoveryEntry = {
+  card_id: string;
+  reference: string;
+  version: number;
+  expires_at: number;
+};
 
 export type NotificationJob = {
   pass_type: string;
@@ -43,17 +48,35 @@ export type PushResult = { outcome: PushOutcome; status?: number; afterMs?: numb
 export interface WalletStore {
   pass(type: string, serial: string): Promise<WalletPassRow | null>;
   card(entry: { card_id: string }): Promise<GuestCard | null>;
-  snapshot(type: string, serial: string): Promise<{ entry: WalletPassRow; card: GuestCard | null } | null>;
-  issue(type: string, serial: string, checkout: string, options?: { recoveryWindow?: { now: number; expiresAt: number } }): Promise<WalletPassRow | null>;
+  snapshot(
+    type: string,
+    serial: string,
+  ): Promise<{ entry: WalletPassRow; card: GuestCard | null } | null>;
+  issue(
+    type: string,
+    serial: string,
+    checkout: string,
+    options?: { recoveryWindow?: { now: number; expiresAt: number } },
+  ): Promise<WalletPassRow | null>;
   register(type: string, serial: string, device: string, token: string): Promise<boolean>;
   unregister(type: string, serial: string, device: string): Promise<void>;
-  updated(type: string, device: string, since: number): Promise<{ serial: string; revision: string }[]>;
+  updated(
+    type: string,
+    device: string,
+    since: number,
+  ): Promise<{ serial: string; revision: string }[]>;
   claim(type: string, now: number, duration: number): Promise<NotificationJob | null>;
   settle(job: NotificationJob, result: PushOutcome, dueAt?: number): Promise<void>;
   restore(reference: string): Promise<RecoveryEntry | null>;
   restoreBound(cardId: string, version: number | string): Promise<RecoveryEntry | null>;
   restoreLink(checkout: string, now: number, expiresAt: number): Promise<RecoveryEntry | null>;
-  recover(reference: string, version: number | string, sessionHash: string, expiresAt: number, now?: number): Promise<GuestCard | null>;
+  recover(
+    reference: string,
+    version: number | string,
+    sessionHash: string,
+    expiresAt: number,
+    now?: number,
+  ): Promise<GuestCard | null>;
   revoke(checkout: string): Promise<void>;
 }
 
@@ -93,7 +116,9 @@ export type VenueSettings = {
   logoWhiteUrl?: string | null;
   photoUrl?: string | null;
   walletLocation?: { latitude: number; longitude: number } | null;
-  theme?: { motionTheme?: string; font?: string } & Partial<Record<"background" | "ink" | "accent" | "muted" | "surface", string>>;
+  theme?: { motionTheme?: string; font?: string } & Partial<
+    Record<"background" | "ink" | "accent" | "muted" | "surface", string>
+  >;
   reviewUrl?: string | null;
   menuPdf?: Partial<Record<"pl" | "en" | "ru" | "uk", string | null>>;
 };

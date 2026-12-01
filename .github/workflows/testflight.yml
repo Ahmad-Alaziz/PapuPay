@@ -12,7 +12,7 @@ on:
         type: string
         description: Optional slug of a live venue (e.g. cafe-lumi) to add as App Clip test links in TestFlight
         required: false
-        default: ''
+        default: ""
 
 permissions:
   contents: read
@@ -37,7 +37,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
         with:
-          python-version: '3.12'
+          python-version: "3.12"
       - name: Install pinned signing tools
         run: |
           python -m pip install --disable-pip-version-check codemagic-cli-tools==0.70.0
@@ -58,7 +58,7 @@ jobs:
           issuer-id: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           api-key-id: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
           api-private-key: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
-          wait-for-processing: 'false'
+          wait-for-processing: "false"
       - name: Distribute to the PapuPay Demo internal group
         if: inputs.distribute_internal
         env:

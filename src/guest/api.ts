@@ -39,25 +39,16 @@ class GuestRequestError extends Error {
 }
 
 export function isGuestServiceUnavailable(error: unknown) {
-  return (
-    error instanceof GuestRequestError &&
-    (error.status === 502 || error.status === 503)
-  );
+  return error instanceof GuestRequestError && (error.status === 502 || error.status === 503);
 }
 
-export async function guestRequest<T>(
-  path: string,
-  init?: RequestInit,
-): Promise<T> {
+export async function guestRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch(path, {
     ...init,
     credentials: "same-origin",
     cache: "no-store",
   });
-  if (
-    !response.ok ||
-    !response.headers.get("content-type")?.includes("application/json")
-  ) {
+  if (!response.ok || !response.headers.get("content-type")?.includes("application/json")) {
     throw new GuestRequestError(response.status);
   }
   return response.json() as Promise<T>;

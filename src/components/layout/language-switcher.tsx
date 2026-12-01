@@ -47,14 +47,23 @@ export function LanguageSwitcher({ locale, label, className }: Props) {
           className,
         )}
       >
-        {pending ? <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" /> : <Languages aria-hidden="true" className="size-3.5" />}
+        {pending ? (
+          <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" />
+        ) : (
+          <Languages aria-hidden="true" className="size-3.5" />
+        )}
         {locale}
         <ChevronDown aria-hidden="true" className="size-3.5 opacity-60" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-40">
         <DropdownMenuLabel className="text-xs text-muted-foreground">{label}</DropdownMenuLabel>
         {locales.map((code) => (
-          <DropdownMenuItem key={code} lang={code} onSelect={() => choose(code)} className="justify-between gap-6">
+          <DropdownMenuItem
+            key={code}
+            lang={code}
+            onSelect={() => choose(code)}
+            className="justify-between gap-6"
+          >
             <span>{localeNames[code]}</span>
             {code === locale ? (
               <Check aria-hidden="true" className="size-4" />

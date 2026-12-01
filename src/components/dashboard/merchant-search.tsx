@@ -8,7 +8,15 @@ import { LoaderCircle, Search } from "lucide-react";
  * Filters the merchant list by name as you type (after a short pause). It's a
  * normal GET form underneath, so Enter works without JavaScript too.
  */
-export function MerchantSearch({ initial, label, placeholder }: { initial: string; label: string; placeholder: string }) {
+export function MerchantSearch({
+  initial,
+  label,
+  placeholder,
+}: {
+  initial: string;
+  label: string;
+  placeholder: string;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const [value, setValue] = useState(initial);
@@ -22,20 +30,35 @@ export function MerchantSearch({ initial, label, placeholder }: { initial: strin
     }
     const timer = setTimeout(() => {
       const query = value.trim();
-      startTransition(() => router.replace(query ? `${pathname}?q=${encodeURIComponent(query)}` : pathname, { scroll: false }));
+      startTransition(() =>
+        router.replace(query ? `${pathname}?q=${encodeURIComponent(query)}` : pathname, {
+          scroll: false,
+        }),
+      );
     }, 250);
     return () => clearTimeout(timer);
   }, [value, pathname, router]);
 
   return (
-    <form role="search" action={pathname} className="relative" onSubmit={(event) => event.preventDefault()}>
+    <form
+      role="search"
+      action={pathname}
+      className="relative"
+      onSubmit={(event) => event.preventDefault()}
+    >
       <label htmlFor="merchant-search" className="sr-only">
         {label}
       </label>
       {pending ? (
-        <LoaderCircle aria-hidden="true" className="absolute top-1/2 left-4 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+        <LoaderCircle
+          aria-hidden="true"
+          className="absolute top-1/2 left-4 size-4 -translate-y-1/2 animate-spin text-muted-foreground"
+        />
       ) : (
-        <Search aria-hidden="true" className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground" />
+        <Search
+          aria-hidden="true"
+          className="absolute top-1/2 left-4 size-4 -translate-y-1/2 text-muted-foreground"
+        />
       )}
       <input
         id="merchant-search"
