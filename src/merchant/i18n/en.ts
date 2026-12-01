@@ -120,7 +120,7 @@ export const en = {
       logoTitle: "Logo",
       logoBody: "Shown on light backgrounds. A transparent PNG or WebP works best.",
       logoWhiteTitle: "White logo",
-      logoWhiteBody: "Optional. A white version for placing on top of the banner photo.",
+      logoWhiteBody: "Optional. A white version for the banner photo and your guests’ Apple Wallet cards.",
       themeTitle: "Colours and font",
       themeBody: "Pick the colour theme of the guest screens.",
       themeLabel: "Colour theme",

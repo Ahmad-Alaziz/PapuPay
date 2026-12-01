@@ -8,10 +8,10 @@ const stamp = 7;
 const earnedGlyph = 10;
 const goalRing = 13;
 
-type Rgb = [number, number, number];
-type Inks = Record<"paper" | "detail" | "guide" | "ink" | "glyph" | "goal" | "edge", Rgb>;
+export type Rgb = [number, number, number];
+export type Inks = Record<"paper" | "detail" | "guide" | "ink" | "glyph" | "goal" | "edge", Rgb>;
 
-const classic: Inks = {
+export const classicInks: Inks = {
   paper: [242, 231, 212], detail: [204, 186, 153], guide: [114, 132, 112],
   ink: [16, 46, 36], glyph: [255, 171, 120], goal: [183, 77, 33], edge: [16, 46, 36],
 };
@@ -66,14 +66,14 @@ function segmentDistance(x: number, y: number, startX: number, startY: number, e
   return Math.hypot(x - startX - t * dx, y - startY - t * dy);
 }
 
-export function renderStampSheet({ stamps, goal }: { stamps: number; goal: number }, scale = 1) {
+export function renderStampSheet({ stamps, goal }: { stamps: number; goal: number }, scale = 1, inks: Inks = classicInks) {
   if (![1, 2, 3].includes(scale)) throw new RangeError("Wallet artwork density must be 1x, 2x, or 3x.");
   const pixelWidth = width * scale;
   const pixelHeight = height * scale;
   const pixels = Buffer.alloc(pixelWidth * pixelHeight);
   const total = Math.max(1, Math.floor(goal) || 1);
   const earned = Math.max(0, Math.min(total, Math.floor(stamps) || 0));
-  const { paper, detail, guide, ink, glyph, goal: goalInk, edge } = classic;
+  const { paper, detail, guide, ink, glyph, goal: goalInk, edge } = inks;
   const colors = Buffer.from([
     ...paper, ...shades(paper, detail), ...shades(paper, guide), ...shades(paper, ink),
     ...shades(ink, glyph), ...shades(paper, goalInk), ...shades(paper, edge), ...shades(ink, detail),

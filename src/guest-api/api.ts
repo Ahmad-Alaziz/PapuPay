@@ -143,7 +143,6 @@ type VenueApiOptions = {
   wifiHidden?: string;
   wallet: Wallet;
   googleWallet: ReturnType<typeof createGoogleWalletSigner>;
-  googleClassId?: string;
   env: Env;
   recoveryClock?: () => number;
   loyaltyProgram?: unknown;
@@ -153,7 +152,7 @@ type VenueHandler = (request: Request, url: URL, path: string, clientIP: string)
 
 function createVenueApi({
   brand, store, secureCookies, reviewLink, englishMenu, polishMenu, russianMenu, ukrainianMenu,
-  wifiSsid, wifiPassword, wifiSecurity, wifiHidden, wallet, googleWallet, googleClassId, env, recoveryClock,
+  wifiSsid, wifiPassword, wifiSecurity, wifiHidden, wallet, googleWallet, env, recoveryClock,
   loyaltyProgram = null,
 }: VenueApiOptions): VenueHandler {
   const guestCookie = `papupay_${brand.id}_card`;
@@ -207,7 +206,7 @@ function createVenueApi({
         passUrl: status === "ready" ? `/api/v/${brand.id}/loyalty/apple-wallet.pkpass` : null,
         updatesEnabled: status !== "unconfigured" && Boolean(wallet.updateOrigin),
         recoveryEnabled: status !== "unconfigured" && await walletProtocol.offersRecovery(card),
-        ...(googleWallet.available(googleClassId) ? { googleStatus: card ? "ready" : "requires_card" } : {}),
+        ...(googleWallet.available() ? { googleStatus: card ? "ready" : "requires_card" } : {}),
       });
     }
     if (path === "/api/loyalty/apple-wallet.pkpass" && ["GET", "HEAD"].includes(method)) {
@@ -218,7 +217,13 @@ function createVenueApi({
     if (path === "/api/loyalty/google-wallet" && method === "POST") {
       const card = await guest(request);
       if (!card) throw new ApiError(401, "card_required");
-      const url = googleWallet.issue(googleClassId, brand, card);
+      let url: string | null;
+      try {
+        url = await googleWallet.issue(brand, card);
+      } catch (error) {
+        console.error("Google Wallet unavailable", (error as Error).message);
+        throw new ApiError(503, "wallet_unavailable");
+      }
       if (!url) throw new ApiError(503, "wallet_unconfigured");
       return respond(200, { url });
     }
@@ -263,6 +268,8 @@ export type GuestApiOptions = {
   wallet?: Wallet;
   secureCookies?: boolean;
   recoveryClock?: () => number;
+  /** Google Wallet API requests (tests replace it). */
+  googleFetch?: typeof fetch;
 };
 
 export function createPapupayApi(options: GuestApiOptions) {
@@ -270,8 +277,7 @@ export function createPapupayApi(options: GuestApiOptions) {
   const { catalog, openStore } = options;
   if (!catalog || !openStore) throw new Error("The guest API needs the dashboard's venue catalog and card store.");
   const wallet = options.wallet ?? createWalletSigner(env);
-  const googleWallet = createGoogleWalletSigner(env);
-  const googleClassId = (id: string) => env[`PAPUPAY_VENUE_${id.toUpperCase().replaceAll("-", "_")}_GOOGLE_WALLET_CLASS_ID`];
+  const googleWallet = createGoogleWalletSigner(env, options.googleFetch);
 
   // The catalog is asked on every request, so a save in the dashboard reaches
   // guests straight away; a venue's handler is rebuilt only when what guests
@@ -288,7 +294,6 @@ export function createPapupayApi(options: GuestApiOptions) {
     const { settings } = live;
     const handle = createVenueApi({
       brand: guestBrand(settings), store: openStore(live), wallet, googleWallet, env, recoveryClock: options.recoveryClock,
-      googleClassId: googleClassId(id),
       secureCookies: options.secureCookies ?? env.NODE_ENV === "production",
       reviewLink: settings.reviewUrl,
       englishMenu: settings.menuPdf?.en,

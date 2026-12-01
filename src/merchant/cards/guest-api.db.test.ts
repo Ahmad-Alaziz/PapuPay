@@ -146,22 +146,30 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
       const credentialPath = join(directory, "service-account.json");
       const email = "wallet@example.iam.gserviceaccount.com";
       await writeFile(credentialPath, JSON.stringify({ type: "service_account", client_email: email, private_key: privateKey.export({ type: "pkcs8", format: "pem" }) }), { mode: 0o600 });
-      const forestVar = `PAPUPAY_VENUE_${slugs.forest.toUpperCase().replaceAll("-", "_")}_GOOGLE_WALLET_CLASS_ID`;
+      // Google's side: an access token, then each venue's class is created on first use.
+      const classes = new Map<string, { issuerName: string }>();
+      const googleFetch = (async (input: string | URL, init: RequestInit = {}) => {
+        const url = String(input);
+        const reply = (status: number, value: unknown) => new Response(JSON.stringify(value), { status });
+        if (url.endsWith("/token")) return reply(200, { access_token: "fixture", expires_in: 3600 });
+        const id = decodeURIComponent(url.split("/loyaltyClass/")[1] ?? "");
+        if ((init.method ?? "GET") === "GET") return classes.has(id) ? reply(200, classes.get(id)) : reply(404, {});
+        const body = JSON.parse(String(init.body));
+        classes.set(body.id ?? id, body);
+        return reply(200, body);
+      }) as typeof fetch;
       const request = start({
-        env: {
-          PAPUPAY_VENUE_CORNER_BAKERY_GOOGLE_WALLET_CLASS_ID: "123456789012345.corner-bakery",
-          [forestVar]: "123456789012345.forest",
-          PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_PATH: credentialPath,
-        },
+        env: { PAPUPAY_GOOGLE_WALLET_ISSUER_ID: "123456789012345", PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_PATH: credentialPath },
+        googleFetch,
       });
       const base = `/api/v/${slugs.bakery}/loyalty`;
       expect((await request(`${base}/wallet`)).data.googleStatus).toBe("requires_card");
       expect((await request(`${base}/google-wallet`, { method: "POST" })).status).toBe(401);
       const guest = await request(`${base}/card`, { method: "POST" });
       expect((await request(`${base}/google-wallet`, { cookie: guest.cookie, method: "POST", origin: "https://elsewhere.test" })).status).toBe(403);
-      // Berry has no Google Wallet class.
-      const berry = await request(`/api/v/${slugs.berry}/loyalty/card`, { method: "POST" });
-      expect((await request(`/api/v/${slugs.berry}/loyalty/google-wallet`, { cookie: berry.cookie, method: "POST" })).status).toBe(503);
+      // Without an issuer ID, Google Wallet isn't offered at all.
+      const unconfigured = start({ env: { PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_PATH: credentialPath } });
+      expect((await unconfigured(`${base}/wallet`)).data.googleStatus).toBeUndefined();
 
       const issued = await request(`${base}/google-wallet`, { cookie: guest.cookie, method: "POST" });
       expect(issued.status).toBe(200);
@@ -171,7 +179,7 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
       const pass = JSON.parse(Buffer.from(claims, "base64url").toString()).payload.loyaltyObjects[0];
       expect(pass).toMatchObject({
         id: `123456789012345.papupay-${walletSerial({ id: "corner-bakery" }, guest.data.card)}`,
-        classId: "123456789012345.corner-bakery",
+        classId: "123456789012345.papupay-venue-corner-bakery",
         accountId: guest.data.card.code,
         barcode: { type: "QR_CODE", value: guest.data.card.checkout, alternateText: guest.data.card.code },
       });
@@ -179,7 +187,10 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
       const forest = await request(`/api/v/${slugs.forest}/loyalty/card`, { method: "POST" });
       const forestPass = await request(`/api/v/${slugs.forest}/loyalty/google-wallet`, { cookie: forest.cookie, method: "POST" });
       const forestObject = JSON.parse(Buffer.from(/save\/([\w.-]+)$/.exec(forestPass.data.url)![1].split(".")[1], "base64url").toString()).payload.loyaltyObjects[0];
-      expect(forestObject.classId).toBe("123456789012345.forest");
+      // Every venue gets its own class, named after it, with no setup.
+      expect(forestObject.classId).toBe(`123456789012345.papupay-venue-${slugs.forest}`);
+      expect(classes.get("123456789012345.papupay-venue-corner-bakery")?.issuerName).toBe("Corner Bakery");
+      expect(classes.get(forestObject.classId)?.issuerName).toBe("Forest Counter");
       expect(forestObject.merchantLocations).toBeUndefined();
     } finally {
       await rm(directory, { recursive: true, force: true });

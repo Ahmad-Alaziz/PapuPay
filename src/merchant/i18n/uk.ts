@@ -153,7 +153,7 @@ export const uk: DashboardDictionary = {
       logoTitle: "Логотип",
       logoBody: "Показується на світлому тлі. Найкраще — PNG або WebP із прозорим тлом.",
       logoWhiteTitle: "Білий логотип",
-      logoWhiteBody: "Необов’язково. Біла версія для розміщення поверх фото банера.",
+      logoWhiteBody: "Необов’язково. Біла версія для фото банера та карток гостей в Apple Wallet.",
       themeTitle: "Кольори й шрифт",
       themeBody: "Оберіть кольорову тему екранів для гостей.",
       themeLabel: "Кольорова тема",

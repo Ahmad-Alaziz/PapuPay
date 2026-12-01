@@ -47,7 +47,7 @@ In the Google Wallet Business Console, authorize a Google Cloud service account 
 | --- | --- |
 | `PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_PATH` | Path to the private service account JSON key on the server |
 | `PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_JSON` | Service account JSON supplied as an environment secret |
-| `PAPUPAY_VENUE_<ID>_GOOGLE_WALLET_CLASS_ID` | A venue’s approved class ID, including the numeric issuer prefix (for slug `cafe-lumi`: `PAPUPAY_VENUE_CAFE_LUMI_GOOGLE_WALLET_CLASS_ID`) |
+| `PAPUPAY_GOOGLE_WALLET_ISSUER_ID` | PapuPay's Google Wallet issuer ID (numbers only). Each venue's loyalty class is created and kept up to date automatically; nothing is set per venue. |
 | `PAPUPAY_GOOGLE_WALLET_ORIGIN` | Optional HTTPS web origin for signed links. Defaults to `https://papupay.com`. |
 
 Keep the service account key outside source control and restart the Node service after changing credentials. The Wallet status reports Google availability separately from Apple based on the local configuration. An authenticated card owner can request a signed Google save link with `POST /api/v/<id>/loyalty/google-wallet`. The pass has a stable object ID and carries the existing checkout QR code and membership number. Staff see the live balance when they scan it at the Counter. Guests check stamp balances in PapuPay. [Google save-link flow](https://developers.google.com/wallet/retail/loyalty-cards/web)

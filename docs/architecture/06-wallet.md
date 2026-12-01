@@ -4,6 +4,8 @@ Apple Wallet is a signed snapshot that can be refreshed after a loyalty event; t
 
 ## Apple pass creation
 
+Every pass uses one template filled from the venue's dashboard settings: its name as the organization and title, its theme's ink and paper as the card colours, its white logo as the header and notification icon (or its name in text when none is uploaded), and its colours on the stamp strip. Logos are fetched only from the dashboard's own storage. PapuPay appears on the back, as support. ([branding](../../src/guest-api/wallet-branding.ts))
+
 The Apple issuer requires a Pass Type ID, Apple team ID, P12 signing credential and WWDR G4 certificate. It creates `pass.json` and required artwork/localization assets, hashes pass files into the manifest, signs the manifest with OpenSSL using detached S/MIME, and packages the pass as a ZIP with `.pkpass` MIME type. Credentials may be supplied by file path or base64 environment variable; do not put their contents in source control or documentation. ([issuer implementation](../../src/guest-api/wallet.ts))
 
 The pass serial is stable for the venue/card. When update service is enabled, the server stores a pass record and includes its service URL, authentication token, serial/revision headers and recovery link in the signed pass profile. ([issuer](../../src/guest-api/wallet.ts), [PassKit protocol](../../src/guest-api/wallet-protocol.ts), [schema](../../prisma/schema.prisma))
@@ -41,7 +43,7 @@ APNs delivery uses the production HTTP/2 endpoint and the Wallet pass certificat
 
 ## Google Wallet
 
-The service-account private key signs an RS256 JWT save URL for a configured loyalty class. Each venue needs its own class ID in `PAPUPAY_VENUE_<ID>_GOOGLE_WALLET_CLASS_ID` (slug upper-cased, hyphens as underscores: `cafe-lumi` → `PAPUPAY_VENUE_CAFE_LUMI_GOOGLE_WALLET_CLASS_ID`); there is no shared default. The object carries the checkout identifier; the live balance is looked up at the Counter. ([Google signer](../../src/guest-api/google-wallet.ts), [API handler](../../src/guest-api/api.ts))
+One PapuPay issuer account serves every venue: set `PAPUPAY_GOOGLE_WALLET_ISSUER_ID` and the service account, nothing per venue. When a guest saves a card, the server first makes sure the venue's loyalty class exists and is current through the Google Wallet API (class ID `<issuer>.papupay-venue-<slug>`, the venue's name as issuer, its logo and its card colour), creating or updating it as needed; classes already in sync cost no API calls. It then signs an RS256 JWT save URL with the card's loyalty object, which carries the checkout identifier; the live balance is looked up at the Counter. ([Google signer](../../src/guest-api/google-wallet.ts), [API handler](../../src/guest-api/api.ts))
 
 ## Recovery links
 

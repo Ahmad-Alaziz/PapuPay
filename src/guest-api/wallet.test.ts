@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { test } from "vitest";
 import { promisify } from "node:util";
 import { crc32 } from "node:zlib";
+import sharp from "sharp";
 import { buildPassArchive, buildStorePassFiles, signManifest, storePassDocument } from "./wallet.ts";
 import { guestBrand } from "./venues.ts";
 import type { VenueSettings } from "./types.ts";
@@ -35,12 +36,16 @@ test("a pass carries the venue's storefront pin only when the dashboard has a va
   }
 });
 
-test("the Papupay Wallet pass shows progress and venue identity with the original checkout code", () => {
+test("the Wallet pass is the venue's: its name, colours and progress, with the original checkout code", () => {
   const pass = passDocument(brand, card, config);
-  assert.equal(pass.organizationName, "Papupay");
-  assert.equal(Object.hasOwn(pass, "logoText"), false);
-  assert.equal(pass.description, "Papupay loyalty card · Berry Counter");
-  assert.equal(pass.backgroundColor, "rgb(16, 46, 36)");
+  assert.equal(pass.organizationName, "Berry Counter");
+  // No logo uploaded: the venue's name is the header text.
+  assert.equal(pass.logoText, "Berry Counter");
+  assert.equal(passDocument(brand, card, config, {}, { hasLogo: true }).logoText, undefined);
+  assert.equal(pass.description, "Loyalty card · Berry Counter");
+  // The card is the venue's dark ink with its light paper as text.
+  assert.equal(pass.backgroundColor, "rgb(100, 52, 78)");
+  assert.equal(pass.foregroundColor, "rgb(255, 248, 251)");
   assert.equal(pass.storeCard.primaryFields, undefined);
   assert.deepEqual(pass.storeCard.secondaryFields, [
     { key: "venue", label: "Collect at", value: brand.name },
@@ -75,7 +80,8 @@ test("the Papupay Wallet pass shows progress and venue identity with the origina
 test("Wallet bundles native-size artwork and localized terms and recovery links", async () => {
   const recoveryUrl = "https://example.test/v/berry-counter/restore#token=fixture";
   const files = await passFiles(brand, card, config, { recoveryUrl });
-  for (const [image, width, height] of [["icon", 38, 38], ["logo", 160, 50], ["strip", 375, 144]] as const) {
+  assert.equal(files.has("logo.png"), false, "no venue logo: the name is shown as text instead");
+  for (const [image, width, height] of [["icon", 38, 38], ["strip", 375, 144]] as const) {
     for (const scale of [1, 2, 3]) {
       const png = files.get(`${image}${scale === 1 ? "" : `@${scale}x`}.png`);
       assert.equal(png.subarray(0, 8).toString("hex"), "89504e470d0a1a0a");
@@ -87,7 +93,7 @@ test("Wallet bundles native-size artwork and localized terms and recovery links"
   assert.match(polish, /"Reward in" = "Do nagrody"/);
   assert.match(polish, /"4 stamps" = "4 pieczątki"/);
   assert.match(polish, /"Balance when saved" = "Stan przy zapisie"/);
-  assert.match(polish, /Karta lojalnościowa Papupay · Berry Counter/);
+  assert.match(polish, /"Loyalty card · Berry Counter" = "Karta lojalnościowa · Berry Counter"/);
   assert.ok(polish.includes(JSON.stringify(`<a href="${recoveryUrl}">Otwórz moją kartę</a>`)));
   assert.ok(files.get("en.lproj/pass.strings"));
   assert.match(files.get("ru.lproj/pass.strings").toString("utf16le"), /"Reward in" = "До награды"/);
@@ -113,15 +119,28 @@ test("live passes announce the new stamp balance on the lock screen; saved copie
   assert.ok(!JSON.stringify(saved).includes("changeMessage"));
 });
 
-test("every venue gets the same pass design, filled with its own name", async () => {
-  const other = { id: "sweet-corner", name: "Sweet Corner" };
-  const [first, second] = await Promise.all([passFiles(brand, card, config), passFiles(other, card, config)]);
-  for (const name of ["icon@2x.png", "logo@2x.png", "strip@2x.png"]) assert.deepEqual(first.get(name), second.get(name));
-  const pass = JSON.parse(second.get("pass.json"));
-  assert.equal(pass.organizationName, "Papupay");
-  assert.equal(pass.description, "Papupay loyalty card · Sweet Corner");
-  assert.equal(pass.posterGeneric, undefined);
-  assert.equal(pass.backgroundColor, passDocument(brand, card, config).backgroundColor);
+test("a venue's white logo becomes the pass logo and icon; its colours tint the stamp strip", async () => {
+  const logo = await sharp({ create: { width: 400, height: 100, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 1 } } }).png().toBuffer();
+  const plain = await passFiles(brand, card, config);
+  const branded = await passFiles(brand, card, config, {}, { logo });
+  for (const [scale, suffix] of [[1, ""], [2, "@2x"], [3, "@3x"]] as const) {
+    const header = branded.get(`logo${suffix}.png`);
+    // 400 × 100 fits 160 × 50 points as 160 × 40.
+    assert.deepEqual([header.readUInt32BE(16), header.readUInt32BE(20)], [160 * scale, 40 * scale]);
+    const icon = branded.get(`icon${suffix}.png`);
+    assert.deepEqual([icon.readUInt32BE(16), icon.readUInt32BE(20)], [38 * scale, 38 * scale]);
+    // The icon's corner is the venue's card colour.
+    const corner = await sharp(icon).extract({ left: 0, top: 0, width: 1, height: 1 }).removeAlpha().raw().toBuffer();
+    assert.deepEqual([...corner], [100, 52, 78]);
+  }
+  assert.equal(JSON.parse(branded.get("pass.json")).logoText, undefined);
+  assert.notDeepEqual(plain.get("icon.png"), branded.get("icon.png"));
+  // An unreadable upload is skipped rather than breaking the pass.
+  const broken = await passFiles(brand, card, config, {}, { logo: Buffer.from("not an image") });
+  assert.equal(JSON.parse(broken.get("pass.json")).logoText, "Berry Counter");
+  // Two venues with different themes get differently coloured strips.
+  const forest = await passFiles({ id: "forest-counter", name: "Forest Counter", theme: { ink: "#173c2b", background: "#f7faf4", accent: "#3d735a", surface: "#e2ede4" } }, card, config);
+  assert.notDeepEqual(plain.get("strip@2x.png"), forest.get("strip@2x.png"));
 });
 
 test("ZIP package hashes exactly the source files and passes the same manifest to the signer", async () => {

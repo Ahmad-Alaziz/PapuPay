@@ -9,6 +9,7 @@ import { promisify } from "node:util";
 import type { WalletCard } from "./types.ts";
 import { createApnsSender, type SigningMaterial } from "./wallet-apns.ts";
 import { renderStampSheet } from "./wallet-stamp-sheet.ts";
+import { createLogoLoader, css, passColors, renderLogoArtwork, stripInks, type VenueTheme } from "./wallet-branding.ts";
 
 /** What a pass needs of a venue (a Brand from venues.ts has all of it). */
 export type PassBrand = {
@@ -17,6 +18,10 @@ export type PassBrand = {
   address?: string;
   mapUrl?: string | null;
   photoUrl?: string | null;
+  /** The dashboard's logo for dark backgrounds; passes are printed on the venue's dark ink. */
+  logoWhiteUrl?: string | null;
+  logoUrl?: string | null;
+  theme?: VenueTheme;
   walletLocation?: { latitude: number; longitude: number };
 };
 
@@ -57,8 +62,7 @@ function walletAsset(file: string) {
 const artworkFiles = ["icon", "logo", "strip"].flatMap((slot) => (
   ["", "@2x", "@3x"].map((scale) => `${slot}${scale}.png`)
 ));
-// One pass design for every venue; the venue's name and details fill it in.
-const palette = { paper: "#fff9ee", body: "#102e24", label: "#ff9b66" };
+// One pass template for every venue, filled with the venue's name, colours and logo.
 const supportUrl = "https://papupay.com/#contact";
 // Apple publishes WWDR G4 as the Wallet Pass Type ID issuing CA.
 const wwdrG4Fingerprint = "EA:47:57:88:55:38:DD:8C:B5:9F:F4:55:6F:67:60:87:D8:3C:85:E7:09:02:C1:22:E4:2C:08:08:B5:BC:E1:4C";
@@ -130,9 +134,6 @@ export async function buildPassArchive(
   return zipFiles(files);
 }
 
-function rgb(hex: string) {
-  return `rgb(${[1, 3, 5].map((index) => parseInt(hex.slice(index, index + 2), 16)).join(", ")})`;
-}
 
 export function walletSerial(brand: { id: string }, card: { checkout: string }) {
   const serial = createHash("sha256").update(`${brand.id}:${card.checkout}`).digest("hex").slice(0, 32);
@@ -158,11 +159,15 @@ function passLink(url: string, text: string) {
 }
 
 function passTitle(brand: PassBrand, translations: Record<string, string> = {}) {
-  const type = "Papupay loyalty card";
+  const type = "Loyalty card";
   return `${translations[type] ?? type} · ${brand.name}`;
 }
 
-export function storePassDocument(brand: PassBrand, card: WalletCard, { passTypeId, teamId, origin }: PassConfig, profile: PassProfile = {}): PassDocument {
+export function storePassDocument(
+  brand: PassBrand, card: WalletCard, { passTypeId, teamId, origin }: PassConfig, profile: PassProfile = {},
+  { hasLogo = false }: { hasLogo?: boolean } = {},
+): PassDocument {
+  const colors = passColors(brand.theme);
   const cardUrl = new URL(`/v/${brand.id}/card`, origin);
   const liveUpdates = Boolean(profile.webServiceURL && profile.authenticationToken);
   const remaining = Math.max(0, card.goal - card.stamps);
@@ -181,11 +186,14 @@ export function storePassDocument(brand: PassBrand, card: WalletCard, { passType
     passTypeIdentifier: passTypeId,
     teamIdentifier: teamId,
     serialNumber: walletSerial(brand, card),
-    organizationName: "Papupay",
+    // The venue is the issuer guests see; PapuPay stays on the back as support.
+    organizationName: brand.name,
     description: passTitle(brand),
-    foregroundColor: rgb(palette.paper),
-    backgroundColor: rgb(palette.body),
-    labelColor: rgb(palette.label),
+    // With a logo the venue's name is already on the card; without one, it's the header text.
+    ...(hasLogo ? {} : { logoText: brand.name }),
+    foregroundColor: css(colors.foreground),
+    backgroundColor: css(colors.body),
+    labelColor: css(colors.label),
     associatedStoreIdentifiers: [6826778125],
     appLaunchURL: cardLink,
     featuredActions: [{ identifier: "open-membership", type: "membershipBenefits", url: cardLink }],
@@ -232,7 +240,7 @@ const translations: Record<string, Record<string, string>> = {
     "Visit us": "Adres lokalu",
     "Venue page": "Strona lokalu",
     "You can collect stamps here.": "Tu możesz zbierać pieczątki.",
-    "Papupay loyalty card": "Karta lojalnościowa Papupay",
+    "Loyalty card": "Karta lojalnościowa",
     "Use this card to try the checkout flow.": "Użyj tej karty, aby przetestować obsługę przy kasie.",
     "Collect at": "Zbieraj w",
     "Reward in": "Do nagrody",
@@ -259,7 +267,7 @@ const translations: Record<string, Record<string, string>> = {
     "Visit us": "Адрес заведения",
     "Venue page": "Страница заведения",
     "You can collect stamps here.": "Здесь можно получить отметку.",
-    "Papupay loyalty card": "Карта лояльности Papupay",
+    "Loyalty card": "Карта лояльности",
     "Use this card to try the checkout flow.": "Используйте эту карту, чтобы проверить обслуживание на кассе.",
     "Collect at": "Где собирать",
     "Reward in": "До награды",
@@ -286,7 +294,7 @@ const translations: Record<string, Record<string, string>> = {
     "Visit us": "Адреса закладу",
     "Venue page": "Сторінка закладу",
     "You can collect stamps here.": "Тут можна отримати штамп.",
-    "Papupay loyalty card": "Картка лояльності Papupay",
+    "Loyalty card": "Картка лояльності",
     "Use this card to try the checkout flow.": "Скористайтеся цією карткою, щоб перевірити обслуговування на касі.",
     "Collect at": "Де збирати",
     "Reward in": "До винагороди",
@@ -320,15 +328,23 @@ function stampCount(count: number, language = "en") {
   return `${count} ${words[form] ?? words.other}`;
 }
 
-export async function buildStorePassFiles(brand: PassBrand, card: WalletCard, config: PassConfig, profile: PassProfile = {}) {
-  const pass = storePassDocument(brand, card, config, profile);
-  const images = await Promise.all(artworkFiles.map(async (name): Promise<[string, Buffer]> => {
+export async function buildStorePassFiles(
+  brand: PassBrand, card: WalletCard, config: PassConfig, profile: PassProfile = {},
+  { logo = null }: { logo?: Buffer | null } = {},
+) {
+  // A logo that can't be read is left off: the pass then shows the venue's name instead.
+  const branded = logo ? await renderLogoArtwork(logo, passColors(brand.theme).body).catch(() => null) : null;
+  const pass = storePassDocument(brand, card, config, profile, { hasLogo: Boolean(branded) });
+  const inks = stripInks(brand.theme);
+  const images = await Promise.all(artworkFiles.map(async (name): Promise<[string, Buffer] | null> => {
     if (name.startsWith("strip")) {
       const scale = Number(name.match(/@(\d)x/)?.[1] ?? 1);
-      return [name, renderStampSheet(card, scale)];
+      return [name, renderStampSheet(card, scale, inks)];
     }
-    return [name, await walletAsset(name)];
-  }));
+    if (branded) return branded.find(([file]) => file === name) ?? null;
+    // Without a venue logo there is no header image (logoText shows the name) and the icon is PapuPay's.
+    return name.startsWith("logo") ? null : [name, await walletAsset(name)];
+  })).then((all) => all.filter((entry): entry is [string, Buffer] => entry !== null));
   const files = new Map<string, Buffer>([["pass.json", Buffer.from(JSON.stringify(pass))], ...images]);
   const remaining = Math.max(0, card.goal - card.stamps);
   const fields = [...(pass.storeCard.headerFields ?? []), ...(pass.storeCard.primaryFields ?? []), ...pass.storeCard.secondaryFields, ...pass.storeCard.backFields];
@@ -463,6 +479,7 @@ export function createWalletSigner(env: Record<string, string | undefined>) {
     return signer && current(signer.certificate) && current(signer.wwdr) ? signer : null;
   }
   const push = createApnsSender(material);
+  const loadLogo = createLogoLoader(env);
   return {
     passTypeId: config?.passTypeId,
     updateOrigin,
@@ -472,7 +489,8 @@ export function createWalletSigner(env: Record<string, string | undefined>) {
     async issue(brand: PassBrand, card: WalletCard, profile?: PassProfile) {
       const signer = await material();
       if (!signer) return null;
-      const files = await buildStorePassFiles(brand, card, config!, profile);
+      const logo = await loadLogo(brand.logoWhiteUrl);
+      const files = await buildStorePassFiles(brand, card, config!, profile, { logo });
       return buildPassArchive(files, (manifest) => signManifest(config!, signer, manifest));
     },
   };

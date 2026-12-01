@@ -131,7 +131,7 @@ export const pl: DashboardDictionary = {
       logoTitle: "Logo",
       logoBody: "Wyświetlane na jasnym tle. Najlepiej PNG lub WebP z przezroczystym tłem.",
       logoWhiteTitle: "Białe logo",
-      logoWhiteBody: "Opcjonalnie. Biała wersja do umieszczenia na zdjęciu banera.",
+      logoWhiteBody: "Opcjonalnie. Biała wersja na zdjęcie banera i karty gości w Apple Wallet.",
       themeTitle: "Kolory i czcionka",
       themeBody: "Wybierz motyw kolorystyczny ekranów dla gości.",
       themeLabel: "Motyw kolorystyczny",
