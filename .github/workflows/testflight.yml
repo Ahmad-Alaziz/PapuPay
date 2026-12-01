@@ -6,7 +6,7 @@ on:
     inputs:
       distribute_internal:
         type: boolean
-        description: Wait for Apple's processing and distribute to the PapuPay Demo internal group
+        description: Wait for Apple's processing and distribute to the PapuPay Internal tester group
         default: false
       clip_venue:
         type: string
@@ -59,7 +59,7 @@ jobs:
           api-key-id: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
           api-private-key: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           wait-for-processing: "false"
-      - name: Distribute to the PapuPay Demo internal group
+      - name: Distribute to the PapuPay Internal tester group
         if: inputs.distribute_internal
         env:
           APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}

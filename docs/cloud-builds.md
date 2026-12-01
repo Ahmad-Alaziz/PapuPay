@@ -10,7 +10,7 @@ The app and App Clip no longer ship an offline demo. Every venue is read from th
 
 ## Verified signed upload — 28 October 2026
 
-Version **1.0 (10.1)** was signed, exported and uploaded successfully by [GitHub Actions run 40699740687](https://github.com/Ahmad-Alaziz/PapuPay/actions/runs/40699740687), [job 122855989947](https://github.com/Ahmad-Alaziz/PapuPay/actions/runs/40699740687/job/122855989947), from commit `2e48b255a792b77cdbed3106219133f754693754`. **Apple finished processing 10.1, and the existing PapuPay Demo internal group reports Testing.** All four embedded bundle identifiers and versions passed packaging checks; 20 compiled invocation checks passed. That build still contained the Hala Koszyki ordering demo and its Live Activity extensions, which have since been removed: the project now has only the app and the App Clip.
+Version **1.0 (10.1)** was signed, exported and uploaded successfully by [GitHub Actions run 40699740687](https://github.com/Ahmad-Alaziz/PapuPay/actions/runs/40699740687), [job 122855989947](https://github.com/Ahmad-Alaziz/PapuPay/actions/runs/40699740687/job/122855989947), from commit `2e48b255a792b77cdbed3106219133f754693754`. **Apple finished processing 10.1, and the internal tester group (then called PapuPay Demo, now PapuPay Internal) reported Testing.** All four embedded bundle identifiers and versions passed packaging checks; 20 compiled invocation checks passed. That build still contained the Hala Koszyki ordering demo and its Live Activity extensions, which have since been removed: the project now has only the app and the App Clip.
 
 The signed raw App Clip is **11,990,033 bytes (11.990 MB)**, leaving **3,009,967 bytes** under the 15 MB gate. That figure included the Koszyki meal Rive scene, vendor-window images and the Live Activity extension. Apple's thinned size report remains the final distribution measurement.
 
@@ -23,7 +23,7 @@ Both archive jobs run on GitHub’s `xcode-27` image with Xcode 27.2. Before exp
 - **iOS archive checks** runs on native changes to `main`, pull requests, or manual dispatch. It archives the app and App Clip without signing, checks bundle IDs/build numbers/embedded products/privacy manifests, and applies the 15 MB raw App Clip size gate.
 - **Upload PapuPay to TestFlight** is manually dispatched from `main` only. It uses the `apple-signing` environment, fetches profiles for exactly the two PapuPay identifiers (`com.papupay.app` and `com.papupay.app.Clip`), reuses a dedicated distribution private key, archives, validates packaging and size, exports, and uploads. It does not submit public App Store releases or external beta review.
 
-After Xcode exports the signed IPA, the pinned TestFlight upload action transfers it through the App Store Connect Build Uploads API. Select **Distribute internal** to wait for Apple to process the build, register App Clip test links for the venue given as **clip_venue** (optional), and assign the processed build to **PapuPay Demo**. The distribution step checks that the group is internal and that Apple has marked the build available for internal testing. With the option unchecked, the workflow finishes after uploading. [Upload action](https://github.com/Apple-Actions/upload-testflight-build/tree/665328adbecbc3ad929d3da710696d928b8a7ba9)
+After Xcode exports the signed IPA, the pinned TestFlight upload action transfers it through the App Store Connect Build Uploads API. Select **Distribute internal** to wait for Apple to process the build, register App Clip test links for the venue given as **clip_venue** (optional), and assign the processed build to **PapuPay Internal**. The distribution step checks that the group is internal and that Apple has marked the build available for internal testing. With the option unchecked, the workflow finishes after uploading. [Upload action](https://github.com/Apple-Actions/upload-testflight-build/tree/665328adbecbc3ad929d3da710696d928b8a7ba9)
 
 Build numbers are `<workflow run number>.<attempt>`. The app and the embedded App Clip use the same number. The version is 1.0. Only reports are uploaded as GitHub artifacts, with seven-day retention; certificates, API keys and provisioning profiles are excluded.
 
@@ -47,7 +47,7 @@ GitHub encrypts secrets at rest. The signing step removes its temporary keychain
 
 ## Test on an iPhone
 
-The **PapuPay Demo** internal group contains **two testers**. Build **1.0 (10.1)** is assigned to the group and its verified status is **Testing**. Physical-device installation of 10.1 has not been observed. Automatic group distribution is off, so future builds require explicit assignment. No external beta group or public invitation link is enabled.
+Testers are the App Store Connect users in the **PapuPay Internal** internal TestFlight group (the workflow finds it by that exact name; renaming it in App Store Connect means renaming `GROUP` in `scripts/ci/distribute-testflight.py` too). Automatic group distribution is off, so each build is assigned by the workflow's **Distribute internal** option or by hand. No external beta group or public invitation link is enabled.
 
 The App Clip knows no venue in advance; each invocation URL names one. To test, enter a live venue's slug as **clip_venue** when you run the workflow, and it registers that venue's links as the build's App Clip invocations:
 

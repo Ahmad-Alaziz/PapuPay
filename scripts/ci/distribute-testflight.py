@@ -11,7 +11,7 @@ import requests
 
 API = "https://api.appstoreconnect.apple.com/v1"
 APP = "6826778125"
-GROUP = "PapuPay Demo"
+GROUP = "PapuPay Internal"
 ORIGIN = "https://papupay.com"
 # The printed links every venue has; the App Clip is the same for all of them.
 ROUTES = {"table": "Table", "menu": "Menu", "counter": "Counter"}
@@ -121,6 +121,14 @@ def expected_invocations(primary_locale, venue):
 def ensure_invocations(bundle, expected):
     existing = invocation_rows(bundle)
     loc_type = "betaAppClipInvocationLocalizations"
+    if expected:
+        # A new build starts with the previous build's invocations, and Apple allows at
+        # most 3, so links for any other venue are removed before this venue's are added.
+        for url, (invocation_id, _) in list(existing.items()):
+            if url not in expected:
+                request("DELETE", f"/betaAppClipInvocations/{invocation_id}")
+                print(f"removed the App Clip invocation {url}", flush=True)
+                del existing[url]
     for url, titles in expected.items():
         if url not in existing:
             local = [
@@ -265,7 +273,10 @@ def distribute(number, deadline, venue):
             status = "retrying after a connection interruption"
         except AppleError as err:
             # Re-read Apple's state after propagation delays and concurrent updates.
-            if err.status not in {409, 429, 500, 502, 503, 504}:
+            # A rejected relationship (such as too many invocations) won't fix itself.
+            if err.status not in {409, 429, 500, 502, 503, 504} or "RELATIONSHIP.INVALID" in str(
+                err
+            ):
                 raise
             status = str(err)
         if status != last_status:
