@@ -1147,7 +1147,7 @@ private struct GuestScanCorners: View {
   }
 }
 
-private enum CheckoutQR {
+enum CheckoutQR {
   static let context = CIContext()
 
   static func image(_ checkout: String) -> UIImage? {
@@ -1197,7 +1197,7 @@ private struct WalletAddButton: UIViewRepresentable {
   }
 }
 
-private struct WalletPresentation: UIViewControllerRepresentable {
+struct WalletPresentation: UIViewControllerRepresentable {
   let controller: PKAddPassesViewController
   let dismiss: () -> Void
 

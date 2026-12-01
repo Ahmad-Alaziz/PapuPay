@@ -83,9 +83,8 @@ struct PapupayGuestView: View {
   @State private var path: [VenueGuestScreen] = []
   // No venue is built in: the guest's QR or NFC link names it, and the full app reopens the last one.
   @State private var link: VenueGuestLink? = VenueGuestLink.lastOpened
-  @State private var homeStamps: VenueLoyaltyCard?
-  @State private var homeStampsAreSaved = false
-  @State private var ticketPull: CGFloat = 0
+  /// The home's loyalty card turned to its code ("/card" links open it turned).
+  @State private var cardFlipped = false
   @State private var showLaunchHandoff = true
   @State private var config: VenueGuestConfig?
   @State private var configFailed = false
@@ -111,10 +110,6 @@ struct PapupayGuestView: View {
   private var venueName: String { config?.name ?? "" }
   private var address: String { config?.address ?? "" }
   private var venueCover: URL? { venue.imageURL(config?.photoUrl) }
-  private func venueLogo(onPhoto: Bool) -> URL? {
-    let logo = config?.logoUrl
-    return venue.imageURL(onPhoto ? (config?.logoWhiteUrl ?? logo) : logo)
-  }
   private var maps: URL? { venue.googleMapsURL(config?.mapUrl) }
   private var reviewURL: URL? { venue.googleReviewURL(config?.reviewUrl) }
   private var guestWiFiDetails: VenueGuestWiFi? { wifiDetails ?? config?.wifi }
@@ -147,7 +142,8 @@ struct PapupayGuestView: View {
         }
     }
     .tint(palette.ink)
-    .preferredColorScheme(path.isEmpty ? .dark : .light)
+    // White status bar over the venue's photo; dark text everywhere else.
+    .preferredColorScheme(path.isEmpty && config?.photoUrl != nil ? .dark : .light)
     .overlay {
       if showLaunchHandoff && path.isEmpty && !reduceMotion {
         PapuLaunchHandoff()
@@ -172,7 +168,6 @@ struct PapupayGuestView: View {
         withAnimation(.easeOut(duration: 0.16)) { showLaunchHandoff = false }
       }
     }
-    .task(id: path.isEmpty && scenePhase == .active ? link : nil) { await refreshHomeStamps() }
     .alert(
       t("Sprawdź kod", "Check your QR code", "Проверьте QR-код", "Перевірте QR-код"),
       isPresented: $badLink
@@ -301,138 +296,28 @@ struct PapupayGuestView: View {
     .accessibilityValue(language.label)
   }
 
-  private var home: some View {
-    GeometryReader { viewport in
-      let statusInset = viewport.safeAreaInsets.top
-      let venueIsReady = config != nil
-      let availableHeight = viewport.size.height + statusInset
-      ScrollView {
-        VStack(spacing: 0) {
-          if venueIsReady {
-            let posterHeight = min(470, max(345, viewport.size.width * 0.94))
-            homeHero(topInset: statusInset, height: posterHeight)
-
-            VStack(spacing: 8) {
-              guestActions(rowHeight: 56)
-                .buttonStyle(GuestActionPress(palette: palette))
-              venueDetails
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 16)
-            .frame(maxWidth: 560)
-            .frame(maxWidth: .infinity)
-            .background(palette.paper)
-
-            Spacer(minLength: 16)
-            GuestWordmark(palette: palette, size: 15)
-              .padding(.bottom, 12)
-          } else {
-            venueStatus(topInset: statusInset)
-          }
-        }
-        .frame(minHeight: venueIsReady ? availableHeight : nil, alignment: .top)
-      }
-      .scrollBounceBehavior(.basedOnSize)
-      .overlay(alignment: .top) {
-        if statusInset > 0 {
-          LinearGradient(
-            stops: [
-              .init(color: .black.opacity(0.60), location: 0),
-              .init(color: .black.opacity(0.42), location: 0.62),
-              .init(color: .clear, location: 1),
-            ],
-            startPoint: .top, endPoint: .bottom
-          )
-          .frame(height: statusInset + 8)
-          .allowsHitTesting(false)
-          .accessibilityHidden(true)
-        }
-      }
-      .ignoresSafeArea(.container, edges: .top)
-    }
-    .background(alignment: .top) {
-      palette.forest.frame(height: 110).ignoresSafeArea(.container, edges: .top)
-    }
-    .background(palette.paper.ignoresSafeArea())
-    .foregroundStyle(palette.ink)
-  }
-
-  @ViewBuilder private func homeHero(topInset: CGFloat, height: CGFloat) -> some View {
-    if dynamicTypeSize.isAccessibilitySize {
-      let photographHeight = min(300, max(200, height * 0.73))
-      VStack(spacing: 0) {
-        heroHeader(topInset: topInset)
-          .padding(.horizontal, 20)
-          .frame(maxWidth: 560)
-          .frame(maxWidth: .infinity, minHeight: photographHeight, alignment: .top)
-          .background { heroPhotograph(withText: false) }
-        heroCopy(onPhoto: false)
-          .padding(.horizontal, 20)
-          .padding(.top, 15)
-          .frame(maxWidth: 560)
-          .frame(maxWidth: .infinity, alignment: .leading)
-      }
-      .background(palette.paper)
+  /// The guest home (VenueHomeScreen, the same design as the web app) once the venue has
+  /// loaded; until then, its loading or "not found" state.
+  @ViewBuilder private var home: some View {
+    if let config, link != nil {
+      VenueHomeScreen(
+        config: config, venue: venue, api: api, language: $language, cardFlipped: $cardFlipped,
+        wifiBusy: wifiBusy,
+        onMenu: { if path.isEmpty { path.append(.menu) } },
+        onWiFi: { Task { await connectWiFi() } },
+        onReview: review)
     } else {
-      VStack(alignment: .leading, spacing: 0) {
-        heroHeader(topInset: topInset)
-        Spacer(minLength: 30).accessibilityHidden(true)
-        heroCopy(onPhoto: true)
+      GeometryReader { viewport in
+        ScrollView { venueStatus(topInset: viewport.safeAreaInsets.top) }
+          .scrollBounceBehavior(.basedOnSize)
+          .ignoresSafeArea(.container, edges: .top)
       }
-      .padding(.horizontal, 22)
-      .padding(.bottom, 22)
-      .frame(maxWidth: 560)
-      .frame(maxWidth: .infinity, minHeight: height)
-      .background { heroPhotograph(withText: true) }
+      .background(alignment: .top) {
+        palette.forest.frame(height: 110).ignoresSafeArea(.container, edges: .top)
+      }
+      .background(palette.paper.ignoresSafeArea())
+      .foregroundStyle(palette.ink)
     }
-  }
-
-  private func heroHeader(topInset: CGFloat) -> some View {
-    HStack {
-      homeVenueIdentity
-      Spacer(minLength: 12)
-      languagePicker(ink: palette.frosting)
-    }
-    .padding(.top, topInset + 3)
-  }
-
-  private func heroCopy(onPhoto: Bool) -> some View {
-    Text(t("Menu", "Menu", "Меню", "Меню"))
-      .font(dynamicTypeSize.isAccessibilitySize ? .title.weight(.bold) : palette.poster(47))
-      .tracking(-0.4)
-      .fixedSize(horizontal: false, vertical: true)
-      .accessibilityAddTraits(.isHeader)
-      .multilineTextAlignment(.leading)
-      .foregroundStyle(onPhoto ? palette.frosting : palette.ink)
-      .frame(maxWidth: .infinity, alignment: .leading)
-  }
-
-  private func heroPhotograph(withText: Bool) -> some View {
-    GeometryReader { photo in
-      GuestCoverArt(palette: palette, remotePhoto: venueCover)
-        .frame(width: photo.size.width, height: photo.size.height)
-        .clipped()
-        .overlay {
-          if !withText {
-            LinearGradient(
-              stops: [
-                .init(color: .black.opacity(0.58), location: 0),
-                .init(color: .clear, location: 0.58),
-              ], startPoint: .top, endPoint: .bottom)
-          } else {
-            LinearGradient(
-              stops: [
-                .init(color: .black.opacity(0.35), location: 0),
-                .init(color: .clear, location: 0.35),
-                .init(color: .black.opacity(0.16), location: 0.5),
-                .init(color: .black.opacity(0.76), location: 0.79),
-                .init(color: Color(hex: "1A1711"), location: 1),
-              ], startPoint: .top, endPoint: .bottom)
-          }
-        }
-    }
-    .background(withText ? palette.forest : Color(hex: "1A1711"))
-    .accessibilityHidden(true)
   }
 
   private func venueStatus(topInset: CGFloat) -> some View {
@@ -483,236 +368,6 @@ struct PapupayGuestView: View {
         .tint(palette.ink)
         .frame(maxWidth: .infinity, minHeight: 240)
       }
-    }
-  }
-
-  private func guestActions(rowHeight: CGFloat) -> some View {
-    VStack(spacing: 0) {
-      NavigationLink(value: VenueGuestScreen.menu) {
-        guestAction(
-          t("Zobacz menu", "View menu", "Открыть меню", "Переглянути меню"), symbol: "book",
-          rowHeight: rowHeight)
-      }
-      .modifier(
-        GuestPaperNavigation(screen: .menu, namespace: paperTransition, reduceMotion: reduceMotion))
-
-      venueActionDivider
-      Button {
-        openTicket()
-      } label: {
-        guestAction(
-          t("Twoja karta", "Your stamp card", "Ваша карта", "Ваша картка"),
-          symbol: "wallet.pass", detail: compactTicketProgress, pull: ticketPull,
-          rowHeight: rowHeight
-        )
-      }
-      .accessibilityValue(ticketCaption)
-      .overlay(alignment: .trailing) {
-        GuestTicketPull(
-          opensOnRelease: false, pull: { ticketPull = $0 }, release: { releaseTicket(open: $0) },
-          tap: { openTicket() }
-        )
-        .frame(width: 60)
-        .frame(maxHeight: .infinity)
-        .accessibilityHidden(true)
-      }
-      .modifier(
-        GuestPaperNavigation(screen: .card, namespace: paperTransition, reduceMotion: reduceMotion))
-
-      venueActionDivider
-      NavigationLink(value: VenueGuestScreen.wifi) {
-        guestAction(
-          t("Wi-Fi dla gości", "Guest Wi-Fi", "Гостевой Wi-Fi", "Гостьовий Wi-Fi"),
-          symbol: "wifi", rowHeight: rowHeight)
-      }
-      .accessibilityHint(wifiAvailabilityHint ?? "")
-
-      venueActionDivider
-      if let reviewURL {
-        Button {
-          review(reviewURL)
-        } label: {
-          guestAction(
-            t("Oceń w Google", "Review on Google", "Оценить в Google", "Оцінити в Google"),
-            symbol: "star", outbound: true, rowHeight: rowHeight)
-        }
-      } else {
-        NavigationLink(value: VenueGuestScreen.reviews) {
-          guestAction(
-            t("Opinie Google", "Google reviews", "Отзывы Google", "Відгуки в Google"),
-            symbol: "star", rowHeight: rowHeight)
-        }
-      }
-    }
-    .background(palette.surface)
-    .clipShape(.rect(cornerRadius: 14))
-    .overlay {
-      RoundedRectangle(cornerRadius: 14)
-        .strokeBorder(palette.ink.opacity(0.16))
-        .allowsHitTesting(false)
-    }
-  }
-
-  private var venueActionDivider: some View {
-    Rectangle().fill(palette.ink.opacity(0.14))
-      .frame(height: 1)
-      .padding(.horizontal, 16)
-      .accessibilityHidden(true)
-  }
-
-  private func guestAction(
-    _ title: String, symbol: String, detail: String? = nil, pull: CGFloat = 0,
-    outbound: Bool = false,
-    rowHeight: CGFloat
-  ) -> some View {
-    HStack(spacing: 12) {
-      Image(systemName: symbol)
-        .font(.system(size: 18, weight: .medium))
-        .frame(width: 22)
-        .accessibilityHidden(true)
-
-      actionCopy(title, detail: detail)
-        .font(.body.weight(.semibold))
-        .multilineTextAlignment(.leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
-
-      actionArrow(outbound: outbound)
-        .rotationEffect(.degrees(reduceMotion ? 0 : 4 * Double(pull)))
-        .offset(x: reduceMotion ? 0 : 6 * pull)
-    }
-    .padding(.horizontal, 16)
-    .padding(.vertical, 9)
-    .frame(maxWidth: .infinity, minHeight: rowHeight)
-    .foregroundStyle(palette.ink)
-    .contentShape(.rect)
-  }
-
-  private func actionArrow(outbound: Bool = false) -> some View {
-    Image(systemName: outbound ? "arrow.up.right" : "arrow.right")
-      .font(.system(size: 15, weight: .semibold))
-      .frame(width: 34, height: 34)
-      .foregroundStyle(palette.ink)
-      .background(palette.primary, in: .circle)
-      .accessibilityHidden(true)
-  }
-
-  @ViewBuilder private func actionCopy(_ title: String, detail: String?) -> some View {
-    let description = detail.map {
-      Text($0)
-        .font(.footnote.weight(.semibold))
-        .foregroundStyle(palette.muted)
-        .monospacedDigit()
-        .contentTransition(.numericText())
-        .accessibilityHidden(true)
-    }
-    ViewThatFits(in: .horizontal) {
-      HStack(spacing: 8) {
-        Text(title).fixedSize()
-        if let description { description.fixedSize() }
-      }
-      VStack(alignment: .leading, spacing: 3) {
-        Text(title)
-        if let description { description }
-      }
-      .fixedSize(horizontal: false, vertical: true)
-    }
-  }
-
-  private var compactTicketProgress: String? {
-    guard let card = homeStamps else { return nil }
-    if homeStampsAreSaved {
-      return t("Zapisana karta", "Saved card", "Сохранённая карта", "Збережена картка")
-    }
-    if card.rewardAvailable { return t("Nagroda", "Reward ready", "Есть награда", "Є винагорода") }
-    let count = min(max(0, card.stamps), card.goal)
-    return t(
-      "\(count) z \(card.goal)", "\(count) of \(card.goal)", "\(count) из \(card.goal)",
-      "\(count) із \(card.goal)")
-  }
-
-  private var ticketCaption: String {
-    guard let card = homeStamps else {
-      return t(
-        "Zbieraj pieczątki za wizyty", "Collect stamps when you visit",
-        "Собирайте отметки за визиты", "Збирайте штампи за відвідування")
-    }
-    if homeStampsAreSaved {
-      return t(
-        "Zapisana karta dostępna offline", "Saved card available offline", "Карта доступна офлайн",
-        "Картка доступна офлайн")
-    }
-    if card.rewardAvailable {
-      return t(
-        "Nagroda do odbioru", "Your reward is ready", "Награда доступна", "Можна забрати винагороду"
-      )
-    }
-    let count = min(max(0, card.stamps), card.goal)
-    return t(
-      "\(count) z \(card.goal) " + (card.goal == 1 ? "pieczątki" : "pieczątek"),
-      "\(count) of \(card.goal) " + (card.goal == 1 ? "stamp" : "stamps"),
-      "\(count) из \(card.goal) " + (card.goal == 1 ? "отметки" : "отметок"),
-      "Штампи: \(count) із \(card.goal)")
-  }
-
-  private func openTicket() {
-    guard path.isEmpty else { return }
-    path.append(.card)
-  }
-
-  private func releaseTicket(open: Bool) {
-    if open { openTicket() }
-    withAnimation(reduceMotion ? nil : .easeOut(duration: 0.2)) { ticketPull = 0 }
-  }
-
-  private var homeVenueIdentity: some View {
-    VenueIdentityMark(
-      name: venueName, logo: venueLogo(onPhoto: true), ink: palette.frosting, width: 145
-    )
-    .accessibilityAddTraits(.isHeader)
-  }
-
-  private var venueDetails: some View {
-    addressLink
-      .font(.footnote.weight(.medium))
-      .foregroundStyle(palette.muted)
-      .frame(maxWidth: .infinity, alignment: .leading)
-  }
-
-  @ViewBuilder private var addressLink: some View {
-    if !address.isEmpty {
-      if let maps {
-        Link(destination: maps) {
-          HStack(spacing: 6) {
-            Image(systemName: "mappin.and.ellipse").accessibilityHidden(true)
-            Text(address)
-              .multilineTextAlignment(.leading)
-              .fixedSize(horizontal: false, vertical: true)
-            Image(systemName: "arrow.up.right").font(.caption2).accessibilityHidden(true)
-          }
-          .frame(minHeight: 44)
-        }
-      } else {
-        Label(address, systemImage: "mappin.and.ellipse")
-      }
-    }
-  }
-
-  @MainActor private func refreshHomeStamps() async {
-    guard link != nil, path.isEmpty, scenePhase == .active else { return }
-    let opened = link
-    if homeStamps == nil, let saved = api.cachedCard() {
-      homeStamps = saved
-      homeStampsAreSaved = true
-    }
-    do {
-      let card = try await api.card()
-      guard !Task.isCancelled, link == opened else { return }
-      homeStamps = card.flatMap { $0.goal > 0 ? $0 : nil }
-      homeStampsAreSaved = false
-    } catch {
-      guard !Task.isCancelled, link == opened else { return }
-      homeStamps = api.cachedCard()
-      homeStampsAreSaved = homeStamps != nil
     }
   }
 
@@ -835,15 +490,20 @@ struct PapupayGuestView: View {
   private func openVenue(_ location: VenueGuestLink, screen: VenueGuestScreen?) {
     if location != link {
       config = nil
-      homeStamps = nil
-      homeStampsAreSaved = false
+      cardFlipped = false
       configFailed = false
       wifiDetails = nil
       wifiFailed = false
       link = location
       VenueGuestLink.lastOpened = location
     }
-    path = screen.map { [$0] } ?? []
+    // The card turns over on the home screen; only a Wallet recovery still opens its own screen.
+    if (screen == .card || screen == .checkout) && walletRecovery == nil {
+      path = []
+      cardFlipped = true
+    } else {
+      path = screen.map { [$0] } ?? []
+    }
   }
 
   @MainActor private func load() async {

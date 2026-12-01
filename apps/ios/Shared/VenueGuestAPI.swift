@@ -143,18 +143,33 @@ struct VenueGuestWiFi: Decodable {
   let password: String?
 }
 
+/// The venue's loyalty programme as the dashboard set it up.
+struct VenueGuestLoyalty: Decodable {
+  struct Wording: Decodable {
+    let name: String?
+    let reward: String?
+  }
+  let stampsRequired: Int?
+  /// The programme's one wording lives under "pl" (older programmes may carry other keys).
+  let text: [String: Wording]?
+  /// What an earned stamp shows: finger-heart, heart, star, coffee, check or logo.
+  let stampIcon: String?
+
+  var wording: Wording? { text?["pl"] }
+}
+
 struct VenueGuestConfig: Decodable {
   let id: String?
   let name: String?
   let address: String?
   let logoUrl: String?
-  let logoWhiteUrl: String?
   let photoUrl: String?
   let theme: VenueGuestTheme?
   let reviewUrl: URL?
   let mapUrl: URL?
   let menuPdf: [String: String?]?
   let wifi: VenueGuestWiFi?
+  let loyalty: VenueGuestLoyalty?
 }
 
 struct VenueLoyaltyCard: Codable, Equatable {

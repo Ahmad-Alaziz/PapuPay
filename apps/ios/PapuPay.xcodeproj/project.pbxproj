@@ -7,57 +7,91 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		03E61080036DAC43C68DF5D4 /* VenueGuestAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CA375E3393F8017673A0D2E /* VenueGuestAPI.swift */; };
-		087D20BCF5164EBCA4022264 /* PapuLaunchHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B2360AB0E66305A5F1FD141 /* PapuLaunchHandoff.swift */; };
-		28FF051DA85DAF725C812696 /* RiveRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = 6D38721774838AED38C0BF78 /* RiveRuntime */; };
-		35181676F275FB98EE14B80B /* VenueGuestFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4348154A37B1A18A1CCA94F6 /* VenueGuestFeatures.swift */; };
-		3A1B414B0CAEC82DEC8F98C2 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = EF1EC7446297BD2942FC8091 /* PrivacyInfo.xcprivacy */; };
-		3B94F892208A0D65B1FF2054 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = C32A34D970E2444C87A25CBC /* DesignSystem.swift */; };
-		3D6B20A7CFA6CDA6968F8130 /* papupay-arrival.riv in Resources */ = {isa = PBXBuildFile; fileRef = 8800BBBE295DD1F24B9BA466 /* papupay-arrival.riv */; };
-		429311306306F6F1E8C8EAD5 /* papupay-arrival.riv in Resources */ = {isa = PBXBuildFile; fileRef = 8800BBBE295DD1F24B9BA466 /* papupay-arrival.riv */; };
-		44C30DFFDA010EB8BEFD2208 /* PapuPayApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCBE08D5AB51E431FE48CE48 /* PapuPayApp.swift */; };
-		52180C1E32CBB2F3A3FE9024 /* PapuDisplay-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 94EFCDE9AAB6F9D86CBCF922 /* PapuDisplay-ExtraBold.ttf */; };
-		69002E53A92AA041E78CFF56 /* PapupayGuestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 655C2752374A7DB0E164E85E /* PapupayGuestView.swift */; };
-		811AA713B32BEEB928D5BEC1 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2A5480783FF92D348EC524F5 /* Foundation.framework */; };
-		81EAEDA135F7AEEE657BA786 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 2A5480783FF92D348EC524F5 /* Foundation.framework */; };
-		8818774B08F053F8668CE52A /* VenueGuestAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CA375E3393F8017673A0D2E /* VenueGuestAPI.swift */; };
-		8935ECD4D26395D7A1335B5D /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = C32A34D970E2444C87A25CBC /* DesignSystem.swift */; };
-		9AAFC8042FB242A1B46D0BB9 /* PapuDisplay-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 94EFCDE9AAB6F9D86CBCF922 /* PapuDisplay-ExtraBold.ttf */; };
-		AA0C083ADB519D3F3285C97E /* RiveRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = F1D2148F3CA260C6B8AB2C11 /* RiveRuntime */; };
-		AC87F5E237C3CE9B26E61272 /* PapuLaunchHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4B2360AB0E66305A5F1FD141 /* PapuLaunchHandoff.swift */; };
-		AE057A54A79F2A790DBC1DA4 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5FE542C1BD333F3D2506B0A1 /* Assets.xcassets */; };
-		AE3AC73E6120CD3B3CCB3280 /* PapupayGuestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 655C2752374A7DB0E164E85E /* PapupayGuestView.swift */; };
-		BA5331D2994FB4143D4E1F89 /* PapuDisplay-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C68324DAA302591EFD1EEED6 /* PapuDisplay-Bold.ttf */; };
-		C23CBD5D0D9F1DE5C4902EF8 /* PapuPoster.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FE6557BB9916E0E9CAFA319F /* PapuPoster.ttf */; };
-		C6F2EF468A99DF1760C85BAA /* PapuPoster.ttf in Resources */ = {isa = PBXBuildFile; fileRef = FE6557BB9916E0E9CAFA319F /* PapuPoster.ttf */; };
-		C771C132B75AA6A1D2FA2087 /* VenueGuestFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4348154A37B1A18A1CCA94F6 /* VenueGuestFeatures.swift */; };
-		CCAF9BD9301E7635C7D6FE1E /* PapuPayClip.app in Embed App Clips */ = {isa = PBXBuildFile; fileRef = F616E345DF12BCEACF8FFD89 /* PapuPayClip.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
-		D279ADF5CC1C6D60BFF8E0A4 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = EF1EC7446297BD2942FC8091 /* PrivacyInfo.xcprivacy */; };
-		D33FE32F1F6BF7B698F3B5BD /* PapuPayApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CCBE08D5AB51E431FE48CE48 /* PapuPayApp.swift */; };
-		DB3A34112923B68A8FAD3CA2 /* VenueWalletRecovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = B26CEDB08D0AA8C6C79E3998 /* VenueWalletRecovery.swift */; };
-		E13841866A89B26F9CB65E0A /* PapuDisplay-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = C68324DAA302591EFD1EEED6 /* PapuDisplay-Bold.ttf */; };
-		F87235A39170619F75ABC581 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 5FE542C1BD333F3D2506B0A1 /* Assets.xcassets */; };
-		FD49304EA312A1B117BB2AB9 /* VenueWalletRecovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = B26CEDB08D0AA8C6C79E3998 /* VenueWalletRecovery.swift */; };
+		0281955C5FC142F79E0A2C9B /* PapuBricolage-800.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 97198D04AA23A9F340ADEFCD /* PapuBricolage-800.ttf */; };
+		131F84B962BE4FB7468A891E /* PapuDMSans-700.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B77E33FE7A100EAF8DF922C1 /* PapuDMSans-700.ttf */; };
+		16DC1DA1E4FB38DDAD7104F5 /* PapuDMSans-400.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6BBBDC8D2C06FE174C33D072 /* PapuDMSans-400.ttf */; };
+		27DA1A7452E7B2A95B611BE2 /* PapuOutfit-800.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3AAC1F4B698D8FC8D711CD19 /* PapuOutfit-800.ttf */; };
+		2D06D7363E30CD061D2DFA0D /* PapuBricolage-750.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1E6C76042A952F88264494BD /* PapuBricolage-750.ttf */; };
+		2E74B55B1DF43E1AC541EFB0 /* VenueGuestFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB0E3C54DAE881048546023 /* VenueGuestFeatures.swift */; };
+		2EA9DF7EE365013E03B162BF /* PapupayGuestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1452349459A9D1AD3E3E9F /* PapupayGuestView.swift */; };
+		3457A0BB67628A6C800E9E84 /* PapuManrope-400.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CEBDF6560CFF56A5149CBD5D /* PapuManrope-400.ttf */; };
+		35D8865BDE7F1B52D3935616 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 130A89AC123AFA9C4BE3835D /* PrivacyInfo.xcprivacy */; };
+		3CDD2C5C983E909BEB3A914E /* VenueWalletRecovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33A3E9DE57F745397D1490A1 /* VenueWalletRecovery.swift */; };
+		3F8741C6E181FAB5B40AE762 /* PapuLaunchHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E79E5EFDA0C7D606C9AEF7B /* PapuLaunchHandoff.swift */; };
+		41A23EBE8C3564A2743BE4FA /* VenueWalletRecovery.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33A3E9DE57F745397D1490A1 /* VenueWalletRecovery.swift */; };
+		42E99F0CDD819BFE481FC1F8 /* PapupayGuestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA1452349459A9D1AD3E3E9F /* PapupayGuestView.swift */; };
+		4419E96EEF6F15FBC9F22977 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1C3538C31AE6510CD030D6DE /* Assets.xcassets */; };
+		4E1F545A4FD6A764E2797A26 /* PapuDMSans-600.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DCF2646ED72C6C4361571577 /* PapuDMSans-600.ttf */; };
+		5022AE6FF967C5A89BFDBECB /* VenueHomeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4A0FB0702A7D2B3544CDE08 /* VenueHomeScreen.swift */; };
+		519B384C6DE598FAADDD3935 /* RiveRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = 6113F25753350678313AC4B3 /* RiveRuntime */; };
+		55059407631E2E46C02518F5 /* PapuBricolage-600.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5131E152FCD7EB5897C93A0E /* PapuBricolage-600.ttf */; };
+		59B44005631942E2045948CF /* PapuPayClip.app in Embed App Clips */ = {isa = PBXBuildFile; fileRef = 92C7E8242F97B9BC2DE82926 /* PapuPayClip.app */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		5CF2D47E70E158075FECE5A5 /* VenueGuestAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78D9FC04B284F561009E60BF /* VenueGuestAPI.swift */; };
+		5E2E2AD1EAFE457E23DF5C79 /* PapuBricolage-600.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 5131E152FCD7EB5897C93A0E /* PapuBricolage-600.ttf */; };
+		62BED007D3707C12B577BE0D /* PapuManrope-600.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A383ECE5CFAAD1D5F8A2C3BD /* PapuManrope-600.ttf */; };
+		63BAAB7E3A86A14CE1008408 /* PapuDMSans-800.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B7829DF7BBCA41603A301BB1 /* PapuDMSans-800.ttf */; };
+		66EC3467774287D7753A65A3 /* PapuPoster.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3FAA2E6E2B4F051B4C1166C0 /* PapuPoster.ttf */; };
+		6A9B1184E994E465A4F9104A /* PapuBricolage-400.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 805577FAA3504E3340D65ED7 /* PapuBricolage-400.ttf */; };
+		6C3F00550187F8C555D01787 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1C3538C31AE6510CD030D6DE /* Assets.xcassets */; };
+		6C418DF724C4A45BA17057FF /* PapuManrope-750.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6E2DB693C6BE604AEDE40CD5 /* PapuManrope-750.ttf */; };
+		6CD08E31F494F546A1474D61 /* PapuManrope-800.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 17697D24E47202B344529BEB /* PapuManrope-800.ttf */; };
+		6F5861ADAD3A705E50CCD70C /* PapuManrope-800.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 17697D24E47202B344529BEB /* PapuManrope-800.ttf */; };
+		753953AFD762FC718573B8BB /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEF73429348820DB9684E0C9 /* DesignSystem.swift */; };
+		764A625B970A43A0FB8D8BA5 /* RiveRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = AC7DFFBCE5CBE82188460E63 /* RiveRuntime */; };
+		770D40F7E970C38AB357D4BF /* PapuLaunchHandoff.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9E79E5EFDA0C7D606C9AEF7B /* PapuLaunchHandoff.swift */; };
+		7952AFDDC170A34D02A1FF34 /* PapuDisplay-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E8FB0D93EF25DC771790E29C /* PapuDisplay-ExtraBold.ttf */; };
+		7962AC3CBF65133607586A87 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 96CF172B78605EA22A8F5B77 /* Foundation.framework */; };
+		7E352169563C8879F024D73D /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 96CF172B78605EA22A8F5B77 /* Foundation.framework */; };
+		81BE2DE1700F58236146556F /* PapuDMSans-700.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B77E33FE7A100EAF8DF922C1 /* PapuDMSans-700.ttf */; };
+		8304C086B33B994E75F33C16 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = AEF73429348820DB9684E0C9 /* DesignSystem.swift */; };
+		89337C6E1A0F0DED542093E3 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 130A89AC123AFA9C4BE3835D /* PrivacyInfo.xcprivacy */; };
+		8BBB89C1D89046625B5447A9 /* PapuDMSans-600.ttf in Resources */ = {isa = PBXBuildFile; fileRef = DCF2646ED72C6C4361571577 /* PapuDMSans-600.ttf */; };
+		8FC418DBEC9A6FDB564087DE /* PapuManrope-700.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 80AD9AC3BAAD76685F154CA4 /* PapuManrope-700.ttf */; };
+		94A7A7281F0A044746A08269 /* PapuManrope-400.ttf in Resources */ = {isa = PBXBuildFile; fileRef = CEBDF6560CFF56A5149CBD5D /* PapuManrope-400.ttf */; };
+		95AFC3CD66084B6142EB0539 /* VenueHomeScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4A0FB0702A7D2B3544CDE08 /* VenueHomeScreen.swift */; };
+		9928788560C87E01AE782112 /* VenueGuestAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78D9FC04B284F561009E60BF /* VenueGuestAPI.swift */; };
+		9E304EC928F0C651152AFC0D /* PapuBricolage-700.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 50D7BE534FEBA74E152BF04D /* PapuBricolage-700.ttf */; };
+		9EA0B4CD2AD1371609093FBA /* PapuBricolage-800.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 97198D04AA23A9F340ADEFCD /* PapuBricolage-800.ttf */; };
+		9F0CFD127089C557D53217CE /* PapuDMSans-750.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0530780522714B6587B115F2 /* PapuDMSans-750.ttf */; };
+		9F60FD46DB9DDF385C0DC83B /* papupay-arrival.riv in Resources */ = {isa = PBXBuildFile; fileRef = 60B86F446B300295C0F825DC /* papupay-arrival.riv */; };
+		A373E623B7BA3AB42EF883B2 /* PapuManrope-750.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6E2DB693C6BE604AEDE40CD5 /* PapuManrope-750.ttf */; };
+		A5D6D43332B1886A90AA9469 /* PapuDisplay-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9554CE5564174BFC91F0DB47 /* PapuDisplay-Bold.ttf */; };
+		AAB8CC6836C31A88804E89C2 /* PapuBricolage-750.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 1E6C76042A952F88264494BD /* PapuBricolage-750.ttf */; };
+		AD1109A5A2427D1F27C0320C /* PapuPayApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3C06D6492142F6A3D9B7EED /* PapuPayApp.swift */; };
+		B0A46BE8B1C472F410D56296 /* PapuDisplay-Bold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 9554CE5564174BFC91F0DB47 /* PapuDisplay-Bold.ttf */; };
+		B521F6E5AF87C5BE8F27D83E /* PapuDMSans-800.ttf in Resources */ = {isa = PBXBuildFile; fileRef = B7829DF7BBCA41603A301BB1 /* PapuDMSans-800.ttf */; };
+		BD0E6B7ECD3D41FEC7BBA1FF /* PapuBricolage-700.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 50D7BE534FEBA74E152BF04D /* PapuBricolage-700.ttf */; };
+		C647384DE48E85A7A5B6B026 /* PapuDisplay-ExtraBold.ttf in Resources */ = {isa = PBXBuildFile; fileRef = E8FB0D93EF25DC771790E29C /* PapuDisplay-ExtraBold.ttf */; };
+		C6B3C899A39849AB94E06B1A /* PapuDMSans-400.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 6BBBDC8D2C06FE174C33D072 /* PapuDMSans-400.ttf */; };
+		D932D26E174BBB54831549F5 /* PapuPoster.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3FAA2E6E2B4F051B4C1166C0 /* PapuPoster.ttf */; };
+		DAF0563B66CB25541D9899C8 /* PapuManrope-700.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 80AD9AC3BAAD76685F154CA4 /* PapuManrope-700.ttf */; };
+		DC2458A02127E50DBB18B5EB /* PapuBricolage-400.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 805577FAA3504E3340D65ED7 /* PapuBricolage-400.ttf */; };
+		E2AB52413603DA77CEEE93E6 /* PapuDMSans-750.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 0530780522714B6587B115F2 /* PapuDMSans-750.ttf */; };
+		E2C0502326EE8BEE11650584 /* PapuPayApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3C06D6492142F6A3D9B7EED /* PapuPayApp.swift */; };
+		F4538422522B3F47B04F78BD /* papupay-arrival.riv in Resources */ = {isa = PBXBuildFile; fileRef = 60B86F446B300295C0F825DC /* papupay-arrival.riv */; };
+		FABD04F5B96B351EDCD94D0F /* PapuOutfit-800.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 3AAC1F4B698D8FC8D711CD19 /* PapuOutfit-800.ttf */; };
+		FC2F73ED3CFF3D80DFCC0088 /* VenueGuestFeatures.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBB0E3C54DAE881048546023 /* VenueGuestFeatures.swift */; };
+		FD555CA628C92B6AB10A1C17 /* PapuManrope-600.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A383ECE5CFAAD1D5F8A2C3BD /* PapuManrope-600.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		4FC8E864E9BDF4B66BB07185 /* PBXContainerItemProxy */ = {
+		97506070DC3E1E0E71B9AF59 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = EABA3E6FBBF7E7D51583F5F9 /* Project object */;
+			containerPortal = 9CBE76D775F3C097595CDF59 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = E5254E71CC71DB3152CA8C49;
+			remoteGlobalIDString = C015CC164C4CE5751A4A0E19;
 			remoteInfo = PapuPayClip;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXCopyFilesBuildPhase section */
-		3B3D16E74F76140BCF7E892E /* Embed App Clips */ = {
+		824967A361520ABAE9F8B9B2 /* Embed App Clips */ = {
 			isa = PBXCopyFilesBuildPhase;
 			buildActionMask = 2147483647;
 			dstPath = "$(CONTENTS_FOLDER_PATH)/AppClips";
 			dstSubfolderSpec = 16;
 			files = (
-				CCAF9BD9301E7635C7D6FE1E /* PapuPayClip.app in Embed App Clips */,
+				59B44005631942E2045948CF /* PapuPayClip.app in Embed App Clips */,
 			);
 			name = "Embed App Clips";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -65,151 +99,185 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		1604F4E1F731BE3584B118EE /* PapuPay.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PapuPay.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		2A5480783FF92D348EC524F5 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS18.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
-		4348154A37B1A18A1CCA94F6 /* VenueGuestFeatures.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VenueGuestFeatures.swift; sourceTree = "<group>"; };
-		4B2360AB0E66305A5F1FD141 /* PapuLaunchHandoff.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PapuLaunchHandoff.swift; sourceTree = "<group>"; };
-		5CA375E3393F8017673A0D2E /* VenueGuestAPI.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VenueGuestAPI.swift; sourceTree = "<group>"; };
-		5FE542C1BD333F3D2506B0A1 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		655C2752374A7DB0E164E85E /* PapupayGuestView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PapupayGuestView.swift; sourceTree = "<group>"; };
-		8800BBBE295DD1F24B9BA466 /* papupay-arrival.riv */ = {isa = PBXFileReference; includeInIndex = 1; name = "papupay-arrival.riv"; path = "../../../packages/motion/papupay-arrival/runtime/papupay-arrival.riv"; sourceTree = "<group>"; };
-		94EFCDE9AAB6F9D86CBCF922 /* PapuDisplay-ExtraBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuDisplay-ExtraBold.ttf"; sourceTree = "<group>"; };
-		B26CEDB08D0AA8C6C79E3998 /* VenueWalletRecovery.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VenueWalletRecovery.swift; sourceTree = "<group>"; };
-		C32A34D970E2444C87A25CBC /* DesignSystem.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
-		C68324DAA302591EFD1EEED6 /* PapuDisplay-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuDisplay-Bold.ttf"; sourceTree = "<group>"; };
-		CCBE08D5AB51E431FE48CE48 /* PapuPayApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PapuPayApp.swift; sourceTree = "<group>"; };
-		EF1EC7446297BD2942FC8091 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		F616E345DF12BCEACF8FFD89 /* PapuPayClip.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PapuPayClip.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		FE6557BB9916E0E9CAFA319F /* PapuPoster.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = PapuPoster.ttf; sourceTree = "<group>"; };
+		0530780522714B6587B115F2 /* PapuDMSans-750.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuDMSans-750.ttf"; sourceTree = "<group>"; };
+		130A89AC123AFA9C4BE3835D /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		17697D24E47202B344529BEB /* PapuManrope-800.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuManrope-800.ttf"; sourceTree = "<group>"; };
+		1C3538C31AE6510CD030D6DE /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		1E6C76042A952F88264494BD /* PapuBricolage-750.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuBricolage-750.ttf"; sourceTree = "<group>"; };
+		33A3E9DE57F745397D1490A1 /* VenueWalletRecovery.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VenueWalletRecovery.swift; sourceTree = "<group>"; };
+		3AAC1F4B698D8FC8D711CD19 /* PapuOutfit-800.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuOutfit-800.ttf"; sourceTree = "<group>"; };
+		3FAA2E6E2B4F051B4C1166C0 /* PapuPoster.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = PapuPoster.ttf; sourceTree = "<group>"; };
+		50D7BE534FEBA74E152BF04D /* PapuBricolage-700.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuBricolage-700.ttf"; sourceTree = "<group>"; };
+		5131E152FCD7EB5897C93A0E /* PapuBricolage-600.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuBricolage-600.ttf"; sourceTree = "<group>"; };
+		60B86F446B300295C0F825DC /* papupay-arrival.riv */ = {isa = PBXFileReference; includeInIndex = 1; name = "papupay-arrival.riv"; path = "../../../packages/motion/papupay-arrival/runtime/papupay-arrival.riv"; sourceTree = "<group>"; };
+		6BBBDC8D2C06FE174C33D072 /* PapuDMSans-400.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuDMSans-400.ttf"; sourceTree = "<group>"; };
+		6E2DB693C6BE604AEDE40CD5 /* PapuManrope-750.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuManrope-750.ttf"; sourceTree = "<group>"; };
+		78D9FC04B284F561009E60BF /* VenueGuestAPI.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VenueGuestAPI.swift; sourceTree = "<group>"; };
+		805577FAA3504E3340D65ED7 /* PapuBricolage-400.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuBricolage-400.ttf"; sourceTree = "<group>"; };
+		80AD9AC3BAAD76685F154CA4 /* PapuManrope-700.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuManrope-700.ttf"; sourceTree = "<group>"; };
+		92C7E8242F97B9BC2DE82926 /* PapuPayClip.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PapuPayClip.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		9554CE5564174BFC91F0DB47 /* PapuDisplay-Bold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuDisplay-Bold.ttf"; sourceTree = "<group>"; };
+		96CF172B78605EA22A8F5B77 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = Platforms/iPhoneOS.platform/Developer/SDKs/iPhoneOS26.0.sdk/System/Library/Frameworks/Foundation.framework; sourceTree = DEVELOPER_DIR; };
+		97198D04AA23A9F340ADEFCD /* PapuBricolage-800.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuBricolage-800.ttf"; sourceTree = "<group>"; };
+		9E79E5EFDA0C7D606C9AEF7B /* PapuLaunchHandoff.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PapuLaunchHandoff.swift; sourceTree = "<group>"; };
+		A383ECE5CFAAD1D5F8A2C3BD /* PapuManrope-600.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuManrope-600.ttf"; sourceTree = "<group>"; };
+		AEF73429348820DB9684E0C9 /* DesignSystem.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		B4A0FB0702A7D2B3544CDE08 /* VenueHomeScreen.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VenueHomeScreen.swift; sourceTree = "<group>"; };
+		B77E33FE7A100EAF8DF922C1 /* PapuDMSans-700.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuDMSans-700.ttf"; sourceTree = "<group>"; };
+		B7829DF7BBCA41603A301BB1 /* PapuDMSans-800.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuDMSans-800.ttf"; sourceTree = "<group>"; };
+		BBB0E3C54DAE881048546023 /* VenueGuestFeatures.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VenueGuestFeatures.swift; sourceTree = "<group>"; };
+		CEBDF6560CFF56A5149CBD5D /* PapuManrope-400.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuManrope-400.ttf"; sourceTree = "<group>"; };
+		DA1452349459A9D1AD3E3E9F /* PapupayGuestView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PapupayGuestView.swift; sourceTree = "<group>"; };
+		DCF2646ED72C6C4361571577 /* PapuDMSans-600.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuDMSans-600.ttf"; sourceTree = "<group>"; };
+		E3C06D6492142F6A3D9B7EED /* PapuPayApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PapuPayApp.swift; sourceTree = "<group>"; };
+		E8FB0D93EF25DC771790E29C /* PapuDisplay-ExtraBold.ttf */ = {isa = PBXFileReference; includeInIndex = 1; path = "PapuDisplay-ExtraBold.ttf"; sourceTree = "<group>"; };
+		FEDA2F0B3C12E27D384FAB40 /* PapuPay.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = PapuPay.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		13F4DAE27607EF3A2DC1883A /* Frameworks */ = {
+		9360E0A5BB3F797DEF4EEDFF /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				811AA713B32BEEB928D5BEC1 /* Foundation.framework in Frameworks */,
-				28FF051DA85DAF725C812696 /* RiveRuntime in Frameworks */,
+				7962AC3CBF65133607586A87 /* Foundation.framework in Frameworks */,
+				764A625B970A43A0FB8D8BA5 /* RiveRuntime in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		8CFEC86B40B7E3F13FB2B680 /* Frameworks */ = {
+		F541F3107E979418229B96F0 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				81EAEDA135F7AEEE657BA786 /* Foundation.framework in Frameworks */,
-				AA0C083ADB519D3F3285C97E /* RiveRuntime in Frameworks */,
+				7E352169563C8879F024D73D /* Foundation.framework in Frameworks */,
+				519B384C6DE598FAADDD3935 /* RiveRuntime in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		17762578FD47EE2677D5C783 /* Shared */ = {
+		0505F87DD2FA3335AECD5ADA /* Shared */ = {
 			isa = PBXGroup;
 			children = (
-				C32A34D970E2444C87A25CBC /* DesignSystem.swift */,
-				4B2360AB0E66305A5F1FD141 /* PapuLaunchHandoff.swift */,
-				655C2752374A7DB0E164E85E /* PapupayGuestView.swift */,
-				5CA375E3393F8017673A0D2E /* VenueGuestAPI.swift */,
-				4348154A37B1A18A1CCA94F6 /* VenueGuestFeatures.swift */,
-				B26CEDB08D0AA8C6C79E3998 /* VenueWalletRecovery.swift */,
+				AEF73429348820DB9684E0C9 /* DesignSystem.swift */,
+				9E79E5EFDA0C7D606C9AEF7B /* PapuLaunchHandoff.swift */,
+				DA1452349459A9D1AD3E3E9F /* PapupayGuestView.swift */,
+				78D9FC04B284F561009E60BF /* VenueGuestAPI.swift */,
+				BBB0E3C54DAE881048546023 /* VenueGuestFeatures.swift */,
+				B4A0FB0702A7D2B3544CDE08 /* VenueHomeScreen.swift */,
+				33A3E9DE57F745397D1490A1 /* VenueWalletRecovery.swift */,
 			);
 			name = Shared;
 			path = Shared;
 			sourceTree = "<group>";
 		};
-		6B188906AAFD194AB321F6DF /* Frameworks */ = {
+		1258911B9293135ED6FAEFD7 /* iOS */ = {
 			isa = PBXGroup;
 			children = (
-				EA072AB07FDC1A52CCFF0883 /* iOS */,
+				96CF172B78605EA22A8F5B77 /* Foundation.framework */,
 			);
-			name = Frameworks;
+			name = iOS;
 			sourceTree = "<group>";
 		};
-		8EAA1641797B56D65531C361 = {
+		1AA00F50A303C74DE22D2E72 = {
 			isa = PBXGroup;
 			children = (
-				96F1570751A7213A10332393 /* Products */,
-				6B188906AAFD194AB321F6DF /* Frameworks */,
-				17762578FD47EE2677D5C783 /* Shared */,
-				9533D536840464A0B9F6091D /* PapuPay */,
-				DBA8018209BB494A0C92FA99 /* Resources */,
+				FE0D803F623436A04BFB94B6 /* Products */,
+				8D9035A6296FCB47FC279046 /* Frameworks */,
+				0505F87DD2FA3335AECD5ADA /* Shared */,
+				40B3BA93F34DD5FCA569DDE5 /* PapuPay */,
+				9D8E5AB102F5B9AB2FB6B4C4 /* Resources */,
 			);
 			sourceTree = "<group>";
 		};
-		9533D536840464A0B9F6091D /* PapuPay */ = {
+		40B3BA93F34DD5FCA569DDE5 /* PapuPay */ = {
 			isa = PBXGroup;
 			children = (
-				CCBE08D5AB51E431FE48CE48 /* PapuPayApp.swift */,
+				E3C06D6492142F6A3D9B7EED /* PapuPayApp.swift */,
 			);
 			name = PapuPay;
 			path = PapuPay;
 			sourceTree = "<group>";
 		};
-		96F1570751A7213A10332393 /* Products */ = {
+		8D9035A6296FCB47FC279046 /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				1604F4E1F731BE3584B118EE /* PapuPay.app */,
-				F616E345DF12BCEACF8FFD89 /* PapuPayClip.app */,
+				1258911B9293135ED6FAEFD7 /* iOS */,
 			);
-			name = Products;
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
-		DBA8018209BB494A0C92FA99 /* Resources */ = {
+		9D8E5AB102F5B9AB2FB6B4C4 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
-				5FE542C1BD333F3D2506B0A1 /* Assets.xcassets */,
-				C68324DAA302591EFD1EEED6 /* PapuDisplay-Bold.ttf */,
-				94EFCDE9AAB6F9D86CBCF922 /* PapuDisplay-ExtraBold.ttf */,
-				FE6557BB9916E0E9CAFA319F /* PapuPoster.ttf */,
-				EF1EC7446297BD2942FC8091 /* PrivacyInfo.xcprivacy */,
-				8800BBBE295DD1F24B9BA466 /* papupay-arrival.riv */,
+				1C3538C31AE6510CD030D6DE /* Assets.xcassets */,
+				805577FAA3504E3340D65ED7 /* PapuBricolage-400.ttf */,
+				5131E152FCD7EB5897C93A0E /* PapuBricolage-600.ttf */,
+				50D7BE534FEBA74E152BF04D /* PapuBricolage-700.ttf */,
+				1E6C76042A952F88264494BD /* PapuBricolage-750.ttf */,
+				97198D04AA23A9F340ADEFCD /* PapuBricolage-800.ttf */,
+				6BBBDC8D2C06FE174C33D072 /* PapuDMSans-400.ttf */,
+				DCF2646ED72C6C4361571577 /* PapuDMSans-600.ttf */,
+				B77E33FE7A100EAF8DF922C1 /* PapuDMSans-700.ttf */,
+				0530780522714B6587B115F2 /* PapuDMSans-750.ttf */,
+				B7829DF7BBCA41603A301BB1 /* PapuDMSans-800.ttf */,
+				9554CE5564174BFC91F0DB47 /* PapuDisplay-Bold.ttf */,
+				E8FB0D93EF25DC771790E29C /* PapuDisplay-ExtraBold.ttf */,
+				CEBDF6560CFF56A5149CBD5D /* PapuManrope-400.ttf */,
+				A383ECE5CFAAD1D5F8A2C3BD /* PapuManrope-600.ttf */,
+				80AD9AC3BAAD76685F154CA4 /* PapuManrope-700.ttf */,
+				6E2DB693C6BE604AEDE40CD5 /* PapuManrope-750.ttf */,
+				17697D24E47202B344529BEB /* PapuManrope-800.ttf */,
+				3AAC1F4B698D8FC8D711CD19 /* PapuOutfit-800.ttf */,
+				3FAA2E6E2B4F051B4C1166C0 /* PapuPoster.ttf */,
+				130A89AC123AFA9C4BE3835D /* PrivacyInfo.xcprivacy */,
+				60B86F446B300295C0F825DC /* papupay-arrival.riv */,
 			);
 			name = Resources;
 			path = Resources;
 			sourceTree = "<group>";
 		};
-		EA072AB07FDC1A52CCFF0883 /* iOS */ = {
+		FE0D803F623436A04BFB94B6 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				2A5480783FF92D348EC524F5 /* Foundation.framework */,
+				FEDA2F0B3C12E27D384FAB40 /* PapuPay.app */,
+				92C7E8242F97B9BC2DE82926 /* PapuPayClip.app */,
 			);
-			name = iOS;
+			name = Products;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		E16F37407EC64C47EA5AD31C /* PapuPay */ = {
+		347BDB19002FB2DF4DCAEF6C /* PapuPay */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = 0BE7723B52D62462AC510359 /* Build configuration list for PBXNativeTarget "PapuPay" */;
+			buildConfigurationList = B42543603E4D85BA87098168 /* Build configuration list for PBXNativeTarget "PapuPay" */;
 			buildPhases = (
-				D6D197F61D1DBF497A55059D /* Sources */,
-				13F4DAE27607EF3A2DC1883A /* Frameworks */,
-				8F6C6085E49D79BE6FF15738 /* Resources */,
-				3B3D16E74F76140BCF7E892E /* Embed App Clips */,
+				C7EF6267A5B20B6B5D88B2E7 /* Sources */,
+				9360E0A5BB3F797DEF4EEDFF /* Frameworks */,
+				6EE35B62FD927CFA51EC6C54 /* Resources */,
+				824967A361520ABAE9F8B9B2 /* Embed App Clips */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				22BB0962003591EBD77B5F79 /* PBXTargetDependency */,
+				35F406D4DA6773070B454A40 /* PBXTargetDependency */,
 			);
 			name = PapuPay;
 			packageProductDependencies = (
-				6D38721774838AED38C0BF78 /* RiveRuntime */,
+				AC7DFFBCE5CBE82188460E63 /* RiveRuntime */,
 			);
 			productName = PapuPay;
-			productReference = 1604F4E1F731BE3584B118EE /* PapuPay.app */;
+			productReference = FEDA2F0B3C12E27D384FAB40 /* PapuPay.app */;
 			productType = "com.apple.product-type.application";
 		};
-		E5254E71CC71DB3152CA8C49 /* PapuPayClip */ = {
+		C015CC164C4CE5751A4A0E19 /* PapuPayClip */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = C62C1D8DEA3FFC486758050D /* Build configuration list for PBXNativeTarget "PapuPayClip" */;
+			buildConfigurationList = 8997827F6FE6E69F94E89659 /* Build configuration list for PBXNativeTarget "PapuPayClip" */;
 			buildPhases = (
-				43C40EA43A3232687191C24C /* Sources */,
-				8CFEC86B40B7E3F13FB2B680 /* Frameworks */,
-				FDAE082487D8BDC1151B11E9 /* Resources */,
+				A3118243ECE1861BC4767323 /* Sources */,
+				F541F3107E979418229B96F0 /* Frameworks */,
+				046219A96D8BA62F90AE2F58 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -217,22 +285,22 @@
 			);
 			name = PapuPayClip;
 			packageProductDependencies = (
-				F1D2148F3CA260C6B8AB2C11 /* RiveRuntime */,
+				6113F25753350678313AC4B3 /* RiveRuntime */,
 			);
 			productName = PapuPayClip;
-			productReference = F616E345DF12BCEACF8FFD89 /* PapuPayClip.app */;
+			productReference = 92C7E8242F97B9BC2DE82926 /* PapuPayClip.app */;
 			productType = "com.apple.product-type.application.on-demand-install-capable";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		EABA3E6FBBF7E7D51583F5F9 /* Project object */ = {
+		9CBE76D775F3C097595CDF59 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				LastSwiftUpdateCheck = 1600;
 				LastUpgradeCheck = 2600;
 			};
-			buildConfigurationList = F5E0F4F9A9F9CF846ADABD19 /* Build configuration list for PBXProject "PapuPay" */;
+			buildConfigurationList = 2B9FD3E061AAECBFD8B6DA59 /* Build configuration list for PBXProject "PapuPay" */;
 			compatibilityVersion = "Xcode 3.2";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
@@ -240,121 +308,127 @@
 				en,
 				Base,
 			);
-			mainGroup = 8EAA1641797B56D65531C361;
+			mainGroup = 1AA00F50A303C74DE22D2E72;
 			minimizedProjectReferenceProxies = 0;
 			packageReferences = (
-				4B654C891C5B32FB3090B3B9 /* XCRemoteSwiftPackageReference "rive-ios" */,
+				EFFCB4B895A900C5614CF0DE /* XCRemoteSwiftPackageReference "rive-ios" */,
 			);
-			preferredProjectObjectVersion = 77;
-			productRefGroup = 96F1570751A7213A10332393 /* Products */;
+			preferredProjectObjectVersion = 100;
+			productRefGroup = FE0D803F623436A04BFB94B6 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				E16F37407EC64C47EA5AD31C /* PapuPay */,
-				E5254E71CC71DB3152CA8C49 /* PapuPayClip */,
+				347BDB19002FB2DF4DCAEF6C /* PapuPay */,
+				C015CC164C4CE5751A4A0E19 /* PapuPayClip */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		8F6C6085E49D79BE6FF15738 /* Resources */ = {
+		046219A96D8BA62F90AE2F58 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				F87235A39170619F75ABC581 /* Assets.xcassets in Resources */,
-				BA5331D2994FB4143D4E1F89 /* PapuDisplay-Bold.ttf in Resources */,
-				52180C1E32CBB2F3A3FE9024 /* PapuDisplay-ExtraBold.ttf in Resources */,
-				C6F2EF468A99DF1760C85BAA /* PapuPoster.ttf in Resources */,
-				3A1B414B0CAEC82DEC8F98C2 /* PrivacyInfo.xcprivacy in Resources */,
-				429311306306F6F1E8C8EAD5 /* papupay-arrival.riv in Resources */,
+				4419E96EEF6F15FBC9F22977 /* Assets.xcassets in Resources */,
+				DC2458A02127E50DBB18B5EB /* PapuBricolage-400.ttf in Resources */,
+				5E2E2AD1EAFE457E23DF5C79 /* PapuBricolage-600.ttf in Resources */,
+				9E304EC928F0C651152AFC0D /* PapuBricolage-700.ttf in Resources */,
+				AAB8CC6836C31A88804E89C2 /* PapuBricolage-750.ttf in Resources */,
+				0281955C5FC142F79E0A2C9B /* PapuBricolage-800.ttf in Resources */,
+				C6B3C899A39849AB94E06B1A /* PapuDMSans-400.ttf in Resources */,
+				8BBB89C1D89046625B5447A9 /* PapuDMSans-600.ttf in Resources */,
+				81BE2DE1700F58236146556F /* PapuDMSans-700.ttf in Resources */,
+				9F0CFD127089C557D53217CE /* PapuDMSans-750.ttf in Resources */,
+				B521F6E5AF87C5BE8F27D83E /* PapuDMSans-800.ttf in Resources */,
+				A5D6D43332B1886A90AA9469 /* PapuDisplay-Bold.ttf in Resources */,
+				C647384DE48E85A7A5B6B026 /* PapuDisplay-ExtraBold.ttf in Resources */,
+				94A7A7281F0A044746A08269 /* PapuManrope-400.ttf in Resources */,
+				FD555CA628C92B6AB10A1C17 /* PapuManrope-600.ttf in Resources */,
+				DAF0563B66CB25541D9899C8 /* PapuManrope-700.ttf in Resources */,
+				6C418DF724C4A45BA17057FF /* PapuManrope-750.ttf in Resources */,
+				6CD08E31F494F546A1474D61 /* PapuManrope-800.ttf in Resources */,
+				27DA1A7452E7B2A95B611BE2 /* PapuOutfit-800.ttf in Resources */,
+				66EC3467774287D7753A65A3 /* PapuPoster.ttf in Resources */,
+				89337C6E1A0F0DED542093E3 /* PrivacyInfo.xcprivacy in Resources */,
+				9F60FD46DB9DDF385C0DC83B /* papupay-arrival.riv in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		FDAE082487D8BDC1151B11E9 /* Resources */ = {
+		6EE35B62FD927CFA51EC6C54 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AE057A54A79F2A790DBC1DA4 /* Assets.xcassets in Resources */,
-				E13841866A89B26F9CB65E0A /* PapuDisplay-Bold.ttf in Resources */,
-				9AAFC8042FB242A1B46D0BB9 /* PapuDisplay-ExtraBold.ttf in Resources */,
-				C23CBD5D0D9F1DE5C4902EF8 /* PapuPoster.ttf in Resources */,
-				D279ADF5CC1C6D60BFF8E0A4 /* PrivacyInfo.xcprivacy in Resources */,
-				3D6B20A7CFA6CDA6968F8130 /* papupay-arrival.riv in Resources */,
+				6C3F00550187F8C555D01787 /* Assets.xcassets in Resources */,
+				6A9B1184E994E465A4F9104A /* PapuBricolage-400.ttf in Resources */,
+				55059407631E2E46C02518F5 /* PapuBricolage-600.ttf in Resources */,
+				BD0E6B7ECD3D41FEC7BBA1FF /* PapuBricolage-700.ttf in Resources */,
+				2D06D7363E30CD061D2DFA0D /* PapuBricolage-750.ttf in Resources */,
+				9EA0B4CD2AD1371609093FBA /* PapuBricolage-800.ttf in Resources */,
+				16DC1DA1E4FB38DDAD7104F5 /* PapuDMSans-400.ttf in Resources */,
+				4E1F545A4FD6A764E2797A26 /* PapuDMSans-600.ttf in Resources */,
+				131F84B962BE4FB7468A891E /* PapuDMSans-700.ttf in Resources */,
+				E2AB52413603DA77CEEE93E6 /* PapuDMSans-750.ttf in Resources */,
+				63BAAB7E3A86A14CE1008408 /* PapuDMSans-800.ttf in Resources */,
+				B0A46BE8B1C472F410D56296 /* PapuDisplay-Bold.ttf in Resources */,
+				7952AFDDC170A34D02A1FF34 /* PapuDisplay-ExtraBold.ttf in Resources */,
+				3457A0BB67628A6C800E9E84 /* PapuManrope-400.ttf in Resources */,
+				62BED007D3707C12B577BE0D /* PapuManrope-600.ttf in Resources */,
+				8FC418DBEC9A6FDB564087DE /* PapuManrope-700.ttf in Resources */,
+				A373E623B7BA3AB42EF883B2 /* PapuManrope-750.ttf in Resources */,
+				6F5861ADAD3A705E50CCD70C /* PapuManrope-800.ttf in Resources */,
+				FABD04F5B96B351EDCD94D0F /* PapuOutfit-800.ttf in Resources */,
+				D932D26E174BBB54831549F5 /* PapuPoster.ttf in Resources */,
+				35D8865BDE7F1B52D3935616 /* PrivacyInfo.xcprivacy in Resources */,
+				F4538422522B3F47B04F78BD /* papupay-arrival.riv in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		43C40EA43A3232687191C24C /* Sources */ = {
+		A3118243ECE1861BC4767323 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				8935ECD4D26395D7A1335B5D /* DesignSystem.swift in Sources */,
-				087D20BCF5164EBCA4022264 /* PapuLaunchHandoff.swift in Sources */,
-				AE3AC73E6120CD3B3CCB3280 /* PapupayGuestView.swift in Sources */,
-				8818774B08F053F8668CE52A /* VenueGuestAPI.swift in Sources */,
-				35181676F275FB98EE14B80B /* VenueGuestFeatures.swift in Sources */,
-				FD49304EA312A1B117BB2AB9 /* VenueWalletRecovery.swift in Sources */,
-				44C30DFFDA010EB8BEFD2208 /* PapuPayApp.swift in Sources */,
+				8304C086B33B994E75F33C16 /* DesignSystem.swift in Sources */,
+				3F8741C6E181FAB5B40AE762 /* PapuLaunchHandoff.swift in Sources */,
+				42E99F0CDD819BFE481FC1F8 /* PapupayGuestView.swift in Sources */,
+				5CF2D47E70E158075FECE5A5 /* VenueGuestAPI.swift in Sources */,
+				2E74B55B1DF43E1AC541EFB0 /* VenueGuestFeatures.swift in Sources */,
+				95AFC3CD66084B6142EB0539 /* VenueHomeScreen.swift in Sources */,
+				41A23EBE8C3564A2743BE4FA /* VenueWalletRecovery.swift in Sources */,
+				E2C0502326EE8BEE11650584 /* PapuPayApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		D6D197F61D1DBF497A55059D /* Sources */ = {
+		C7EF6267A5B20B6B5D88B2E7 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				3B94F892208A0D65B1FF2054 /* DesignSystem.swift in Sources */,
-				AC87F5E237C3CE9B26E61272 /* PapuLaunchHandoff.swift in Sources */,
-				69002E53A92AA041E78CFF56 /* PapupayGuestView.swift in Sources */,
-				03E61080036DAC43C68DF5D4 /* VenueGuestAPI.swift in Sources */,
-				C771C132B75AA6A1D2FA2087 /* VenueGuestFeatures.swift in Sources */,
-				DB3A34112923B68A8FAD3CA2 /* VenueWalletRecovery.swift in Sources */,
-				D33FE32F1F6BF7B698F3B5BD /* PapuPayApp.swift in Sources */,
+				753953AFD762FC718573B8BB /* DesignSystem.swift in Sources */,
+				770D40F7E970C38AB357D4BF /* PapuLaunchHandoff.swift in Sources */,
+				2EA9DF7EE365013E03B162BF /* PapupayGuestView.swift in Sources */,
+				9928788560C87E01AE782112 /* VenueGuestAPI.swift in Sources */,
+				FC2F73ED3CFF3D80DFCC0088 /* VenueGuestFeatures.swift in Sources */,
+				5022AE6FF967C5A89BFDBECB /* VenueHomeScreen.swift in Sources */,
+				3CDD2C5C983E909BEB3A914E /* VenueWalletRecovery.swift in Sources */,
+				AD1109A5A2427D1F27C0320C /* PapuPayApp.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		22BB0962003591EBD77B5F79 /* PBXTargetDependency */ = {
+		35F406D4DA6773070B454A40 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			name = PapuPayClip;
-			target = E5254E71CC71DB3152CA8C49 /* PapuPayClip */;
-			targetProxy = 4FC8E864E9BDF4B66BB07185 /* PBXContainerItemProxy */;
+			target = C015CC164C4CE5751A4A0E19 /* PapuPayClip */;
+			targetProxy = 97506070DC3E1E0E71B9AF59 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		20B854121B4048E4C17F3411 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_ENTITLEMENTS = PapuPayClip.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 5W4JVD497D;
-				ENABLE_BITCODE = NO;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = "PapuPayClip-Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.papupay.app.Clip;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = YES;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SUPPORTS_MACCATALYST = NO;
-				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
-				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) PAPUPAY_APP_CLIP";
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Debug;
-		};
-		3A24E51EC99388B206F7EAD7 /* Release */ = {
+		196A3CD74DEEC03083612030 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -387,7 +461,7 @@
 			};
 			name = Release;
 		};
-		45A1A09292023805490121CA /* Release */ = {
+		3EA82FDAFF0C07DD839ABBFA /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
@@ -420,91 +494,7 @@
 			};
 			name = Release;
 		};
-		8BC51A5C7A58A0CE3971EF14 /* Debug */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
-				CLANG_ENABLE_OBJC_WEAK = NO;
-				CODE_SIGN_ENTITLEMENTS = PapuPay.entitlements;
-				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 5W4JVD497D;
-				ENABLE_BITCODE = NO;
-				GENERATE_INFOPLIST_FILE = NO;
-				INFOPLIST_FILE = "PapuPay-Info.plist";
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
-				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.papupay.app;
-				SDKROOT = iphoneos;
-				SKIP_INSTALL = NO;
-				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
-				SUPPORTS_MACCATALYST = NO;
-				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
-				SWIFT_EMIT_LOC_STRINGS = YES;
-				SWIFT_VERSION = 5.0;
-				TARGETED_DEVICE_FAMILY = 1;
-			};
-			name = Debug;
-		};
-		958CA8D6DEB3721C334CD3C2 /* Release */ = {
-			isa = XCBuildConfiguration;
-			buildSettings = {
-				ALWAYS_SEARCH_USER_PATHS = NO;
-				CLANG_ANALYZER_NONNULL = YES;
-				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
-				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
-				CLANG_CXX_LIBRARY = "libc++";
-				CLANG_ENABLE_MODULES = YES;
-				CLANG_ENABLE_OBJC_ARC = YES;
-				CLANG_ENABLE_OBJC_WEAK = YES;
-				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
-				CLANG_WARN_BOOL_CONVERSION = YES;
-				CLANG_WARN_COMMA = YES;
-				CLANG_WARN_CONSTANT_CONVERSION = YES;
-				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
-				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
-				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
-				CLANG_WARN_EMPTY_BODY = YES;
-				CLANG_WARN_ENUM_CONVERSION = YES;
-				CLANG_WARN_INFINITE_RECURSION = YES;
-				CLANG_WARN_INT_CONVERSION = YES;
-				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
-				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
-				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
-				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
-				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
-				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
-				CLANG_WARN_STRICT_PROTOTYPES = YES;
-				CLANG_WARN_SUSPICIOUS_MOVE = YES;
-				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
-				CLANG_WARN_UNREACHABLE_CODE = YES;
-				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
-				COPY_PHASE_STRIP = NO;
-				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				ENABLE_NS_ASSERTIONS = NO;
-				ENABLE_STRICT_OBJC_MSGSEND = YES;
-				ENABLE_USER_SCRIPT_SANDBOXING = YES;
-				GCC_C_LANGUAGE_STANDARD = gnu11;
-				GCC_NO_COMMON_BLOCKS = YES;
-				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
-				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
-				GCC_WARN_UNDECLARED_SELECTOR = YES;
-				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
-				GCC_WARN_UNUSED_FUNCTION = YES;
-				GCC_WARN_UNUSED_VARIABLE = YES;
-				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
-				MTL_ENABLE_DEBUG_INFO = NO;
-				MTL_FAST_MATH = YES;
-				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_COMPILATION_MODE = wholemodule;
-				SWIFT_OPTIMIZATION_LEVEL = "-O";
-				SWIFT_VERSION = 5.0;
-			};
-			name = Release;
-		};
-		DCD2FA4ABF32A78E9D26044E /* Debug */ = {
+		8C8B90EA3E7F7F9C966B8D57 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
@@ -567,32 +557,144 @@
 			};
 			name = Debug;
 		};
+		9751BD676334D8BE431A63FA /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = PapuPayClip.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 5W4JVD497D;
+				ENABLE_BITCODE = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "PapuPayClip-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.papupay.app.Clip;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) PAPUPAY_APP_CLIP";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		AA22BB5C03150122B3F4AEB7 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_ENTITLEMENTS = PapuPay.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 5W4JVD497D;
+				ENABLE_BITCODE = NO;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "PapuPay-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.papupay.app;
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = NO;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		C70329BB76B2D83E9AE7124E /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		0BE7723B52D62462AC510359 /* Build configuration list for PBXNativeTarget "PapuPay" */ = {
+		2B9FD3E061AAECBFD8B6DA59 /* Build configuration list for PBXProject "PapuPay" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				3A24E51EC99388B206F7EAD7 /* Release */,
-				8BC51A5C7A58A0CE3971EF14 /* Debug */,
+				8C8B90EA3E7F7F9C966B8D57 /* Debug */,
+				C70329BB76B2D83E9AE7124E /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		C62C1D8DEA3FFC486758050D /* Build configuration list for PBXNativeTarget "PapuPayClip" */ = {
+		8997827F6FE6E69F94E89659 /* Build configuration list for PBXNativeTarget "PapuPayClip" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				45A1A09292023805490121CA /* Release */,
-				20B854121B4048E4C17F3411 /* Debug */,
+				3EA82FDAFF0C07DD839ABBFA /* Release */,
+				9751BD676334D8BE431A63FA /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		F5E0F4F9A9F9CF846ADABD19 /* Build configuration list for PBXProject "PapuPay" */ = {
+		B42543603E4D85BA87098168 /* Build configuration list for PBXNativeTarget "PapuPay" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				DCD2FA4ABF32A78E9D26044E /* Debug */,
-				958CA8D6DEB3721C334CD3C2 /* Release */,
+				196A3CD74DEEC03083612030 /* Release */,
+				AA22BB5C03150122B3F4AEB7 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -600,7 +702,7 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		4B654C891C5B32FB3090B3B9 /* XCRemoteSwiftPackageReference "rive-ios" */ = {
+		EFFCB4B895A900C5614CF0DE /* XCRemoteSwiftPackageReference "rive-ios" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/rive-app/rive-ios";
 			requirement = {
@@ -611,17 +713,17 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		6D38721774838AED38C0BF78 /* RiveRuntime */ = {
+		6113F25753350678313AC4B3 /* RiveRuntime */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 4B654C891C5B32FB3090B3B9 /* XCRemoteSwiftPackageReference "rive-ios" */;
+			package = EFFCB4B895A900C5614CF0DE /* XCRemoteSwiftPackageReference "rive-ios" */;
 			productName = RiveRuntime;
 		};
-		F1D2148F3CA260C6B8AB2C11 /* RiveRuntime */ = {
+		AC7DFFBCE5CBE82188460E63 /* RiveRuntime */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 4B654C891C5B32FB3090B3B9 /* XCRemoteSwiftPackageReference "rive-ios" */;
+			package = EFFCB4B895A900C5614CF0DE /* XCRemoteSwiftPackageReference "rive-ios" */;
 			productName = RiveRuntime;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
-	rootObject = EABA3E6FBBF7E7D51583F5F9 /* Project object */;
+	rootObject = 9CBE76D775F3C097595CDF59 /* Project object */;
 }

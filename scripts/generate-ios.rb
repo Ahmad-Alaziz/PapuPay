@@ -53,7 +53,9 @@ ids.each do |target,bundle|
     'UIApplicationSceneManifest'=>{'UIApplicationSupportsMultipleScenes'=>false},
     'UISupportedInterfaceOrientations'=>['UIInterfaceOrientationPortrait'],
     'UIRequiredDeviceCapabilities'=>['arm64'],
-    'UIAppFonts'=>['PapuDisplay-Bold.ttf','PapuDisplay-ExtraBold.ttf','PapuPoster.ttf'],
+    # Venue theme fonts and the wordmark's, cut by scripts/prepare-venue-fonts.py.
+    'UIAppFonts'=>['PapuDisplay-Bold.ttf','PapuDisplay-ExtraBold.ttf','PapuPoster.ttf'] +
+      Dir.glob(File.join(ios, 'Resources/Papu{Bricolage,DMSans,Manrope,Outfit}-*.ttf')).map { |p| File.basename(p) }.sort,
     'ITSAppUsesNonExemptEncryption'=>false,
     'PapuPayWebOrigin'=>'$(PAPUPAY_WEB_ORIGIN)'
   }
