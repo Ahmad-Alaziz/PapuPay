@@ -1,0 +1,2 @@
+# Python formatting for scripts/ (iOS CI helpers). Run: ruff format scripts
+line-length = 100

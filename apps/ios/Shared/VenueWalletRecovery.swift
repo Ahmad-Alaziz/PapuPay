@@ -12,16 +12,23 @@ struct VenueWalletRecovery: Identifiable {
 
   init?(_ url: URL) {
     guard var parts = URLComponents(url: url, resolvingAgainstBaseURL: false),
-          parts.port == nil, parts.query == nil,
-          parts.percentEncodedPath.range(of: #"^/v/[a-z0-9-]+/restore/?$"#, options: .regularExpression) != nil else { return nil }
+      parts.port == nil, parts.query == nil,
+      parts.percentEncodedPath.range(of: #"^/v/[a-z0-9-]+/restore/?$"#, options: .regularExpression)
+        != nil
+    else { return nil }
     var path = parts.path.split(separator: "/")
     path.removeLast()
     let fragment = parts.percentEncodedFragment ?? ""
     parts.path = "/" + path.joined(separator: "/") + "/card"
     parts.fragment = nil
-    guard let cardURL = parts.url, let (parsed, _, _) = VenueGuestLink.parse(cardURL), let venue = parsed else { return nil }
+    guard let cardURL = parts.url, let (parsed, _, _) = VenueGuestLink.parse(cardURL),
+      let venue = parsed
+    else { return nil }
     self.venue = venue
-    if fragment.range(of: #"^token=[A-Za-z0-9_-]{32}\.[1-9][0-9]{0,14}\.[A-Za-z0-9_-]{43}$"#, options: .regularExpression) != nil {
+    if fragment.range(
+      of: #"^token=[A-Za-z0-9_-]{32}\.[1-9][0-9]{0,14}\.[A-Za-z0-9_-]{43}$"#,
+      options: .regularExpression) != nil
+    {
       source = .membership(String(fragment.dropFirst("token=".count)))
     } else {
       source = .invalid
@@ -35,41 +42,77 @@ struct VenueWalletRecoveryView: View {
   let palette: VenueGuestPalette
   let onOpen: () -> Void
 
-  private enum Phase { case loading, invalid, unavailable, switchCard(VenueGuestAPI.RecoveryPreview, from: String) }
+  private enum Phase {
+    case loading, invalid, unavailable
+    case switchCard(VenueGuestAPI.RecoveryPreview, from: String)
+  }
   @State private var phase = Phase.loading
   @State private var attempt = 0
   @State private var approved: String?
   private var api: VenueGuestAPI { VenueGuestAPI(venue: link.venue) }
-  private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String) -> String { palette.language.text(pl, en, ru, uk) }
+  private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String) -> String {
+    palette.language.text(pl, en, ru, uk)
+  }
 
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
         switch phase {
         case .loading:
-          ProgressView(t("Otwieramy kartę…", "Opening your card…", "Открываем карту…", "Відкриваємо картку…"))
+          ProgressView(
+            t("Otwieramy kartę…", "Opening your card…", "Открываем карту…", "Відкриваємо картку…"))
         case .invalid:
-          Text(t("Ten link jest nieaktualny", "This link has expired", "Эта ссылка больше не действует", "Термін дії посилання минув"))
-            .font(palette.display(.title)).accessibilityAddTraits(.isHeader)
-          Text(t("Otwórz najnowszą kartę w Wallet lub poproś o pomoc w lokalu.",
-                 "Open your latest Wallet pass or ask the venue for help.",
-                 "Откройте последнюю карту в Wallet или обратитесь в заведение.", "Відкрийте останню версію картки у Wallet або зверніться до персоналу закладу."))
+          Text(
+            t(
+              "Ten link jest nieaktualny", "This link has expired",
+              "Эта ссылка больше не действует", "Термін дії посилання минув")
+          )
+          .font(palette.display(.title)).accessibilityAddTraits(.isHeader)
+          Text(
+            t(
+              "Otwórz najnowszą kartę w Wallet lub poproś o pomoc w lokalu.",
+              "Open your latest Wallet pass or ask the venue for help.",
+              "Откройте последнюю карту в Wallet или обратитесь в заведение.",
+              "Відкрийте останню версію картки у Wallet або зверніться до персоналу закладу."))
         case .unavailable:
-          Text(t("Nie udało się połączyć.", "Couldn’t connect.", "Не удалось подключиться.", "Не вдалося підключитися."))
-          Button(t("Spróbuj ponownie", "Try again", "Повторить", "Спробувати ще раз")) { approved = nil; attempt += 1 }
-            .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
-        case let .switchCard(target, current):
-          Text(t("Otworzyć inną kartę?", "Switch cards?", "Открыть другую карту?", "Відкрити іншу картку?"))
-            .font(palette.display(.title)).accessibilityAddTraits(.isHeader)
-          Text(t("Na tym urządzeniu masz inną kartę. Karta z Wallet ma numer \(target.code) i saldo \(target.stamps)/\(target.goal).",
-                 "This device has a different card. The Wallet card is \(target.code) with \(target.stamps)/\(target.goal) stamps.",
-                 "На устройстве другая карта. Карта из Wallet: \(target.code), отметок: \(target.stamps)/\(target.goal).", "На пристрої є інша картка. Номер картки з Wallet: \(target.code). Штампи: \(target.stamps)/\(target.goal)."))
-          VenueNativeButton(title: t("Otwórz kartę z Wallet", "Open Wallet card", "Открыть карту из Wallet", "Відкрити картку з Wallet"),
-                            systemImage: "arrow.right", palette: palette) {
-            approved = current; attempt += 1
+          Text(
+            t(
+              "Nie udało się połączyć.", "Couldn’t connect.", "Не удалось подключиться.",
+              "Не вдалося підключитися."))
+          Button(t("Spróbuj ponownie", "Try again", "Повторить", "Спробувати ще раз")) {
+            approved = nil
+            attempt += 1
           }
-          Button(t("Zachowaj obecną kartę", "Keep current card", "Оставить текущую карту", "Залишити поточну картку"), action: onOpen)
-            .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
+          .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
+        case .switchCard(let target, let current):
+          Text(
+            t(
+              "Otworzyć inną kartę?", "Switch cards?", "Открыть другую карту?",
+              "Відкрити іншу картку?")
+          )
+          .font(palette.display(.title)).accessibilityAddTraits(.isHeader)
+          Text(
+            t(
+              "Na tym urządzeniu masz inną kartę. Karta z Wallet ma numer \(target.code) i saldo \(target.stamps)/\(target.goal).",
+              "This device has a different card. The Wallet card is \(target.code) with \(target.stamps)/\(target.goal) stamps.",
+              "На устройстве другая карта. Карта из Wallet: \(target.code), отметок: \(target.stamps)/\(target.goal).",
+              "На пристрої є інша картка. Номер картки з Wallet: \(target.code). Штампи: \(target.stamps)/\(target.goal)."
+            ))
+          VenueNativeButton(
+            title: t(
+              "Otwórz kartę z Wallet", "Open Wallet card", "Открыть карту из Wallet",
+              "Відкрити картку з Wallet"),
+            systemImage: "arrow.right", palette: palette
+          ) {
+            approved = current
+            attempt += 1
+          }
+          Button(
+            t(
+              "Zachowaj obecną kartę", "Keep current card", "Оставить текущую карту",
+              "Залишити поточну картку"), action: onOpen
+          )
+          .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
         }
       }
       .font(.subheadline)
@@ -81,7 +124,10 @@ struct VenueWalletRecoveryView: View {
   }
 
   @MainActor private func open() async {
-    guard case let .membership(token) = link.source else { phase = .invalid; return }
+    guard case .membership(let token) = link.source else {
+      phase = .invalid
+      return
+    }
     phase = .loading
     do {
       async let preview = api.recoveryPreview(token)
@@ -89,7 +135,11 @@ struct VenueWalletRecoveryView: View {
       let target = try await preview
       try Task.checkCancellation()
       guard target.goal > 0, (0...target.goal).contains(target.stamps),
-            target.code.range(of: #"^[A-Z0-9]{8}$"#, options: .regularExpression) != nil else { phase = .unavailable; return }
+        target.code.range(of: #"^[A-Z0-9]{8}$"#, options: .regularExpression) != nil
+      else {
+        phase = .unavailable
+        return
+      }
       if let code = current?.code, code != target.code, code != approved {
         phase = .switchCard(target, from: code)
         return
@@ -100,7 +150,10 @@ struct VenueWalletRecoveryView: View {
       try Task.checkCancellation()
       onOpen()
     } catch VenueGuestAPI.RecoveryFailure.membershipChanged {
-      if !Task.isCancelled { approved = nil; attempt += 1 }
+      if !Task.isCancelled {
+        approved = nil
+        attempt += 1
+      }
     } catch VenueGuestAPI.RecoveryFailure.invalid {
       if !Task.isCancelled { phase = .invalid }
     } catch {

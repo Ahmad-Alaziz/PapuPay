@@ -31,10 +31,11 @@ struct PapuLaunchHandoff: View {
         let file = try await File(source: .local("papupay-arrival", Bundle.main), worker: worker)
         let artboard = try await file.createArtboard("PapuPay")
         let machine = try await artboard.createStateMachine("Arrival")
-        let animation = try await Rive(file: file, artboard: artboard, stateMachine: machine, dataBind: .none)
+        let animation = try await Rive(
+          file: file, artboard: artboard, stateMachine: machine, dataBind: .none)
         try Task.checkCancellation()
         player = animation
-      } catch { /* The system launch lockup remains available. */ }
+      } catch { /* The system launch lockup remains available. */  }
     }
   }
 }

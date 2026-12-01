@@ -1,6 +1,6 @@
+import CryptoKit
 import Foundation
 import Security
-import CryptoKit
 
 enum VenueGuestScreen: String, Hashable {
   case menu, card, checkout, reviews, wifi
@@ -16,8 +16,10 @@ struct VenueGuestLink: Hashable {
   /// The venue the guest opened last, so the full app reopens it on launch.
   static var lastOpened: VenueGuestLink? {
     get {
-      guard let value = UserDefaults.standard.string(forKey: lastOpenedKey), let url = URL(string: value),
-        let (parsed, _, _) = parse(url), let venue = parsed else { return nil }
+      guard let value = UserDefaults.standard.string(forKey: lastOpenedKey),
+        let url = URL(string: value),
+        let (parsed, _, _) = parse(url), let venue = parsed
+      else { return nil }
       return venue
     }
     set {
@@ -30,7 +32,8 @@ struct VenueGuestLink: Hashable {
   private static let defaultOrigin = URL(string: "https://papupay.com")!
   private static var configuredOrigin: URL {
     guard let value = Bundle.main.object(forInfoDictionaryKey: "PapuPayWebOrigin") as? String,
-      let url = URL(string: value), url.scheme == "https", url.host != nil else {
+      let url = URL(string: value), url.scheme == "https", url.host != nil
+    else {
       return defaultOrigin
     }
     return url
@@ -40,18 +43,24 @@ struct VenueGuestLink: Hashable {
   /// which names no venue and only carries an optional language.
   static func parse(_ url: URL) -> (Self?, VenueGuestScreen?, GuestLanguage?)? {
     guard url.scheme == "https", url.user == nil, url.password == nil,
-      let host = url.host, [defaultOrigin.host, "papupay.vercel.app", configuredOrigin.host].contains(host),
-      var parts = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return nil }
+      let host = url.host,
+      [defaultOrigin.host, "papupay.vercel.app", configuredOrigin.host].contains(host),
+      var parts = URLComponents(url: url, resolvingAgainstBaseURL: false)
+    else { return nil }
     let rawPath = parts.percentEncodedPath
     let trimmed = rawPath.hasSuffix("/") ? String(rawPath.dropLast()) : rawPath
-    let path = trimmed.isEmpty ? [] : trimmed.dropFirst().split(separator: "/", omittingEmptySubsequences: false).map(String.init)
+    let path =
+      trimmed.isEmpty
+      ? []
+      : trimmed.dropFirst().split(separator: "/", omittingEmptySubsequences: false).map(String.init)
     var slug: String?
     let screen: VenueGuestScreen?
     switch path {
     case [], ["app"], ["app.html"], ["clip"], ["clip.html"]: screen = nil
     default:
       guard (2...3).contains(path.count), ["v", "go"].contains(path[0]),
-        path[1].range(of: "^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$", options: .regularExpression) != nil
+        path[1].range(of: "^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$", options: .regularExpression)
+          != nil
       else { return nil }
       slug = path[1]
       switch (path[0], path.count == 3 ? path[2] : nil) {
@@ -59,7 +68,9 @@ struct VenueGuestLink: Hashable {
       case ("go", "counter"): screen = .checkout
       case ("go", "menu"): screen = .menu
       case ("v", let destination?):
-        guard let value = VenueGuestScreen(rawValue: destination), value != .checkout else { return nil }
+        guard let value = VenueGuestScreen(rawValue: destination), value != .checkout else {
+          return nil
+        }
         screen = value
       default: return nil
       }
@@ -89,11 +100,13 @@ struct VenueGuestLink: Hashable {
       let placeID = query?.first(where: { $0.name == "placeid" })?.value
       return path == "/local/writereview" && placeID?.isEmpty == false ? url : nil
     case "g.page":
-      return path.range(of: "^/r/[A-Za-z0-9_-]+/review/?$", options: .regularExpression) != nil ? url : nil
+      return path.range(of: "^/r/[A-Za-z0-9_-]+/review/?$", options: .regularExpression) != nil
+        ? url : nil
     case "maps.app.goo.gl":
       return path.range(of: "^/[A-Za-z0-9_-]+/?$", options: .regularExpression) != nil ? url : nil
     case "goo.gl":
-      return path.range(of: "^/maps/[A-Za-z0-9_-]+/?$", options: .regularExpression) != nil ? url : nil
+      return path.range(of: "^/maps/[A-Za-z0-9_-]+/?$", options: .regularExpression) != nil
+        ? url : nil
     case "www.google.com", "www.google.pl":
       return path.hasPrefix("/maps/place/") ? url : nil
     default:
@@ -104,7 +117,8 @@ struct VenueGuestLink: Hashable {
   func googleMapsURL(_ value: URL?) -> URL? {
     guard let url = validGoogleURL(value), let host = url.host else { return nil }
     if ["maps.google.com", "www.google.com", "www.google.pl", "google.com"].contains(host),
-      url.path == "/maps" || url.path.hasPrefix("/maps/") {
+      url.path == "/maps" || url.path.hasPrefix("/maps/")
+    {
       return url
     }
     return googleReviewURL(url)
@@ -112,7 +126,8 @@ struct VenueGuestLink: Hashable {
 
   private func validGoogleURL(_ value: URL?) -> URL? {
     guard let value, value.scheme == "https", value.port == nil, value.user == nil,
-      value.password == nil else { return nil }
+      value.password == nil
+    else { return nil }
     return value
   }
 }
@@ -160,12 +175,16 @@ struct VenueLoyaltyCard: Codable, Equatable {
 
   var revisionDate: Date? {
     guard let updatedAt else { return nil }
-    return try? Date(updatedAt, strategy: .iso8601.year().month().day()
-      .time(includingFractionalSeconds: true).timeZone(separator: .omitted))
+    return try? Date(
+      updatedAt,
+      strategy: .iso8601.year().month().day()
+        .time(includingFractionalSeconds: true).timeZone(separator: .omitted))
   }
 
   func fingerprint(in venue: VenueGuestLink) -> Data {
-    Data(SHA256.hash(data: Data((venue.origin.absoluteString + "|" + venue.slug + "|" + checkout).utf8)))
+    Data(
+      SHA256.hash(
+        data: Data((venue.origin.absoluteString + "|" + venue.slug + "|" + checkout).utf8)))
   }
 }
 
@@ -177,7 +196,10 @@ struct VenueStampObservation: Codable, Equatable {
   let goal: Int
   let updated: Date
 
-  enum Change: Equatable { case quiet, stale, earned(Int) }
+  enum Change: Equatable {
+    case quiet, stale
+    case earned(Int)
+  }
 
   @MainActor static func record(
     _ card: VenueLoyaltyCard?, venue: VenueGuestLink, defaults: UserDefaults = .standard
@@ -188,17 +210,24 @@ struct VenueStampObservation: Codable, Equatable {
       return .quiet
     }
     guard let visits = card.visits, let updated = card.revisionDate,
-      visits >= 0, !card.checkout.isEmpty, card.goal > 0, (0...card.goal).contains(card.stamps), card.stamps <= visits,
+      visits >= 0, !card.checkout.isEmpty, card.goal > 0, (0...card.goal).contains(card.stamps),
+      card.stamps <= visits,
       card.rewardAvailable == (card.stamps == card.goal)
     else { return .quiet }
-    let current = Self(membership: card.fingerprint(in: venue),
-                       visits: visits, stamps: card.stamps, goal: card.goal, updated: updated)
-    let previous = defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(Self.self, from: $0) }
+    let current = Self(
+      membership: card.fingerprint(in: venue),
+      visits: visits, stamps: card.stamps, goal: card.goal, updated: updated)
+    let previous = defaults.data(forKey: key).flatMap {
+      try? JSONDecoder().decode(Self.self, from: $0)
+    }
     if previous == current { return .quiet }
-    if let previous, previous.membership == current.membership, current.updated < previous.updated { return .stale }
+    if let previous, previous.membership == current.membership, current.updated < previous.updated {
+      return .stale
+    }
     guard let data = try? JSONEncoder().encode(current) else { return .quiet }
     defaults.set(data, forKey: key)
-    guard let previous, previous.membership == current.membership, previous.goal == current.goal else { return .quiet }
+    guard let previous, previous.membership == current.membership, previous.goal == current.goal
+    else { return .quiet }
     let gained = current.stamps - previous.stamps
     // Redemptions and reversed redemptions can move the displayed balance without a new stamp.
     guard gained > 0, current.visits - previous.visits == gained else { return .quiet }
@@ -221,7 +250,8 @@ struct VenueGuestAPI {
   let venue: VenueGuestLink
 
   private func request(_ path: String, method: String = "GET") -> URLRequest {
-    var request = URLRequest(url: venue.origin.appending(path: path), cachePolicy: .reloadIgnoringLocalCacheData)
+    var request = URLRequest(
+      url: venue.origin.appending(path: path), cachePolicy: .reloadIgnoringLocalCacheData)
     request.httpMethod = method
     request.timeoutInterval = 10
     return request
@@ -238,7 +268,9 @@ struct VenueGuestAPI {
     return data
   }
 
-  private func json<Value: Decodable>(_ path: String, _ method: String = "GET") async throws -> Value {
+  private func json<Value: Decodable>(_ path: String, _ method: String = "GET") async throws
+    -> Value
+  {
     let data = try await transport(request(path, method: method))
     return try JSONDecoder().decode(Value.self, from: data)
   }
@@ -262,17 +294,22 @@ struct VenueGuestAPI {
     for credential in membership.candidates() {
       var validation = cardRequest
       validation.httpShouldHandleCookies = false
-      validation.setValue("\(membership.cookieName)=\(credential.token)", forHTTPHeaderField: "Cookie")
+      validation.setValue(
+        "\(membership.cookieName)=\(credential.token)", forHTTPHeaderField: "Cookie")
       let data = try await transport(validation, session: Self.membershipValidation)
       let decoded = try JSONDecoder().decode(CardResponse.self, from: data)
       try Task.checkCancellation()
       if let card = decoded.card {
-        guard await membership.accept(credential, card: card, startedAt: startedAt, validating: true) else {
+        guard
+          await membership.accept(credential, card: card, startedAt: startedAt, validating: true)
+        else {
           throw CancellationError()
         }
         return card
       }
-      guard await membership.discard(credential, startedAt: startedAt) else { throw CancellationError() }
+      guard await membership.discard(credential, startedAt: startedAt) else {
+        throw CancellationError()
+      }
     }
     let result: CardResponse = try await json(loyaltyPath, create ? "POST" : "GET")
     try Task.checkCancellation()
@@ -302,16 +339,20 @@ struct VenueGuestAPI {
 
   func applePass(language: GuestLanguage) async throws -> Data {
     var request = request("\(tenantPath)/loyalty/apple-wallet.pkpass")
-    request.url = request.url?.appending(queryItems: [.init(name: "lang", value: language.rawValue)])
+    request.url = request.url?.appending(queryItems: [.init(name: "lang", value: language.rawValue)]
+    )
     return try await transport(request, contentType: "application/vnd.apple.pkpass")
   }
 
   func googlePassURL() async throws -> URL {
-    let response: GoogleWalletResponse = try await json("\(tenantPath)/loyalty/google-wallet", "POST")
+    let response: GoogleWalletResponse = try await json(
+      "\(tenantPath)/loyalty/google-wallet", "POST")
     let url = response.url
     guard url.scheme == "https", url.host == "pay.google.com", url.port == nil,
       url.user == nil, url.password == nil, url.query == nil, url.fragment == nil,
-      url.path.range(of: #"^/gp/v/save/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$"#, options: .regularExpression) != nil
+      url.path.range(
+        of: #"^/gp/v/save/[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$"#,
+        options: .regularExpression) != nil
     else { throw URLError(.badServerResponse) }
     return url
   }
@@ -334,9 +375,13 @@ struct VenueGuestAPI {
     query.setValue("application/json", forHTTPHeaderField: "Content-Type")
     query.httpBody = try JSONEncoder().encode(["token": token])
     let (body, response) = try await Self.membershipValidation.data(for: query)
-    guard let http = response as? HTTPURLResponse, http.url == query.url else { throw URLError(.badServerResponse) }
+    guard let http = response as? HTTPURLResponse, http.url == query.url else {
+      throw URLError(.badServerResponse)
+    }
     if [400, 401, 403, 410].contains(http.statusCode) { throw RecoveryFailure.invalid }
-    guard http.statusCode == 200, http.mimeType == "application/json" else { throw URLError(.badServerResponse) }
+    guard http.statusCode == 200, http.mimeType == "application/json" else {
+      throw URLError(.badServerResponse)
+    }
     return (body, http)
   }
 
@@ -345,24 +390,32 @@ struct VenueGuestAPI {
     return try JSONDecoder().decode(RecoveryPreview.self, from: body)
   }
 
-  func restoreCard(_ token: String, expectedCode: String, replacing currentCode: String?) async throws -> VenueLoyaltyCard {
+  func restoreCard(_ token: String, expectedCode: String, replacing currentCode: String?)
+    async throws -> VenueLoyaltyCard
+  {
     let startedAt = ContinuousClock.now
     let (body, response) = try await recover(token, preview: false)
     let requestURL = venue.origin.appending(path: loyaltyPath)
     let membership = VenueMembership(venue: venue, requestURL: requestURL)
-    guard let card = try JSONDecoder().decode(CardResponse.self, from: body).card, card.code == expectedCode,
-          let header = response.value(forHTTPHeaderField: "Set-Cookie"),
-          let cookie = HTTPCookie.cookies(withResponseHeaderFields: ["Set-Cookie": header], for: requestURL)
-            .first(where: { $0.name == membership.cookieName && $0.isSecure }) else { throw URLError(.badServerResponse) }
+    guard let card = try JSONDecoder().decode(CardResponse.self, from: body).card,
+      card.code == expectedCode,
+      let header = response.value(forHTTPHeaderField: "Set-Cookie"),
+      let cookie = HTTPCookie.cookies(
+        withResponseHeaderFields: ["Set-Cookie": header], for: requestURL
+      )
+      .first(where: { $0.name == membership.cookieName && $0.isSecure })
+    else { throw URLError(.badServerResponse) }
     let credential = VenueMembership.Credential(token: cookie.value, expires: cookie.expiresDate)
-    try await membership.acceptRecovered(credential, card: card, startedAt: startedAt, replacing: currentCode)
+    try await membership.acceptRecovered(
+      credential, card: card, startedAt: startedAt, replacing: currentCode)
     return card
   }
 }
 
 private final class NoMembershipRedirects: NSObject, URLSessionTaskDelegate {
   func urlSession(
-    _ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+    _ session: URLSession, task: URLSessionTask,
+    willPerformHTTPRedirection response: HTTPURLResponse,
     newRequest request: URLRequest, completionHandler: @escaping (URLRequest?) -> Void
   ) {
     completionHandler(nil)
@@ -376,8 +429,8 @@ struct VenueMembership {
     var cachedCard: VenueLoyaltyCard?
 
     var isValid: Bool {
-      token.range(of: "^[A-Za-z0-9_-]{43}$", options: .regularExpression) != nil &&
-        (expires.map { $0 > Date() } ?? true)
+      token.range(of: "^[A-Za-z0-9_-]{43}$", options: .regularExpression) != nil
+        && (expires.map { $0 > Date() } ?? true)
     }
   }
 
@@ -387,19 +440,19 @@ struct VenueMembership {
   @MainActor private static var lastResolvedRequest: [String: ContinuousClock.Instant] = [:]
 
   private static var currentService: String {
-#if PAPUPAY_APP_CLIP
-    clipService
-#else
-    appService
-#endif
+    #if PAPUPAY_APP_CLIP
+      clipService
+    #else
+      appService
+    #endif
   }
 
   private var services: [String] {
-#if PAPUPAY_APP_CLIP
-    [Self.clipService]
-#else
-    [Self.appService, Self.clipService]
-#endif
+    #if PAPUPAY_APP_CLIP
+      [Self.clipService]
+    #else
+      [Self.appService, Self.clipService]
+    #endif
   }
 
   let venue: VenueGuestLink
@@ -427,19 +480,24 @@ struct VenueMembership {
 
   @MainActor func cachedCard() -> VenueLoyaltyCard? {
     guard let token = candidates().first?.token else { return nil }
-    return services
+    return
+      services
       .compactMap(credential(for:))
       .compactMap { $0.token == token ? $0.cachedCard : nil }
       .max { ($0.revisionDate ?? .distantPast) < ($1.revisionDate ?? .distantPast) }
   }
 
-  @MainActor func acceptRecovered(_ credential: Credential, card: VenueLoyaltyCard, startedAt: ContinuousClock.Instant,
-                                  replacing currentCode: String?) throws {
+  @MainActor func acceptRecovered(
+    _ credential: Credential, card: VenueLoyaltyCard, startedAt: ContinuousClock.Instant,
+    replacing currentCode: String?
+  ) throws {
     try Task.checkCancellation()
     // Compare and persist on the same actor. A different return, login, or migration can
     // change the active credential while the network request for this pass is in flight.
     if let currentCode {
-      guard cachedCard()?.code == currentCode else { throw VenueGuestAPI.RecoveryFailure.membershipChanged }
+      guard cachedCard()?.code == currentCode else {
+        throw VenueGuestAPI.RecoveryFailure.membershipChanged
+      }
     } else if !candidates().isEmpty {
       throw VenueGuestAPI.RecoveryFailure.membershipChanged
     }
@@ -447,7 +505,8 @@ struct VenueMembership {
   }
 
   @MainActor func accept(
-    _ credential: Credential, card: VenueLoyaltyCard, startedAt: ContinuousClock.Instant, validating: Bool = false
+    _ credential: Credential, card: VenueLoyaltyCard, startedAt: ContinuousClock.Instant,
+    validating: Bool = false
   ) -> Bool {
     let service = Self.currentService
     guard !Task.isCancelled, credential.isValid, let host = venue.origin.host,
@@ -456,9 +515,10 @@ struct VenueMembership {
     else { return false }
     Self.lastResolvedRequest[account] = startedAt
     if let previous = self.credential(for: service), previous.token == credential.token,
-       let saved = previous.cachedCard, saved.checkout == card.checkout,
-       let savedRevision = saved.revisionDate, let incomingRevision = card.revisionDate,
-       incomingRevision < savedRevision {
+      let saved = previous.cachedCard, saved.checkout == card.checkout,
+      let savedRevision = saved.revisionDate, let incomingRevision = card.revisionDate,
+      incomingRevision < savedRevision
+    {
       return true
     }
     if nativeCookie?.value != credential.token {
@@ -467,27 +527,33 @@ struct VenueMembership {
         .secure: "TRUE", HTTPCookiePropertyKey("HttpOnly"): "TRUE",
       ]
       if let expires = credential.expires { properties[.expires] = expires }
-      if let cookie = HTTPCookie(properties: properties) { HTTPCookieStorage.shared.setCookie(cookie) }
+      if let cookie = HTTPCookie(properties: properties) {
+        HTTPCookieStorage.shared.setCookie(cookie)
+      }
     }
     let encoder = JSONEncoder()
     encoder.outputFormatting = .sortedKeys
     // Keep an authenticated counter code readable while the venue is offline.
     // Code and valid credential are stored together in the device Keychain.
     // Confirmation and reward redemption remain server-side.
-    let saved = Credential(token: credential.token, expires: credential.expires,
-                           cachedCard: Self.canStore(card) ? card : nil)
+    let saved = Credential(
+      token: credential.token, expires: credential.expires,
+      cachedCard: Self.canStore(card) ? card : nil)
     if let data = try? encoder.encode(saved) {
       Self.write(data, service: service, account: account)
     }
-#if PAPUPAY_APP_CLIP
-    let cardURL = venue.origin.appending(path: "v/\(venue.slug)/card")
-    Self.write(Data(cardURL.absoluteString.utf8), service: Self.clipService, account: Self.lastVenueAccount)
-#endif
+    #if PAPUPAY_APP_CLIP
+      let cardURL = venue.origin.appending(path: "v/\(venue.slug)/card")
+      Self.write(
+        Data(cardURL.absoluteString.utf8), service: Self.clipService, account: Self.lastVenueAccount
+      )
+    #endif
     return true
   }
 
   @MainActor func discard(_ credential: Credential, startedAt: ContinuousClock.Instant) -> Bool {
-    guard !Task.isCancelled, Self.lastResolvedRequest[account].map({ $0 <= startedAt }) ?? true else { return false }
+    guard !Task.isCancelled, Self.lastResolvedRequest[account].map({ $0 <= startedAt }) ?? true
+    else { return false }
     Self.lastResolvedRequest[account] = startedAt
     if let cookie = nativeCookie, cookie.value == credential.token {
       HTTPCookieStorage.shared.deleteCookie(cookie)
@@ -499,26 +565,27 @@ struct VenueMembership {
   }
 
   private static func canStore(_ card: VenueLoyaltyCard) -> Bool {
-    !card.checkout.isEmpty && !card.code.isEmpty && card.goal > 0 &&
-      (0...card.goal).contains(card.stamps) && card.rewardAvailable == (card.stamps == card.goal)
+    !card.checkout.isEmpty && !card.code.isEmpty && card.goal > 0
+      && (0...card.goal).contains(card.stamps) && card.rewardAvailable == (card.stamps == card.goal)
   }
 
   private func credential(for service: String) -> Credential? {
     guard let data = Self.read(service: service, account: account),
-      let item = try? JSONDecoder().decode(Credential.self, from: data), item.isValid else { return nil }
+      let item = try? JSONDecoder().decode(Credential.self, from: data), item.isValid
+    else { return nil }
     return item
   }
 
-#if !PAPUPAY_APP_CLIP
-  static func clipVenueForUpgrade() -> VenueGuestLink? {
-    guard let data = read(service: clipService, account: lastVenueAccount),
-      let urlString = String(data: data, encoding: .utf8), let url = URL(string: urlString),
-      let (parsed, screen, _) = VenueGuestLink.parse(url), let venue = parsed, screen == .card,
-      VenueMembership(venue: venue, requestURL: url).credential(for: clipService) != nil
-    else { return nil }
-    return venue
-  }
-#endif
+  #if !PAPUPAY_APP_CLIP
+    static func clipVenueForUpgrade() -> VenueGuestLink? {
+      guard let data = read(service: clipService, account: lastVenueAccount),
+        let urlString = String(data: data, encoding: .utf8), let url = URL(string: urlString),
+        let (parsed, screen, _) = VenueGuestLink.parse(url), let venue = parsed, screen == .card,
+        VenueMembership(venue: venue, requestURL: url).credential(for: clipService) != nil
+      else { return nil }
+      return venue
+    }
+  #endif
 
   // Apple exposes an App Clip's default Keychain entries to its associated full app.
   // Separate services retain previous full-app entries across Clip and app reinstall cycles.
