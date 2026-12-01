@@ -51,8 +51,9 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 88%);
-  mask-image: linear-gradient(180deg, #000 30%, transparent 88%);
+  /* Solid for the top two thirds, then fading out into the page. */
+  -webkit-mask-image: linear-gradient(180deg, #000 66%, rgb(0 0 0 / 0.45) 86%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 66%, rgb(0 0 0 / 0.45) 86%, transparent 100%);
 }
 
 /* A light veil at the top keeps the logo and language switcher legible on bright photos. */
@@ -96,11 +97,18 @@
   font-weight: 800;
 }
 
+/* An uploaded logo shows as it is, transparency included: no tile, frame or backdrop. */
+.vh-logo[data-image] {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
 .vh-logo img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  background: var(--vh-surface);
+  object-fit: contain;
+  filter: drop-shadow(0 4px 10px rgb(0 0 0 / 0.22));
 }
 
 .vh-language .papu-language {
@@ -161,10 +169,10 @@
   line-height: 1.3;
 }
 
-a.vh-address span {
-  text-decoration: underline;
-  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
-  text-underline-offset: 3px;
+/* A link to the map: marked by the arrow at the end, not an underline. */
+.vh-address .vh-address-go {
+  color: var(--vh-soft-ink);
+  opacity: 0.75;
 }
 
 .vh-address svg {
@@ -191,35 +199,69 @@ a.vh-card-link:active {
   font-weight: 600;
 }
 
-/* The other options: two columns; an odd last one takes the full width. */
+/* The other options: colourful blocks. With three, the first stands tall on the left. */
 .vh-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(128px, auto);
   gap: 12px;
 }
 
-.vh-grid-cell:last-child:nth-child(odd) {
+.vh-grid[data-count="3"] .vh-grid-cell:first-child {
+  grid-row: span 2;
+}
+
+/* The previews wrap each tile (for their animations); the wrapper fills the cell too. */
+.vh-grid-cell > * {
+  height: 100%;
+}
+
+.vh-grid:not([data-count="3"]) .vh-grid-cell:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
 
 .vh-tile {
-  display: grid;
-  align-content: start;
-  gap: 3px;
+  --tile-bg: var(--vh-surface);
+  --tile-ink: var(--vh-ink);
+  --tile-chip: color-mix(in srgb, var(--vh-paper) 88%, transparent);
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
   height: 100%;
-  min-height: 112px;
-  padding: 14px 15px;
-  border: 1px solid color-mix(in srgb, var(--vh-ink) 8%, transparent);
-  border-radius: 20px;
-  background: var(--vh-surface);
-  transition:
-    transform 0.15s ease,
-    background 0.15s ease;
+  padding: 14px;
+  overflow: hidden;
+  border-radius: 24px;
+  color: var(--tile-ink);
+  background: var(--tile-bg);
+  box-shadow: 0 12px 26px -20px color-mix(in srgb, var(--vh-ink) 70%, transparent);
+  transition: transform 0.15s ease;
+}
+
+/* Each block its own shade of the venue's colours. */
+.vh-grid-cell:nth-child(1) .vh-tile {
+  --tile-bg: var(--vh-accent);
+  --tile-ink: var(--vh-on-accent);
+}
+
+.vh-grid-cell:nth-child(2) .vh-tile {
+  --tile-bg: color-mix(in srgb, var(--vh-accent) 24%, var(--vh-paper));
+}
+
+.vh-grid-cell:nth-child(3) .vh-tile {
+  --tile-bg: color-mix(in srgb, var(--vh-ink) 11%, var(--vh-paper));
+}
+
+/* Beats the generic `.vh a { color: inherit }`. */
+.vh .vh-tile {
+  color: var(--tile-ink);
 }
 
 a.vh-tile:active {
   transform: scale(0.97);
-  background: color-mix(in srgb, var(--vh-surface) 85%, var(--vh-ink));
 }
 
 a.vh-tile:focus-visible,
@@ -229,33 +271,73 @@ a.vh-address:focus-visible {
   outline-offset: 3px;
 }
 
+/* The icon again, large and faint in the corner, so each block has a picture. */
+.vh-tile-art {
+  position: absolute;
+  right: -18px;
+  bottom: -20px;
+  z-index: -1;
+  color: var(--tile-ink);
+  opacity: 0.12;
+  transform: rotate(-12deg);
+}
+
+.vh-grid[data-count="3"] .vh-grid-cell:first-child .vh-tile-art svg {
+  width: 132px;
+  height: 132px;
+}
+
+.vh-tile-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
 .vh-tile-icon {
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 40px;
-  margin-bottom: 8px;
-  border-radius: 13px;
-  color: var(--vh-accent);
-  background: color-mix(in srgb, var(--vh-accent) 14%, var(--vh-paper));
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  color: var(--vh-ink);
+  background: var(--tile-chip);
+  box-shadow: 0 6px 14px -8px rgb(0 0 0 / 0.35);
+}
+
+.vh-tile-go {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  color: var(--tile-ink);
+  background: color-mix(in srgb, var(--tile-ink) 12%, transparent);
+}
+
+.vh-tile-text {
+  display: grid;
+  gap: 2px;
 }
 
 .vh-tile-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 15.5px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  line-height: 1.15;
 }
 
 .vh-tile-detail {
-  color: var(--vh-soft-ink);
+  color: color-mix(in srgb, var(--tile-ink) 72%, transparent);
   font-size: 12.5px;
   line-height: 1.3;
 }
 
 /* Not set up yet (only shown in the merchant's preview). */
+.vh .vh-missing {
+  color: color-mix(in srgb, var(--vh-ink) 55%, transparent);
+  box-shadow: none;
+}
+
 .vh-missing {
   border: 1.5px dashed color-mix(in srgb, var(--vh-ink) 30%, transparent);
   color: color-mix(in srgb, var(--vh-ink) 55%, transparent);
@@ -263,9 +345,78 @@ a.vh-address:focus-visible {
   opacity: 0.6;
 }
 
+/* "Powered by" and the PapuPay logo, quietly, at the end. */
 .vh-footer {
   display: grid;
-  place-items: center;
-  padding-top: 6px;
-  opacity: 0.55;
+  justify-items: center;
+  gap: 5px;
+  padding-top: 10px;
+}
+
+.vh-footer > span:first-child {
+  color: var(--vh-soft-ink);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+
+/* The loyalty card turns over to show its code. */
+.flip {
+  position: relative;
+  perspective: 1600px;
+  transition: height 0.6s cubic-bezier(0.32, 0.72, 0.2, 1);
+}
+
+.flip-inner {
+  position: relative;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.85s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+
+.flip[data-flipped] .flip-inner {
+  transform: rotateY(180deg);
+}
+
+.flip-face {
+  position: absolute;
+  inset: 0 0 auto;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.flip-back {
+  transform: rotateY(180deg);
+}
+
+/* A lift while it turns: the card comes off the page and settles back. */
+.flip[data-turned][data-flipped] .flip-inner {
+  animation: flip-lift-over 0.85s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+.flip[data-turned]:not([data-flipped]) .flip-inner {
+  animation: flip-lift-back 0.85s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+/* Two names, so each turn restarts the lift. */
+@keyframes flip-lift-over {
+  50% {
+    scale: 1.04;
+  }
+}
+
+@keyframes flip-lift-back {
+  50% {
+    scale: 1.04;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flip,
+  .flip-inner {
+    transition: none;
+    animation: none;
+  }
 }

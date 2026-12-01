@@ -56,7 +56,6 @@ export const getVenueDraft = cache(async (venueId: string) => {
   const settings = await db.venueSettings.findUnique({ where: { venueId } });
   const assetIds = [
     settings?.logoAssetId,
-    settings?.logoWhiteAssetId,
     settings?.bannerAssetId,
     settings?.menuPdfPlAssetId,
     settings?.menuPdfEnAssetId,
@@ -98,7 +97,6 @@ export const getVenueDraft = cache(async (venueId: string) => {
     address: settings?.address ?? "",
     mapUrl: settings?.mapUrl ?? "",
     logo: asset(settings?.logoAssetId),
-    logoWhite: asset(settings?.logoWhiteAssetId),
     banner: asset(settings?.bannerAssetId),
     themePreset: preset,
     font: settings?.font ?? null,

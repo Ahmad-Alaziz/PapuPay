@@ -1,4 +1,4 @@
-import { launchBrand } from "./launch-brand-data";
+import { PapupayLogo } from "@/components/brand/papupay-logo";
 import type { VenueScreen } from "./venue-screens";
 export { venueScreens, type VenueScreen } from "./venue-screens";
 
@@ -17,21 +17,12 @@ export const VenueBootstrap = ({ screen }: VenueBootstrapProps) => {
   return (
     <main className="venue-bootstrap" data-home={home ? "true" : undefined}>
       {home && (
-        <div className="venue-bootstrap-lockup" role="img" aria-label="PapuPay">
-          <img src={launchBrand.mark} width={38} height={40} alt="" />
-          <img src={launchBrand.wordmark} width={132} height={27} alt="" />
+        <div className="venue-bootstrap-lockup">
+          <PapupayLogo size={44} />
         </div>
       )}
       <div className="venue-bootstrap-content">
-        {!home && (
-          <img
-            className="venue-bootstrap-papu"
-            src="/assets/papupay-wordmark.svg"
-            alt=""
-            width={110}
-            height={28}
-          />
-        )}
+        {!home && <PapupayLogo size={28} className="venue-bootstrap-papu" />}
         <h1>PapuPay</h1>
         <noscript>
           <p>

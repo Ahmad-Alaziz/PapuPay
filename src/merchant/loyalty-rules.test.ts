@@ -108,19 +108,19 @@ describe("wizard input", () => {
     expect(limitsConflict("PER_PURCHASE", null, 1)).toBe(false);
   });
 
-  it("requires Polish, and a name and reward for any other language that's started", () => {
-    const fields: Record<string, string> = {
-      "pl.name": "Kawowe nagrody",
-      "pl.reward": "Darmowa kawa",
-    };
-    const read = (language: string, field: string) => fields[`${language}.${field}`] ?? "";
-    expect(parseCopy(read)).toMatchObject({ ok: true, copy: { pl: { name: "Kawowe nagrody" } } });
+  it("requires a name and a reward, stored as the programme's one wording", () => {
+    const fields: Record<string, string> = { name: "Coffee Club", reward: "A free coffee" };
+    const read = (field: string) => fields[field] ?? "";
+    expect(parseCopy(read)).toEqual({
+      ok: true,
+      copy: { pl: { name: "Coffee Club", reward: "A free coffee" } },
+    });
 
-    fields["en.description"] = "Coffee rewards";
-    expect(parseCopy(read)).toEqual({ ok: false, problem: { language: "en", field: "name" } });
+    fields.name = "C";
+    expect(parseCopy(read)).toEqual({ ok: false, problem: { field: "name" } });
 
-    delete fields["pl.reward"];
-    delete fields["en.description"];
-    expect(parseCopy(read)).toEqual({ ok: false, problem: { language: "pl", field: "reward" } });
+    fields.name = "Coffee Club";
+    delete fields.reward;
+    expect(parseCopy(read)).toEqual({ ok: false, problem: { field: "reward" } });
   });
 });

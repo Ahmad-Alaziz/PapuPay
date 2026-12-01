@@ -1,3 +1,4 @@
+import { isStampIcon } from "@/guest/home/stamp-icons";
 import { Suspense } from "react";
 import { ContentSkeleton } from "@/components/dashboard/app-shell";
 import { LoyaltyWizard, type WizardVersion } from "@/components/dashboard/loyalty-wizard";
@@ -6,7 +7,7 @@ import { getDashboardDictionary } from "@/merchant/i18n";
 import { getLoyalty } from "@/merchant/loyalty";
 import {
   defaultRules,
-  programLanguages,
+  programWording,
   wizardSteps,
   type LoyaltyRules,
   type WizardStep,
@@ -43,11 +44,7 @@ const Loyalty = async ({ params, searchParams }: PageProps<"/dashboard/[org]/[ve
     requested && wizardSteps.includes(requested) && reachable(requested) ? requested : firstOpen;
 
   const rules = loyalty?.rules;
-  const text = (language: (typeof programLanguages)[number]) => ({
-    name: loyalty?.copy[language]?.name ?? "",
-    description: loyalty?.copy[language]?.description ?? "",
-    reward: loyalty?.copy[language]?.reward ?? "",
-  });
+  const wording = loyalty ? programWording(loyalty.copy) : null;
   const latest = loyalty?.versions[0];
   const latestRules: LoyaltyRules | null = latest
     ? {
@@ -95,10 +92,11 @@ const Loyalty = async ({ params, searchParams }: PageProps<"/dashboard/[org]/[ve
         initial={{
           reward: {
             stampsRequired: String(rules?.stampsRequired ?? defaultRules.stampsRequired),
-            pl: text("pl"),
-            en: text("en"),
-            ru: text("ru"),
-            uk: text("uk"),
+            name: wording?.name ?? "",
+            reward: wording?.reward ?? "",
+            stampIcon: isStampIcon(loyalty?.program.stampIcon)
+              ? loyalty.program.stampIcon
+              : "finger-heart",
           },
           earning: {
             earnMethod: rules?.earnMethod ?? "PER_PURCHASE",

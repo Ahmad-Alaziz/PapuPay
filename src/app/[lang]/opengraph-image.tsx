@@ -3,7 +3,6 @@ import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { defaultLocale, hasLocale, locales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
-import { papayaMarkSvg } from "@/lib/brand";
 
 export const alt = "PapuPay: menus, reviews and regulars from one tap.";
 export const size = { width: 1200, height: 630 };
@@ -20,7 +19,9 @@ interface OpengraphImageProps {
 const OpengraphImage = async ({ params }: OpengraphImageProps) => {
   const { lang } = await params;
   const dict = getDictionary(hasLocale(lang) ? lang : defaultLocale);
-  const markSrc = `data:image/svg+xml;base64,${Buffer.from(papayaMarkSvg).toString("base64")}`;
+  // The one PapuPay mark (public/assets/papupay-logo.svg).
+  const mark = await readFile(join(process.cwd(), "public/assets/papupay-logo.svg"));
+  const markSrc = `data:image/svg+xml;base64,${mark.toString("base64")}`;
   const outfit = await readFile(join(process.cwd(), "src/assets/fonts/Outfit-ExtraBold.ttf"));
 
   return new ImageResponse(
@@ -44,9 +45,17 @@ const OpengraphImage = async ({ params }: OpengraphImageProps) => {
         }}
       >
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <img src={markSrc} width={72} height={72} alt="" />
-          <span style={{ fontSize: 56, fontWeight: 800, color: "#173D2B", letterSpacing: -2 }}>
-            papupay
+          <img src={markSrc} width={69} height={72} alt="" />
+          <span
+            style={{
+              display: "flex",
+              fontSize: 56,
+              fontWeight: 800,
+              color: "#173D2B",
+              letterSpacing: -2,
+            }}
+          >
+            papu<span style={{ color: "#FF7938" }}>pay</span>
           </span>
         </div>
         <div style={{ display: "flex", flexDirection: "column" }}>

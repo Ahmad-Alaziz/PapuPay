@@ -25,8 +25,6 @@ export interface PassBrand {
   address?: string;
   mapUrl?: string | null;
   photoUrl?: string | null;
-  /** The dashboard's logo for dark backgrounds; passes are printed on the venue's dark ink. */
-  logoWhiteUrl?: string | null;
   logoUrl?: string | null;
   theme?: VenueTheme;
   walletLocation?: { latitude: number; longitude: number };
@@ -681,7 +679,7 @@ export const createWalletSigner = (env: Record<string, string | undefined>) => {
     async issue(brand: PassBrand, card: WalletCard, profile?: PassProfile) {
       const signer = await material();
       if (!signer) return null;
-      const logo = await loadLogo(brand.logoWhiteUrl);
+      const logo = await loadLogo(brand.logoUrl);
       const files = await buildStorePassFiles(brand, card, config!, profile, { logo });
       return buildPassArchive(files, (manifest) => signManifest(config!, signer, manifest));
     },

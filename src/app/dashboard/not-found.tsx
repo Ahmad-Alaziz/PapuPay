@@ -6,7 +6,7 @@ import { Logo } from "@/components/brand/logo";
 const DashboardNotFound = () => {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center gap-6 px-4 text-center">
-      <Logo className="[&_svg]:size-8 [&>span]:text-[1.45rem]" />
+      <Logo size={32} />
       <div className="max-w-md rounded-[2rem] border border-border bg-card p-8">
         <h1 className="font-heading text-2xl font-extrabold tracking-[-0.02em]">
           Nie znaleziono strony

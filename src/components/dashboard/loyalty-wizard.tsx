@@ -11,7 +11,8 @@ import {
 } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
-import { Check, CloudCheck, LoaderCircle } from "lucide-react";
+import { Check, CloudCheck, ImageIcon, LoaderCircle } from "lucide-react";
+import { stampGlyph, stampIcons } from "@/guest/home/stamp-icons";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -36,11 +37,9 @@ import {
   parseAmountMinor,
   parseCount,
   type CountRange,
-  programLanguages,
   wizardSteps,
   type LoyaltyRules,
   type ProgramCopy,
-  type ProgramLanguage,
   type WizardStep,
 } from "@/merchant/loyalty-rules";
 import type { ThemePreset } from "@/merchant/venue-rules";
@@ -71,21 +70,9 @@ export interface WizardVersion {
 
 /** The draft the wizard edits, in form shape, built from the stored programme. */
 export const valuesToRules = (values: StepValues): { rules: LoyaltyRules; copy: ProgramCopy } => {
-  const copy = Object.fromEntries(
-    programLanguages
-      .filter(
-        (language) =>
-          language === "pl" || Object.values(values.reward[language]).some((v) => v.trim()),
-      )
-      .map((language) => [
-        language,
-        {
-          name: values.reward[language].name.trim(),
-          description: values.reward[language].description.trim(),
-          reward: values.reward[language].reward.trim(),
-        },
-      ]),
-  ) as ProgramCopy;
+  const copy: ProgramCopy = {
+    pl: { name: values.reward.name.trim(), reward: values.reward.reward.trim() },
+  };
   const count = (raw: string, range: CountRange) => {
     const parsed = parseCount(raw, range);
     return parsed.ok ? parsed.value : null;
@@ -488,44 +475,6 @@ const RewardStep = ({ defaults, failure, onDone }: StepProps<RewardValues>) => {
     mode: "onTouched",
   });
   useFailure(form, failure);
-  const others = defaults.ru.name || defaults.uk.name;
-
-  const languageFields = (language: ProgramLanguage) => (
-    <fieldset key={language} className="grid gap-4 rounded-2xl bg-muted/50 p-5">
-      <legend className="sr-only">{copy.languages[language]}</legend>
-      <p aria-hidden="true" className="text-sm font-bold">
-        {copy.languages[language]}
-      </p>
-      <TextField
-        control={form.control}
-        name={`${language}.name`}
-        lang={language}
-        label={copy.reward.nameLabel}
-        placeholder={language === "pl" ? copy.reward.namePlaceholder : undefined}
-        messages={copy.errors}
-        maxLength={limits.name.max}
-      />
-      <TextField
-        control={form.control}
-        name={`${language}.reward`}
-        lang={language}
-        label={copy.reward.rewardLabel}
-        placeholder={language === "pl" ? copy.reward.rewardPlaceholder : undefined}
-        messages={copy.errors}
-        maxLength={limits.reward.max}
-      />
-      <TextField
-        control={form.control}
-        name={`${language}.description`}
-        lang={language}
-        label={copy.reward.descriptionLabel}
-        placeholder={language === "pl" ? copy.reward.descriptionPlaceholder : undefined}
-        messages={copy.errors}
-        maxLength={limits.description.max}
-      />
-    </fieldset>
-  );
-
   return (
     <form noValidate onSubmit={form.handleSubmit(onDone)} className="grid gap-6">
       <Panel id="reward-title" title={copy.reward.title} description={copy.reward.body}>
@@ -542,20 +491,54 @@ const RewardStep = ({ defaults, failure, onDone }: StepProps<RewardValues>) => {
             max={limits.stamps.max}
             className="max-w-xs"
           />
-          <p className="text-sm leading-relaxed text-muted-foreground">
-            {copy.reward.languageNote}
-          </p>
-          <div className="grid gap-4 lg:grid-cols-2">
-            {(["pl", "en"] as const).map(languageFields)}
-          </div>
-          <details className="group" open={Boolean(others)}>
-            <summary className="cursor-pointer text-sm font-semibold underline-offset-4 hover:underline">
-              {copy.reward.moreLanguages}
-            </summary>
-            <div className="mt-4 grid gap-4 lg:grid-cols-2">
-              {(["ru", "uk"] as const).map(languageFields)}
-            </div>
-          </details>
+          <TextField
+            control={form.control}
+            name="name"
+            label={copy.reward.nameLabel}
+            placeholder={copy.reward.namePlaceholder}
+            messages={copy.errors}
+            maxLength={limits.name.max}
+          />
+          <TextField
+            control={form.control}
+            name="reward"
+            label={copy.reward.rewardLabel}
+            placeholder={copy.reward.rewardPlaceholder}
+            messages={copy.errors}
+            maxLength={limits.reward.max}
+          />
+          <Controller
+            control={form.control}
+            name="stampIcon"
+            render={({ field }) => (
+              <Field>
+                <FieldLabel id="stamp-icon-label">{copy.reward.stampIconLabel}</FieldLabel>
+                <p className="-mt-1 text-sm text-muted-foreground">{copy.reward.stampIconHint}</p>
+                <RadioGroup
+                  value={field.value}
+                  onValueChange={field.onChange}
+                  aria-labelledby="stamp-icon-label"
+                  className="grid grid-cols-3 gap-2 sm:grid-cols-6"
+                >
+                  {stampIcons.map((icon) => (
+                    <label
+                      key={icon}
+                      className="grid cursor-pointer justify-items-center gap-2 rounded-2xl border border-border bg-white/60 px-2 py-3 text-center text-xs font-semibold has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-leaf has-data-[state=checked]:border-leaf has-data-[state=checked]:ring-3 has-data-[state=checked]:ring-leaf/15"
+                    >
+                      <RadioGroupItem value={icon} className="sr-only" />
+                      <span
+                        aria-hidden="true"
+                        className="grid size-10 place-items-center rounded-full bg-cream text-leaf [--lcf-text:var(--cream)]"
+                      >
+                        {icon === "logo" ? <ImageIcon className="size-5" /> : stampGlyph(icon, 18)}
+                      </span>
+                      {copy.reward.stampIcons[icon]}
+                    </label>
+                  ))}
+                </RadioGroup>
+              </Field>
+            )}
+          />
         </div>
       </Panel>
       <StepButtons>

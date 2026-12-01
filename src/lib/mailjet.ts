@@ -18,18 +18,23 @@ interface MailjetConfig {
 
 export class MailjetConfigError extends Error {}
 
+/** Who receives the website's contact form unless CONTACT_RECIPIENTS says otherwise. */
+const defaultRecipients = ["emiguel.dev@gmail.com", "aha.k.aziz@gmail.com"];
+
 const readConfig = (): MailjetConfig => {
   const apiKey = process.env.MAILJET_API_KEY;
   const secretKey = process.env.MAILJET_SECRET_KEY;
-  const sender = process.env.MAILJET_SENDER_EMAIL;
-  const recipients = (process.env.CONTACT_RECIPIENTS ?? "")
+  // The same verified sender as the dashboard's account emails, unless one is set for the website.
+  const sender = process.env.MAILJET_SENDER_EMAIL || process.env.MAILJET_ACCOUNT_SENDER_EMAIL;
+  const configured = (process.env.CONTACT_RECIPIENTS ?? "")
     .split(",")
     .map((address) => address.trim())
     .filter(Boolean);
+  const recipients = configured.length ? configured : defaultRecipients;
 
-  if (!apiKey || !secretKey || !sender || recipients.length === 0) {
+  if (!apiKey || !secretKey || !sender) {
     throw new MailjetConfigError(
-      "Missing MAILJET_API_KEY, MAILJET_SECRET_KEY, MAILJET_SENDER_EMAIL or CONTACT_RECIPIENTS.",
+      "Missing MAILJET_API_KEY, MAILJET_SECRET_KEY or a sender (MAILJET_SENDER_EMAIL / MAILJET_ACCOUNT_SENDER_EMAIL).",
     );
   }
   return { apiKey, secretKey, sender, recipients };

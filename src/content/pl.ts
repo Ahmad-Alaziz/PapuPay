@@ -41,7 +41,7 @@ export const pl: Dictionary = {
 
   mockup: {
     label:
-      "Podgląd strony lokalu w PapuPay: przyciski do menu, opinii w Google i karta lojalnościowa z siedmioma z dziesięciu pieczątek.",
+      "Podgląd strony lokalu w PapuPay: przyciski do menu, opinii w Google i karta lojalnościowa. Telefon przykłada się do naklejki NFC i zbiera szóstą z ośmiu pieczątek.",
     venue: "Café Papaya",
     greeting: "Miło Cię znowu widzieć!",
     menu: "Zobacz menu",
@@ -49,9 +49,9 @@ export const pl: Dictionary = {
     review: "Wystaw opinię",
     reviewSub: "Google otwiera się od razu",
     loyalty: "Twoja karta",
-    loyaltySub: "7 z 10 pieczątek",
+    loyaltySub: "6 z 8 pieczątek",
     notificationTitle: "Pieczątka dodana!",
-    notificationBody: "Jeszcze 3 do darmowej kawy.",
+    notificationBody: "Jeszcze 2 do darmowej kawy.",
     sticker: "Dotknij lub zeskanuj",
     tagline: "Dotknij. Zeskanuj. Wracaj.",
   },
@@ -87,6 +87,9 @@ export const pl: Dictionary = {
     intro:
       "Zacznij od tego, czego potrzebujesz dziś, a resztę włącz, kiedy będziesz gotowy. Wszystko działa z tej samej naklejki i tego samego panelu.",
     earlyAccess: "Wczesny dostęp",
+    indexLabel: "Narzędzia",
+    indexNote:
+      "Każde narzędzie działa samodzielnie. Zacznij od jednego, a resztę włącz, gdy zechcesz.",
     menu: {
       tag: "Cyfrowe menu",
       title: "Menu, które zmienisz w kilka sekund.",

@@ -39,7 +39,6 @@ export type MenuLanguage = (typeof menuLanguages)[number];
 
 export const uploadRules = {
   LOGO: { types: ["image/png", "image/jpeg", "image/webp"], maxBytes: 5 * 1024 * 1024 },
-  LOGO_WHITE: { types: ["image/png", "image/jpeg", "image/webp"], maxBytes: 5 * 1024 * 1024 },
   BANNER: { types: ["image/png", "image/jpeg", "image/webp"], maxBytes: 5 * 1024 * 1024 },
   MENU_PDF: { types: ["application/pdf"], maxBytes: 15 * 1024 * 1024 },
 } as const;

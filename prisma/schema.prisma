@@ -283,6 +283,9 @@ model LoyaltyProgram {
   /// Null means stamps never expire.
   expiryMonths        Int?                    @map("expiry_months")
   requireReceipt      Boolean                 @default(false) @map("require_receipt")
+  /// What an earned stamp shows on the card: a built-in icon or the venue's logo
+  /// (src/guest/home/stamp-icons.tsx). Display only, not part of the rules.
+  stampIcon           String                  @default("finger-heart") @map("stamp_icon")
   /// Which wizard steps the merchant has completed, for the progress indicator.
   completedSteps      String[]                @default([]) @map("completed_steps")
   createdAt           DateTime                @default(now()) @map("created_at") @db.Timestamptz(3)

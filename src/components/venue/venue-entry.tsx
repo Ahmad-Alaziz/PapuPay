@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import dynamic from "next/dynamic";
+import { PapupayLogo } from "@/components/brand/papupay-logo";
 
 // The verified client experience uses native dialogs, browser history, and
 // storage. Retain an accessible, useful server-rendered shell while it loads.
@@ -19,19 +20,7 @@ export const VenueEntry = ({ children, arrival = false }: VenueEntryProps) => {
     <div className="venue-entry">
       {arrival && (
         <div className="papu-launch-film" aria-hidden="true">
-          <picture>
-            <source
-              media="(prefers-reduced-motion: no-preference)"
-              srcSet="/assets/papupay-arrival.webp"
-            />
-            <img
-              alt=""
-              width={340}
-              height={110}
-              src="/assets/papupay-wordmark.svg"
-              fetchPriority="high"
-            />
-          </picture>
+          <PapupayLogo size={64} className="papu-launch-logo" />
         </div>
       )}
       {children}

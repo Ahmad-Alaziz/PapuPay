@@ -13,7 +13,6 @@ import { usePreviewUpdate, type PreviewPart } from "./preview-swap";
 /** The part of the phone preview each kind of file appears in. */
 const previewPart: Record<UploadKind, PreviewPart> = {
   BANNER: "banner",
-  LOGO_WHITE: "banner",
   LOGO: "identity",
   MENU_PDF: "menu",
 };

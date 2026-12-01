@@ -78,7 +78,7 @@ export const AppShell = ({ user, merchants, locale, t, collapsed, children }: Ap
                 >
                   <PapayaMark className="size-8" />
                   <SidebarLabel className="font-heading text-[1.45rem] leading-none font-extrabold tracking-[-0.04em] text-leaf">
-                    papupay
+                    papu<span className="text-[#ff7938]">pay</span>
                   </SidebarLabel>
                 </Link>
                 <LanguageMenu

@@ -1,11 +1,22 @@
 "use client";
 
 import { useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { ArrowUpRight, BookOpen, MapPin, Star, Wifi, type LucideIcon } from "papu-guest-icons";
+import {
+  ArrowUpRight,
+  BookOpen,
+  MapPin,
+  Navigation,
+  Star,
+  Wifi,
+  type LucideIcon,
+} from "papu-guest-icons";
 import type { Language } from "../catalog";
 import { homeCopy } from "./copy";
+import { PapupayLogo } from "@/components/brand/papupay-logo";
+import { FlipCard } from "./FlipCard";
 import { LoyaltyCardFace } from "./LoyaltyCardFace";
 import { venueThemeStyle, type VenueTheme } from "./theme";
+import type { StampIcon } from "./stamp-icons";
 import "./venue-home.css";
 
 /** Everything the home screen shows, from the dashboard (and the guest's own card). */
@@ -17,9 +28,19 @@ export interface VenueHomeData {
   photoUrl?: string | null;
   theme: VenueTheme;
   /** The venue's loyalty programme; null when it has none. */
-  loyalty: { goal: number; programName?: string | null; reward?: string | null } | null;
+  loyalty: {
+    goal: number;
+    programName?: string | null;
+    reward?: string | null;
+    stampIcon?: StampIcon;
+  } | null;
   /** The guest's card; null before they have one. */
-  card: { stamps: number; rewardAvailable: boolean } | null;
+  card: {
+    stamps: number;
+    rewardAvailable: boolean;
+    /** Changes when a new stamp lands, to animate it. */
+    freshKey?: string | number;
+  } | null;
   hasMenu: boolean;
   hasWifi: boolean;
   hasReview: boolean;
@@ -47,6 +68,10 @@ export interface VenueHomeProps {
   wrapPart?: (part: VenueHomePart, value: string, node: ReactNode) => ReactNode;
   /** Extra variables, e.g. the preview's phone height and status-bar inset. */
   style?: CSSProperties;
+  /** The loyalty card's back (its code); with it, the card turns over instead of opening a page. */
+  cardBack?: ReactNode;
+  /** Whether the card is turned to its back. */
+  cardFlipped?: boolean;
 }
 
 interface PartLinkProps {
@@ -86,7 +111,7 @@ interface VenueLogoProps {
 const VenueLogo = ({ name, logoUrl }: VenueLogoProps) => {
   const [failed, setFailed] = useState<string>();
   return (
-    <span className="vh-logo">
+    <span className="vh-logo" data-image={logoUrl && failed !== logoUrl ? "" : undefined}>
       {logoUrl && failed !== logoUrl ? (
         <img src={logoUrl} alt={name} draggable={false} onError={() => setFailed(logoUrl)} />
       ) : (
@@ -105,6 +130,7 @@ interface TileProps {
   missing?: boolean;
 }
 
+/** One of the venue's services: a coloured block with its icon, big and small. */
 const Tile = ({ destination, icon: Icon, title, detail, link, missing = false }: TileProps) => {
   return (
     <PartLink
@@ -112,14 +138,21 @@ const Tile = ({ destination, icon: Icon, title, detail, link, missing = false }:
       link={missing ? undefined : link}
       className={missing ? "vh-tile vh-missing" : "vh-tile"}
     >
-      <span className="vh-tile-icon" aria-hidden="true">
-        <Icon size={20} strokeWidth={1.9} />
+      <span className="vh-tile-art" aria-hidden="true">
+        <Icon size={92} strokeWidth={1.4} />
       </span>
-      <span className="vh-tile-title">
-        {title}
-        {link?.external && <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />}
+      <span className="vh-tile-top">
+        <span className="vh-tile-icon" aria-hidden="true">
+          <Icon size={21} strokeWidth={2} />
+        </span>
+        <span className="vh-tile-go" aria-hidden="true">
+          <ArrowUpRight size={16} strokeWidth={2.2} />
+        </span>
       </span>
-      <span className="vh-tile-detail">{detail}</span>
+      <span className="vh-tile-text">
+        <span className="vh-tile-title">{title}</span>
+        <span className="vh-tile-detail">{detail}</span>
+      </span>
     </PartLink>
   );
 };
@@ -133,6 +166,8 @@ export const VenueHome = ({
   showUnavailable = false,
   wrapPart = (_part, _value, node) => node,
   style,
+  cardBack,
+  cardFlipped = false,
 }: VenueHomeProps) => {
   const t = homeCopy[language];
   // The preview passes no links: nothing in it navigates.
@@ -183,6 +218,28 @@ export const VenueHome = ({
     },
   ].filter((tile) => tile.show);
 
+  const cardFront = data.loyalty && (
+    <PartLink
+      link={links.card}
+      className="vh-card-link"
+      label={t.loyaltyFallback}
+      destination="card"
+    >
+      <LoyaltyCardFace
+        language={language}
+        venueName={data.name}
+        logoUrl={data.logoUrl}
+        programName={data.loyalty.programName}
+        reward={data.loyalty.reward}
+        goal={data.loyalty.goal}
+        stamps={data.card?.stamps ?? null}
+        rewardAvailable={data.card?.rewardAvailable}
+        freshKey={data.card?.freshKey}
+        stampIcon={data.loyalty.stampIcon}
+      />
+    </PartLink>
+  );
+
   return (
     <div className="vh" style={{ ...venueThemeStyle(data.theme), ...style }}>
       {wrapPart(
@@ -221,6 +278,12 @@ export const VenueHome = ({
                 >
                   <MapPin size={15} strokeWidth={2} aria-hidden="true" />
                   <span>{data.address}</span>
+                  <Navigation
+                    className="vh-address-go"
+                    size={13}
+                    strokeWidth={2.2}
+                    aria-hidden="true"
+                  />
                 </a>
               ) : (
                 <p className="vh-address">
@@ -236,29 +299,17 @@ export const VenueHome = ({
             "loyalty",
             JSON.stringify([data.loyalty, data.card, data.logoUrl, data.name]),
             data.loyalty ? (
-              <PartLink
-                link={links.card}
-                className="vh-card-link"
-                label={t.loyaltyFallback}
-                destination="card"
-              >
-                <LoyaltyCardFace
-                  language={language}
-                  venueName={data.name}
-                  logoUrl={data.logoUrl}
-                  programName={data.loyalty.programName}
-                  reward={data.loyalty.reward}
-                  goal={data.loyalty.goal}
-                  stamps={data.card?.stamps ?? null}
-                  rewardAvailable={data.card?.rewardAvailable}
-                />
-              </PartLink>
+              cardBack ? (
+                <FlipCard flipped={cardFlipped} front={cardFront} back={cardBack} />
+              ) : (
+                cardFront
+              )
             ) : (
               <div className="vh-card-placeholder vh-missing">{t.loyaltyFallback}</div>
             ),
           )}
 
-        <nav className="vh-grid" aria-label={t.services}>
+        <nav className="vh-grid" data-count={tiles.length} aria-label={t.services}>
           {tiles.map((tile) => (
             <div className="vh-grid-cell" key={tile.part}>
               {wrapPart(
@@ -271,7 +322,8 @@ export const VenueHome = ({
         </nav>
 
         <footer className="vh-footer">
-          <img src="/assets/papupay-wordmark.svg" alt="PapuPay" width={92} height={23} />
+          <span>Powered by</span>
+          <PapupayLogo size={22} />
         </footer>
       </main>
     </div>

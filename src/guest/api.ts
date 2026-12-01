@@ -15,7 +15,6 @@ export interface VenueStatus {
   name: string;
   address: string;
   logoUrl: string;
-  logoWhiteUrl?: string;
   photoUrl: string;
   mapUrl?: string;
   theme: {
@@ -34,18 +33,19 @@ export interface VenueStatus {
   loyalty?: VenueLoyalty;
 }
 
-/** A programme's display text in one language. */
+/** A programme's name and reward, as the merchant wrote them. */
 export interface ProgramText {
   name: string;
-  description: string;
   reward: string;
 }
 
 export interface VenueLoyalty {
   version: number;
   stampsRequired: number;
-  /** Display text per language; Polish is always present. */
+  /** The programme's wording, under `pl` (older programmes may carry other keys, unused). */
   text: (Partial<Record<Language, ProgramText>> & { pl: ProgramText }) | null;
+  /** What an earned stamp shows (src/guest/home/stamp-icons.tsx). */
+  stampIcon?: string;
 }
 
 class GuestRequestError extends Error {

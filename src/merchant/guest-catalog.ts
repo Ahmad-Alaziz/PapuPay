@@ -21,7 +21,7 @@ export const liveGuestVenue = async (slug: string): Promise<LiveVenue | null> =>
     getVenueDraft(venue.id),
     db.loyaltyProgram.findUnique({
       where: { venueId: venue.id },
-      select: { copy: true, versions: { orderBy: { version: "desc" }, take: 1 } },
+      select: { copy: true, stampIcon: true, versions: { orderBy: { version: "desc" }, take: 1 } },
     }),
   ]);
   const wifi = draft.wifi;
@@ -35,7 +35,6 @@ export const liveGuestVenue = async (slug: string): Promise<LiveVenue | null> =>
     address: draft.address,
     mapUrl: draft.mapUrl || null,
     logoUrl: draft.logo?.url ?? null,
-    logoWhiteUrl: draft.logoWhite?.url ?? null,
     photoUrl: draft.banner?.url ?? null,
     theme: { motionTheme: draft.themePreset, ...(draft.font ? { font: draft.font } : {}) },
     reviewUrl: draft.reviewUrl || null,
@@ -51,6 +50,7 @@ export const liveGuestVenue = async (slug: string): Promise<LiveVenue | null> =>
     ? {
         version: version.version,
         text: copy ?? null,
+        stampIcon: program?.stampIcon ?? "finger-heart",
         reward: version.reward,
         stampsRequired: version.stampsRequired,
         earnMethod: version.earnMethod,

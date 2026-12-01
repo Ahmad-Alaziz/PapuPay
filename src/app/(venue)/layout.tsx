@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { brandFont } from "@/lib/brand-font";
 import { venueFontVariables } from "@/lib/venue-fonts";
 import "./venue.css";
 
@@ -9,7 +10,10 @@ export const metadata: Metadata = {
   description: "Menu, karta lojalnościowa i Wi-Fi w PapuPay.",
   applicationName: "PapuPay",
   icons: {
-    icon: { url: "/assets/papupay-mark.svg", type: "image/svg+xml" },
+    icon: [
+      { url: "/assets/papupay-logo.svg", type: "image/svg+xml" },
+      { url: "/assets/papupay-logo.ico", sizes: "any" },
+    ],
     apple: "/assets/papupay-app-192.png",
   },
   manifest: "/guest.webmanifest",
@@ -32,7 +36,11 @@ interface VenueLayoutProps {
 
 const VenueLayout = ({ children }: VenueLayoutProps) => {
   return (
-    <html lang="pl" className={venueFontVariables} suppressHydrationWarning>
+    <html
+      lang="pl"
+      className={`${brandFont.variable} ${venueFontVariables}`}
+      suppressHydrationWarning
+    >
       <body>{children}</body>
     </html>
   );

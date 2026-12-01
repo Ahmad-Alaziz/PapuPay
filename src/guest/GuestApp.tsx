@@ -11,8 +11,9 @@ import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "papu-gu
 import { ArrowLeft, ArrowUpRight, Globe2, ChevronDown, X } from "papu-guest-icons";
 import { guestLanguages, isGuestLanguage, type Language } from "./catalog";
 import { copy } from "./copy";
-import { guestRequest, type LoyaltyCard, type VenueStatus } from "./api";
-import { Loyalty } from "./Loyalty";
+import { guestRequest, type VenueStatus } from "./api";
+import { CardBack } from "./CardBack";
+import { useLoyaltyCard } from "./useLoyaltyCard";
 import { VenueContext } from "./VenueContext";
 import { Wallet } from "./Wallet";
 import { MenuReader } from "./MenuReader";
@@ -21,6 +22,7 @@ import { parseRecoveryLink } from "./recovery-link";
 import { Wifi } from "./Wifi";
 import { venueMenu } from "./MenuReader";
 import { guestPath, guestRoute, venueId, type View } from "./route";
+import { isStampIcon } from "./home/stamp-icons";
 import { VenueHome, type VenueHomeData } from "./home/VenueHome";
 import { venueThemeStyle } from "./home/theme";
 import "./guest.css";
@@ -193,12 +195,11 @@ const themeStyle = (theme: VenueStatus["theme"]): CSSProperties => {
 
 interface VenueMarkProps {
   venue: VenueStatus;
-  onPhoto?: boolean;
 }
 
-const VenueMark = ({ venue, onPhoto = false }: VenueMarkProps) => {
+const VenueMark = ({ venue }: VenueMarkProps) => {
   const [unavailable, setUnavailable] = useState<string>();
-  const logo = onPhoto ? venue.logoWhiteUrl || venue.logoUrl : venue.logoUrl;
+  const logo = venue.logoUrl;
   return logo && unavailable !== logo ? (
     <img
       className="guest-venue-mark"
@@ -248,10 +249,8 @@ export const GuestApp = () => {
   // Everything about the venue comes from the merchant dashboard, via the guest API.
   const [venue, setVenue] = useState<VenueStatus | null>(null);
   const [venueError, setVenueError] = useState(false);
-  const [balance, setBalance] = useState<Pick<
-    LoyaltyCard,
-    "stamps" | "goal" | "rewardAvailable"
-  > | null>(null);
+  // The card turns over on the home screen; "/card" is the home with the card turned.
+  const loyaltyCard = useLoyaltyCard(apiBase, view === "card");
   const t = copy[language];
   const venueName = venue?.name ?? "";
   const titles: Record<View, string> = {
@@ -303,29 +302,6 @@ export const GuestApp = () => {
       /* Optional storage. */
     }
   }, [language, screenTitle, venueName, view]);
-  useEffect(() => {
-    if (view !== "home" || !apiBase) return;
-    const controller = new AbortController();
-    void guestRequest<{ card: LoyaltyCard | null }>(`${apiBase}/loyalty/card`, {
-      signal: controller.signal,
-    })
-      .then(({ card }) => {
-        if (controller.signal.aborted) return;
-        setBalance(
-          card
-            ? {
-                stamps: card.stamps,
-                goal: card.goal,
-                rewardAvailable: card.rewardAvailable,
-              }
-            : null,
-        );
-      })
-      .catch(() => {
-        if (!controller.signal.aborted) setBalance(null);
-      });
-    return () => controller.abort();
-  }, [apiBase, view]);
   const closing = useRef(false);
   useEffect(() => {
     closing.current = false;
@@ -385,7 +361,7 @@ export const GuestApp = () => {
         )}
       </main>
     );
-  const programText = venue.loyalty?.text?.[language] ?? venue.loyalty?.text?.pl;
+  const programText = venue.loyalty?.text?.pl;
   const homeData: VenueHomeData = {
     name: venue.name,
     address: venue.address,
@@ -398,9 +374,16 @@ export const GuestApp = () => {
           goal: venue.loyalty.stampsRequired,
           programName: programText?.name,
           reward: programText?.reward,
+          stampIcon: isStampIcon(venue.loyalty.stampIcon) ? venue.loyalty.stampIcon : undefined,
         }
       : null,
-    card: balance ? { stamps: balance.stamps, rewardAvailable: balance.rewardAvailable } : null,
+    card: loyaltyCard.card
+      ? {
+          stamps: loyaltyCard.card.stamps,
+          rewardAvailable: !loyaltyCard.stale && loyaltyCard.card.rewardAvailable,
+          freshKey: loyaltyCard.receipt?.key,
+        }
+      : null,
     hasMenu: Boolean(venueMenu(venue, language).pdf),
     hasWifi: Boolean(venue.wifi),
     hasReview: Boolean(reviewUrl),
@@ -413,6 +396,14 @@ export const GuestApp = () => {
             data={homeData}
             language={language}
             languageControl={<VenueLanguage language={language} onChange={changeLanguage} />}
+            cardFlipped={view === "card"}
+            cardBack={
+              <CardBack
+                language={language}
+                state={loyaltyCard}
+                onFlipBack={() => navigate("home")}
+              />
+            }
             links={{
               card: { href: path("card"), onClick: (event) => route(event, "card") },
               menu: { href: path("menu"), onClick: (event) => route(event, "menu") },
@@ -423,7 +414,7 @@ export const GuestApp = () => {
             }}
           />
           <AnimatePresence mode="wait">
-            {view !== "home" && (
+            {view !== "home" && view !== "card" && (
               <Sheet
                 key={view === "restore" ? "card" : view}
                 navigation={
@@ -450,17 +441,17 @@ export const GuestApp = () => {
                 view={view === "restore" ? "card" : view}
                 returnsToSheet={Boolean(parentView && parentView !== "home")}
               >
-                {(view === "card" || view === "restore") &&
-                  (view === "restore" ? (
-                    <RestoreCard
-                      key={restoreLink?.token ?? "invalid"}
-                      language={language}
-                      token={restoreLink?.token ?? ""}
-                      onRestored={() => enterRecoveredCard()}
-                    />
-                  ) : (
-                    <Loyalty language={language} />
-                  ))}
+                {view === "restore" && (
+                  <RestoreCard
+                    key={restoreLink?.token ?? "invalid"}
+                    language={language}
+                    token={restoreLink?.token ?? ""}
+                    onRestored={() => {
+                      loyaltyCard.reload();
+                      enterRecoveredCard();
+                    }}
+                  />
+                )}
                 {view === "wifi" && <Wifi language={language} />}
                 {view === "wallet" && <Wallet language={language} />}
                 {view === "menu" && <MenuReader language={language} />}

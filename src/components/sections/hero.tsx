@@ -5,15 +5,17 @@ import { HeroVisual } from "@/components/illustrations/hero-visual";
 import { sectionIds } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import type { Dictionary } from "@/i18n/dictionaries";
+import type { Locale } from "@/i18n/config";
 
 interface Props {
+  locale: Locale;
   hero: Dictionary["hero"];
   mockup: Dictionary["mockup"];
 }
 
 const lineColors = ["text-leaf", "text-papaya-ink", "text-leaf"];
 
-export const Hero = ({ hero, mockup }: Props) => {
+export const Hero = ({ locale, hero, mockup }: Props) => {
   return (
     <section aria-labelledby="hero-title" className="relative pt-8 pb-12 sm:pt-14 sm:pb-16">
       <Container className="grid items-center gap-14 lg:grid-cols-12 lg:gap-8">
@@ -68,7 +70,7 @@ export const Hero = ({ hero, mockup }: Props) => {
         </div>
 
         <div className="lg:col-span-5">
-          <HeroVisual copy={mockup} />
+          <HeroVisual copy={mockup} locale={locale} />
         </div>
       </Container>
     </section>

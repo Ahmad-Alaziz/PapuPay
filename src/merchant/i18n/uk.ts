@@ -155,8 +155,6 @@ export const uk: DashboardDictionary = {
       logoTitle: "Логотип",
       logoBody:
         "Показується в заокругленому квадраті вгорі екрана гостя та на кожному штампі. Після вибору перетягніть і наблизьте його, щоб обрати кадр.",
-      logoWhiteTitle: "Білий логотип",
-      logoWhiteBody: "Необов’язково. Біла версія для фото банера та карток гостей в Apple Wallet.",
       themeTitle: "Кольори й шрифт",
       themeBody: "Оберіть кольорову тему екранів для гостей.",
       themeLabel: "Кольорова тема",
@@ -278,11 +276,16 @@ export const uk: DashboardDictionary = {
       namePlaceholder: "Кавові нагороди",
       rewardLabel: "Нагорода",
       rewardPlaceholder: "безкоштовна кава",
-      descriptionLabel: "Короткий опис (необов’язково)",
-      descriptionPlaceholder: "Штамп за кожен візит.",
-      languageNote:
-        "Польська обов’язкова; гості з телефоном іншою мовою бачать польську версію, якщо їхньої мови немає.",
-      moreLanguages: "Російська й українська (необов’язково)",
+      stampIconLabel: "Значок штампа",
+      stampIconHint: "Що показує кожен отриманий штамп на картці гостя.",
+      stampIcons: {
+        "finger-heart": "Сердечко з пальців",
+        heart: "Серце",
+        star: "Зірка",
+        coffee: "Чашка кави",
+        check: "Галочка",
+        logo: "Ваш логотип",
+      },
     },
     earning: {
       title: "Як гості отримують штампи?",
@@ -360,7 +363,6 @@ export const uk: DashboardDictionary = {
     errors: {
       name: "Введіть назву програми (2–60 символів).",
       reward: "Опишіть нагороду (2–80 символів).",
-      description: "Опис може містити до 200 символів.",
       stamps: "Оберіть від 2 до 50 штампів.",
       method: "Оберіть, як гості отримують штампи.",
       amount: "Введіть суму від 1 до 10 000 zł, напр. 20 або 20,50.",
@@ -370,7 +372,6 @@ export const uk: DashboardDictionary = {
       months: "Введіть кількість місяців від 1 до 60.",
       order: "Почніть із нагороди.",
     },
-    languages: { pl: "Польська", en: "Англійська", ru: "Російська", uk: "Українська" },
   },
   counter: {
     title: "Каса",

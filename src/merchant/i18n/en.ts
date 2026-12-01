@@ -148,9 +148,6 @@ export const en = {
       logoTitle: "Logo",
       logoBody:
         "Shown in a rounded square at the top of the guest screen and on each stamp. After choosing it, drag and zoom to frame it.",
-      logoWhiteTitle: "White logo",
-      logoWhiteBody:
-        "Optional. A white version for the banner photo and your guests’ Apple Wallet cards.",
       themeTitle: "Colours and font",
       themeBody: "Pick the colour theme of the guest screens.",
       themeLabel: "Colour theme",
@@ -272,11 +269,16 @@ export const en = {
       namePlaceholder: "Coffee rewards",
       rewardLabel: "Reward",
       rewardPlaceholder: "one free coffee",
-      descriptionLabel: "Short description (optional)",
-      descriptionPlaceholder: "A stamp for every visit.",
-      languageNote:
-        "Polish is required; guests whose phone is in another language see Polish if their language is missing.",
-      moreLanguages: "Russian and Ukrainian (optional)",
+      stampIconLabel: "Stamp icon",
+      stampIconHint: "What each collected stamp shows on the guest’s card.",
+      stampIcons: {
+        "finger-heart": "Finger heart",
+        heart: "Heart",
+        star: "Star",
+        coffee: "Coffee cup",
+        check: "Tick",
+        logo: "Your logo",
+      },
     },
     earning: {
       title: "How do guests earn stamps?",
@@ -357,7 +359,6 @@ export const en = {
     errors: {
       name: "Enter a programme name (2–60 characters).",
       reward: "Describe the reward (2–80 characters).",
-      description: "The description can be up to 200 characters.",
       stamps: "Choose between 2 and 50 stamps.",
       method: "Choose how guests earn stamps.",
       amount: "Enter an amount between 1 and 10,000 zł, e.g. 20 or 20,50.",
@@ -367,7 +368,6 @@ export const en = {
       months: "Enter a number of months from 1 to 60.",
       order: "Start with the reward.",
     },
-    languages: { pl: "Polish", en: "English", ru: "Russian", uk: "Ukrainian" },
   },
   counter: {
     title: "Counter",

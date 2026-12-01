@@ -16,12 +16,21 @@ export type ProgramLanguage = (typeof programLanguages)[number];
 // eslint-disable-next-line @typescript-eslint/consistent-type-definitions
 export type ProgramText = {
   name: string;
-  description: string;
   reward: string;
+  /** No longer asked for; older programmes may still have one. */
+  description?: string;
 };
+/**
+ * The programme's wording. There is one, in whatever words the merchant chose,
+ * stored under `pl`: the key every reader has always fallen back to. Older
+ * programmes may also carry other languages; nothing reads them any more.
+ */
 export type ProgramCopy = { pl: ProgramText } & Partial<
   Record<Exclude<ProgramLanguage, "pl">, ProgramText>
 >;
+
+/** The programme's name and reward, as guests see them. */
+export const programWording = (copy: ProgramCopy): ProgramText => copy.pl;
 
 /** The contractual part: what a customer was promised when they joined. */
 export interface LoyaltyRules {
@@ -44,7 +53,6 @@ export const limits = {
   // 1.00 to 10,000.00 in the currency, stored in minor units.
   amountMinor: { min: 100, max: 1_000_000 },
   name: { min: 2, max: 60 },
-  description: { max: 200 },
   reward: { min: 2, max: 80 },
 } as const;
 
@@ -88,48 +96,23 @@ export const parseAmountMinor = (raw: unknown) => {
 };
 
 export interface TextProblem {
-  language: ProgramLanguage;
-  field: keyof ProgramText;
+  field: "name" | "reward";
 }
 
-/**
- * Polish is required: it's what every guest falls back to. Other languages are
- * optional, but a language that's started needs a name and a reward.
- */
-export const parseCopy = (
-  read: (language: ProgramLanguage, field: keyof ProgramText) => string,
-) => {
-  const copy: Partial<Record<ProgramLanguage, ProgramText>> = {};
-  for (const language of programLanguages) {
-    const text = {
-      name: read(language, "name").trim(),
-      description: read(language, "description").trim(),
-      reward: read(language, "reward").trim(),
-    };
-    const started = Boolean(text.name || text.description || text.reward);
-    if (language !== "pl" && !started) continue;
-    for (const field of ["name", "reward"] as const) {
-      const bounds = limits[field];
-      if (
-        text[field].length < bounds.min ||
-        text[field].length > bounds.max ||
-        hasControlCharacters(text[field])
-      ) {
-        return { ok: false as const, problem: { language, field } satisfies TextProblem };
-      }
-    }
+/** The programme's name and reward: both required. */
+export const parseCopy = (read: (field: "name" | "reward") => string) => {
+  const text = { name: read("name").trim(), reward: read("reward").trim() };
+  for (const field of ["name", "reward"] as const) {
+    const bounds = limits[field];
     if (
-      text.description.length > limits.description.max ||
-      hasControlCharacters(text.description)
+      text[field].length < bounds.min ||
+      text[field].length > bounds.max ||
+      hasControlCharacters(text[field])
     ) {
-      return {
-        ok: false as const,
-        problem: { language, field: "description" } satisfies TextProblem,
-      };
+      return { ok: false as const, problem: { field } satisfies TextProblem };
     }
-    copy[language] = text;
   }
-  return { ok: true as const, copy: copy as ProgramCopy };
+  return { ok: true as const, copy: { pl: text } satisfies ProgramCopy };
 };
 
 /**
@@ -154,21 +137,14 @@ export const limitsConflict = (
 };
 
 export const rewardOf = (copy: ProgramCopy): LoyaltyRules["reward"] => {
-  return Object.fromEntries(
-    programLanguages
-      .filter((language) => copy[language])
-      .map((language) => [language, copy[language]!.reward]),
-  );
+  return { pl: programWording(copy).reward };
 };
 
 /** Normalises rules so equal promises compare equal (key order, irrelevant fields). */
 export const canonicalRules = (rules: LoyaltyRules): LoyaltyRules => {
   return {
-    reward: Object.fromEntries(
-      programLanguages
-        .filter((language) => rules.reward[language])
-        .map((language) => [language, rules.reward[language]!]),
-    ),
+    // The one reward text (older versions also held translations, which no longer count).
+    reward: { pl: rules.reward.pl },
     stampsRequired: rules.stampsRequired,
     earnMethod: rules.earnMethod,
     amountPerStampMinor: rules.earnMethod === "PER_AMOUNT" ? rules.amountPerStampMinor : null,
@@ -183,7 +159,7 @@ export const canonicalRules = (rules: LoyaltyRules): LoyaltyRules => {
 /**
  * Whether publishing these rules needs a new version. Any change to the reward,
  * threshold, earning, limits, expiry or receipt rule does; wording such as the
- * programme name or description does not.
+ * programme name does not.
  */
 export const needsNewVersion = (draft: LoyaltyRules, latest: LoyaltyRules | null) => {
   if (!latest) return true;

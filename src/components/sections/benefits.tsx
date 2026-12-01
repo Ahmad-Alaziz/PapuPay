@@ -10,12 +10,14 @@ import {
 } from "@/components/charts/charts";
 import { benefitStats, type Stat } from "@/content/stats";
 import { sectionIds } from "@/lib/site";
+import { Badge } from "@/components/ui/badge";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { Dictionary } from "@/i18n/dictionaries";
 
 const guestIcons = [BookOpen, Stamp, Wallet, Star];
 
-interface CardProps {
+interface BentoCardProps {
   tag: string;
   Icon: LucideIcon;
   tone: "leaf" | "papaya" | "white" | "lime";
@@ -31,28 +33,29 @@ const tones = {
 };
 
 /** Bento card with a tilted tag chip and an icon, as in the style reference. */
-const BentoCard = ({ tag, Icon, tone, className, children }: CardProps) => {
+const BentoCard = ({ tag, Icon, tone, className, children }: BentoCardProps) => {
   const style = tones[tone];
   return (
-    <StaggerItem
-      className={cn(
-        "flex flex-col rounded-[1.75rem] p-6 transition-transform duration-300 hover:-translate-y-1 sm:p-7",
-        style.card,
-        className,
-      )}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <span
-          className={cn(
-            "-rotate-2 rounded-md px-2 py-1 font-mono text-[11px] font-semibold tracking-wide uppercase",
-            style.chip,
-          )}
-        >
-          {tag}
-        </span>
-        <Icon className={cn("size-5 shrink-0", style.icon)} aria-hidden="true" />
-      </div>
-      {children}
+    <StaggerItem className={cn("flex", className)}>
+      <Card
+        className={cn(
+          "w-full gap-0 rounded-[1.75rem] p-6 text-base ring-0 transition-transform duration-300 hover:-translate-y-1 sm:p-7",
+          style.card,
+        )}
+      >
+        <div className="flex items-start justify-between gap-3">
+          <Badge
+            className={cn(
+              "h-auto -rotate-2 rounded-md px-2 py-1 font-mono text-[11px] font-semibold tracking-wide uppercase",
+              style.chip,
+            )}
+          >
+            {tag}
+          </Badge>
+          <Icon className={cn("size-5 shrink-0", style.icon)} aria-hidden="true" />
+        </div>
+        {children}
+      </Card>
     </StaggerItem>
   );
 };

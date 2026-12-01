@@ -129,7 +129,6 @@ export interface VenueSettings {
   address?: string;
   mapUrl?: string | null;
   logoUrl?: string | null;
-  logoWhiteUrl?: string | null;
   photoUrl?: string | null;
   walletLocation?: { latitude: number; longitude: number } | null;
   theme?: { motionTheme?: string; font?: string } & Partial<

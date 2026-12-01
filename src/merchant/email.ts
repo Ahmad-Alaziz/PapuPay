@@ -76,7 +76,7 @@ const layout = (intro: string, button: string, url: string, footer: string, code
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fffbf5;border:1px solid #efd6b8;border-radius:24px">
 <tr><td style="padding:32px">
-<p style="margin:0 0 24px;font-size:22px;font-weight:800;letter-spacing:-0.5px">papupay</p>
+<p style="margin:0 0 24px;font-size:22px;font-weight:800;letter-spacing:-0.5px">papu<span style="color:#ff7938">pay</span></p>
 <p style="margin:0 0 28px;font-size:16px;line-height:1.55">${escapeHtml(intro)}</p>
 ${codeBlock}<p style="margin:0 0 28px"><a href="${escapeHtml(url)}" style="display:inline-block;background:#ff762f;color:#173d2b;font-weight:700;text-decoration:none;padding:14px 26px;border-radius:999px">${escapeHtml(button)}</a></p>
 <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#46594e">${escapeHtml(footer)}</p>

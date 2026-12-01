@@ -18,8 +18,6 @@ import {
   parseCopy,
   parseCount,
   wizardSteps,
-  type ProgramLanguage,
-  type ProgramText,
   type WizardStep,
 } from "@/merchant/loyalty-rules";
 import { freezeLoyaltyVersion } from "@/merchant/loyalty";
@@ -59,18 +57,12 @@ export const saveLoyaltyStep = async (
   if (step === "reward") {
     const parsed = rewardStepSchema.safeParse(values);
     if (!parsed.success) return firstIssue(parsed.error);
-    const texts = parsed.data as unknown as Record<ProgramLanguage, ProgramText>;
-    const copy = parseCopy((language, field) => texts[language]?.[field] ?? "");
-    if (!copy.ok)
-      return {
-        ok: false,
-        error: copy.problem.field,
-        field: `${copy.problem.language}.${copy.problem.field}`,
-      };
+    const copy = parseCopy((field) => parsed.data[field]);
+    if (!copy.ok) return { ok: false, error: copy.problem.field, field: copy.problem.field };
     const stamps = parseCount(parsed.data.stampsRequired, limits.stamps);
     if (!stamps.ok || stamps.value === null)
       return { ok: false, error: "stamps", field: "stampsRequired" };
-    data = { copy: copy.copy, stampsRequired: stamps.value };
+    data = { copy: copy.copy, stampsRequired: stamps.value, stampIcon: parsed.data.stampIcon };
   }
 
   if (step === "earning") {

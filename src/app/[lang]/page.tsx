@@ -19,9 +19,9 @@ const HomePage = async ({ params }: PageProps<"/[lang]">) => {
   return (
     <div className="relative isolate">
       <PageBackground />
-      <Hero hero={dict.hero} mockup={dict.mockup} />
+      <Hero locale={lang} hero={dict.hero} mockup={dict.mockup} />
       <Problem problem={dict.problem} />
-      <Features features={dict.features} />
+      <Features locale={lang} features={dict.features} />
       <Enroll enroll={dict.enroll} />
       <Benefits benefits={dict.benefits} />
       <Pricing locale={lang} pricing={dict.pricing} />

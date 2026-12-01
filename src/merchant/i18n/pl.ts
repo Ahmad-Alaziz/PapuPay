@@ -152,8 +152,6 @@ export const pl: DashboardDictionary = {
       logoTitle: "Logo",
       logoBody:
         "Widoczne w zaokrąglonym kwadracie u góry ekranu gościa i na każdej pieczątce. Po wybraniu przesuń je i przybliż, aby je wykadrować.",
-      logoWhiteTitle: "Białe logo",
-      logoWhiteBody: "Opcjonalnie. Biała wersja na zdjęcie banera i karty gości w Apple Wallet.",
       themeTitle: "Kolory i czcionka",
       themeBody: "Wybierz motyw kolorystyczny ekranów dla gości.",
       themeLabel: "Motyw kolorystyczny",
@@ -276,11 +274,16 @@ export const pl: DashboardDictionary = {
       namePlaceholder: "Kawowe nagrody",
       rewardLabel: "Nagroda",
       rewardPlaceholder: "darmową kawę",
-      descriptionLabel: "Krótki opis (opcjonalnie)",
-      descriptionPlaceholder: "Pieczątka za każdą wizytę.",
-      languageNote:
-        "Polski jest wymagany; goście z telefonem w innym języku zobaczą wersję polską, jeśli brakuje ich języka.",
-      moreLanguages: "Rosyjski i ukraiński (opcjonalnie)",
+      stampIconLabel: "Ikona pieczątki",
+      stampIconHint: "Co pokazuje każda zebrana pieczątka na karcie gościa.",
+      stampIcons: {
+        "finger-heart": "Serduszko z palców",
+        heart: "Serce",
+        star: "Gwiazdka",
+        coffee: "Filiżanka",
+        check: "Ptaszek",
+        logo: "Twoje logo",
+      },
     },
     earning: {
       title: "Jak goście zbierają pieczątki?",
@@ -359,7 +362,6 @@ export const pl: DashboardDictionary = {
     errors: {
       name: "Podaj nazwę programu (2–60 znaków).",
       reward: "Opisz nagrodę (2–80 znaków).",
-      description: "Opis może mieć maksymalnie 200 znaków.",
       stamps: "Wybierz od 2 do 50 pieczątek.",
       method: "Wybierz sposób zbierania pieczątek.",
       amount: "Podaj kwotę od 1 do 10 000 zł, np. 20 lub 20,50.",
@@ -369,7 +371,6 @@ export const pl: DashboardDictionary = {
       months: "Podaj liczbę miesięcy od 1 do 60.",
       order: "Zacznij od nagrody.",
     },
-    languages: { pl: "Polski", en: "Angielski", ru: "Rosyjski", uk: "Ukraiński" },
   },
   counter: {
     title: "Lada",

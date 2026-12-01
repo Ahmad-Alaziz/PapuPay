@@ -15,7 +15,7 @@ export const AuthFrame = ({ locale, languageLabel, pendingLabel, children }: Aut
   return (
     <div lang={locale} className="flex min-h-dvh flex-col px-4 py-6 sm:px-8">
       <div className="mx-auto flex w-full max-w-md items-center justify-between">
-        <Logo className="[&_svg]:size-8 [&>span]:text-[1.45rem]" />
+        <Logo size={32} />
         <LanguageMenu locale={locale} label={languageLabel} pendingLabel={pendingLabel} />
       </div>
       <main

@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { Language } from "./catalog";
 import { guestRequest, isGuestServiceUnavailable, type LoyaltyCard } from "./api";
 import { GuestLink, useVenue } from "./VenueContext";
+import { isStampIcon } from "./home/stamp-icons";
 import { LoyaltyCardFace } from "./home/LoyaltyCardFace";
 import { WalletPocket } from "./WalletPocket";
 import { AppleWalletLink, GoogleWalletButton } from "./WalletActions";
@@ -13,6 +14,7 @@ import {
 } from "./walletAvailability";
 import "./guest-flow.css";
 import "./wallet.css";
+import "./loyalty-card.css";
 
 const QRCode = lazy(() => import("./QRCode").then(({ QRCode }) => ({ default: QRCode })));
 
@@ -154,7 +156,7 @@ export const Wallet = ({ language }: WalletProps) => {
   const providers = typeof result === "object" ? result : null;
   const status = typeof result === "string" ? result : result.status;
   const card = preview?.apiBase === apiBase ? preview.card : null;
-  const programText = venue.loyalty?.text?.[language] ?? venue.loyalty?.text?.pl;
+  const programText = venue.loyalty?.text?.pl;
   const appleDevice = canOpenAppleWallet(navigator.userAgent);
   const googleReady = providers?.googleStatus === "ready";
   const applePass = providers?.passUrl;
@@ -185,6 +187,7 @@ export const Wallet = ({ language }: WalletProps) => {
           logoUrl={venue.logoUrl}
           programName={programText?.name}
           reward={programText?.reward}
+          stampIcon={isStampIcon(venue.loyalty?.stampIcon) ? venue.loyalty.stampIcon : undefined}
           goal={card?.goal ?? venue.loyalty?.stampsRequired ?? 6}
           stamps={card ? card.stamps : null}
           rewardAvailable={card?.rewardAvailable}

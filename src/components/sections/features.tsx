@@ -1,14 +1,14 @@
+import type { ReactNode } from "react";
 import { BookOpen, Check, Stamp, Star, type LucideIcon } from "lucide-react";
 import { Section, SectionHeading } from "@/components/section";
 import { Reveal } from "@/components/motion/reveal";
-import {
-  LoyaltyMockup,
-  MenuEditorMockup,
-  ReviewMockup,
-} from "@/components/illustrations/feature-mockups";
+import { Badge } from "@/components/ui/badge";
+import { FeatureIndex } from "@/components/sections/feature-index";
+import { LoyaltyFrame, MenuFrame, ReviewsFrame } from "@/components/sections/feature-frames";
 import { sectionIds } from "@/lib/site";
 import { cn } from "@/lib/utils";
 import type { Dictionary } from "@/i18n/dictionaries";
+import type { Locale } from "@/i18n/config";
 
 interface FeatureCopy {
   tag: string;
@@ -17,61 +17,81 @@ interface FeatureCopy {
   points: string[];
 }
 
-interface RowProps {
+interface FeatureModuleProps {
+  id: string;
   feature: FeatureCopy;
   Icon: LucideIcon;
-  panel: string;
-  reverse?: boolean;
+  /** The frame's tint behind the product. */
+  tint: string;
   badge?: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
-const FeatureRow = ({ feature, Icon, panel, reverse, badge, children }: RowProps) => {
+/** One tool: what it is and does, then the product doing it. */
+const FeatureModule = ({ id, feature, Icon, tint, badge, children }: FeatureModuleProps) => {
   return (
-    <li className="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
-      <Reveal className={cn(reverse && "lg:order-last")}>
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex -rotate-2 items-center gap-1.5 rounded-md bg-leaf px-2.5 py-1 font-mono text-xs font-semibold tracking-wide text-cream uppercase">
-            <Icon className="size-3.5 text-lime" aria-hidden="true" />
-            {feature.tag}
-          </span>
-          {badge ? (
-            <span className="rounded-full border border-papaya-ink/40 px-2.5 py-0.5 text-xs font-bold text-papaya-ink">
-              {badge}
-            </span>
-          ) : null}
+    <article id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28">
+      <Reveal className="grid gap-6 md:grid-cols-[5fr_6fr] md:gap-10">
+        <div>
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge className="h-6 gap-1.5 rounded-md bg-leaf px-2.5 font-mono tracking-wide text-cream uppercase">
+              <Icon className="text-lime" aria-hidden="true" />
+              {feature.tag}
+            </Badge>
+            {badge ? (
+              <Badge
+                variant="outline"
+                className="h-6 border-papaya-ink/40 font-bold text-papaya-ink"
+              >
+                {badge}
+              </Badge>
+            ) : null}
+          </div>
+          <h3
+            id={`${id}-title`}
+            className="mt-4 text-3xl leading-tight font-bold text-balance sm:text-4xl"
+          >
+            {feature.title}
+          </h3>
         </div>
-        <h3 className="mt-5 text-3xl leading-tight font-bold sm:text-4xl">{feature.title}</h3>
-        <p className="mt-4 text-lg leading-relaxed text-muted-foreground">{feature.body}</p>
-        <ul className="mt-6 space-y-3">
-          {feature.points.map((point) => (
-            <li key={point} className="flex gap-3 font-semibold">
-              <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-lime text-leaf">
-                <Check className="size-3" strokeWidth={3} aria-hidden="true" />
-              </span>
-              {point}
-            </li>
-          ))}
-        </ul>
+        <div>
+          <p className="text-lg leading-relaxed text-muted-foreground">{feature.body}</p>
+          <ul className="mt-5 border-t border-leaf/15">
+            {feature.points.map((point) => (
+              <li
+                key={point}
+                className="flex gap-3 border-b border-leaf/15 py-3 font-semibold text-leaf"
+              >
+                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-lime">
+                  <Check className="size-3" strokeWidth={3} aria-hidden="true" />
+                </span>
+                {point}
+              </li>
+            ))}
+          </ul>
+        </div>
       </Reveal>
       <Reveal
         delay={0.1}
         className={cn(
-          "relative overflow-hidden rounded-[2rem] px-5 py-10 sm:px-10 sm:py-12",
-          panel,
+          "relative mt-8 grid min-h-[30rem] place-items-center overflow-hidden rounded-[2rem] px-5 py-10 sm:p-11",
+          tint,
         )}
       >
         {children}
       </Reveal>
-    </li>
+    </article>
   );
 };
 
 export interface FeaturesProps {
+  locale: Locale;
   features: Dictionary["features"];
 }
 
-export const Features = ({ features }: FeaturesProps) => {
+const moduleIds = { menu: "feature-menu", reviews: "feature-reviews", loyalty: "feature-loyalty" };
+
+export const Features = ({ locale, features }: FeaturesProps) => {
   return (
     <Section id={sectionIds.features} aria-labelledby="features-title">
       <SectionHeading
@@ -79,24 +99,45 @@ export const Features = ({ features }: FeaturesProps) => {
         eyebrow={features.eyebrow}
         title={features.title}
         intro={features.intro}
-        align="center"
       />
-      <ul className="mt-16 space-y-20 sm:space-y-24">
-        <FeatureRow feature={features.menu} Icon={BookOpen} panel="bg-peach">
-          <MenuEditorMockup copy={features.menu.mock} />
-        </FeatureRow>
-        <FeatureRow feature={features.reviews} Icon={Star} panel="bg-lime" reverse>
-          <ReviewMockup copy={features.reviews.mock} />
-        </FeatureRow>
-        <FeatureRow
-          feature={features.loyalty}
-          Icon={Stamp}
-          panel="bg-papaya"
-          badge={features.earlyAccess}
-        >
-          <LoyaltyMockup copy={features.loyalty.mock} />
-        </FeatureRow>
-      </ul>
+      <div className="mt-12 grid gap-10 lg:mt-16 lg:grid-cols-[240px_minmax(0,1fr)] lg:gap-16">
+        <FeatureIndex
+          label={features.indexLabel}
+          note={features.indexNote}
+          items={[
+            { id: moduleIds.menu, label: features.menu.tag, dot: "bg-papaya" },
+            { id: moduleIds.reviews, label: features.reviews.tag, dot: "bg-[#7cb342]" },
+            { id: moduleIds.loyalty, label: features.loyalty.tag, dot: "bg-leaf" },
+          ]}
+        />
+        <div className="space-y-20 sm:space-y-28">
+          <FeatureModule
+            id={moduleIds.menu}
+            feature={features.menu}
+            Icon={BookOpen}
+            tint="bg-peach"
+          >
+            <MenuFrame copy={features.menu.mock} locale={locale} />
+          </FeatureModule>
+          <FeatureModule
+            id={moduleIds.reviews}
+            feature={features.reviews}
+            Icon={Star}
+            tint="bg-lime/70"
+          >
+            <ReviewsFrame copy={features.reviews.mock} locale={locale} />
+          </FeatureModule>
+          <FeatureModule
+            id={moduleIds.loyalty}
+            feature={features.loyalty}
+            Icon={Stamp}
+            tint="bg-papaya/85"
+            badge={features.earlyAccess}
+          >
+            <LoyaltyFrame copy={features.loyalty.mock} locale={locale} />
+          </FeatureModule>
+        </div>
+      </div>
     </Section>
   );
 };

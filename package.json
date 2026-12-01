@@ -14,8 +14,6 @@
     "test:server": "vitest run src/guest-api",
     "test": "npm run test:guest && npm run test:merchant && npm run test:server",
     "test:routes": "node --test scripts/test-web-routes.mjs",
-    "prebuild": "node scripts/embed-launch-brand.mjs",
-    "predev": "node scripts/embed-launch-brand.mjs",
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
     "db:deploy": "prisma migrate deploy",

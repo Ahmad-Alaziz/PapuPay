@@ -1,16 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Manrope, Outfit } from "next/font/google";
-import { PapayaMarkSymbol } from "@/components/brand/logo";
+import { Manrope } from "next/font/google";
+import { brandFont } from "@/lib/brand-font";
 import { venueFontVariables } from "@/lib/venue-fonts";
 import "../globals.css";
-
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin", "latin-ext"],
-  weight: ["600", "700", "800"],
-  display: "swap",
-});
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -39,11 +32,8 @@ interface DashboardRootLayoutProps {
 
 const DashboardRootLayout = ({ children }: DashboardRootLayoutProps) => {
   return (
-    <html lang="pl" className={`${outfit.variable} ${manrope.variable} ${venueFontVariables}`}>
-      <body className="min-h-dvh overflow-x-clip">
-        <PapayaMarkSymbol />
-        {children}
-      </body>
+    <html lang="pl" className={`${brandFont.variable} ${manrope.variable} ${venueFontVariables}`}>
+      <body className="min-h-dvh overflow-x-clip">{children}</body>
     </html>
   );
 };

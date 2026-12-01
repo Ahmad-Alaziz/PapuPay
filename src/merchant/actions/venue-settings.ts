@@ -183,7 +183,7 @@ export const clearReviews = async (venueId: string): Promise<ActionResult> => {
 type UploadError = "forbidden" | "type" | "size" | "failed" | "mismatch";
 export type UploadResult = { ok: true } | { ok: false; error: UploadError };
 
-const uploadKind = z.enum(["LOGO", "LOGO_WHITE", "BANNER", "MENU_PDF"]);
+const uploadKind = z.enum(["LOGO", "BANNER", "MENU_PDF"]);
 const menuLanguage = z.enum(menuLanguages);
 
 const column = (kind: UploadKind, language?: MenuLanguage) => {
@@ -197,9 +197,7 @@ const column = (kind: UploadKind, language?: MenuLanguage) => {
       } as const
     )[language ?? "pl"];
   }
-  return (
-    { LOGO: "logoAssetId", LOGO_WHITE: "logoWhiteAssetId", BANNER: "bannerAssetId" } as const
-  )[kind];
+  return ({ LOGO: "logoAssetId", BANNER: "bannerAssetId" } as const)[kind];
 };
 
 const pathPattern = (venueId: string, kind: UploadKind) => {

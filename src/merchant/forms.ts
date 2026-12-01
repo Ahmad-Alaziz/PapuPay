@@ -2,6 +2,7 @@
 // people type, before anything is sent; server actions parse the same schema
 // again, so a crafted request can't skip it. Messages are short codes that each
 // form maps to text in the dashboard's language.
+import { stampIcons } from "@/guest/home/stamp-icons";
 import { z } from "zod";
 import {
   effectivePerTransaction,
@@ -73,40 +74,25 @@ export type MerchantValues = z.infer<typeof merchantFormSchema>;
 
 // Loyalty wizard steps.
 
-const programText = z.object({ name: z.string(), description: z.string(), reward: z.string() });
-
 export const rewardStepSchema = z
   .object({
     stampsRequired: z.string(),
-    pl: programText,
-    en: programText,
-    ru: programText,
-    uk: programText,
+    name: z.string(),
+    reward: z.string(),
+    stampIcon: z.enum(stampIcons),
   })
   .superRefine((value, context) => {
     const stamps = parseCount(value.stampsRequired, limits.stamps);
     if (!stamps.ok || stamps.value === null) {
       context.addIssue({ code: "custom", path: ["stampsRequired"], message: "stamps" });
     }
-    for (const language of ["pl", "en", "ru", "uk"] as const) {
-      const entry = value[language];
-      const started = Boolean(entry.name.trim() || entry.description.trim() || entry.reward.trim());
-      if (language !== "pl" && !started) continue;
-      const name = entry.name.trim();
-      const reward = entry.reward.trim();
-      if (name.length < limits.name.min || name.length > limits.name.max) {
-        context.addIssue({ code: "custom", path: [language, "name"], message: "name" });
-      }
-      if (reward.length < limits.reward.min || reward.length > limits.reward.max) {
-        context.addIssue({ code: "custom", path: [language, "reward"], message: "reward" });
-      }
-      if (entry.description.trim().length > limits.description.max) {
-        context.addIssue({
-          code: "custom",
-          path: [language, "description"],
-          message: "description",
-        });
-      }
+    const name = value.name.trim();
+    const reward = value.reward.trim();
+    if (name.length < limits.name.min || name.length > limits.name.max) {
+      context.addIssue({ code: "custom", path: ["name"], message: "name" });
+    }
+    if (reward.length < limits.reward.min || reward.length > limits.reward.max) {
+      context.addIssue({ code: "custom", path: ["reward"], message: "reward" });
     }
   });
 

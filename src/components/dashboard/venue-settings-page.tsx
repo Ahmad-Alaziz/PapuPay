@@ -1,3 +1,4 @@
+import { isStampIcon } from "@/guest/home/stamp-icons";
 import type { ReactNode } from "react";
 import type { OrganizationContext } from "@/merchant/auth/organization";
 import type { DashboardDictionary, DashboardLocale } from "@/merchant/i18n";
@@ -40,8 +41,9 @@ export const VenueSettingsPage = async ({
     loyalty && loyalty.completed.has("reward")
       ? {
           stampsRequired: loyalty.rules.stampsRequired,
-          programName: loyalty.copy[locale]?.name ?? loyalty.copy.pl.name,
-          reward: loyalty.copy[locale]?.reward ?? loyalty.copy.pl.reward,
+          programName: loyalty.copy.pl.name,
+          reward: loyalty.copy.pl.reward,
+          stampIcon: isStampIcon(loyalty.program.stampIcon) ? loyalty.program.stampIcon : undefined,
         }
       : null;
   return (

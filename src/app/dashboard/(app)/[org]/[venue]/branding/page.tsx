@@ -68,22 +68,6 @@ const Branding = async ({
           labels={t.venue.upload}
           title={copy.logoTitle}
         />
-        <div className="mt-8 border-t border-border pt-6">
-          <h3 className="font-semibold">{copy.logoWhiteTitle}</h3>
-          <p className="mt-1 mb-4 text-sm leading-relaxed text-muted-foreground">
-            {copy.logoWhiteBody}
-          </p>
-          <AssetUpload
-            venueId={venue.id}
-            kind="LOGO_WHITE"
-            current={draft.logoWhite}
-            accept={imageTypes}
-            hint={t.venue.upload.imageHint}
-            labels={t.venue.upload}
-            title={copy.logoWhiteTitle}
-            surface="dark"
-          />
-        </div>
       </Panel>
 
       <BrandingForm

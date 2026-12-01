@@ -31,7 +31,7 @@ export const describeRuleItems = (
   locale: Locale,
   t: Copy,
 ) => {
-  const reward = copy[locale]?.reward ?? copy.pl.reward;
+  const reward = copy.pl.reward;
   const items: { text: string; step: WizardStep | null }[] = [
     { text: t.summary.goal(rules.stampsRequired, reward), step: "reward" },
   ];
@@ -78,7 +78,7 @@ export const GuestCardPreview = ({
   t,
 }: GuestCardPreviewProps) => {
   const colours = themePresets[theme];
-  const text = copy[locale] ?? copy.pl;
+  const text = copy.pl;
   const shown = Math.min(rules.stampsRequired, 20);
   return (
     <div
@@ -93,11 +93,6 @@ export const GuestCardPreview = ({
         {venueName}
       </p>
       <p className="mt-1 text-xl leading-tight font-bold">{text.name}</p>
-      {text.description ? (
-        <p className="mt-1 text-sm" style={{ color: colours.muted }}>
-          {text.description}
-        </p>
-      ) : null}
       <div className="mt-4 rounded-2xl p-4" style={{ background: colours.surface }}>
         <ul aria-hidden="true" className="grid grid-cols-5 gap-2">
           {Array.from({ length: shown }, (_, slot) => (

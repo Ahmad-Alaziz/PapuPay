@@ -1,0 +1,13 @@
+/* The website's phones: a tap on a part of the guest home. */
+.demo-part {
+  position: relative;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.demo-part[data-pressed] {
+  transform: scale(0.95);
+}
+
+.demo-part[data-pressed] .vh-tile {
+  box-shadow: 0 0 0 3px var(--vh-accent);
+}

@@ -40,7 +40,7 @@ export const en = {
 
   mockup: {
     label:
-      "Preview of a venue page in PapuPay: buttons for the menu, a Google review and a loyalty card with seven of ten stamps collected.",
+      "Preview of a venue page in PapuPay: buttons for the menu, a Google review and a loyalty card. The phone taps the NFC sticker and collects the sixth of eight stamps.",
     venue: "Café Papaya",
     greeting: "Welcome back!",
     menu: "See the menu",
@@ -48,9 +48,9 @@ export const en = {
     review: "Leave a review",
     reviewSub: "Opens Google in one tap",
     loyalty: "Your loyalty card",
-    loyaltySub: "7 of 10 stamps",
+    loyaltySub: "6 of 8 stamps",
     notificationTitle: "Stamp added!",
-    notificationBody: "3 more until a free coffee.",
+    notificationBody: "2 more until a free coffee.",
     sticker: "Tap or scan",
     tagline: "Tap. Scan. Come back.",
   },
@@ -86,6 +86,9 @@ export const en = {
     intro:
       "Start with what you need today and switch on the rest when you're ready. Everything runs from the same sticker and the same dashboard.",
     earlyAccess: "Early access",
+    indexLabel: "Tools",
+    indexNote:
+      "Each tool works on its own. Start with one and switch on the others when you are ready.",
     menu: {
       tag: "Digital menu",
       title: "A menu you can change in seconds.",

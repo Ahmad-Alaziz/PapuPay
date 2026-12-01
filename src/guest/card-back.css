@@ -1,0 +1,180 @@
+/* The back of the loyalty card: the same card colours, with the code to show at the counter. */
+.cb {
+  --cb-card: var(--vh-ink, #102e24);
+  --cb-text: var(--vh-paper, #fff9ee);
+  --cb-soft: color-mix(in srgb, var(--cb-text) 66%, transparent);
+
+  display: grid;
+  gap: 14px;
+  padding: 18px 18px 16px;
+  border-radius: 24px;
+  color: var(--cb-text);
+  background:
+    radial-gradient(
+      120% 140% at 0% 100%,
+      color-mix(in srgb, var(--cb-text) 9%, transparent),
+      transparent 55%
+    ),
+    var(--cb-card);
+  text-align: start;
+}
+
+.cb-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.cb-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  outline: none;
+}
+
+.cb-flip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid color-mix(in srgb, var(--cb-text) 26%, transparent);
+  border-radius: 50%;
+  color: inherit;
+  background: color-mix(in srgb, var(--cb-text) 10%, transparent);
+  cursor: pointer;
+}
+
+.cb-lead {
+  margin: -4px 0 0;
+  color: var(--cb-soft);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.cb-code {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: min(100%, 196px);
+  aspect-ratio: 1;
+  padding: 12px;
+  border-radius: 18px;
+  color: #102e24;
+  background: #fff;
+}
+
+.cb-code .papu-qr {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cb-code[data-unavailable] {
+  aspect-ratio: auto;
+  font-size: 14px;
+  text-align: center;
+}
+
+.cb-number {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--cb-soft);
+  font-size: 12.5px;
+}
+
+.cb-number code {
+  color: var(--cb-text);
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+}
+
+.cb-wallets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.cb-wallet-options,
+.cb-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  color: var(--cb-card);
+  background: var(--cb-text);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cb-primary:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+
+.cb-note,
+.cb-terms,
+.cb-error {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  color: var(--cb-soft);
+  font-size: 12.5px;
+  line-height: 1.35;
+}
+
+.cb-terms {
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--cb-text) 16%, transparent);
+}
+
+.cb-error {
+  color: var(--cb-text);
+  font-weight: 600;
+}
+
+.cb-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--cb-text) 16%, transparent);
+  color: var(--cb-soft);
+  font-size: 12.5px;
+}
+
+.cb-refresh {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+
+.cb :is(button, a):focus-visible {
+  outline: 3px solid var(--vh-accent, #ff7a38);
+  outline-offset: 2px;
+}

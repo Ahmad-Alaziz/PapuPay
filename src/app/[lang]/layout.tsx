@@ -1,21 +1,15 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { Manrope, Outfit } from "next/font/google";
+import { Manrope } from "next/font/google";
+import { brandFont } from "@/lib/brand-font";
 import { MotionProvider } from "@/components/motion/motion-provider";
-import { PapayaMarkSymbol } from "@/components/brand/logo";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { hasLocale, locales, ogLocales } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { siteConfig } from "@/lib/site";
+import { venueFontVariables } from "@/lib/venue-fonts";
 import "../globals.css";
-
-const outfit = Outfit({
-  variable: "--font-outfit",
-  subsets: ["latin", "latin-ext"],
-  weight: ["600", "700", "800"],
-  display: "swap",
-});
 
 const manrope = Manrope({
   variable: "--font-manrope",
@@ -75,9 +69,8 @@ const RootLayout = async ({ children, params }: LayoutProps<"/[lang]">) => {
   const dict = getDictionary(lang);
 
   return (
-    <html lang={lang} className={`${outfit.variable} ${manrope.variable}`}>
+    <html lang={lang} className={`${brandFont.variable} ${manrope.variable} ${venueFontVariables}`}>
       <body className="min-h-dvh overflow-x-clip">
-        <PapayaMarkSymbol />
         <a
           href="#main"
           className="sr-only z-50 rounded-full bg-leaf px-5 py-3 font-semibold text-cream focus:not-sr-only focus:fixed focus:top-4 focus:left-4"

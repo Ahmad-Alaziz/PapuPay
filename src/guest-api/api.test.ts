@@ -17,7 +17,6 @@ const live = (overrides: Partial<Omit<LiveVenue, "stamp">> = {}): LiveVenue => {
       address: "Marszałkowska 1, Warszawa",
       mapUrl: null,
       logoUrl: "https://example.supabase.co/storage/v1/object/public/venue-assets/logo.png",
-      logoWhiteUrl: null,
       photoUrl: "https://example.supabase.co/storage/v1/object/public/venue-assets/banner.jpg",
       theme: { motionTheme: "berry" },
       reviewUrl: "https://g.page/r/CQAexample123/review",

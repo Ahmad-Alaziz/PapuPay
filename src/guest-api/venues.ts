@@ -72,7 +72,6 @@ const cleanBrand = (venue: VenueSettings) => {
     name: venue.name,
     address,
     logoUrl: publicAsset(venue.logoUrl),
-    logoWhiteUrl: publicAsset(venue.logoWhiteUrl),
     photoUrl: publicAsset(venue.photoUrl),
     mapUrl: publicAsset(venue.mapUrl),
     ...(hasPin ? { walletLocation: { latitude: pin!.latitude, longitude: pin!.longitude } } : {}),
