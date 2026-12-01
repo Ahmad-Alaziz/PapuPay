@@ -212,9 +212,9 @@ a.vh-card-link:active {
   grid-row: span 2;
 }
 
-/* The previews wrap each tile (for their animations); the wrapper fills the cell too. */
-.vh-grid-cell > *,
-.vh-grid-cell > * > * {
+/* The previews wrap each tile (for their animations); those wrappers, and only
+   they, fill the cell too, so a tall tile stays tall. */
+.vh-grid-cell :has(.vh-tile) {
   height: 100%;
 }
 
@@ -364,13 +364,15 @@ a.vh-address:focus-visible {
   opacity: 0.8;
 }
 
-/* The loyalty card turns over to show its code. Both sides share one grid
-   cell: the card keeps one height, whichever side is showing. */
+/* The loyalty card turns over to show its code. The front sets the card's
+   height; the back is laid over it at exactly that size, so turning never
+   changes the height. */
 .flip {
   perspective: 1600px;
 }
 
 .flip-inner {
+  position: relative;
   display: grid;
   transform-style: preserve-3d;
   transition: transform 0.85s cubic-bezier(0.3, 1.2, 0.4, 1);
@@ -392,6 +394,8 @@ a.vh-address:focus-visible {
 }
 
 .flip-back {
+  position: absolute;
+  inset: 0;
   transform: rotateY(180deg);
 }
 

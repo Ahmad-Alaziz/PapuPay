@@ -57,7 +57,7 @@ export const AppleWalletLink = ({
   if (compact) {
     return (
       <a
-        className="papu-wallet-apple-compact"
+        className="papu-wallet-compact"
         href={passUrl}
         onClick={onHandoff}
         aria-label={supported ? labels.apple : labels.appleDownload}
@@ -100,9 +100,28 @@ export interface GoogleWalletButtonProps {
   apiBase: string;
   language: Language;
   onHandoff?: () => void;
+  /** A small "Google Wallet" button matching the compact Apple one; messages are announced only. */
+  compact?: boolean;
 }
 
-export const GoogleWalletButton = ({ apiBase, language, onHandoff }: GoogleWalletButtonProps) => {
+/** Google Wallet's coloured card stack, small, for the compact button. */
+const GoogleWalletMark = () => {
+  return (
+    <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+      <rect x="2" y="3" width="16" height="9" rx="2.5" fill="#EA4335" />
+      <rect x="2" y="5.5" width="16" height="9" rx="2.5" fill="#FBBC04" />
+      <rect x="2" y="8" width="16" height="9" rx="2.5" fill="#34A853" />
+      <path d="M2 12.5h16v2a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 2 14.5z" fill="#4285F4" />
+    </svg>
+  );
+};
+
+export const GoogleWalletButton = ({
+  apiBase,
+  language,
+  onHandoff,
+  compact = false,
+}: GoogleWalletButtonProps) => {
   const labels = copy[language];
   const [phase, setPhase] = useState<"idle" | "opening" | "error">("idle");
   const active = useRef<AbortController | null>(null);
@@ -140,6 +159,26 @@ export const GoogleWalletButton = ({ apiBase, language, onHandoff }: GoogleWalle
       if (active.current === request) active.current = null;
     }
   };
+
+  if (compact) {
+    return (
+      <>
+        <button
+          className="papu-wallet-compact"
+          type="button"
+          aria-disabled={phase === "opening"}
+          aria-label={labels.google}
+          onClick={() => void add()}
+        >
+          <GoogleWalletMark />
+          <span aria-hidden="true">Google Wallet</span>
+        </button>
+        <span className="guest-sr-only" role="status">
+          {phase === "opening" ? labels.preparing : phase === "error" ? labels.failed : ""}
+        </span>
+      </>
+    );
+  }
 
   return (
     <div className="papu-wallet-google">

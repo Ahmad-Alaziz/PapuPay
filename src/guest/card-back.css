@@ -7,9 +7,14 @@
 
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
+  /* One row as tall as the card allows: the code scales to fit it. */
+  grid-template-rows: minmax(0, 1fr);
+  /* The QR code and the text beside it share the same top and bottom. */
+  align-items: stretch;
   gap: 14px;
-  padding: 16px;
+  height: 100%;
+  overflow: hidden;
+  padding: 14px;
   border-radius: 24px;
   color: var(--cb-text);
   background:
@@ -35,9 +40,9 @@
 .cb-code {
   display: grid;
   place-items: center;
-  width: 132px;
+  height: 100%;
   aspect-ratio: 1;
-  padding: 9px;
+  padding: 8px;
   border-radius: 16px;
   color: #102e24;
   background: #fff;
@@ -46,7 +51,7 @@
 .cb-code .papu-qr {
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
 }
 
 .cb-code[data-unavailable] {
@@ -54,11 +59,18 @@
   text-align: center;
 }
 
+/* Title and card number at the top, the Wallet at the bottom. */
 .cb-side {
-  display: grid;
-  align-content: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
   gap: 8px;
   min-width: 0;
+}
+
+.cb-top {
+  display: grid;
+  gap: 5px;
 }
 
 .cb-number {
@@ -77,68 +89,75 @@
   letter-spacing: 0.12em;
 }
 
-/* Both Wallets, small, one under the other. */
+/* Both Wallets: two identical small buttons, one under the other. */
 .cb-wallets {
   display: grid;
   justify-items: start;
-  gap: 5px;
+  gap: 6px;
 }
 
-.cb-wallets .papu-wallet-google {
-  display: contents;
-}
-
-.cb-wallets .papu-wallet-badge {
-  display: block;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
-}
-
-.cb-wallets .papu-wallet-badge img {
-  display: block;
-  height: 31px;
-  width: auto;
-}
-
-.cb-wallets .papu-wallet-google-message {
+.cb-hint {
   margin: 0;
+  color: var(--cb-soft);
   font-size: 11.5px;
+  line-height: 1.3;
 }
 
-.papu-wallet-apple-compact {
+.papu-wallet-compact {
+  /* As wide as its label. */
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 31px;
-  padding: 0 11px 0 7px;
-  border: 1px solid #a6a6a6;
-  border-radius: 8px;
+  height: 30px;
+  padding: 0 10px 0 6px;
+  border: 1px solid rgb(255 255 255 / 0.28);
+  border-radius: 9px;
   color: #fff;
   background: #000;
-  font-size: 13px;
+  font: inherit;
+  font-size: 12.5px;
   font-weight: 600;
   text-decoration: none;
   white-space: nowrap;
+  cursor: pointer;
 }
 
-.papu-wallet-apple-compact img {
+/* Same text on both, whatever the guest app's general link and button styles say. */
+.cb .papu-wallet-compact,
+.cb .papu-wallet-compact span {
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.papu-wallet-compact img,
+.papu-wallet-compact svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
   border-radius: 5px;
+}
+
+.papu-wallet-compact[aria-disabled="true"] {
+  opacity: 0.7;
+  cursor: progress;
 }
 
 /* Before the guest has a card: the join step, in the same space. */
 .cb-join {
   grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: none;
   align-content: center;
-  gap: 10px;
+  gap: 8px;
 }
 
 .cb-lead {
   margin: 0;
   color: var(--cb-soft);
-  font-size: 13.5px;
-  line-height: 1.4;
+  font-size: 13px;
+  line-height: 1.35;
 }
 
 .cb-primary {
@@ -146,7 +165,7 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 44px;
+  min-height: 40px;
   padding: 0 18px;
   border: 0;
   border-radius: 999px;

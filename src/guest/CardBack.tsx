@@ -1,5 +1,5 @@
 import { useEffect, useState, type MouseEvent } from "react";
-import { ArrowRight, Check } from "papu-guest-icons";
+import { ArrowRight } from "papu-guest-icons";
 import type { Language } from "./catalog";
 import { copy } from "./copy";
 import { useVenue } from "./VenueContext";
@@ -14,6 +14,7 @@ type CodeRenderer = (typeof import("./QRCode"))["QRCode"];
 
 const labels = {
   en: {
+    walletHint: "Keep it in your wallet for your next visit.",
     flipBack: "Show the stamps",
     checkout: "Show at the counter",
     cardNumber: "Card number",
@@ -26,6 +27,7 @@ const labels = {
     unavailable: "Loyalty is temporarily unavailable at this venue.",
   },
   pl: {
+    walletHint: "Zapisz ją w portfelu na następną wizytę.",
     flipBack: "Pokaż pieczątki",
     checkout: "Pokaż przy kasie",
     cardNumber: "Numer karty",
@@ -38,6 +40,7 @@ const labels = {
     unavailable: "Karty lojalnościowe są chwilowo niedostępne w tym lokalu.",
   },
   ru: {
+    walletHint: "Сохраните её в кошельке для следующего визита.",
     flipBack: "Показать отметки",
     checkout: "Покажите на кассе",
     cardNumber: "Номер карты",
@@ -50,6 +53,7 @@ const labels = {
     unavailable: "Карты лояльности временно недоступны в этом заведении.",
   },
   uk: {
+    walletHint: "Збережіть її в гаманці для наступного візиту.",
     flipBack: "Показати штампи",
     checkout: "Покажіть на касі",
     cardNumber: "Номер картки",
@@ -103,7 +107,6 @@ export const CardBack = ({ language, state, onFlipBack }: CardBackProps) => {
   }, []);
 
   const appleDevice = canOpenAppleWallet(navigator.userAgent);
-  const googleReady = wallet?.googleStatus === "ready";
 
   // Taps on the card itself turn it over; its buttons and links do their own thing.
   const flipOnTap = (event: MouseEvent<HTMLElement>) => {
@@ -136,10 +139,11 @@ export const CardBack = ({ language, state, onFlipBack }: CardBackProps) => {
               <span aria-live="polite">{joining ? t.creating : t.join}</span>
               <ArrowRight size={17} aria-hidden="true" />
             </button>
-            <p className="cb-note">
-              <Check size={14} aria-hidden="true" />
-              {stale ? t.connection : t.noAccount}
-            </p>
+            {stale && (
+              <p className="cb-error" role="alert">
+                {t.connection}
+              </p>
+            )}
           </>
         )}
         {failed && (
@@ -172,25 +176,35 @@ export const CardBack = ({ language, state, onFlipBack }: CardBackProps) => {
         )}
       </div>
       <div className="cb-side">
-        <h2 id="cb-title" tabIndex={-1}>
-          {text.checkout}
-        </h2>
-        <p className="cb-number">
-          <span>{text.cardNumber}</span>
-          <code dir="ltr">{card.code}</code>
-        </p>
-        {(wallet?.passUrl || googleReady) && (
+        <div className="cb-top">
+          <h2 id="cb-title" tabIndex={-1}>
+            {text.checkout}
+          </h2>
+          <p className="cb-number">
+            <span>{text.cardNumber}</span>
+            <code dir="ltr">{card.code}</code>
+          </p>
+        </div>
+        {/* The Wallet for this device: Apple on iPhone, iPad and Mac, Google
+            everywhere else. It shows even before PapuPay's Wallet keys are
+            configured (docs/venues-and-wallet.md); until then it can't add the card. */}
+        {apiBase && (
           <div className="cb-wallets">
-            {wallet?.passUrl && (
+            <p className="cb-hint">{text.walletHint}</p>
+            {appleDevice ? (
               <AppleWalletLink
                 language={language}
-                passUrl={wallet.passUrl}
-                supported={appleDevice}
+                passUrl={wallet?.passUrl ?? `${apiBase}/loyalty/apple-wallet.pkpass`}
+                supported
                 compact
               />
-            )}
-            {googleReady && apiBase && (
-              <GoogleWalletButton key={card.checkout} apiBase={apiBase} language={language} />
+            ) : (
+              <GoogleWalletButton
+                key={card.checkout}
+                apiBase={apiBase}
+                language={language}
+                compact
+              />
             )}
           </div>
         )}
