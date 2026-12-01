@@ -146,7 +146,8 @@ export const en = {
       bannerBody:
         "The photo at the top of the guest screen. After choosing it, drag and zoom to pick the part guests see. At least 1200 pixels across works best.",
       logoTitle: "Logo",
-      logoBody: "Shown on light backgrounds. A transparent PNG or WebP works best.",
+      logoBody:
+        "Shown in a rounded square at the top of the guest screen and on each stamp. After choosing it, drag and zoom to frame it.",
       logoWhiteTitle: "White logo",
       logoWhiteBody:
         "Optional. A white version for the banner photo and your guests’ Apple Wallet cards.",

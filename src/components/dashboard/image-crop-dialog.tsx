@@ -27,10 +27,16 @@ const loadImage = (src: string) => {
 };
 
 /**
- * Draws the chosen area into a JPEG no wider than `maxWidth`. Transparent
- * pixels become white, since JPEG has no transparency.
+ * Draws the chosen area into an image no wider than `maxWidth`: a JPEG for
+ * photos (transparent pixels become white) or a PNG that keeps transparency.
  */
-const cropToFile = async (src: string, area: Area, maxWidth: number, name: string) => {
+const cropToFile = async (
+  src: string,
+  area: Area,
+  maxWidth: number,
+  name: string,
+  keepTransparency: boolean,
+) => {
   const image = await loadImage(src);
   const scale = Math.min(1, maxWidth / area.width);
   const canvas = document.createElement("canvas");
@@ -38,8 +44,10 @@ const cropToFile = async (src: string, area: Area, maxWidth: number, name: strin
   canvas.height = Math.round(area.height * scale);
   const context = canvas.getContext("2d");
   if (!context) return null;
-  context.fillStyle = "#ffffff";
-  context.fillRect(0, 0, canvas.width, canvas.height);
+  if (!keepTransparency) {
+    context.fillStyle = "#ffffff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+  }
   context.imageSmoothingQuality = "high";
   context.drawImage(
     image,
@@ -52,12 +60,9 @@ const cropToFile = async (src: string, area: Area, maxWidth: number, name: strin
     canvas.width,
     canvas.height,
   );
-  const blob = await new Promise<Blob | null>((resolve) =>
-    canvas.toBlob(resolve, "image/jpeg", 0.86),
-  );
-  return blob
-    ? new File([blob], name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" })
-    : null;
+  const [type, extension] = keepTransparency ? ["image/png", ".png"] : ["image/jpeg", ".jpg"];
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.86));
+  return blob ? new File([blob], name.replace(/\.\w+$/, "") + extension, { type }) : null;
 };
 
 export interface ImageCropDialogProps {
@@ -65,6 +70,8 @@ export interface ImageCropDialogProps {
   source: { file: File; url: string } | null;
   aspect: number;
   maxWidth: number;
+  /** Saves a PNG that keeps transparent areas (logos), not a JPEG (photos). */
+  keepTransparency?: boolean;
   labels: DashboardDictionary["venue"]["upload"];
   onCancel: () => void;
   onCropped: (file: File) => void;
@@ -78,6 +85,7 @@ export const ImageCropDialog = ({
   source,
   aspect,
   maxWidth,
+  keepTransparency = false,
   labels,
   onCancel,
   onCropped,
@@ -93,7 +101,7 @@ export const ImageCropDialog = ({
     if (!source || !area) return;
     setWorking(true);
     try {
-      const file = await cropToFile(source.url, area, maxWidth, source.file.name);
+      const file = await cropToFile(source.url, area, maxWidth, source.file.name, keepTransparency);
       if (file) onCropped(file);
     } finally {
       setWorking(false);

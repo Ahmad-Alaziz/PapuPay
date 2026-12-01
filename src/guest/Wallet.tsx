@@ -1,8 +1,9 @@
-import { ArrowRight, CakeSlice, Gift, QrCode } from "papu-guest-icons";
+import { ArrowRight, QrCode } from "papu-guest-icons";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { Language } from "./catalog";
 import { guestRequest, isGuestServiceUnavailable, type LoyaltyCard } from "./api";
 import { GuestLink, useVenue } from "./VenueContext";
+import { LoyaltyCardFace } from "./home/LoyaltyCardFace";
 import { WalletPocket } from "./WalletPocket";
 import { AppleWalletLink, GoogleWalletButton } from "./WalletActions";
 import {
@@ -153,6 +154,7 @@ export const Wallet = ({ language }: WalletProps) => {
   const providers = typeof result === "object" ? result : null;
   const status = typeof result === "string" ? result : result.status;
   const card = preview?.apiBase === apiBase ? preview.card : null;
+  const programText = venue.loyalty?.text?.[language] ?? venue.loyalty?.text?.pl;
   const appleDevice = canOpenAppleWallet(navigator.userAgent);
   const googleReady = providers?.googleStatus === "ready";
   const applePass = providers?.passUrl;
@@ -176,53 +178,26 @@ export const Wallet = ({ language }: WalletProps) => {
         <h2 id="wallet-title">{t.title}</h2>
       </header>
       <div className="papu-wallet-stage" role="group" aria-label={t.preview}>
-        <div className="papu-wallet-preview">
-          <div className="papu-wallet-preview-brand">
-            {venue.logoWhiteUrl ? (
-              <img src={venue.logoWhiteUrl} alt={venue.name} />
-            ) : (
-              <strong>{venue.name}</strong>
-            )}
+        {/* The same card as on the home screen; the wallets show it with its QR code. */}
+        <LoyaltyCardFace
+          language={language}
+          venueName={venue.name}
+          logoUrl={venue.logoUrl}
+          programName={programText?.name}
+          reward={programText?.reward}
+          goal={card?.goal ?? venue.loyalty?.stampsRequired ?? 6}
+          stamps={card ? card.stamps : null}
+          rewardAvailable={card?.rewardAvailable}
+          invite={false}
+        />
+        {card && (
+          <div className="papu-qr-mount">
+            <Suspense fallback={<QrCode size={34} strokeWidth={1.35} aria-hidden="true" />}>
+              <QRCode key={card.checkout} value={card.checkout} label={t.qr} />
+            </Suspense>
+            <code>{card.code}</code>
           </div>
-          {card && (
-            <div className="papu-wallet-strip">
-              {card.goal > 0 && card.goal <= 8 && (
-                <div className="papu-wallet-punches" aria-hidden="true">
-                  {Array.from({ length: card.goal }, (_, index) => (
-                    <span
-                      key={index}
-                      data-earned={index < card.stamps || undefined}
-                      data-reward={index === card.goal - 1 || undefined}
-                    >
-                      {index === card.goal - 1 ? (
-                        <Gift />
-                      ) : index < card.stamps ? (
-                        <CakeSlice />
-                      ) : null}
-                    </span>
-                  ))}
-                </div>
-              )}
-              <p>{card.rewardAvailable ? t.reward : `${t.stamps} ${card.stamps} / ${card.goal}`}</p>
-            </div>
-          )}
-          <div className="papu-wallet-fields">
-            {card ? (
-              <div className="papu-wallet-barcode">
-                <Suspense
-                  fallback={<div className="papu-wallet-barcode-placeholder" aria-hidden="true" />}
-                >
-                  <QRCode key={card.checkout} value={card.checkout} label={t.qr} />
-                </Suspense>
-                <code>{card.code}</code>
-              </div>
-            ) : (
-              <div className="papu-wallet-placeholder" aria-hidden="true">
-                <QrCode size={34} strokeWidth={1.35} />
-              </div>
-            )}
-          </div>
-        </div>
+        )}
       </div>
 
       {status === "loading" && (

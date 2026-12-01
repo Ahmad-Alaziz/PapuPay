@@ -150,7 +150,8 @@ export const pl: DashboardDictionary = {
       bannerBody:
         "Zdjęcie u góry ekranu gościa. Po wybraniu przesuń je i przybliż, aby wskazać fragment, który zobaczą goście. Najlepiej co najmniej 1200 pikseli szerokości.",
       logoTitle: "Logo",
-      logoBody: "Wyświetlane na jasnym tle. Najlepiej PNG lub WebP z przezroczystym tłem.",
+      logoBody:
+        "Widoczne w zaokrąglonym kwadracie u góry ekranu gościa i na każdej pieczątce. Po wybraniu przesuń je i przybliż, aby je wykadrować.",
       logoWhiteTitle: "Białe logo",
       logoWhiteBody: "Opcjonalnie. Biała wersja na zdjęcie banera i karty gości w Apple Wallet.",
       themeTitle: "Kolory i czcionka",

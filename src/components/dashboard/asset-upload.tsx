@@ -18,12 +18,21 @@ const previewPart: Record<UploadKind, PreviewPart> = {
   MENU_PDF: "menu",
 };
 
+interface Cropping {
+  aspect: number;
+  maxWidth: number;
+  /** Tailwind aspect class for the thumbnail of the saved image. */
+  thumbnail: string;
+  keepTransparency?: boolean;
+}
+
 /**
- * Photos that are framed before upload: the banner fills the top of the guest
- * screen at about 5:4 (the App Clip draws it 0.8 × the screen width tall).
+ * Images framed before upload: the banner is the cover across the top quarter of
+ * the guest screen (about 16:9 on a phone); the logo sits in a rounded square.
  */
-const cropping: Partial<Record<UploadKind, { aspect: number; maxWidth: number }>> = {
-  BANNER: { aspect: 5 / 4, maxWidth: 1600 },
+const cropping: Partial<Record<UploadKind, Cropping>> = {
+  BANNER: { aspect: 16 / 9, maxWidth: 1600, thumbnail: "aspect-video" },
+  LOGO: { aspect: 1, maxWidth: 512, thumbnail: "aspect-square", keepTransparency: true },
 };
 /** Originals can be large; what's uploaded is the re-encoded crop, well under the limit. */
 const maxOriginalBytes = 25 * 1024 * 1024;
@@ -158,7 +167,7 @@ export const AssetUpload = ({
               alt={title}
               className={cn(
                 crop
-                  ? "aspect-[5/4] h-24 rounded-2xl border border-border object-cover"
+                  ? `${crop.thumbnail} h-24 rounded-2xl border border-border object-cover`
                   : "h-24 max-w-56 rounded-2xl border border-border object-contain p-2",
                 surface === "dark"
                   ? "bg-leaf"
@@ -222,6 +231,7 @@ export const AssetUpload = ({
           source={picked}
           aspect={crop.aspect}
           maxWidth={crop.maxWidth}
+          keepTransparency={crop.keepTransparency}
           labels={labels}
           onCancel={() => setPicked(null)}
           onCropped={(file) => {

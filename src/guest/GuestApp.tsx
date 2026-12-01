@@ -8,20 +8,7 @@ import {
   type MouseEvent,
 } from "react";
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "papu-guest-motion/react";
-import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Globe2,
-  MapPin,
-  ChevronDown,
-  BookOpen,
-  type LucideIcon,
-  Badge,
-  Star,
-  Wifi as WifiIcon,
-  X,
-} from "papu-guest-icons";
+import { ArrowLeft, ArrowUpRight, Globe2, ChevronDown, X } from "papu-guest-icons";
 import { guestLanguages, isGuestLanguage, type Language } from "./catalog";
 import { copy } from "./copy";
 import { guestRequest, type LoyaltyCard, type VenueStatus } from "./api";
@@ -32,11 +19,14 @@ import { MenuReader } from "./MenuReader";
 import { RestoreCard } from "./RestoreCard";
 import { parseRecoveryLink } from "./recovery-link";
 import { Wifi } from "./Wifi";
-import { PapuWelcomeMark } from "./PapuWelcomeMark";
+import { venueMenu } from "./MenuReader";
 import { guestPath, guestRoute, venueId, type View } from "./route";
-import { attachTicketPull } from "./ticketPull";
+import { VenueHome, type VenueHomeData } from "./home/VenueHome";
+import { venueThemeStyle } from "./home/theme";
 import "./guest.css";
 import "./destination-nav.css";
+// Last, so the themed screens override the older stylesheets above.
+import "./screens.css";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const initialLanguage = (): Language => {
@@ -117,13 +107,11 @@ const Sheet = ({
       if (trigger && trigger !== document.body && trigger.isConnected) {
         trigger.focus({ preventScroll: true });
       } else if (guestRoute(location.pathname).view === "home") {
-        const homeAction = document.querySelector<HTMLElement>(
-          `.papu-home-actions [data-destination="${view}"]`,
-        );
-        (
-          homeAction ??
-          document.querySelector<HTMLElement>('.papu-home-action[data-destination="menu"]')
-        )?.focus({ preventScroll: true });
+        // Back on the home screen, focus returns to the card or tile that opened this one.
+        const opener =
+          document.querySelector<HTMLElement>(`.vh [data-destination="${view}"]`) ??
+          document.querySelector<HTMLElement>(".vh [data-destination]");
+        opener?.focus({ preventScroll: true });
       }
     };
   }, [view]);
@@ -190,6 +178,8 @@ const fontStacks: Record<string, string> = {
 const themeStyle = (theme: VenueStatus["theme"]): CSSProperties => {
   const font = fontStacks[theme.font];
   return {
+    // The new screens read --vh-*; the older detail screens read the names below.
+    ...venueThemeStyle(theme),
     "--ink": theme.ink,
     "--blue": theme.ink,
     "--pine": theme.ink,
@@ -221,68 +211,6 @@ const VenueMark = ({ venue, onPhoto = false }: VenueMarkProps) => {
     />
   ) : (
     <span className="guest-venue-wordmark">{venue.name}</span>
-  );
-};
-
-const FooterBrand = () => {
-  return (
-    <span className="papu-footer-brand">
-      <PapuWelcomeMark />
-      <img src="/assets/papupay-wordmark.svg" alt="Papupay" width="115" height="29" />
-    </span>
-  );
-};
-
-interface HomeActionProps {
-  icon: LucideIcon;
-  label: string;
-  detail?: string;
-  destination: Exclude<View, "home" | "missing">;
-  href: string;
-  onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
-  external?: boolean;
-  pullable?: boolean;
-  primary?: boolean;
-}
-
-const HomeAction = ({
-  icon: Icon,
-  label,
-  detail,
-  destination,
-  href,
-  onClick,
-  external = false,
-  pullable = false,
-  primary = false,
-}: HomeActionProps) => {
-  const Direction = external ? ArrowUpRight : ArrowRight;
-  return (
-    <a
-      ref={pullable ? attachTicketPull : undefined}
-      className={`papu-home-action${primary ? " papu-home-action-primary" : ""}`}
-      data-destination={destination}
-      href={href}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener noreferrer" : undefined}
-      onClick={onClick}
-    >
-      <span className="papu-action-icon" aria-hidden="true">
-        <Icon className="papu-action-symbol" size={21} strokeWidth={1.8} />
-      </span>
-      <span className="papu-action-copy">
-        <span className="papu-action-label">{label}</span>
-        {detail && <span className="papu-action-detail">{detail}</span>}
-      </span>
-      <span
-        className={pullable ? "papu-action-tail papu-ticket-stub" : "papu-action-tail"}
-        aria-hidden="true"
-      >
-        <span className="papu-action-arrow">
-          <Direction size={16} strokeWidth={1.8} />
-        </span>
-      </span>
-    </a>
   );
 };
 
@@ -358,6 +286,14 @@ export const GuestApp = () => {
       });
     return () => controller.abort();
   }, [apiBase]);
+  useEffect(() => {
+    // Around the centred column (wider screens, overscroll), the page is the venue's paper.
+    if (!venue) return;
+    document.body.style.background = venue.theme.background;
+    return () => {
+      document.body.style.background = "";
+    };
+  }, [venue]);
   useEffect(() => {
     document.documentElement.lang = language;
     document.title = view === "home" ? venueName : `${screenTitle} · ${venueName}`;
@@ -449,113 +385,49 @@ export const GuestApp = () => {
         )}
       </main>
     );
-  const menuAction = (
-    <HomeAction
-      icon={BookOpen}
-      label={t.menu}
-      destination="menu"
-      href={path("menu")}
-      onClick={(event) => route(event, "menu")}
-      primary
-    />
-  );
-  const utilities = (
-    <>
-      <HomeAction
-        icon={WifiIcon}
-        label={t.homeWifi}
-        destination="wifi"
-        detail={!venue.wifi ? t.homeWifiAtCounter : undefined}
-        href={path("wifi")}
-        onClick={(event) => route(event, "wifi")}
-      />
-      <HomeAction
-        icon={Star}
-        label={reviewUrl ? t.reviewAction : t.review}
-        destination="reviews"
-        href={reviewUrl || path("reviews")}
-        external={Boolean(reviewUrl)}
-        onClick={(event) => (reviewUrl ? reviewClick(apiBase) : route(event, "reviews"))}
-      />
-    </>
-  );
-
+  const programText = venue.loyalty?.text?.[language] ?? venue.loyalty?.text?.pl;
+  const homeData: VenueHomeData = {
+    name: venue.name,
+    address: venue.address,
+    mapUrl: venue.mapUrl,
+    logoUrl: venue.logoUrl,
+    photoUrl: photo,
+    theme: venue.theme,
+    loyalty: venue.loyalty
+      ? {
+          goal: venue.loyalty.stampsRequired,
+          programName: programText?.name,
+          reward: programText?.reward,
+        }
+      : null,
+    card: balance ? { stamps: balance.stamps, rewardAvailable: balance.rewardAvailable } : null,
+    hasMenu: Boolean(venueMenu(venue, language).pdf),
+    hasWifi: Boolean(venue.wifi),
+    hasReview: Boolean(reviewUrl),
+  };
   return (
     <VenueContext.Provider value={{ venue, apiBase, navigate }}>
       <MotionConfig reducedMotion="user" transition={{ duration: 0.3, ease }}>
         <div className="guest-guest" data-venue={id} style={themeStyle(venue.theme)}>
-          <header className="papu-header">
-            <a
-              className="guest-venue-brand-link"
-              href={path("home")}
-              onClick={(event) => route(event, "home")}
-            >
-              <VenueMark venue={venue} onPhoto />
-            </a>
-            <VenueLanguage language={language} onChange={changeLanguage} />
-          </header>
-          <main className="papu-home">
-            <section className="papu-cover" aria-labelledby="guest-welcome" data-custom-cover>
-              {photo && (
-                <img
-                  className="papu-cover-photo"
-                  key={photo}
-                  src={photo}
-                  alt=""
-                  width={1296}
-                  height={864}
-                  fetchPriority="high"
-                  draggable={false}
-                />
-              )}
-              <div className="papu-cover-copy papu-home-width">
-                <h1 id="guest-welcome">{venue.name}</h1>
-                {menuAction}
-              </div>
-            </section>
-            <nav className="papu-home-actions papu-home-width" aria-label={t.guestServices}>
-              <div className="papu-home-action-group">
-                <HomeAction
-                  icon={Badge}
-                  label={t.homeCard}
-                  destination="card"
-                  detail={
-                    balance
-                      ? balance.rewardAvailable
-                        ? t.homeReward
-                        : `${balance.stamps} ${t.from} ${balance.goal} ${t.progress}`
-                      : t.cardNote
-                  }
-                  href={path("card")}
-                  onClick={(event) => route(event, "card")}
-                  pullable
-                />
-                {utilities}
-              </div>
-            </nav>
-          </main>
-          <footer className="papu-footer papu-home-width">
-            {venue.address && (
-              <div className="papu-footer-location">
-                <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
-                {venue.mapUrl ? (
-                  <a href={venue.mapUrl} target="_blank" rel="noopener noreferrer">
-                    {venue.address}
-                    <ArrowUpRight size={13} aria-hidden="true" />
-                  </a>
-                ) : (
-                  <span>{venue.address}</span>
-                )}
-              </div>
-            )}
-            <FooterBrand />
-          </footer>
+          <VenueHome
+            data={homeData}
+            language={language}
+            languageControl={<VenueLanguage language={language} onChange={changeLanguage} />}
+            links={{
+              card: { href: path("card"), onClick: (event) => route(event, "card") },
+              menu: { href: path("menu"), onClick: (event) => route(event, "menu") },
+              wifi: { href: path("wifi"), onClick: (event) => route(event, "wifi") },
+              reviews: reviewUrl
+                ? { href: reviewUrl, external: true, onClick: () => reviewClick(apiBase) }
+                : undefined,
+            }}
+          />
           <AnimatePresence mode="wait">
             {view !== "home" && (
               <Sheet
                 key={view === "restore" ? "card" : view}
                 navigation={
-                  ["menu", "card", "wifi", "reviews", "restore"].includes(view) ? (
+                  ["menu", "card", "wifi", "reviews", "restore", "wallet"].includes(view) ? (
                     <header className="guest-destination-nav">
                       <button
                         type="button"

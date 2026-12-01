@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "papu-guest-motion/react";
-import { ArrowRight, Check, Gift, MoreHorizontal, RefreshCw, WalletCards } from "papu-guest-icons";
+import { ArrowRight, Check, MoreHorizontal, RefreshCw, WalletCards } from "papu-guest-icons";
 import type { Language } from "./catalog";
 import { copy } from "./copy";
-import { GuestMotion } from "../GuestMotion";
+import { LoyaltyCardFace } from "./home/LoyaltyCardFace";
 import { observeStampBalance } from "./stampObservation";
 import { guestRequest, isGuestServiceUnavailable, type LoyaltyCard } from "./api";
 import { GuestLink, useVenue } from "./VenueContext";
@@ -107,19 +107,6 @@ const rewardProgress = (card: LoyaltyCard, language: Language) => {
   const plural = new Intl.PluralRules(language).select(remaining);
   const noun = labels.nouns[plural === "one" || plural === "few" ? plural : "other"];
   return labels.untilReward(remaining, noun);
-};
-
-interface PassIdentityProps {
-  name: string;
-  logo?: string;
-}
-
-const PassIdentity = ({ name, logo }: PassIdentityProps) => {
-  return logo ? (
-    <img className="papu-pass-identity" src={logo} alt={name} />
-  ) : (
-    <span className="papu-pass-identity">{name}</span>
-  );
 };
 
 export interface LoyaltyProps {
@@ -330,6 +317,27 @@ export const Loyalty = ({ language }: LoyaltyProps) => {
       if (id === request.current) setSaving(false);
     }
   };
+  const programText = venue.loyalty?.text?.[language] ?? venue.loyalty?.text?.pl;
+  // The same card as on the home screen and in the wallets.
+  const face = (
+    stamps: number | null,
+    goal: number,
+    rewardAvailable: boolean,
+    freshKey?: string | number,
+  ) => (
+    <LoyaltyCardFace
+      language={language}
+      venueName={venue.name}
+      logoUrl={venue.logoUrl}
+      programName={programText?.name}
+      reward={programText?.reward}
+      goal={goal}
+      stamps={stamps}
+      rewardAvailable={rewardAvailable}
+      freshKey={freshKey}
+      invite={false}
+    />
+  );
   const qr =
     card &&
     (typeof QRCode === "function" ? (
@@ -360,65 +368,25 @@ export const Loyalty = ({ language }: LoyaltyProps) => {
     <section className="guest-loyalty papu-loyalty" aria-labelledby="papu-loyalty-title">
       {card ? (
         <div key="card">
-          <div
-            className="papu-member-pass"
-            data-reward={(!error && card.rewardAvailable) || undefined}
-          >
-            <>
-              <header className="papu-pass-heading">
-                <PassIdentity name={venue.name} logo={venue.logoWhiteUrl} />
-                <h2 id="papu-loyalty-title" tabIndex={-1} ref={focusHeading}>
-                  {labels.checkout}
-                </h2>
-              </header>
-              <div className="papu-checkout-stub">
-                {!error && (card.rewardAvailable || card.visits === 0) && (
-                  <p className="papu-checkout-prompt">
-                    {card.rewardAvailable ? labels.claimReward : labels.firstStamp}
-                  </p>
-                )}
-                <div
-                  className="papu-qr-mount"
-                  data-unavailable={QRCode === "unavailable" || undefined}
-                >
-                  {qr}
-                </div>
-                <p className="papu-checkout-number">
-                  <span>{labels.cardNumber}</span> <code dir="ltr">{card.code}</code>
-                </p>
-              </div>
-              <div
-                className="papu-member-face"
-                data-reward={(!error && card.rewardAvailable) || undefined}
-              >
-                <div className="papu-stamp-count" role="status" aria-atomic="true">
-                  <strong>{error ? labels.lastBalance : rewardProgress(card, language)}</strong>
-                  <span className="papu-earned-total">
-                    {`${card.stamps} ${t.from} ${card.goal}`}
-                    <span className="guest-sr-only">{` ${t.progress}`}</span>
-                  </span>
-                </div>
-                <ol className="papu-member-stamps" aria-hidden="true">
-                  {Array.from({ length: card.goal }, (_, i) => {
-                    const earned = i < card.stamps;
-                    const newest = !!receipt && i === Math.min(card.stamps, card.goal) - 1;
-                    return (
-                      <li
-                        key={`${i}-${earned}`}
-                        className={earned ? "earned" : ""}
-                        data-fresh={newest || undefined}
-                      >
-                        {earned ? (
-                          <GuestMotion playKey={newest ? receipt.key : undefined} />
-                        ) : i === card.goal - 1 ? (
-                          <Gift size={18} strokeWidth={1.7} />
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ol>
-              </div>
-            </>
+          {face(card.stamps, card.goal, !error && card.rewardAvailable, receipt?.key)}
+          <div className="guest-checkout-panel">
+            <h2 id="papu-loyalty-title" tabIndex={-1} ref={focusHeading}>
+              {labels.checkout}
+            </h2>
+            {!error && (card.rewardAvailable || card.visits === 0) && (
+              <p className="papu-checkout-prompt">
+                {card.rewardAvailable ? labels.claimReward : labels.firstStamp}
+              </p>
+            )}
+            <div className="papu-qr-mount" data-unavailable={QRCode === "unavailable" || undefined}>
+              {qr}
+            </div>
+            <p className="papu-checkout-number">
+              <span>{labels.cardNumber}</span> <code dir="ltr">{card.code}</code>
+            </p>
+            <p className="guest-sr-only" role="status" aria-atomic="true">
+              {error ? labels.lastBalance : rewardProgress(card, language)}
+            </p>
             {(applePass || googleReady || walletIssue) && (
               <div className="papu-loyalty-wallet">
                 {applePass ? (
@@ -448,23 +416,11 @@ export const Loyalty = ({ language }: LoyaltyProps) => {
         </div>
       ) : (
         <div key="join">
-          <div className="papu-member-pass">
-            <header className="papu-pass-heading">
-              <PassIdentity name={venue.name} logo={venue.logoWhiteUrl} />
-              <h2 id="papu-loyalty-title">{status === "ready" ? t.joinIntro : labels.title}</h2>
-            </header>
+          {face(null, venue.loyalty?.stampsRequired ?? 6, false)}
+          <div className="guest-checkout-panel">
+            <h2 id="papu-loyalty-title">{status === "ready" ? t.joinIntro : labels.title}</h2>
             {status === "ready" && (
               <>
-                <div className="papu-join-illustration" aria-hidden="true">
-                  <ol className="papu-member-stamps">
-                    {Array.from({ length: 5 }, (_, i) => (
-                      <li key={i} />
-                    ))}
-                    <li>
-                      <Gift size={18} strokeWidth={1.7} />
-                    </li>
-                  </ol>
-                </div>
                 <div className="papu-join-actions">
                   <p className="guest-join-description">{t.joinText}</p>
                   <motion.button

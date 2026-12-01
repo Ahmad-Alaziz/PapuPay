@@ -1,0 +1,539 @@
+/*
+ * The guest detail screens (card, menu, Wi-Fi, review, Wallet, restore) in the
+ * same visual language as the home: the venue's theme (--vh-*), its font, soft
+ * panels on the surface colour, ink buttons. Loaded after the older sheets.
+ */
+
+.guest-guest,
+.guest-venue-status {
+  --headline: var(--vh-font, system-ui, sans-serif);
+  --display: var(--vh-font, system-ui, sans-serif);
+  --vs-panel: var(--vh-surface, #fff9ee);
+  --vs-line: color-mix(in srgb, var(--vh-ink, #102e24) 9%, transparent);
+  --vs-soft-ink: color-mix(in srgb, var(--vh-ink, #102e24) 70%, var(--vh-paper, #fff));
+  --vs-radius: 20px;
+  font-family: var(--vh-font, system-ui, sans-serif);
+}
+
+/* Loading and "link isn't active". */
+.guest-venue-status {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  min-height: 100svh;
+  padding: 32px 24px;
+  color: var(--vh-ink, #102e24);
+  background: var(--vh-paper, #f7f0e2);
+}
+
+.guest-venue-status h1 {
+  margin: 0;
+  font-family: inherit;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+/* Full-screen sheet over the home. */
+.guest-guest .guest-dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--vh-ink);
+  background: var(--vh-paper);
+  font-family: var(--vh-font);
+}
+
+.guest-guest .guest-dialog::backdrop {
+  background: color-mix(in srgb, var(--vh-ink) 30%, transparent);
+}
+
+.guest-guest .guest-dialog > :not(.guest-destination-nav) {
+  width: min(100%, 560px);
+  margin-inline: auto;
+}
+
+/* Header: back, the venue's logo tile, language. */
+.guest-guest .guest-destination-nav {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 44px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 10px;
+  border-bottom: 1px solid var(--vs-line);
+  background: color-mix(in srgb, var(--vh-paper) 88%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.guest-guest .guest-destination-back {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--vs-line);
+  border-radius: 50%;
+  color: var(--vh-ink);
+  background: var(--vs-panel);
+}
+
+.guest-guest .guest-destination-nav .guest-destination-venue {
+  justify-self: center;
+  width: auto;
+  max-width: 100%;
+  background: none;
+  mask: none;
+}
+
+.guest-guest .guest-destination-nav .guest-venue-mark {
+  width: 36px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 11px;
+  box-shadow: 0 0 0 1px var(--vs-line);
+}
+
+.guest-guest .guest-destination-nav .guest-venue-wordmark {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.guest-guest .guest-destination-nav .papu-language {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--vs-line);
+  border-radius: 999px;
+  color: var(--vh-ink);
+  background: var(--vs-panel);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+/* Content area of every screen. */
+.guest-guest .guest-loyalty,
+.guest-guest .papu-wifi,
+.guest-guest .guest-wallet,
+.guest-guest .papu-restore,
+.guest-guest .guest-detail,
+.guest-guest .guest-menu-reader {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-height: 0;
+  padding: 18px 16px calc(env(safe-area-inset-bottom, 0px) + 28px);
+  color: var(--vh-ink);
+  background: none;
+}
+
+.guest-guest .guest-loyalty > div {
+  display: grid;
+  gap: 14px;
+}
+
+/* Headings in the venue's font, sentence case. */
+/* Low specificity (:where), so a component's own text styles still win. */
+:where(.guest-guest .guest-dialog) :is(h1, h2, h3) {
+  margin: 0;
+  color: var(--vh-ink);
+  font-family: var(--vh-font);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  text-transform: none;
+}
+
+:where(.guest-guest .guest-dialog) h2 {
+  font-size: 22px;
+}
+
+:where(.guest-guest .guest-dialog) p {
+  color: var(--vs-soft-ink);
+  line-height: 1.45;
+}
+
+/* Panels. */
+.guest-guest
+  :is(
+    .guest-checkout-panel,
+    .papu-wifi-ticket,
+    .papu-restore-summary,
+    .guest-reader-native-pdf,
+    .guest-reader-state,
+    .guest-detail-panel
+  ) {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  border: 1px solid var(--vs-line);
+  border-radius: var(--vs-radius);
+  color: var(--vh-ink);
+  background: var(--vs-panel);
+  box-shadow: none;
+}
+
+.guest-guest .papu-loyalty .guest-checkout-panel h2 {
+  font-family: var(--vh-font);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+/* The checkout QR on white, so any scanner reads it. */
+.guest-guest .papu-qr-mount {
+  display: grid;
+  place-items: center;
+  justify-self: center;
+  width: min(100%, 240px);
+  padding: 14px;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--vs-line);
+}
+
+.guest-guest .papu-checkout-number {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+}
+
+.guest-guest .papu-checkout-number code {
+  color: var(--vh-ink);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.guest-guest .papu-checkout-prompt {
+  margin: 0;
+  color: var(--vh-ink);
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Buttons: primary in the venue's ink, secondary outlined. */
+.guest-guest
+  :is(
+    .guest-button,
+    .guest-join,
+    .papu-wallet-save,
+    .papu-loyalty-save,
+    .guest-reader-open,
+    .guest-reader-retry
+  ) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 16px;
+  color: var(--vh-paper);
+  background: var(--vh-ink);
+  box-shadow: none;
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.guest-guest .guest-join .papu-action-arrow {
+  display: none;
+}
+
+.guest-guest :is(.guest-button, .guest-join):disabled {
+  opacity: 0.6;
+}
+
+.guest-guest
+  :is(.guest-wallet-secondary, .papu-wifi-secondary, .guest-refresh, .papu-other-wallets) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid color-mix(in srgb, var(--vh-ink) 18%, transparent);
+  border-radius: 14px;
+  color: var(--vh-ink);
+  background: transparent;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.guest-guest .guest-no-account,
+.guest-guest .guest-card-terms,
+.guest-guest .guest-card-meta {
+  margin: 0;
+  color: var(--vs-soft-ink);
+  font-size: 13px;
+}
+
+.guest-guest .guest-no-account {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.guest-guest .guest-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.guest-guest .papu-join-actions {
+  display: grid;
+  gap: 12px;
+}
+
+.guest-guest .papu-join-actions p {
+  margin: 0;
+}
+
+.guest-guest .papu-loyalty-wallet {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+/* Wi-Fi. */
+.guest-guest .papu-wifi-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.guest-guest .papu-wifi-heading h2 {
+  color: var(--vh-ink);
+}
+
+.guest-guest .papu-wifi-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 14px;
+  color: var(--vh-accent);
+  background: color-mix(in srgb, var(--vh-accent) 14%, var(--vh-paper));
+  box-shadow: none;
+}
+
+.guest-guest .papu-wifi-ticket {
+  overflow: visible;
+}
+
+.guest-guest .papu-wifi-ticket::before,
+.guest-guest .papu-wifi-ticket::after {
+  display: none;
+}
+
+.guest-guest :is(.papu-wifi-network, .papu-wifi-password) {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  color: var(--vh-ink);
+  background: none;
+}
+
+.guest-guest :is(.papu-wifi-network, .papu-wifi-password) :is(span, dt) {
+  color: var(--vs-soft-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.guest-guest :is(.papu-wifi-network, .papu-wifi-password) :is(strong, dd, code) {
+  color: var(--vh-ink);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.guest-guest .papu-wifi-instructions {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Menu. */
+.guest-guest .guest-reader-toolbar {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.guest-guest .guest-reader-mark {
+  color: var(--vh-accent);
+  background: color-mix(in srgb, var(--vh-accent) 14%, var(--vh-paper));
+}
+
+.guest-guest .guest-reader-pdf-preview {
+  overflow: hidden;
+  border: 1px solid var(--vs-line);
+  border-radius: var(--vs-radius);
+}
+
+/* Review. */
+.guest-guest .guest-detail .papu-action-icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: var(--vs-panel);
+  box-shadow: 0 0 0 1px var(--vs-line);
+}
+
+/* Overrides for the older sheets' more specific rules. */
+.guest-guest .papu-loyalty .guest-button.guest-join {
+  color: var(--vh-paper);
+  background: var(--vh-ink);
+  box-shadow: none;
+}
+
+.guest-guest .papu-join-actions,
+.guest-guest .papu-loyalty-wallet {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.guest-guest .papu-join-actions::before,
+.guest-guest .papu-loyalty-wallet::before,
+.guest-guest .guest-checkout-panel h2::after {
+  display: none;
+}
+
+.guest-guest .guest-reader-native-pdf,
+.guest-guest .guest-reader-state {
+  min-height: 0;
+  height: auto;
+  align-content: start;
+  justify-items: stretch;
+  text-align: start;
+}
+
+.guest-guest .guest-menu-reader {
+  height: auto;
+  grid-template-rows: none;
+}
+
+.guest-guest .papu-wifi-ticket *::before,
+.guest-guest .papu-wifi-ticket *::after {
+  display: none;
+}
+
+.guest-guest .papu-wifi-credentials {
+  display: grid;
+  gap: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.guest-guest :is(.papu-wifi-network, .papu-wifi-password) {
+  position: static;
+  margin: 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--vs-line);
+}
+
+.guest-guest .papu-wifi-network {
+  padding-bottom: 14px;
+}
+
+.guest-guest .papu-wifi-credentials :is(dt, dd) {
+  margin: 0;
+}
+
+.guest-guest .papu-wifi-password-row input {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  color: var(--vh-ink);
+  background: none;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.guest-guest .papu-wifi-password-actions {
+  display: flex;
+  gap: 8px;
+  padding-top: 10px;
+}
+
+.guest-guest .papu-wifi-password-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--vh-ink) 18%, transparent);
+  border-radius: 12px;
+  color: var(--vh-ink);
+  background: var(--vh-paper);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.guest-guest .papu-wifi-mark {
+  border: 0;
+  outline: 0;
+}
+
+/* Wallet: the card preview, then the QR as the pass shows it. */
+.guest-guest .papu-wallet-stage {
+  display: grid;
+  gap: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.guest-guest .papu-wallet-stage::before,
+.guest-guest .papu-wallet-stage::after {
+  display: none;
+}
+
+.guest-guest .papu-wallet-stage .papu-qr-mount code {
+  color: var(--vh-ink);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.guest-guest .papu-flow-heading h2 {
+  font-family: var(--vh-font);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-transform: none;
+}

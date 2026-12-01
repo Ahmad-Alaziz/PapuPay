@@ -40,6 +40,7 @@ export const VenueSettingsPage = async ({
     loyalty && loyalty.completed.has("reward")
       ? {
           stampsRequired: loyalty.rules.stampsRequired,
+          programName: loyalty.copy[locale]?.name ?? loyalty.copy.pl.name,
           reward: loyalty.copy[locale]?.reward ?? loyalty.copy.pl.reward,
         }
       : null;
@@ -60,7 +61,13 @@ export const VenueSettingsPage = async ({
             </p>
           </div>
           <aside className="xl:sticky xl:top-[calc(var(--strip-height)+3rem)] xl:self-start">
-            <PhonePreview name={venue.name} draft={draft} loyalty={loyaltyPreview} t={t.venue} />
+            <PhonePreview
+              name={venue.name}
+              draft={draft}
+              loyalty={loyaltyPreview}
+              language={locale}
+              t={t.venue}
+            />
           </aside>
         </div>
       </PreviewProvider>

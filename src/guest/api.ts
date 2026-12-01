@@ -30,6 +30,22 @@ export interface VenueStatus {
   wifi?: { ssid: string; security: "WPA" | "WEP" | "nopass"; hidden: boolean };
   reviewUrl: string | null;
   menuPdf?: Partial<Record<Language, string | null>>;
+  /** The loyalty programme guests join, from the dashboard; absent when there's none. */
+  loyalty?: VenueLoyalty;
+}
+
+/** A programme's display text in one language. */
+export interface ProgramText {
+  name: string;
+  description: string;
+  reward: string;
+}
+
+export interface VenueLoyalty {
+  version: number;
+  stampsRequired: number;
+  /** Display text per language; Polish is always present. */
+  text: (Partial<Record<Language, ProgramText>> & { pl: ProgramText }) | null;
 }
 
 class GuestRequestError extends Error {

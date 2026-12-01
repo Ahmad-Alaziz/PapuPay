@@ -1,0 +1,271 @@
+/* The guest home screen. Every colour comes from the venue's theme (--vh-*). */
+.vh {
+  /* The preview sets these to a phone's; a real phone uses its own. */
+  --vh-screen-height: 100svh;
+  --vh-top-inset: env(safe-area-inset-top, 0px);
+  --vh-bottom-inset: env(safe-area-inset-bottom, 0px);
+  --vh-gutter: 18px;
+  --vh-radius: 22px;
+  --vh-soft-ink: color-mix(in srgb, var(--vh-ink) 72%, var(--vh-paper));
+
+  position: relative;
+  width: 100%;
+  min-height: var(--vh-screen-height);
+  max-width: 560px;
+  margin-inline: auto;
+  color: var(--vh-ink);
+  background: var(--vh-paper);
+  font-family: var(--vh-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.vh *,
+.vh *::before,
+.vh *::after {
+  box-sizing: border-box;
+}
+
+.vh a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Cover: a quarter of the screen, the whole photo, fading into the page. */
+.vh-cover {
+  position: relative;
+  height: calc(var(--vh-screen-height) * 0.25);
+  min-height: 180px;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      90% 120% at 20% 0%,
+      color-mix(in srgb, var(--vh-accent) 38%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(180deg, color-mix(in srgb, var(--vh-ink) 22%, var(--vh-paper)), var(--vh-paper));
+}
+
+.vh-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 88%);
+  mask-image: linear-gradient(180deg, #000 30%, transparent 88%);
+}
+
+/* A light veil at the top keeps the logo and language switcher legible on bright photos. */
+.vh-cover[data-photo]::after {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 45%;
+  background: linear-gradient(180deg, rgb(0 0 0 / 0.28), transparent);
+  content: "";
+}
+
+/* Logo top left, language top right, over the cover. */
+.vh-header {
+  position: absolute;
+  inset: calc(var(--vh-top-inset) + 12px) var(--vh-gutter) auto;
+  z-index: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.vh-header > * {
+  pointer-events: auto;
+}
+
+.vh-logo {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  overflow: hidden;
+  border-radius: 16px;
+  color: var(--vh-on-accent);
+  background: var(--vh-accent);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--vh-paper) 55%, transparent),
+    0 8px 20px -10px rgb(0 0 0 / 0.45);
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.vh-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--vh-surface);
+}
+
+.vh-language .papu-language {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--vh-paper) 60%, transparent);
+  border-radius: 999px;
+  color: var(--vh-ink);
+  background: color-mix(in srgb, var(--vh-paper) 80%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.vh-language .papu-language select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Name and address where the photo fades out. */
+.vh-body {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  margin-top: -52px;
+  padding: 0 var(--vh-gutter) calc(var(--vh-bottom-inset) + 22px);
+}
+
+.vh-identity {
+  display: grid;
+  gap: 4px;
+}
+
+.vh-identity h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  overflow-wrap: anywhere;
+}
+
+.vh-address {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  justify-self: start;
+  margin: 0;
+  color: var(--vh-soft-ink);
+  font-size: 14px;
+  line-height: 1.3;
+}
+
+a.vh-address span {
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, currentColor 35%, transparent);
+  text-underline-offset: 3px;
+}
+
+.vh-address svg {
+  flex: none;
+  color: var(--vh-accent);
+}
+
+.vh-card-link {
+  display: block;
+  border-radius: var(--vh-radius);
+  transition: transform 0.15s ease;
+}
+
+a.vh-card-link:active {
+  transform: scale(0.985);
+}
+
+.vh-card-placeholder {
+  display: grid;
+  place-items: center;
+  height: 118px;
+  border-radius: var(--vh-radius);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* The other options: two columns; an odd last one takes the full width. */
+.vh-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.vh-grid-cell:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
+.vh-tile {
+  display: grid;
+  align-content: start;
+  gap: 3px;
+  height: 100%;
+  min-height: 112px;
+  padding: 14px 15px;
+  border: 1px solid color-mix(in srgb, var(--vh-ink) 8%, transparent);
+  border-radius: 20px;
+  background: var(--vh-surface);
+  transition:
+    transform 0.15s ease,
+    background 0.15s ease;
+}
+
+a.vh-tile:active {
+  transform: scale(0.97);
+  background: color-mix(in srgb, var(--vh-surface) 85%, var(--vh-ink));
+}
+
+a.vh-tile:focus-visible,
+a.vh-card-link:focus-visible,
+a.vh-address:focus-visible {
+  outline: 3px solid var(--vh-accent);
+  outline-offset: 3px;
+}
+
+.vh-tile-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  margin-bottom: 8px;
+  border-radius: 13px;
+  color: var(--vh-accent);
+  background: color-mix(in srgb, var(--vh-accent) 14%, var(--vh-paper));
+}
+
+.vh-tile-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15.5px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.vh-tile-detail {
+  color: var(--vh-soft-ink);
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+/* Not set up yet (only shown in the merchant's preview). */
+.vh-missing {
+  border: 1.5px dashed color-mix(in srgb, var(--vh-ink) 30%, transparent);
+  color: color-mix(in srgb, var(--vh-ink) 55%, transparent);
+  background: transparent;
+  opacity: 0.6;
+}
+
+.vh-footer {
+  display: grid;
+  place-items: center;
+  padding-top: 6px;
+  opacity: 0.55;
+}

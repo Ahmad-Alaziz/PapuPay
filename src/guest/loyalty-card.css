@@ -9,74 +9,6 @@
   color: var(--pass-ink);
 }
 
-.papu-member-pass {
-  overflow: hidden;
-  background: var(--pass-cream);
-  border: 1px solid #102e2433;
-  border-radius: 14px;
-}
-
-.papu-pass-heading {
-  position: relative;
-  isolation: isolate;
-  display: grid;
-  align-content: end;
-  justify-items: start;
-  gap: 9px;
-  min-height: 108px;
-  padding: 18px 62px 20px 20px;
-  background: var(--pass-ink);
-  color: var(--pass-cream);
-}
-
-.papu-pass-heading::before {
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  pointer-events: none;
-  content: "";
-  background: var(--texture);
-  mix-blend-mode: soft-light;
-  opacity: 0.32;
-}
-
-.guest-guest .papu-pass-identity {
-  display: block;
-  width: auto;
-  font-size: 0.875rem;
-  font-weight: 750;
-  letter-spacing: 0.025em;
-}
-
-.guest-guest img.papu-pass-identity {
-  max-width: min(96px, 100%);
-  height: 18px;
-  object-fit: contain;
-}
-
-.papu-loyalty .papu-pass-heading h2 {
-  margin: 0;
-  color: inherit;
-  font: 400 clamp(1.9rem, 8.5vw, 2.85rem) / 1.08 var(--display, sans-serif);
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-  overflow-wrap: anywhere;
-}
-.papu-loyalty .papu-pass-heading h2:is(:lang(ru), :lang(uk)) {
-  font-weight: 850;
-}
-
-.papu-pass-heading:has(.papu-join-seal) .papu-pass-identity,
-.papu-pass-heading:has(.papu-join-seal) h2 {
-  grid-column: 1;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.papu-pass-heading:has(.papu-join-seal) h2 {
-  overflow-wrap: anywhere;
-}
-
 .papu-join-seal {
   grid-column: 2;
   grid-row: 1 / span 2;
@@ -84,18 +16,6 @@
   width: 58px;
   height: 58px;
   pointer-events: none;
-}
-.papu-loyalty .papu-pass-heading h2[tabindex="-1"]:focus {
-  outline: none;
-}
-
-.papu-checkout-stub {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 12px 16px 16px;
-  background: #fff;
 }
 
 .papu-checkout-prompt {
@@ -162,8 +82,7 @@
   font-size: 0.75rem;
 }
 
-.papu-checkout-number code,
-.papu-earned-total {
+.papu-checkout-number code {
   color: var(--pass-score);
   font:
     650 0.875rem / 1.35 ui-monospace,
@@ -177,15 +96,6 @@
   user-select: all;
 }
 
-.papu-member-face,
-.papu-join-illustration {
-  position: relative;
-  padding: 15px 19px;
-  background: var(--pass-tint);
-  color: var(--pass-score);
-}
-
-.papu-member-face::before,
 .papu-loyalty-wallet::before,
 .papu-join-actions::before {
   position: absolute;
@@ -199,56 +109,6 @@
       calc(100% - 24px) 1px no-repeat;
   pointer-events: none;
   content: "";
-}
-
-.papu-stamp-count {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 12px;
-}
-
-.papu-stamp-count > strong {
-  font-size: clamp(1.025rem, 4vw, 1.28rem);
-  font-weight: 750;
-  line-height: 1.24;
-  text-wrap: balance;
-}
-
-.papu-earned-total {
-  flex: none;
-  white-space: nowrap;
-}
-
-.papu-member-stamps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(27px, 1fr));
-  gap: clamp(3px, 1.7vw, 8px);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.papu-member-stamps li {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  max-width: 49px;
-  justify-self: center;
-  aspect-ratio: 1;
-  border: 1px dashed #778676;
-  border-radius: 50%;
-}
-
-.papu-member-stamps li:last-child:not(.earned) {
-  border-style: solid;
-  border-color: #ac4a20;
-  background: #fff1e0;
-}
-
-.papu-member-stamps li.earned {
-  border: 0;
 }
 
 .papu-stamp-motion {
@@ -272,14 +132,6 @@
     opacity: 1;
     transform: none;
   }
-}
-
-.papu-member-pass[data-reward] .papu-member-face {
-  background: #ffb078;
-}
-
-.papu-member-face[data-reward] {
-  background: #ffb078;
 }
 
 .papu-reward-band {
@@ -317,10 +169,6 @@
     100% 100%,
     0 100%
   );
-}
-
-.papu-member-face[data-reward-arrival] .papu-reward-band::before {
-  animation: papu-reward-paper 400ms cubic-bezier(0.22, 0.68, 0.26, 1) 240ms both;
 }
 
 @keyframes papu-reward-paper {
@@ -444,12 +292,6 @@
   font-size: 0.75rem;
 }
 
-.papu-member-face .guest-card-meta {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  margin: 2px 0 -9px;
-}
-
 .papu-loyalty .guest-refresh {
   display: inline-flex;
   align-items: center;
@@ -480,9 +322,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .papu-member-face[data-reward-arrival] .papu-reward-band::before {
-    animation: none;
-  }
   .papu-loyalty-save:active {
     transform: none;
   }

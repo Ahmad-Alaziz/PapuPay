@@ -1,0 +1,199 @@
+/* The loyalty card face: the venue's ink as the card, its paper colour as text. */
+.lcf {
+  --lcf-card: var(--vh-ink, #102e24);
+  --lcf-text: var(--vh-paper, #fff9ee);
+  --lcf-soft: color-mix(in srgb, var(--lcf-text) 62%, transparent);
+  --lcf-line: color-mix(in srgb, var(--lcf-text) 34%, transparent);
+
+  display: grid;
+  gap: 12px;
+  padding: 14px 16px 13px;
+  border-radius: 22px;
+  color: var(--lcf-text);
+  background:
+    radial-gradient(
+      120% 140% at 100% 0%,
+      color-mix(in srgb, var(--lcf-text) 9%, transparent),
+      transparent 55%
+    ),
+    var(--lcf-card);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--lcf-text) 12%, transparent) inset,
+    0 14px 30px -18px color-mix(in srgb, var(--lcf-card) 85%, transparent);
+  text-align: start;
+}
+
+.lcf[data-reward] {
+  box-shadow:
+    0 0 0 2px var(--vh-accent, #ff7a38),
+    0 14px 30px -18px color-mix(in srgb, var(--lcf-card) 85%, transparent);
+}
+
+.lcf-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.lcf-logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  overflow: hidden;
+  border-radius: 9px;
+  color: var(--lcf-card);
+  background: var(--lcf-text);
+}
+
+.lcf-logo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lcf-names {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.2;
+}
+
+.lcf-names strong {
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lcf-names span {
+  overflow: hidden;
+  color: var(--lcf-soft);
+  font-size: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lcf-count {
+  flex: none;
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.lcf-cta {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  color: var(--lcf-card);
+  background: var(--lcf-text);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.lcf-stamps {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lcf-stamps li {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 34px;
+  aspect-ratio: 1;
+  justify-self: center;
+  overflow: hidden;
+  border: 1.5px solid var(--lcf-line);
+  border-radius: 50%;
+  color: var(--lcf-soft);
+}
+
+.lcf-stamps li[data-earned] {
+  border-color: transparent;
+  color: var(--lcf-card);
+  background: var(--lcf-text);
+}
+
+.lcf-stamps li img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.lcf-stamps li[data-fresh] {
+  animation: lcf-land 0.5s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+@keyframes lcf-land {
+  from {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lcf-stamps li[data-fresh] {
+    animation: none;
+  }
+}
+
+.lcf-progress {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+}
+
+.lcf-progress::before {
+  position: absolute;
+  inset: 8px 23px 8px 0;
+  border-radius: 999px;
+  background: var(--lcf-line);
+  content: "";
+}
+
+.lcf-progress span {
+  position: relative;
+  height: 8px;
+  max-width: calc(100% - 23px);
+  border-radius: 999px;
+  background: var(--lcf-text);
+}
+
+.lcf-progress svg {
+  margin-inline-start: auto;
+  color: var(--lcf-soft);
+}
+
+.lcf-footer {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid color-mix(in srgb, var(--lcf-text) 16%, transparent);
+  color: var(--lcf-soft);
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+
+.lcf[data-reward] .lcf-footer {
+  color: var(--lcf-text);
+  font-weight: 600;
+}
+
+.lcf-footer svg {
+  flex: none;
+}

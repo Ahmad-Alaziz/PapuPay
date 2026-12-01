@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
+import { venueFontVariables } from "@/lib/venue-fonts";
 import "./venue.css";
 
 export const metadata: Metadata = {
@@ -31,7 +32,7 @@ interface VenueLayoutProps {
 
 const VenueLayout = ({ children }: VenueLayoutProps) => {
   return (
-    <html lang="pl" suppressHydrationWarning>
+    <html lang="pl" className={venueFontVariables} suppressHydrationWarning>
       <body>{children}</body>
     </html>
   );
