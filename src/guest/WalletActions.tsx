@@ -42,6 +42,8 @@ export interface AppleWalletLinkProps {
   passUrl: string;
   supported: boolean;
   onHandoff?: () => void;
+  /** A small "Apple Wallet" button, as on the back of the loyalty card. */
+  compact?: boolean;
 }
 
 export const AppleWalletLink = ({
@@ -49,8 +51,22 @@ export const AppleWalletLink = ({
   passUrl,
   supported,
   onHandoff,
+  compact = false,
 }: AppleWalletLinkProps) => {
   const labels = copy[language];
+  if (compact) {
+    return (
+      <a
+        className="papu-wallet-apple-compact"
+        href={passUrl}
+        onClick={onHandoff}
+        aria-label={supported ? labels.apple : labels.appleDownload}
+      >
+        <img src="/assets/wallet/apple-wallet.png" width={20} height={20} alt="" />
+        <span aria-hidden="true">Apple Wallet</span>
+      </a>
+    );
+  }
   const badgeLanguage = appleBadgeLanguages.includes(language)
     ? language
     : appleBadgeLanguages.includes("en")

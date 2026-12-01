@@ -43,6 +43,8 @@ export interface VenueHomeData {
   } | null;
   hasMenu: boolean;
   hasWifi: boolean;
+  /** The guest network's name, shown on the Wi-Fi tile once known. */
+  wifiName?: string | null;
   hasReview: boolean;
 }
 
@@ -196,7 +198,7 @@ export const VenueHome = ({
           destination="wifi"
           icon={Wifi}
           title={t.wifiTitle}
-          detail={data.hasWifi ? t.wifiReady : t.wifiAskStaff}
+          detail={data.hasWifi ? (data.wifiName ?? t.wifiReady) : t.wifiAskStaff}
           link={links.wifi}
           missing={showUnavailable && !data.hasWifi}
         />
@@ -289,6 +291,14 @@ export const VenueHome = ({
                 <p className="vh-address">
                   <MapPin size={15} strokeWidth={2} aria-hidden="true" />
                   <span>{data.address}</span>
+                  {data.mapUrl && (
+                    <Navigation
+                      className="vh-address-go"
+                      size={13}
+                      strokeWidth={2.2}
+                      aria-hidden="true"
+                    />
+                  )}
                 </p>
               ))}
           </div>,

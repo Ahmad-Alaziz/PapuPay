@@ -14,25 +14,23 @@ interface IconProps {
   size?: number;
 }
 
-/**
- * Thumb and index finger crossed into a little heart. The hand takes the text
- * colour; the gap between the fingers is the stamp's colour (--lcf-text on a card).
- */
+/** Where the finger-heart artwork lives; drawn through a CSS mask so it takes the text colour. */
+export const fingerHeartSrc = "/assets/icons/finger-heart.svg";
+
+/** Thumb and index finger crossed into a little heart (public/assets/icons/finger-heart.svg). */
 export const FingerHeart = ({ size = 16 }: IconProps) => {
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
-      <rect x="4" y="12.5" width="10" height="9" rx="3" fill="currentColor" />
-      <g fill="none" strokeLinecap="round">
-        <path d="M9.2 13.4 13.4 7.6" stroke="currentColor" strokeWidth="3.3" />
-        <path d="M14.6 15.2 13.3 8.4" stroke="var(--lcf-text, #fff)" strokeWidth="3.3" />
-        <path d="M14.6 15.2 13.3 8.4" stroke="currentColor" strokeWidth="2.2" />
-        <path d="M4.6 16.2h5.2M4.6 18.9h5.2" stroke="var(--lcf-text, #fff)" strokeWidth="0.9" />
-      </g>
-      <path
-        d="M18 4.6c-.6-1.1-2.3-.9-2.3.3 0 .9 1.3 1.7 2.3 2.4.9-.7 2.3-1.5 2.3-2.4 0-1.2-1.7-1.4-2.3-.3Z"
-        fill="var(--vh-accent, #ff762f)"
-      />
-    </svg>
+    <span
+      aria-hidden="true"
+      style={{
+        display: "block",
+        width: size,
+        height: size,
+        backgroundColor: "currentColor",
+        WebkitMask: `url(${fingerHeartSrc}) center / contain no-repeat`,
+        mask: `url(${fingerHeartSrc}) center / contain no-repeat`,
+      }}
+    />
   );
 };
 
@@ -48,6 +46,6 @@ export const stampGlyph = (icon: Exclude<StampIcon, "logo">, size = 16): ReactNo
     case "check":
       return <Check size={size} strokeWidth={2.6} />;
     default:
-      return <FingerHeart size={size + 9} />;
+      return <FingerHeart size={size + 3} />;
   }
 };

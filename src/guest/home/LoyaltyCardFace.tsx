@@ -4,12 +4,13 @@ import { useState } from "react";
 import { ArrowRight, Check, Gift } from "papu-guest-icons";
 import type { Language } from "../catalog";
 import { homeCopy } from "./copy";
+import { Diamond } from "./Diamond";
 import { stampGlyph, type StampIcon } from "./stamp-icons";
 import "./loyalty-card-face.css";
 
-// Up to this many stamps show as circles (in two rows past five); bigger goals show a bar.
+// Up to this many stamps show as circles, wrapping onto a second line when they
+// don't fit; bigger goals show a progress bar.
 const maxCircles = 10;
-const oneRow = 5;
 
 export interface LoyaltyCardFaceProps {
   language: Language;
@@ -84,9 +85,8 @@ export const LoyaltyCardFace = ({
       data-empty={stamps === null || undefined}
     >
       <div className="lcf-head">
-        <span className="lcf-logo" data-image={logoUrl ? "" : undefined} aria-hidden="true">
-          <CardLogo logoUrl={logoUrl} />
-        </span>
+        {/* The card's emblem: a diamond in the venue's accent colour. */}
+        <Diamond className="lcf-emblem" />
         <span className="lcf-names">
           <strong>{title}</strong>
           {/* The programme's own words are its name; this line always says what the card is. */}
@@ -107,13 +107,7 @@ export const LoyaltyCardFace = ({
       </div>
 
       {goal <= maxCircles ? (
-        <ol
-          className="lcf-stamps"
-          data-rows={goal > oneRow ? 2 : 1}
-          style={{
-            gridTemplateColumns: `repeat(${goal > oneRow ? Math.ceil(goal / 2) : goal}, minmax(0, 1fr))`,
-          }}
-        >
+        <ol className="lcf-stamps">
           {Array.from({ length: goal }, (_, index) => {
             const isEarned = index < earned;
             const isLast = index === goal - 1;

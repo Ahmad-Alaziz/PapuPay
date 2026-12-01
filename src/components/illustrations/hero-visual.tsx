@@ -43,7 +43,7 @@ export const HeroVisual = ({ copy, locale }: HeroVisualProps) => {
         initial={{ opacity: 0, y: 40 }}
         animate={
           reaching
-            ? { opacity: 1, x: -56, y: 64, rotate: -14, scale: 0.94 }
+            ? { opacity: 1, x: -44, y: -18, rotate: -14, scale: 0.94 }
             : { opacity: 1, x: 0, y: 0, rotate: 0, scale: 1 }
         }
         transition={
@@ -96,7 +96,7 @@ export const HeroVisual = ({ copy, locale }: HeroVisualProps) => {
         initial={{ opacity: 0, scale: 0.6, rotate: -30 }}
         animate={{ opacity: 1, scale: phase === 2 ? 1.08 : 1, rotate: -8 }}
         transition={{ type: "spring", stiffness: 200, damping: 16 }}
-        className="absolute -bottom-6 left-0 sm:-left-14"
+        className="absolute top-24 -left-2 sm:top-28 sm:-left-16"
       >
         <AnimatePresence>
           {phase === 2

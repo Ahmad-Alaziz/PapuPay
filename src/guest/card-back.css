@@ -1,12 +1,15 @@
-/* The back of the loyalty card: the same card colours, with the code to show at the counter. */
+/* The back of the loyalty card: the same colours and size as the front, with
+   the code to show at the counter beside the card number and Wallet buttons. */
 .cb {
   --cb-card: var(--vh-ink, #102e24);
   --cb-text: var(--vh-paper, #fff9ee);
   --cb-soft: color-mix(in srgb, var(--cb-text) 66%, transparent);
 
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
   gap: 14px;
-  padding: 18px 18px 16px;
+  padding: 16px;
   border-radius: 24px;
   color: var(--cb-text);
   background:
@@ -17,52 +20,25 @@
     ),
     var(--cb-card);
   text-align: start;
-}
-
-.cb-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.cb-head h2 {
-  margin: 0;
-  font-size: 17px;
-  font-weight: 750;
-  letter-spacing: -0.01em;
-  outline: none;
-}
-
-.cb-flip {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  padding: 0;
-  border: 1px solid color-mix(in srgb, var(--cb-text) 26%, transparent);
-  border-radius: 50%;
-  color: inherit;
-  background: color-mix(in srgb, var(--cb-text) 10%, transparent);
   cursor: pointer;
 }
 
-.cb-lead {
-  margin: -4px 0 0;
-  color: var(--cb-soft);
-  font-size: 14px;
-  line-height: 1.4;
+.cb h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 750;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  outline: none;
 }
 
 .cb-code {
   display: grid;
   place-items: center;
-  justify-self: center;
-  width: min(100%, 196px);
+  width: 132px;
   aspect-ratio: 1;
-  padding: 12px;
-  border-radius: 18px;
+  padding: 9px;
+  border-radius: 16px;
   color: #102e24;
   background: #fff;
 }
@@ -74,43 +50,103 @@
 }
 
 .cb-code[data-unavailable] {
-  aspect-ratio: auto;
-  font-size: 14px;
+  font-size: 12px;
   text-align: center;
 }
 
-.cb-number {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
+.cb-side {
+  display: grid;
+  align-content: center;
   gap: 8px;
+  min-width: 0;
+}
+
+.cb-number {
+  display: grid;
+  gap: 1px;
   margin: 0;
   color: var(--cb-soft);
-  font-size: 12.5px;
+  font-size: 11.5px;
 }
 
 .cb-number code {
   color: var(--cb-text);
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
-  font-size: 17px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
 }
 
+/* Both Wallets, small, one under the other. */
 .cb-wallets {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 8px;
+  display: grid;
+  justify-items: start;
+  gap: 5px;
 }
 
-.cb-wallet-options,
+.cb-wallets .papu-wallet-google {
+  display: contents;
+}
+
+.cb-wallets .papu-wallet-badge {
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.cb-wallets .papu-wallet-badge img {
+  display: block;
+  height: 31px;
+  width: auto;
+}
+
+.cb-wallets .papu-wallet-google-message {
+  margin: 0;
+  font-size: 11.5px;
+}
+
+.papu-wallet-apple-compact {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 31px;
+  padding: 0 11px 0 7px;
+  border: 1px solid #a6a6a6;
+  border-radius: 8px;
+  color: #fff;
+  background: #000;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.papu-wallet-apple-compact img {
+  border-radius: 5px;
+}
+
+/* Before the guest has a card: the join step, in the same space. */
+.cb-join {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: 10px;
+}
+
+.cb-lead {
+  margin: 0;
+  color: var(--cb-soft);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
 .cb-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
-  min-height: 46px;
+  min-height: 44px;
   padding: 0 18px;
   border: 0;
   border-radius: 999px;
@@ -119,7 +155,6 @@
   font: inherit;
   font-size: 15px;
   font-weight: 700;
-  text-decoration: none;
   cursor: pointer;
 }
 
@@ -129,49 +164,19 @@
 }
 
 .cb-note,
-.cb-terms,
 .cb-error {
   display: flex;
   align-items: center;
   gap: 6px;
   margin: 0;
   color: var(--cb-soft);
-  font-size: 12.5px;
+  font-size: 12px;
   line-height: 1.35;
-}
-
-.cb-terms {
-  padding-top: 10px;
-  border-top: 1px solid color-mix(in srgb, var(--cb-text) 16%, transparent);
 }
 
 .cb-error {
   color: var(--cb-text);
   font-weight: 600;
-}
-
-.cb-meta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-top: 10px;
-  border-top: 1px solid color-mix(in srgb, var(--cb-text) 16%, transparent);
-  color: var(--cb-soft);
-  font-size: 12.5px;
-}
-
-.cb-refresh {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  color: inherit;
-  background: transparent;
-  cursor: pointer;
 }
 
 .cb :is(button, a):focus-visible {

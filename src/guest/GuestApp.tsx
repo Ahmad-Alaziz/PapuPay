@@ -19,7 +19,7 @@ import { Wallet } from "./Wallet";
 import { MenuReader } from "./MenuReader";
 import { RestoreCard } from "./RestoreCard";
 import { parseRecoveryLink } from "./recovery-link";
-import { Wifi } from "./Wifi";
+import { useWifiJoin } from "./useWifiJoin";
 import { venueMenu } from "./MenuReader";
 import { guestPath, guestRoute, venueId, type View } from "./route";
 import { isStampIcon } from "./home/stamp-icons";
@@ -251,6 +251,7 @@ export const GuestApp = () => {
   const [venueError, setVenueError] = useState(false);
   // The card turns over on the home screen; "/card" is the home with the card turned.
   const loyaltyCard = useLoyaltyCard(apiBase, view === "card");
+  const wifiJoin = useWifiJoin(apiBase, Boolean(venue?.wifi), language);
   const t = copy[language];
   const venueName = venue?.name ?? "";
   const titles: Record<View, string> = {
@@ -386,6 +387,7 @@ export const GuestApp = () => {
       : null,
     hasMenu: Boolean(venueMenu(venue, language).pdf),
     hasWifi: Boolean(venue.wifi),
+    wifiName: wifiJoin.ssid,
     hasReview: Boolean(reviewUrl),
   };
   return (
@@ -407,18 +409,32 @@ export const GuestApp = () => {
             links={{
               card: { href: path("card"), onClick: (event) => route(event, "card") },
               menu: { href: path("menu"), onClick: (event) => route(event, "menu") },
-              wifi: { href: path("wifi"), onClick: (event) => route(event, "wifi") },
+              // Joining happens on the tap (see useWifiJoin); there's no Wi-Fi page.
+              wifi: {
+                href: path("home"),
+                onClick: (event) => {
+                  event.preventDefault();
+                  void wifiJoin.join();
+                },
+              },
               reviews: reviewUrl
                 ? { href: reviewUrl, external: true, onClick: () => reviewClick(apiBase) }
                 : undefined,
             }}
           />
+          <p className="vh-note" role="status" aria-live="polite">
+            {wifiJoin.note && (
+              <button key={wifiJoin.note.key} type="button" onClick={wifiJoin.dismiss}>
+                {wifiJoin.note.text}
+              </button>
+            )}
+          </p>
           <AnimatePresence mode="wait">
-            {view !== "home" && view !== "card" && (
+            {view !== "home" && view !== "card" && view !== "wifi" && (
               <Sheet
                 key={view === "restore" ? "card" : view}
                 navigation={
-                  ["menu", "card", "wifi", "reviews", "restore", "wallet"].includes(view) ? (
+                  ["menu", "reviews", "restore", "wallet"].includes(view) ? (
                     <header className="guest-destination-nav">
                       <button
                         type="button"
@@ -452,7 +468,6 @@ export const GuestApp = () => {
                     }}
                   />
                 )}
-                {view === "wifi" && <Wifi language={language} />}
                 {view === "wallet" && <Wallet language={language} />}
                 {view === "menu" && <MenuReader language={language} />}
                 {view === "reviews" && (

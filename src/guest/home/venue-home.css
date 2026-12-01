@@ -140,7 +140,8 @@
   position: relative;
   display: grid;
   gap: 16px;
-  margin-top: -52px;
+  /* The name sits near the end of the photo's fade. */
+  margin-top: -30px;
   padding: 0 var(--vh-gutter) calc(var(--vh-bottom-inset) + 22px);
 }
 
@@ -212,7 +213,8 @@ a.vh-card-link:active {
 }
 
 /* The previews wrap each tile (for their animations); the wrapper fills the cell too. */
-.vh-grid-cell > * {
+.vh-grid-cell > *,
+.vh-grid-cell > * > * {
   height: 100%;
 }
 
@@ -362,16 +364,14 @@ a.vh-address:focus-visible {
   opacity: 0.8;
 }
 
-/* The loyalty card turns over to show its code. */
+/* The loyalty card turns over to show its code. Both sides share one grid
+   cell: the card keeps one height, whichever side is showing. */
 .flip {
-  position: relative;
   perspective: 1600px;
-  transition: height 0.6s cubic-bezier(0.32, 0.72, 0.2, 1);
 }
 
 .flip-inner {
-  position: relative;
-  height: 100%;
+  display: grid;
   transform-style: preserve-3d;
   transition: transform 0.85s cubic-bezier(0.3, 1.2, 0.4, 1);
 }
@@ -381,17 +381,20 @@ a.vh-address:focus-visible {
 }
 
 .flip-face {
-  position: absolute;
-  inset: 0 0 auto;
+  display: grid;
+  grid-area: 1 / 1;
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
+}
+
+.flip-face > * {
+  height: 100%;
 }
 
 .flip-back {
   transform: rotateY(180deg);
 }
 
-/* A lift while it turns: the card comes off the page and settles back. */
 .flip[data-turned][data-flipped] .flip-inner {
   animation: flip-lift-over 0.85s cubic-bezier(0.3, 0.7, 0.3, 1);
 }
@@ -418,5 +421,41 @@ a.vh-address:focus-visible {
   .flip-inner {
     transition: none;
     animation: none;
+  }
+}
+
+/* A short note after a tap (the Wi-Fi password copied), above the bottom edge. */
+.vh-note {
+  position: fixed;
+  inset: auto 16px calc(env(safe-area-inset-bottom, 0px) + 16px);
+  z-index: 30;
+  display: grid;
+  justify-items: center;
+  margin: 0;
+  pointer-events: none;
+}
+
+.vh-note button {
+  max-width: 480px;
+  padding: 13px 18px;
+  border: 0;
+  border-radius: 16px;
+  color: var(--vh-paper, #fff);
+  background: var(--vh-ink, #102e24);
+  box-shadow: 0 18px 40px -16px rgb(0 0 0 / 0.5);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  text-align: center;
+  pointer-events: auto;
+  cursor: pointer;
+  animation: vh-note-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes vh-note-in {
+  from {
+    transform: translateY(16px);
+    opacity: 0;
   }
 }

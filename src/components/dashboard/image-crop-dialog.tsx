@@ -15,7 +15,9 @@ import {
 import { Slider } from "@/components/ui/slider";
 import type { DashboardDictionary } from "@/merchant/i18n/en";
 
-const zoomRange = { min: 1, max: 3, step: 0.05 };
+// Below 1 the whole picture can fit inside the frame (a large or oddly shaped
+// image needn't be cropped at all); the space around it is left empty.
+const zoomRange = { min: 0.2, max: 3, step: 0.05 };
 
 const loadImage = (src: string) => {
   return new Promise<HTMLImageElement>((resolve, reject) => {
@@ -29,6 +31,8 @@ const loadImage = (src: string) => {
 /**
  * Draws the chosen area into an image no wider than `maxWidth`: a JPEG for
  * photos (transparent pixels become white) or a PNG that keeps transparency.
+ * The area can reach past the picture's edges when zoomed out; that part
+ * stays empty (transparent, or white in a JPEG).
  */
 const cropToFile = async (
   src: string,
@@ -49,16 +53,13 @@ const cropToFile = async (
     context.fillRect(0, 0, canvas.width, canvas.height);
   }
   context.imageSmoothingQuality = "high";
+  // Place the whole picture relative to the area, so any part outside it is simply left out.
   context.drawImage(
     image,
-    area.x,
-    area.y,
-    area.width,
-    area.height,
-    0,
-    0,
-    canvas.width,
-    canvas.height,
+    -area.x * scale,
+    -area.y * scale,
+    image.naturalWidth * scale,
+    image.naturalHeight * scale,
   );
   const [type, extension] = keepTransparency ? ["image/png", ".png"] : ["image/jpeg", ".jpg"];
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, type, 0.86));
@@ -140,6 +141,8 @@ export const ImageCropDialog = ({
               minZoom={zoomRange.min}
               maxZoom={zoomRange.max}
               objectFit="cover"
+              // Lets the picture shrink inside the frame and move freely when zoomed out.
+              restrictPosition={false}
               showGrid
               onCropChange={setCrop}
               onZoomChange={setZoom}

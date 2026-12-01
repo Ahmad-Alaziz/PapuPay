@@ -6,8 +6,9 @@
   --lcf-line: color-mix(in srgb, var(--lcf-text) 34%, transparent);
 
   display: grid;
-  gap: 16px;
-  padding: 18px 18px 16px;
+  align-content: space-between;
+  gap: 14px;
+  padding: 16px 18px 14px;
   border-radius: 24px;
   color: var(--lcf-text);
   background:
@@ -38,27 +39,12 @@
   margin-bottom: 4px;
 }
 
-.lcf-logo {
-  display: grid;
+/* The diamond beside the title (Diamond.tsx), in the theme's accent. */
+.lcf-emblem {
+  display: block;
   flex: none;
-  place-items: center;
-  width: 36px;
-  height: 36px;
-  overflow: hidden;
-  border-radius: 10px;
-  color: var(--lcf-card);
-  background: var(--lcf-text);
-}
-
-/* An uploaded logo shows as it is, transparency included: no tile behind it. */
-.lcf-logo[data-image] {
-  background: transparent;
-}
-
-.lcf-logo img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
+  width: 34px;
+  height: 34px;
 }
 
 .lcf-names {
@@ -105,9 +91,11 @@
   font-weight: 700;
 }
 
+/* Stamps sit close together and wrap when they don't fit on one line. */
 .lcf-stamps {
-  display: grid;
-  gap: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -116,10 +104,11 @@
 .lcf-stamps li {
   display: grid;
   place-items: center;
-  width: 100%;
-  max-width: 40px;
+  /* Shrink a little (down to 28px) to keep one line; wrap only past that. */
+  flex: 1 1 0;
+  min-width: 28px;
+  max-width: 34px;
   aspect-ratio: 1;
-  justify-self: center;
   overflow: hidden;
   border: 1.5px solid var(--lcf-line);
   border-radius: 50%;
@@ -130,10 +119,6 @@
   border-color: transparent;
   color: var(--lcf-card);
   background: var(--lcf-text);
-}
-
-.lcf-stamps[data-rows="2"] {
-  row-gap: 10px;
 }
 
 .lcf-stamps li img {

@@ -28,6 +28,7 @@ export const demoVenue = (
   return {
     name: "Café Papaya",
     address: "Mokotowska 12, Warszawa",
+    mapUrl: "https://maps.google.com/?q=Mokotowska+12,+Warszawa",
     logoUrl: "/assets/demo/cafe-papaya.svg",
     photoUrl: "/assets/guest-menu-cover.webp",
     theme: demoTheme,
