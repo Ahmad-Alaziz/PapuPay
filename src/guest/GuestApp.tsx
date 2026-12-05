@@ -337,6 +337,7 @@ export const GuestApp = () => {
   };
   const screenTitle = titles[view];
   const isSweeto = id === "sweeto";
+  const usesTicketLayout = isSweeto || id === "cafe-papaya";
   const defaultSweetoCover = isSweeto && (!venue?.photoUrl || venue.photoUrl === sweetoPhoto);
   const photo = defaultSweetoCover ? sweetoFeaturedPhoto : venue?.photoUrl;
   const defaultSweetoLogo =
@@ -482,7 +483,11 @@ export const GuestApp = () => {
   return (
     <VenueContext.Provider value={{ venue, apiBase, navigate }}>
       <MotionConfig reducedMotion="user" transition={{ duration: 0.3, ease }}>
-        <div className="sweeto-guest" data-venue={id}>
+        <div
+          className="sweeto-guest"
+          data-venue={id}
+          data-home-layout={usesTicketLayout ? "tickets" : undefined}
+        >
           <header className="papu-header">
             <a
               className="sweeto-venue-brand-link"
@@ -523,7 +528,7 @@ export const GuestApp = () => {
                   }
                 />
               )}
-              {isSweeto ? (
+              {usesTicketLayout ? (
                 <>
                   <h1 id="guest-welcome" className="sweeto-sr-only">
                     {venue.name}
@@ -543,10 +548,10 @@ export const GuestApp = () => {
             </section>
             <nav className="papu-home-actions papu-home-width" aria-label={t.guestServices}>
               <div className="papu-home-action-group">
-                {isSweeto && menuAction}
+                {usesTicketLayout && menuAction}
                 <HomeAction
-                  icon={isSweeto ? ClipboardList : Badge}
-                  label={isSweeto && !balance ? t.openCard : t.homeCard}
+                  icon={usesTicketLayout ? ClipboardList : Badge}
+                  label={usesTicketLayout && !balance ? t.openCard : t.homeCard}
                   destination="card"
                   detail={
                     balance

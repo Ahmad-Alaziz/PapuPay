@@ -39,6 +39,12 @@ The Vercel build copies shared motion assets and Wallet badges into its temporar
 
 Run `npm run test:routes` against a running local build. Set `PAPUPAY_BASE_URL=https://papupay.com` to run the same checks against production.
 
+### Business card demo
+
+The cards encode [papupay.com/go/cafe-papaya/table](https://papupay.com/go/cafe-papaya/table). Update Café Papaya in the [PapuPay Demo dashboard](https://papupay.com/dashboard/papupay-demo) and keep the `cafe-papaya` slug live. The sample Google action opens the Warsaw map.
+
+The web guest app serves the demo on Android and in iPhone browsers. Use the same URL for the public [App Clip experience](https://developer.apple.com/help/app-store-connect/offer-app-clip-experiences/offer-an-advanced-app-clip-experience/) after Apple approves the app.
+
 ## Skipped deploys
 
 `ignoreCommand` in `vercel.json` skips a deployment when the latest commit changes nothing outside `apps/ios`, `packages/brand`, `.github` and `docs`, with an exception for the Wallet badges served by the web app. Build scripts and shared Rive runtime changes trigger a web build.
