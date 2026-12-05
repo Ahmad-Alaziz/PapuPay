@@ -280,6 +280,7 @@ export const en = {
   },
 
   footer: {
+    privacy: "Privacy policy",
     tagline: "Digital menus, Google reviews and loyalty cards. One tap.",
     rights: "All rights reserved.",
   },

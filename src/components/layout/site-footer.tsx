@@ -19,6 +19,7 @@ export const SiteFooter = ({ locale, nav, footer }: Props) => {
     { href: `#${sectionIds.pricing}`, label: nav.links.pricing },
     { href: `#${sectionIds.faq}`, label: nav.links.faq },
     { href: `#${sectionIds.contact}`, label: nav.contact },
+    { href: `/${locale}/privacy`, label: footer.privacy },
   ];
 
   return (

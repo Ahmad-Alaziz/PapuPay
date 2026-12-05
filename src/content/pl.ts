@@ -281,6 +281,7 @@ export const pl: Dictionary = {
   },
 
   footer: {
+    privacy: "Polityka prywatności",
     tagline: "Cyfrowe menu, opinie Google i karty lojalnościowe. Jednym dotknięciem.",
     rights: "Wszelkie prawa zastrzeżone.",
   },
