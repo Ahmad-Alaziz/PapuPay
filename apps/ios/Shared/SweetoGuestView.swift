@@ -407,6 +407,7 @@ struct PapupayGuestView: View {
           } else {
             venueStatus(topInset: statusInset)
           }
+          privacyLink
         }
         .frame(minHeight: venueIsReady ? availableHeight : nil, alignment: .top)
       }
@@ -874,6 +875,19 @@ struct PapupayGuestView: View {
       GuestWordmark(palette: palette, size: 13, arrival: footerArrival)
     }
     .frame(maxWidth: .infinity)
+  }
+
+  private var privacyLink: some View {
+    Link(
+      t(
+        "Polityka prywatności", "Privacy policy", "Политика конфиденциальности",
+        "Політика конфіденційності"),
+      destination: URL(string: "https://papupay.com/\(language == .pl ? "pl" : "en")/privacy")!
+    )
+    .font(.caption)
+    .foregroundStyle(palette.muted)
+    .padding(.horizontal, 20)
+    .frame(minHeight: 44)
   }
 
   private var venueDetails: some View {

@@ -39,9 +39,23 @@ struct VenueGuestLink: Hashable {
     return url
   }
 
-  /// A venue link (`/v/<slug>…` or `/go/<slug>/table|menu|counter`), with an optional language.
-  /// Every link names its venue; anything else isn't a PapuPay link.
+  /// A venue link with an optional language, or an Apple link for the public App Clip demo.
   static func parse(_ url: URL) -> (Self, VenueGuestScreen?, GuestLanguage?)? {
+    // Apple's default and demo links have no venue in the URL. Open the public
+    // Café Papaya demo only for the links Apple generated for this App Clip.
+    if url.scheme == "https", url.port == nil, url.user == nil, url.password == nil,
+      let items = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems
+    {
+      let clipID = "com.papupay.app.Clip"
+      if (url.host == "appclip.apple.com" && url.path == "/id"
+        && items.contains(URLQueryItem(name: "p", value: clipID)))
+        || (url.host == "apps.apple.com" && url.path == "/demo/id6826778125"
+          && items.contains(URLQueryItem(name: "app-clip-bundle-id", value: clipID)))
+      {
+        return (VenueGuestLink(origin: defaultOrigin, slug: "demo"), nil, nil)
+      }
+    }
+
     guard url.scheme == "https", url.user == nil, url.password == nil,
       let host = url.host,
       [defaultOrigin.host, "papupay.vercel.app", configuredOrigin.host].contains(host),
