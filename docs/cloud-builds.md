@@ -20,10 +20,14 @@ The dedicated App Manager team API key and distribution key are stored in the fo
 
 Both archive jobs run on GitHub’s `xcode-27` image with Xcode 27.2. Before export, the archive check verifies the iOS device SDK on both the containing app and the embedded App Clip. The deployment target remains iOS 17. [Apple submission requirements](https://developer.apple.com/app-store/submitting/)
 
-- **iOS archive checks** runs on native changes to `main`, pull requests, or manual dispatch. It archives the app and App Clip without signing, checks bundle IDs/build numbers/embedded products/privacy manifests, and applies the 15 MB raw App Clip size gate.
+- **iOS archive checks** runs on native build inputs changed on `main` or in a pull request, and can be dispatched manually. It archives the app and App Clip without signing, checks bundle IDs/build numbers/embedded products/privacy manifests, and applies the 15 MB raw App Clip size gate.
 - **Upload PapuPay to TestFlight** is manually dispatched from `main` only. It uses the `apple-signing` environment, fetches profiles for exactly the two PapuPay identifiers (`com.papupay.app` and `com.papupay.app.Clip`), reuses a dedicated distribution private key, archives, validates packaging and size, exports, and uploads. It does not submit public App Store releases or external beta review.
 
-After Xcode exports the signed IPA, the pinned TestFlight upload action transfers it through the App Store Connect Build Uploads API. Select **Distribute internal** to wait for Apple to process the build, register App Clip test links for the venue given as **clip_venue** (optional), and assign the processed build to **PapuPay Internal**. The distribution step checks that the group is internal and that Apple has marked the build available for internal testing. With the option unchecked, the workflow finishes after uploading. [Upload action](https://github.com/Apple-Actions/upload-testflight-build/tree/665328adbecbc3ad929d3da710696d928b8a7ba9)
+After Xcode exports the signed IPA, the pinned TestFlight upload action transfers it through the App Store Connect Build Uploads API. Select **Distribute internal** to wait for Apple to process the build, register App Clip test links for the venue given as **clip_venue** (optional), and assign the processed build to **PapuPay Internal**. Linux handles Apple processing and distribution after the macOS upload ends. The distribution step checks that the group is internal and that Apple has marked the build available for internal testing. With the option unchecked, the workflow finishes after uploading. [Upload action](https://github.com/Apple-Actions/upload-testflight-build/tree/665328adbecbc3ad929d3da710696d928b8a7ba9)
+
+If Apple takes longer than the distribution job allows, re-run the failed job or dispatch the workflow with the uploaded number in **existing_build**. Both routes use the original build number and skip the macOS archive. Include **clip_venue** to set its test links when dispatching manually.
+
+The signed and unsigned archives share the SwiftPM download cache on `main`. GitHub retains only JSON packaging summaries as artifacts.
 
 Build numbers are `<workflow run number>.<attempt>`. The app and the embedded App Clip use the same number. The version is 1.0. Only reports are uploaded as GitHub artifacts, with seven-day retention; certificates, API keys and provisioning profiles are excluded.
 
@@ -43,7 +47,7 @@ Build numbers are `<workflow run number>.<attempt>`. The app and the embedded Ap
 4. Restrict the environment to the `main` branch. The approved key destination is GitHub encrypted environment secrets; no extra local backup copies are created. Apple permits only one `.p8` download. Never paste keys in chat or commit them.
 5. Run **Upload PapuPay to TestFlight**. The open-source Codemagic CLI runs on GitHub's runner and communicates with Apple; no Codemagic account/service is used. The first run creates a distribution certificate and the two profiles if necessary. It never revokes existing certificates. If Apple's certificate quota is full, stop and review the team's existing certificates instead of revoking them automatically.
 
-GitHub encrypts secrets at rest. The signing step removes its temporary keychain and signing files after export. Only that step receives the distribution certificate key and private demo configuration. The upload and internal distribution steps receive the App Store Connect API credentials on the disposable release runner.
+GitHub encrypts secrets at rest. The signing step removes its temporary keychain and signing files after export. Only that step receives the distribution certificate key and private demo configuration. The upload and Linux distribution steps receive App Store Connect API credentials. Only the macOS signing step receives the distribution private key.
 
 ## Test on an iPhone
 

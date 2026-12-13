@@ -1,9 +1,13 @@
 name: Upload PapuPay to TestFlight
-run-name: TestFlight build ${{ github.run_number }}.${{ github.run_attempt }}
+run-name: ${{ inputs.existing_build != '' && format('Distribute TestFlight build {0}', inputs.existing_build) || format('TestFlight build {0}.{1}', github.run_number, github.run_attempt) }}
 
 on:
   workflow_dispatch:
     inputs:
+      existing_build:
+        type: string
+        description: Distribute an uploaded build (for example 16.1) without rebuilding
+        default: ""
       distribute_internal:
         type: boolean
         description: Wait for Apple's processing and distribute to the PapuPay Internal tester group
@@ -25,16 +29,25 @@ jobs:
   testflight:
     if: >-
       github.repository == 'Ahmad-Alaziz/PapuPay' && github.ref == 'refs/heads/main' &&
-      github.event_name == 'workflow_dispatch'
+      github.event_name == 'workflow_dispatch' && inputs.existing_build == ''
     runs-on: xcode-27
     env:
       DEVELOPER_DIR: /Applications/Xcode_27.2.app/Contents/Developer
     environment: apple-signing
     timeout-minutes: 65
+    outputs:
+      uploaded_build: ${{ steps.uploaded_build.outputs.number }}
     steps:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
           persist-credentials: false
+      - name: Cache SwiftPM downloads
+        uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: |
+            ~/Library/Caches/org.swift.swiftpm/artifacts
+            ~/Library/Caches/org.swift.swiftpm/repositories
+          key: swiftpm-xcode-27.2-${{ runner.arch }}-${{ hashFiles('apps/ios/**/Package.resolved') }}
       - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
         with:
           python-version: "3.12"
@@ -59,19 +72,43 @@ jobs:
           api-key-id: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
           api-private-key: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
           wait-for-processing: "false"
-      - name: Distribute to the PapuPay Internal tester group
-        if: inputs.distribute_internal
+      - name: Record the uploaded build number
+        id: uploaded_build
+        run: printf 'number=%s.%s\n' "$GITHUB_RUN_NUMBER" "$GITHUB_RUN_ATTEMPT" >> "$GITHUB_OUTPUT"
+      - name: Keep non-secret packaging reports
+        if: always()
+        continue-on-error: true
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: testflight-packaging-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/reports/*.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+  distribute:
+    needs: testflight
+    if: >-
+      !cancelled() &&
+      github.repository == 'Ahmad-Alaziz/PapuPay' && github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' &&
+      (inputs.existing_build != '' || (inputs.distribute_internal && needs.testflight.outputs.uploaded_build != ''))
+    runs-on: ubuntu-latest
+    environment: apple-signing
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+        with:
+          python-version: "3.12"
+      - name: Install Apple API dependencies
+        run: python -m pip install --disable-pip-version-check 'PyJWT[crypto]==2.15.1' 'requests==2.34.2'
+      - name: Verify and distribute to PapuPay Internal
         env:
           APP_STORE_CONNECT_KEY_IDENTIFIER: ${{ secrets.APP_STORE_CONNECT_KEY_IDENTIFIER }}
           APP_STORE_CONNECT_ISSUER_ID: ${{ secrets.APP_STORE_CONNECT_ISSUER_ID }}
           APP_STORE_CONNECT_PRIVATE_KEY: ${{ secrets.APP_STORE_CONNECT_PRIVATE_KEY }}
+          BUILD_NUMBER: ${{ inputs.existing_build || needs.testflight.outputs.uploaded_build }}
           CLIP_VENUE: ${{ inputs.clip_venue }}
-        run: python3 scripts/ci/distribute-testflight.py "${GITHUB_RUN_NUMBER}.${GITHUB_RUN_ATTEMPT}" --clip-venue "$CLIP_VENUE"
-      - name: Keep non-secret packaging reports
-        if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
-        with:
-          name: testflight-packaging-${{ github.run_id }}
-          path: build/reports/
-          if-no-files-found: ignore
-          retention-days: 7
+        run: python scripts/ci/distribute-testflight.py "$BUILD_NUMBER" --clip-venue "$CLIP_VENUE"

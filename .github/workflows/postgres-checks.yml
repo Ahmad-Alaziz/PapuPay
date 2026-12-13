@@ -6,6 +6,7 @@ on:
     paths:
       - "src/**"
       - "scripts/**"
+      - "!scripts/ci/**"
       - "package*.json"
       - ".nvmrc"
       - "next.config.ts"
@@ -14,6 +15,7 @@ on:
     paths:
       - "src/**"
       - "scripts/**"
+      - "!scripts/ci/**"
       - "package*.json"
       - ".nvmrc"
       - "next.config.ts"
@@ -21,6 +23,10 @@ on:
 
 permissions:
   contents: read
+
+concurrency:
+  group: postgres-checks-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
@@ -50,6 +56,7 @@ jobs:
       - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
         with:
           node-version-file: .nvmrc
+          cache: npm
       - run: npm ci
       - run: npm run format:check
       - run: npm run lint

@@ -5,23 +5,23 @@ on:
     branches: [main]
     paths:
       - "apps/ios/**"
-      - "scripts/ci/**"
+      - "scripts/ci/archive-ios.sh"
+      - "scripts/ci/verify-ios-archive.py"
       - "scripts/check-clip-size.py"
       - "scripts/generate-ios.rb"
       - "scripts/prepare-fonts.py"
       - "packages/motion/papupay-arrival/**"
       - "packages/brand/fonts/**"
-      - ".github/workflows/ios-checks.yml"
   pull_request:
     paths:
       - "apps/ios/**"
-      - "scripts/ci/**"
+      - "scripts/ci/archive-ios.sh"
+      - "scripts/ci/verify-ios-archive.py"
       - "scripts/check-clip-size.py"
       - "scripts/generate-ios.rb"
       - "scripts/prepare-fonts.py"
       - "packages/motion/papupay-arrival/**"
       - "packages/brand/fonts/**"
-      - ".github/workflows/ios-checks.yml"
   workflow_dispatch:
 
 permissions:
@@ -41,13 +41,20 @@ jobs:
       - uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd # v5.0.1
         with:
           persist-credentials: false
+      - name: Cache SwiftPM downloads
+        uses: actions/cache@668228422ae6a00e4ad889ee87cd7109ec5666a7 # v5.0.4
+        with:
+          path: |
+            ~/Library/Caches/org.swift.swiftpm/artifacts
+            ~/Library/Caches/org.swift.swiftpm/repositories
+          key: swiftpm-xcode-27.2-${{ runner.arch }}-${{ hashFiles('apps/ios/**/Package.resolved') }}
       - name: Archive the app and App Clip without signing
         run: bash scripts/ci/archive-ios.sh unsigned
       - name: Keep packaging reports
         if: always()
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: ios-packaging-${{ github.run_id }}
-          path: build/reports/
+          name: ios-packaging-${{ github.run_id }}-${{ github.run_attempt }}
+          path: build/reports/*.json
           if-no-files-found: ignore
           retention-days: 7
