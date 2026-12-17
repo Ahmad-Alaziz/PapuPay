@@ -25,7 +25,13 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-  private var largeText: Bool { typeSize >= .xxLarge }
+  @State private var contentHeight: CGFloat = 0
+
+  private var threeServices: Bool { hasWifi && hasFeedback && openReview != nil }
+  private var compactTiles: Bool { threeServices && !typeSize.isAccessibilitySize }
+  private var actionFont: Font {
+    palette.display(typeSize > .large && !typeSize.isAccessibilitySize ? .headline : .title2)
+  }
 
   private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String) -> String {
     palette.language.text(pl, en, ru, uk)
@@ -35,8 +41,12 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
     GeometryReader { viewport in
       let inset = viewport.safeAreaInsets.top
       let height = viewport.size.height + inset
+      // Measure the actual actions and footer, including translations and Dynamic Type.
+      // Let the photograph give up space before pushing controls below the safe area.
+      let overlap: CGFloat = 44
       let heroHeight = min(
-        viewport.size.width + inset, max(min(viewport.size.width, 420), height * 0.535))
+        viewport.size.width + inset, height * 0.52,
+        max(inset + 206, height - contentHeight + overlap))
       ScrollView {
         VStack(spacing: 0) {
           ZStack(alignment: .top) {
@@ -66,28 +76,25 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
               .padding(.bottom, 50)
             }
           }
-          VStack(spacing: 14) {
-            if hasMenu { menuButton }
-            if hasLoyalty && (stamps != nil || !programUnavailable) { loyaltyButton }
-            if hasWifi || hasFeedback || openReview != nil { services }
-            if hasWifi && hasFeedback && openReview != nil {
-              NavigationLink(value: VenueGuestScreen.feedback) {
-                HStack {
-                  Label(feedbackTitle, systemImage: "paperplane.fill")
-                  Spacer()
-                  Image(systemName: "arrow.right")
-                }.font(palette.display(.headline)).padding(18).background(
-                  palette.peach, in: .rect(cornerRadius: 20))
-              }
+          VStack(spacing: 10) {
+            VStack(spacing: 12) {
+              if hasMenu { menuButton }
+              if hasLoyalty && (stamps != nil || !programUnavailable) { loyaltyButton }
+              if hasWifi || hasFeedback || openReview != nil { services }
             }
+            .buttonStyle(GuestActionPress(prominent: true, cornerRadius: 24))
+            .padding(.horizontal, 19)
+            footer().padding(.horizontal, 22)
           }
-          .buttonStyle(GuestActionPress(prominent: true, cornerRadius: 24))
-          .padding(.horizontal, 19)
-          .padding(.top, -46)
+          .padding(.bottom, 6)
           .frame(maxWidth: 560)
-          Spacer(minLength: 10)
-          footer().padding(.horizontal, 22).frame(maxWidth: 560)
-            .padding(.bottom, 4)
+          .fixedSize(horizontal: false, vertical: true)
+          .onGeometryChange(for: CGFloat.self) {
+            $0.size.height
+          } action: {
+            contentHeight = $0
+          }
+          .padding(.top, -overlap)
         }
         .frame(minHeight: height, alignment: .top)
       }
@@ -116,15 +123,15 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
           .font(.system(size: 24, weight: .semibold))
           .accessibilityHidden(true)
         Text(t("Zobacz menu", "View menu", "Открыть меню", "Відкрити меню"))
-          .font(palette.display(.title2))
+          .font(actionFont)
           .multilineTextAlignment(.leading)
           .fixedSize(horizontal: false, vertical: true)
         Spacer(minLength: 0)
         arrow.background(palette.ink, in: .circle).foregroundStyle(palette.frosting)
       }
       .padding(.leading, 22).padding(.trailing, 14)
-      .padding(.vertical, 14)
-      .frame(maxWidth: .infinity, minHeight: 72)
+      .padding(.vertical, 11)
+      .frame(maxWidth: .infinity, minHeight: 64)
       .foregroundStyle(palette.onAccent)
       .background(palette.primary, in: .rect(cornerRadius: 26))
       .shadow(color: palette.forest.opacity(0.14), radius: 6, y: 4)
@@ -144,20 +151,20 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
     return Button(action: openCard) {
       HStack(spacing: 0) {
         VStack(alignment: .leading, spacing: 3) {
-          Text(title).font(palette.display(.title2)).tracking(-0.4)
+          Text(title).font(actionFont).tracking(-0.4)
           Text(caption).font(.system(.subheadline, design: .rounded, weight: .medium))
             .foregroundStyle(palette.frosting.opacity(0.86))
             .contentTransition(reduceMotion ? .identity : .numericText())
           if let target = stamps?.goal ?? goal, target > 0 {
             VenueStamps(balance: stamps?.stamps ?? 0, goal: target, palette: palette)
-              .padding(.top, 12)
+              .padding(.top, 8)
           }
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.leading, 20).padding(.trailing, 14)
-        .padding(.vertical, 19)
+        .padding(.vertical, 15)
         arrow.foregroundStyle(palette.primary).frame(width: 64)
           .frame(maxHeight: .infinity)
           .overlay(alignment: .leading) {
@@ -193,20 +200,22 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
 
   private var wifiTile: some View {
     tile(
-      t("Wi-Fi dla gości", "Guest Wi-Fi", "Wi-Fi", "Wi-Fi"), symbol: "wifi",
+      t("Wi-Fi dla gości", "Guest Wi-Fi", "Wi-Fi", "Wi-Fi"), short: "Wi-Fi", symbol: "wifi",
       detail: t("Połącz się", "Connect", "Подключиться", "Під’єднатися"), external: portal != nil)
   }
   private var feedbackTitle: String { t("Masz pomysł?", "Any ideas?", "Есть идея?", "Маєте ідею?") }
   private var feedbackTile: some View {
     NavigationLink(value: VenueGuestScreen.feedback) {
       tile(
-        feedbackTitle, symbol: "paperplane.fill",
+        feedbackTitle, short: t("Sugestie", "Feedback", "Идеи", "Ідеї"), symbol: "paperplane.fill",
         detail: t("Wyślij sugestię", "Send feedback", "Напишите нам", "Напишіть нам"))
     }
   }
   private var services: some View {
     let layout =
-      largeText ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+      typeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(spacing: 12))
+      : AnyLayout(HStackLayout(spacing: threeServices ? 9 : 12))
     return layout {
       if hasWifi {
         if let portal {
@@ -215,12 +224,12 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
           NavigationLink(value: VenueGuestScreen.wifi) { wifiTile }
         }
       }
-      if hasFeedback && (!hasWifi || openReview == nil) { feedbackTile }
+      if hasFeedback { feedbackTile }
       if let openReview {
         Button(action: openReview) {
           tile(
             t("Oceń w Google", "Rate us", "Оценить", "Оцінити"),
-            symbol: "star.fill",
+            short: t("Oceń nas", "Rate us", "Оценить", "Оцінити"), symbol: "star.fill",
             detail: t("Dodaj opinię", "Google Reviews", "Отзывы Google", "Відгуки Google"),
             external: true)
         }
@@ -233,32 +242,40 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
   }
 
   private func tile(
-    _ title: String, symbol: String, detail: String,
+    _ title: String, short: String, symbol: String, detail: String,
     external: Bool = false
   ) -> some View {
     VStack(alignment: .leading, spacing: 0) {
-      HStack(alignment: .top) {
+      HStack(spacing: 2) {
         Image(systemName: symbol)
-          .font(.system(size: 27, weight: .heavy))
-          .rotationEffect(.degrees(symbol == "wifi" ? -12 : 12))
-        Spacer()
+          .font(.system(size: compactTiles ? 23 : 26, weight: .bold))
+          .rotationEffect(.degrees(symbol == "wifi" ? -8 : 10))
+        Spacer(minLength: 0)
         Image(systemName: external ? "arrow.up.right" : "arrow.right")
-          .font(.system(size: 15, weight: .bold))
-          .frame(width: 33, height: 33)
+          .font(.system(size: compactTiles ? 12 : 14, weight: .bold))
+          .frame(width: compactTiles ? 26 : 31, height: compactTiles ? 26 : 31)
           .background(palette.primary, in: .circle)
       }
       .accessibilityHidden(true)
-      .padding(.bottom, 13)
-      Text(title).font(palette.display(.headline))
-        .minimumScaleFactor(0.93)
-        .fixedSize(horizontal: false, vertical: true)
-      Text(detail).font(.footnote.weight(.medium)).foregroundStyle(palette.muted)
-        .fixedSize(horizontal: false, vertical: true)
-        .accessibilityHidden(true)
+      .padding(.bottom, 10)
+      if compactTiles {
+        Text(short).font(.system(.subheadline, design: .rounded, weight: .heavy))
+          .tracking(-0.4).lineLimit(1).minimumScaleFactor(0.74)
+          .accessibilityLabel(title)
+      } else {
+        Text(title).font(palette.display(.headline))
+          .fixedSize(horizontal: false, vertical: true)
+        Text(detail).font(.footnote.weight(.medium)).foregroundStyle(palette.muted)
+          .fixedSize(horizontal: false, vertical: true)
+          .accessibilityHidden(true)
+      }
     }
     .multilineTextAlignment(.leading)
-    .padding(.horizontal, 17).padding(.vertical, 16)
-    .frame(maxWidth: .infinity, minHeight: 118, maxHeight: .infinity, alignment: .topLeading)
+    .padding(.horizontal, compactTiles ? 11 : 15).padding(.vertical, 14)
+    .frame(
+      maxWidth: .infinity, minHeight: compactTiles ? 90 : 110, maxHeight: .infinity,
+      alignment: .leading
+    )
     .background(palette.surface, in: .rect(cornerRadius: 22))
     .overlay { RoundedRectangle(cornerRadius: 22).strokeBorder(palette.ink.opacity(0.16)) }
     .contentShape(.rect(cornerRadius: 22))
@@ -384,7 +401,7 @@ struct VenueHeading: View {
     HStack(spacing: 10) {
       VStack(alignment: .leading, spacing: 5) {
         Text(title)
-          .font(palette.display(.largeTitle)).tracking(-1.1)
+          .font(palette.display(typeSize > .large ? .title : .largeTitle)).tracking(-1.1)
           .foregroundStyle(palette.forest)
           .accessibilityAddTraits(.isHeader)
         if let subtitle {
@@ -404,6 +421,7 @@ struct VenueDessertTile: View {
   let title: String
   let summary: String
   let palette: VenueGuestPalette
+  @Environment(\.dynamicTypeSize) private var typeSize
 
   private var backdrop: Color {
     switch id {
@@ -417,9 +435,9 @@ struct VenueDessertTile: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
       backdrop
-        .frame(height: 129)
+        .frame(height: typeSize.isAccessibilitySize ? 210 : 124)
         .overlay {
-          Image(id).resizable().scaledToFill()
+          Image(id).resizable().scaledToFit()
             .scaleEffect(id == "menu-crunch-bowl" ? 1.05 : 1.24)
             .blendMode(.darken)
         }
@@ -431,8 +449,14 @@ struct VenueDessertTile: View {
         }
         .accessibilityHidden(true)
       VStack(alignment: .leading, spacing: 5) {
-        Text(title).font(palette.display(.headline)).tracking(-0.4)
-        Text(summary).font(.footnote.weight(.medium)).foregroundStyle(palette.muted)
+        Text(title)
+          .font(
+            palette.isSweeto
+              ? .custom("Nunito-Black", size: 16, relativeTo: .headline)
+              : palette.display(.headline)
+          )
+          .tracking(-0.35)
+        Text(summary).font(.caption.weight(.medium)).foregroundStyle(palette.muted)
       }
       .fixedSize(horizontal: false, vertical: true)
       .padding(13)

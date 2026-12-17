@@ -229,6 +229,9 @@ export const GuestHome = ({
   const wifi = venue.features?.wifi !== false && (venue.wifi?.ssid || venue.wifiUrl);
   const goal = balance?.goal ?? venue.loyalty?.stampsRequired;
   const feedback = feedbackCopy(language);
+  const compact = Boolean(wifi && venue.features?.feedback && reviewUrl);
+  const feedbackLabel = { en: "Feedback", pl: "Sugestie", ru: "Идеи", uk: "Ідеї" }[language];
+  const reviewLabel = { en: "Rate us", pl: "Oceń nas", ru: "Оценить", uk: "Оцінити" }[language];
   const Main = path ? "main" : "div";
   const menuAction = wrapPart(
     "menu",
@@ -247,7 +250,7 @@ export const GuestHome = ({
     venue.wifi?.ssid ?? "",
     <HomeAction
       icon={WifiIcon}
-      label={t.homeWifi}
+      label={compact ? "Wi-Fi" : t.homeWifi}
       destination="wifi"
       external={Boolean(venue.wifiUrl)}
       href={path && (venue.wifiUrl || path("wifi"))}
@@ -261,7 +264,7 @@ export const GuestHome = ({
     reviewUrl ?? "",
     <HomeAction
       icon={Star}
-      label={reviewUrl ? t.reviewAction : t.review}
+      label={compact ? reviewLabel : reviewUrl ? t.reviewAction : t.review}
       destination="reviews"
       href={path && (reviewUrl || path("reviews"))}
       external={Boolean(reviewUrl)}
@@ -367,14 +370,14 @@ export const GuestHome = ({
                   )}
                 </HomeAction>,
               )}
-            <div className="venue-services">
+            <div className="venue-services" data-compact={compact || undefined}>
               {wifi && wifiAction}
               {venue.features?.feedback && (
                 <HomeAction
                   icon={Send}
                   destination="feedback"
-                  label={feedback.title}
-                  detail={feedback.send}
+                  label={compact ? feedbackLabel : feedback.title}
+                  detail={compact ? undefined : feedback.send}
                   href={path?.("feedback")}
                   onClick={(event) => onRoute?.(event, "feedback")}
                 />

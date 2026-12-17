@@ -70,7 +70,7 @@ struct VenueDessertMenu: View {
         .padding(.bottom, 18)
         let columns = Array(
           repeating: GridItem(.flexible(), spacing: 12, alignment: .top),
-          count: typeSize >= .xxLarge ? 1 : 2)
+          count: typeSize.isAccessibilitySize ? 1 : 2)
         LazyVGrid(columns: columns, spacing: 14) {
           ForEach(Self.desserts) { dessert in
             let words = dessert.text(for: language)
@@ -1628,6 +1628,7 @@ struct VenueWiFiHelp: View {
   let failed: Bool
   let language: GuestLanguage
   let palette: VenueGuestPalette
+  var preview = false
   var busy = false
   let connect: () -> Void
   @Environment(\.dynamicTypeSize) private var typeSize
@@ -1654,7 +1655,11 @@ struct VenueWiFiHelp: View {
           }
           .padding(24).frame(maxWidth: .infinity)
           .background(palette.peach)
-          if let details {
+          if preview {
+            networkTicket(
+              VenueGuestWiFi(
+                ssid: "PapuPay Demo", security: .wpa, hidden: false, password: "papaya-demo"))
+          } else if let details {
             networkTicket(details)
           }
         }
@@ -1662,7 +1667,16 @@ struct VenueWiFiHelp: View {
         .background(palette.surface)
         .clipShape(.rect(cornerRadius: 26))
         .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(palette.line) }
-        if failed && details != nil {
+        if preview {
+          Label(
+            t(
+              "Podgląd Wi-Fi. Telefon nie połączy się z siecią.",
+              "Wi-Fi preview. Your phone won’t join a network.",
+              "Предпросмотр Wi-Fi. Телефон не подключится к сети.",
+              "Попередній перегляд Wi-Fi. Телефон не під’єднається до мережі."),
+            systemImage: "info.circle"
+          ).font(.subheadline).foregroundStyle(palette.muted)
+        } else if failed && details != nil {
           Text(
             t(
               "Wybierz tę sieć w ustawieniach Wi-Fi.", "Choose this network in Wi-Fi settings.",
@@ -1670,7 +1684,7 @@ struct VenueWiFiHelp: View {
           )
           .font(.footnote).foregroundStyle(palette.muted)
         }
-        if failed || details != nil {
+        if !preview && (failed || details != nil) {
           VenueNativeButton(
             title: busy
               ? t("Łączenie…", "Connecting…", "Подключение…", "Підключаємося…")

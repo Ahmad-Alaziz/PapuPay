@@ -116,8 +116,9 @@ struct PapupayGuestView: View {
   private var programUnavailable: Bool { config != nil && config?.loyalty == nil }
   private var guestWiFiDetails: VenueGuestWiFi? { wifiDetails ?? config?.wifi }
   private var portal: URL? { venue.imageURL(config?.wifiUrl) }
+  private var previewWiFi: Bool { config?.previewsWiFi(at: venue) == true }
   private var hasWifi: Bool {
-    config?.features?.wifi != false && (portal != nil || guestWiFiDetails != nil)
+    config?.features?.wifi != false && (portal != nil || guestWiFiDetails != nil || previewWiFi)
   }
   private var hasFeedback: Bool { config?.features?.feedback == true }
   private var hasLoyalty: Bool { config?.features?.loyalty != false }
@@ -171,8 +172,8 @@ struct PapupayGuestView: View {
     .tint(palette.ink)
     .preferredColorScheme(path.isEmpty ? .dark : .light)
     .overlay {
-      // A direct link to the menu or checkout bypasses the welcome animation.
-      if showLaunchHandoff && (isSweeto || link == nil) && !reduceMotion {
+      // Only a cold launch gets the intro. Loading the venue happens concurrently.
+      if showLaunchHandoff {
         PapuLaunchHandoff()
           .transition(.opacity)
       }
@@ -190,14 +191,10 @@ struct PapupayGuestView: View {
     }
     .task(id: LaunchStage(active: scenePhase == .active, venue: link?.slug)) {
       guard scenePhase == .active, showLaunchHandoff else { return }
-      if reduceMotion || (link != nil && !isSweeto) {
-        showLaunchHandoff = false
-        return
-      }
       let started = launchStarted ?? .now
       launchStarted = started
       // Without a venue link (a fresh full app) the animation plays once, then the scan prompt shows.
-      let length: Duration = .milliseconds(700)
+      let length: Duration = .milliseconds(reduceMotion ? 230 : 1050)
       do { try await Task.sleep(until: started + length) } catch { return }
       withAnimation(.easeOut(duration: 0.16)) { showLaunchHandoff = false }
     }
@@ -660,7 +657,8 @@ struct PapupayGuestView: View {
       } else {
         VenueWiFiHelp(
           details: guestWiFiDetails,
-          failed: wifiFailed, language: language, palette: palette, busy: wifiBusy
+          failed: wifiFailed, language: language, palette: palette, preview: previewWiFi,
+          busy: wifiBusy
         ) {
           Task { await connectWiFi() }
         }
@@ -701,7 +699,6 @@ struct PapupayGuestView: View {
       return
     }
     walletRecovery = nil
-    if screen != nil || location.slug != "sweeto" { showLaunchHandoff = false }
     #if !PAPUPAY_APP_CLIP
       handledInvocation = true
     #endif
@@ -759,7 +756,7 @@ struct PapupayGuestView: View {
   }
 
   @MainActor private func connectWiFi() async {
-    guard !wifiBusy else { return }
+    guard !previewWiFi, !wifiBusy else { return }
     let current = link
     wifiBusy = true
     defer { wifiBusy = false }

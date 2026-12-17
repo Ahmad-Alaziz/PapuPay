@@ -63,11 +63,13 @@ xcode-project use-profiles --project apps/ios/PapuPay.xcodeproj \
 
 # The pinned signing helper models the old method enum; Xcode uses the current name.
 python3 - "$signing_dir/export-options.plist" <<'PY_EXPORT'
-import plistlib, sys
+import os, plistlib, sys
 from pathlib import Path
 path = Path(sys.argv[1])
 options = plistlib.loads(path.read_bytes())
 options['method'] = 'app-store-connect'
+if os.environ.get('PAPUPAY_DEMO_WIFI') == 'true':
+    options['testFlightInternalTestingOnly'] = True
 path.write_bytes(plistlib.dumps(options))
 PY_EXPORT
 

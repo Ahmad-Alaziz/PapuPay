@@ -25,6 +25,8 @@ Both archive jobs run on GitHub’s `xcode-27` image with Xcode 27.2. Before exp
 
 After Xcode exports the signed IPA, the pinned TestFlight upload action transfers it through the App Store Connect Build Uploads API. Select **Distribute internal** to wait for Apple to process the build, register App Clip test links for the venue given as **clip_venue** (optional), and assign the processed build to **PapuPay Internal**. Linux handles Apple processing and distribution after the macOS upload ends. The distribution step checks that the group is internal and that Apple has marked the build available for internal testing. With the option unchecked, the workflow finishes after uploading. [Upload action](https://github.com/Apple-Actions/upload-testflight-build/tree/665328adbecbc3ad929d3da710696d928b8a7ba9)
 
+For a Sweeto or Café Papaya demo, select **demo_wifi** together with **distribute_internal**. Xcode restricts this build to internal testing. The Wi-Fi preview appears only when the venue enables Wi-Fi and has no network or portal. It shows sample details and never attempts a connection. Leave **demo_wifi** off for any build you plan to release.
+
 If Apple takes longer than the distribution job allows, re-run the failed job or dispatch the workflow with the uploaded number in **existing_build**. Both routes use the original build number and skip the macOS archive. Include **clip_venue** to set its test links when dispatching manually.
 
 The signed and unsigned archives share the SwiftPM download cache on `main`. GitHub retains only JSON packaging summaries as artifacts.

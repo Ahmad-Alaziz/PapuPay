@@ -18,6 +18,11 @@ signing=(CODE_SIGN_STYLE=Manual)
 if [[ "$mode" == unsigned ]]; then
   signing=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO)
 fi
+if [[ "${PAPUPAY_DEMO_WIFI:-}" == true ]]; then
+  xcrun swiftc -D PAPUPAY_DEMO_WIFI apps/ios/Shared/VenueGuestAPI.swift scripts/ci/check-ios-links.swift -o build/check-demo-links
+  build/check-demo-links
+  signing+=('OTHER_SWIFT_FLAGS=$(inherited) -D PAPUPAY_DEMO_WIFI')
+fi
 xcodebuild -project apps/ios/PapuPay.xcodeproj -scheme PapuPay \
   -configuration Release -destination 'generic/platform=iOS' \
   -archivePath "$PWD/build/PapuPay.xcarchive" \

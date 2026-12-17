@@ -32,6 +32,26 @@ struct GuestChecks {
     let demo = URL(string: "https://appclip.apple.com/id?p=com.papupay.app.Clip")!
     precondition(VenueGuestLink.parse(demo)?.0.slug == "demo")
 
+    let sweeto = VenueGuestLink(origin: origin, slug: "sweeto")
+    func config(_ enabled: Bool, _ details: String = "") throws -> VenueGuestConfig {
+      let text =
+        #"{"features":{"menu":true,"loyalty":true,"wifi":\#(enabled),"reviews":true,"feedback":true}\#(details)}"#
+      return try JSONDecoder().decode(VenueGuestConfig.self, from: Data(text.utf8))
+    }
+    let empty = try config(true)
+    let disabled = try config(false)
+    let network = try config(true, #","wifi":{"ssid":"Guest","security":"WPA","hidden":false}"#)
+    let portal = try config(true, #","wifiUrl":"https://wifi.example.com""#)
+    precondition(!empty.previewsWiFi(at: venue))
+    precondition(!disabled.previewsWiFi(at: sweeto))
+    precondition(!network.previewsWiFi(at: sweeto))
+    precondition(!portal.previewsWiFi(at: sweeto))
+    #if PAPUPAY_DEMO_WIFI
+      precondition(empty.previewsWiFi(at: sweeto))
+    #else
+      precondition(!empty.previewsWiFi(at: sweeto))
+    #endif
+
     let old = #"{"code":"example","checkout":"demo","stamps":3,"goal":6,"rewardAvailable":false}"#
     var card = try JSONDecoder().decode(VenueLoyaltyCard.self, from: Data(old.utf8))
     precondition(card.nextStampExpiry == nil && card.rewardsAvailable == nil)
@@ -46,6 +66,6 @@ struct GuestChecks {
     precondition(
       active.rewardsAvailable == 2 && active.visits == 20
         && active.nextStampExpiry == card.revisionDate)
-    print("Guest links, languages and card decoding passed.")
+    print("Guest links, languages, Wi-Fi preview rules and card decoding passed.")
   }
 }

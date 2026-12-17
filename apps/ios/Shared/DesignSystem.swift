@@ -21,16 +21,26 @@ extension Color {
 struct PapayaMark: View {
   var body: some View { Image("papaya3d").resizable().scaledToFit().accessibilityHidden(true) }
 }
+struct PapuWordmark: View {
+  let size: CGFloat
+  var inverted = false
+
+  var body: some View {
+    HStack(spacing: 0) {
+      Text("papu").foregroundStyle(inverted ? Papu.cream : Papu.ink)
+      Text("pay").foregroundStyle(Papu.orange)
+    }
+    .font(Papu.wordmark(size)).tracking(-size * 0.045)
+    .fixedSize()
+  }
+}
 struct BrandView: View {
   var size: CGFloat = 31
   var inverted = false
   var body: some View {
     HStack(spacing: size * 0.18) {
       PapayaMark().frame(width: size * 1.48, height: size * 1.48)
-      HStack(spacing: 0) {
-        Text("papu").foregroundStyle(inverted ? Papu.cream : Papu.ink)
-        Text("pay").foregroundStyle(Papu.orange)
-      }.font(Papu.wordmark(size)).tracking(-size * 0.045)
+      PapuWordmark(size: size, inverted: inverted)
     }
     .fixedSize()
     .accessibilityElement(children: .ignore)

@@ -228,6 +228,16 @@ struct GuestMenuDish: Decodable, Identifiable {
 }
 
 struct VenueGuestConfig: Decodable {
+  /// Only the dedicated internal demo can offer a preview in place of an unconfigured network.
+  func previewsWiFi(at venue: VenueGuestLink) -> Bool {
+    #if PAPUPAY_DEMO_WIFI
+      (venue.slug == "sweeto" || venue.slug == "demo") && features?.wifi == true
+        && wifi == nil && venue.imageURL(wifiUrl) == nil
+    #else
+      false
+    #endif
+  }
+
   let features: GuestFeatures?
   let menuItems: [GuestMenuDish]?
   let wifiUrl: String?
