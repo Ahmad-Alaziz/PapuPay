@@ -15,7 +15,7 @@ describe("Venue signage", () => {
   });
 
   it("keeps direct guest links stable and rejects unknown signs", () => {
-    for (const view of ["home", "menu", "card", "reviews", "wifi"] as const) {
+    for (const view of ["home", "menu", "card", "reviews", "wifi", "feedback"] as const) {
       expect(guestRoute(guestPath(view, "cafe-lumi"))).toEqual({ view });
     }
     expect(venueId("/")).toBeNull();
@@ -26,7 +26,15 @@ describe("Venue signage", () => {
 
   it("keeps the venue identity through guest and printed routes", () => {
     for (const id of ["a", "counter-two", "cafe-lumi"]) {
-      for (const view of ["home", "menu", "card", "wallet", "restore", "wifi"] as const) {
+      for (const view of [
+        "home",
+        "menu",
+        "card",
+        "wallet",
+        "restore",
+        "wifi",
+        "feedback",
+      ] as const) {
         const path = guestPath(view, id);
         expect(venueId(path)).toBe(id);
         expect(guestRoute(path)).toEqual({ view });

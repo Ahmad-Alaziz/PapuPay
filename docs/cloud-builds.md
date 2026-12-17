@@ -53,13 +53,13 @@ GitHub encrypts secrets at rest. The signing step removes its temporary keychain
 
 Testers are the App Store Connect users in the **PapuPay Internal** internal TestFlight group (the workflow finds it by that exact name; renaming it in App Store Connect means renaming `GROUP` in `scripts/ci/distribute-testflight.py` too). Automatic group distribution is off, so each build is assigned by the workflow's **Distribute internal** option or by hand. No external beta group or public invitation link is enabled.
 
-The App Clip knows no venue in advance; each invocation URL names one. To test, enter a live venue's slug as **clip_venue** when you run the workflow, and it registers that venue's links as the build's App Clip invocations:
+One app build contains the full app and its App Clip. Enter a live venue’s slug as **clip_venue** to register the three [guest shortcuts](architecture/02-guest-flows.md#open-a-venue) in TestFlight. The titles describe what a guest can do. Older builds may show Table, Menu and Counter.
 
-| Title              | Invocation URL                              |
-| ------------------ | ------------------------------------------- |
-| `<slug>` · Table   | https://papupay.com/go/&lt;slug&gt;/table   |
-| `<slug>` · Menu    | https://papupay.com/go/&lt;slug&gt;/menu    |
-| `<slug>` · Counter | https://papupay.com/go/&lt;slug&gt;/counter |
+| Title                            | Invocation URL                              |
+| -------------------------------- | ------------------------------------------- |
+| `<slug>` · Venue home            | https://papupay.com/go/&lt;slug&gt;/table   |
+| `<slug>` · View menu             | https://papupay.com/go/&lt;slug&gt;/menu    |
+| `<slug>` · Show card at checkout | https://papupay.com/go/&lt;slug&gt;/counter |
 
 On the iPhone, install TestFlight and accept the invitation to the personal App Store Connect account. Choose the full app or the Clip, then select an invocation. Apple permits one of the full app and Clip on a device at a time. See the [guest-flow guide](architecture/02-guest-flows.md) for the current product paths to exercise.
 

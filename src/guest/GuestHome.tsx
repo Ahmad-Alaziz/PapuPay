@@ -1,0 +1,413 @@
+import { useId, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Send,
+  Gift,
+  BookOpen,
+  ChevronDown,
+  Globe2,
+  MapPin,
+  Star,
+  Wifi as WifiIcon,
+  type LucideIcon,
+} from "papu-guest-icons";
+import { PapupayLogo } from "@/components/brand/papupay-logo";
+import type { Language } from "./catalog";
+import { guestLanguages } from "./catalog";
+import { copy } from "./copy";
+import type { LoyaltyCard, VenueStatus } from "./api";
+import { venueFontStack } from "./home/theme";
+import { feedbackCopy } from "./Feedback";
+import type { View } from "./route";
+import { attachTicketPull } from "./ticketPull";
+import "./guest.css";
+import "./experience.css";
+
+export const sweetoLogo = "/assets/sweeto/logo-blue.png";
+const sweetoPhoto = "/assets/sweeto/matylda-puddle.webp";
+const sweetoFeaturedPhoto = "/assets/sweeto/sweeto-crunch.jpg";
+
+export interface GuestHomeVenue extends Pick<
+  VenueStatus,
+  | "id"
+  | "name"
+  | "address"
+  | "logoWhiteUrl"
+  | "reviewUrl"
+  | "theme"
+  | "menuPdf"
+  | "menuItems"
+  | "features"
+  | "wifiUrl"
+  | "bannerMode"
+  | "loyalty"
+  | "menuFallback"
+  | "menuImageUrl"
+> {
+  logoUrl: string | null;
+  photoUrl: string | null;
+  mapUrl?: string | null;
+  wifi?: { ssid: string };
+}
+
+/** Keep the standard and Sweeto palettes when a merchant uses the default theme. */
+export const guestAppearance = (theme: GuestHomeVenue["theme"]) => {
+  const themed = theme.motionTheme && theme.motionTheme !== "default";
+  const font = theme.customFont ?? (themed ? theme.font : null);
+  const fontFamily = font ? venueFontStack(font) : undefined;
+  return {
+    ...(themed && {
+      "--ink": theme.ink,
+      "--paper": theme.background,
+      "--surface": theme.surface,
+      "--accent": theme.accent,
+      "--muted": theme.muted,
+      "--line": `color-mix(in srgb, ${theme.ink} 20%, ${theme.background})`,
+      "--guest-green": theme.ink,
+      "--guest-orange": theme.motionTheme === "berry" ? "#ffa4bc" : "#aedc99",
+    }),
+    ...(fontFamily && {
+      "--headline": fontFamily,
+      "--display": fontFamily,
+      "--guest-title-font": fontFamily,
+      fontFamily,
+    }),
+  } as CSSProperties;
+};
+
+export type GuestHomeBalance = Pick<LoyaltyCard, "stamps" | "goal" | "rewardAvailable">;
+export type GuestHomePart = "identity" | "banner" | "menu" | "loyalty" | "wifi" | "reviews";
+type Destination = Exclude<View, "missing">;
+
+interface GuestHomeProps {
+  venue: GuestHomeVenue;
+  language: Language;
+  balance: GuestHomeBalance | null;
+  path?: (view: Destination) => string;
+  onRoute?: (event: MouseEvent<HTMLAnchorElement>, view: Destination) => void;
+  onReview?: () => void;
+  onLanguageChange?: (language: Language) => void;
+  welcome?: boolean;
+  wrapPart?: (part: GuestHomePart, value: string, node: ReactNode) => ReactNode;
+}
+
+interface VenueLanguageProps {
+  language: Language;
+  onChange?: (next: Language) => void;
+}
+
+export const VenueLanguage = ({ language, onChange }: VenueLanguageProps) => {
+  const Control = onChange ? "label" : "span";
+  return (
+    <Control className="papu-language">
+      <Globe2 size={16} aria-hidden="true" />
+      <span aria-hidden="true">{language.toUpperCase()}</span>
+      <ChevronDown size={13} aria-hidden="true" />
+      {onChange && (
+        <select
+          aria-label={copy[language].language}
+          value={language}
+          onChange={(event) => onChange(event.target.value as Language)}
+        >
+          {Object.entries(guestLanguages).map(([code, name]) => (
+            <option key={code} value={code} lang={code}>
+              {name}
+            </option>
+          ))}
+        </select>
+      )}
+    </Control>
+  );
+};
+
+interface VenueMarkProps {
+  venue: GuestHomeVenue;
+  onPhoto?: boolean;
+}
+
+export const VenueMark = ({ venue, onPhoto = false }: VenueMarkProps) => {
+  const [unavailable, setUnavailable] = useState<string>();
+  const logo = onPhoto ? venue.logoWhiteUrl || venue.logoUrl : venue.logoUrl;
+  const sweetoIdentity = venue.id === "sweeto" && venue.logoUrl === sweetoLogo;
+  return logo &&
+    unavailable !== logo &&
+    (!sweetoIdentity || venue.name.toLowerCase() === "sweeto") ? (
+    <img
+      className="sweeto-venue-mark"
+      data-custom-logo={!sweetoIdentity || undefined}
+      src={logo}
+      alt={venue.name}
+      width="398"
+      height="63"
+      onError={() => setUnavailable(logo)}
+    />
+  ) : (
+    <span className="sweeto-venue-wordmark">{venue.name}</span>
+  );
+};
+
+interface HomeActionProps {
+  icon?: LucideIcon;
+  children?: ReactNode;
+  label: string;
+  detail?: string;
+  destination: Exclude<View, "home" | "missing">;
+  href?: string;
+  onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
+  external?: boolean;
+  pullable?: boolean;
+  primary?: boolean;
+}
+
+const HomeAction = ({
+  icon: Icon,
+  children,
+  label,
+  detail,
+  destination,
+  href,
+  onClick,
+  external = false,
+  pullable = false,
+  primary = false,
+}: HomeActionProps) => {
+  const Direction = external ? ArrowUpRight : ArrowRight;
+  return (
+    <a
+      ref={pullable && href ? attachTicketPull : undefined}
+      className={`venue-action${primary ? " venue-primary" : ""}`}
+      data-destination={destination}
+      href={href}
+      target={external ? "_blank" : undefined}
+      rel={external ? "noopener noreferrer" : undefined}
+      onClick={onClick}
+    >
+      {Icon && (
+        <span className="venue-symbol" aria-hidden="true">
+          <Icon size={26} strokeWidth={1.8} />
+        </span>
+      )}
+      <span className="venue-action-copy">
+        <span className="venue-action-label">{label}</span>
+        {detail && <span className="venue-action-detail">{detail}</span>}
+        {children}
+      </span>
+      <span className={pullable ? "venue-tail papu-ticket-stub" : "venue-tail"} aria-hidden="true">
+        <span className="venue-arrow">
+          <Direction size={16} strokeWidth={1.8} />
+        </span>
+      </span>
+    </a>
+  );
+};
+
+export const GuestHome = ({
+  venue,
+  language,
+  balance,
+  path,
+  onRoute,
+  onReview,
+  onLanguageChange,
+  welcome = false,
+  wrapPart = (_part, _value, node) => node,
+}: GuestHomeProps) => {
+  const t = copy[language];
+  const headingId = useId();
+  const isSweeto = venue.id === "sweeto";
+  const defaultSweetoCover = isSweeto && (!venue.photoUrl || venue.photoUrl === sweetoPhoto);
+  const photo = defaultSweetoCover ? sweetoFeaturedPhoto : venue.photoUrl;
+  const reviewUrl = venue.features?.reviews === false ? null : venue.reviewUrl;
+  const showMenu =
+    venue.features?.menu !== false &&
+    (isSweeto ||
+      venue.menuItems?.length ||
+      venue.menuImageUrl ||
+      venue.menuFallback ||
+      Object.values(venue.menuPdf ?? {}).some(Boolean));
+  const wifi = venue.features?.wifi !== false && (venue.wifi?.ssid || venue.wifiUrl);
+  const goal = balance?.goal ?? venue.loyalty?.stampsRequired;
+  const feedback = feedbackCopy(language);
+  const Main = path ? "main" : "div";
+  const menuAction = wrapPart(
+    "menu",
+    JSON.stringify(venue.menuPdf ?? null),
+    <HomeAction
+      icon={BookOpen}
+      label={t.menu}
+      destination="menu"
+      href={path?.("menu")}
+      onClick={(event) => onRoute?.(event, "menu")}
+      primary
+    />,
+  );
+  const wifiAction = wrapPart(
+    "wifi",
+    venue.wifi?.ssid ?? "",
+    <HomeAction
+      icon={WifiIcon}
+      label={t.homeWifi}
+      destination="wifi"
+      external={Boolean(venue.wifiUrl)}
+      href={path && (venue.wifiUrl || path("wifi"))}
+      onClick={(event) => {
+        if (!venue.wifiUrl) onRoute?.(event, "wifi");
+      }}
+    />,
+  );
+  const reviewAction = wrapPart(
+    "reviews",
+    reviewUrl ?? "",
+    <HomeAction
+      icon={Star}
+      label={reviewUrl ? t.reviewAction : t.review}
+      destination="reviews"
+      href={path && (reviewUrl || path("reviews"))}
+      external={Boolean(reviewUrl)}
+      onClick={(event) => (reviewUrl ? onReview?.() : onRoute?.(event, "reviews"))}
+    />,
+  );
+
+  return (
+    <>
+      <div className="venue-front" data-arrival={welcome || undefined}>
+        <header className="papu-header">
+          {wrapPart(
+            "identity",
+            JSON.stringify([venue.name, venue.logoUrl, venue.logoWhiteUrl]),
+            <a
+              className="sweeto-venue-brand-link"
+              href={path?.("home")}
+              onClick={(event) => onRoute?.(event, "home")}
+            >
+              <VenueMark venue={venue} onPhoto />
+            </a>,
+          )}
+          <VenueLanguage language={language} onChange={onLanguageChange} />
+        </header>
+        <Main className="venue-main">
+          {wrapPart(
+            "banner",
+            photo ?? "",
+            <section
+              className="venue-photo"
+              data-mode={defaultSweetoCover ? "sweeto" : venue.bannerMode}
+              aria-labelledby={headingId}
+              data-custom-cover={!defaultSweetoCover || undefined}
+            >
+              {photo && (
+                <img
+                  className="venue-image"
+                  key={photo}
+                  src={photo}
+                  alt=""
+                  width={defaultSweetoCover ? 1170 : 1296}
+                  height={defaultSweetoCover ? 1170 : 864}
+                  fetchPriority="high"
+                  draggable={false}
+                  onError={
+                    isSweeto
+                      ? (event) => {
+                          const image = event.currentTarget;
+                          if (image.dataset.fallback) return;
+                          image.dataset.fallback = "true";
+                          image.src = defaultSweetoCover
+                            ? "/assets/sweeto/matylda.webp"
+                            : sweetoFeaturedPhoto;
+                        }
+                      : undefined
+                  }
+                />
+              )}
+              <h1 id={headingId} className="sweeto-sr-only">
+                {venue.name}
+              </h1>
+              {!photo && <PapupayLogo variant="mark" size={138} />}
+              {defaultSweetoCover && (
+                <span aria-hidden className="cover-stars">
+                  ✦
+                </span>
+              )}
+            </section>,
+          )}
+          <nav className="venue-actions" aria-label={t.guestServices}>
+            {Boolean(showMenu) && menuAction}
+            {venue.features?.loyalty !== false &&
+              Boolean(goal) &&
+              wrapPart(
+                "loyalty",
+                JSON.stringify(balance),
+                <HomeAction
+                  label={!balance ? t.openCard : t.homeCard}
+                  destination="card"
+                  detail={
+                    balance
+                      ? balance.rewardAvailable
+                        ? t.homeReward
+                        : `${balance.stamps} ${t.from} ${balance.goal} ${t.progress}`
+                      : t.cardNote
+                  }
+                  href={path?.("card")}
+                  onClick={(event) => onRoute?.(event, "card")}
+                  pullable
+                >
+                  {goal && goal <= 12 && (
+                    <span className="venue-progress" aria-hidden>
+                      {Array.from({ length: goal }, (_, i) => (
+                        <span key={i} data-earned={i < (balance?.stamps ?? 0) || undefined}>
+                          {i === goal - 1 ? (
+                            <Gift size={16} />
+                          ) : i < (balance?.stamps ?? 0) ? (
+                            <PapupayLogo variant="mark" size={18} />
+                          ) : null}
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                </HomeAction>,
+              )}
+            <div className="venue-services">
+              {wifi && wifiAction}
+              {venue.features?.feedback && (
+                <HomeAction
+                  icon={Send}
+                  destination="feedback"
+                  label={feedback.title}
+                  detail={feedback.send}
+                  href={path?.("feedback")}
+                  onClick={(event) => onRoute?.(event, "feedback")}
+                />
+              )}
+              {reviewUrl && reviewAction}
+            </div>
+          </nav>
+        </Main>
+        <footer className="venue-footer">
+          {wrapPart(
+            "identity",
+            JSON.stringify([venue.address, venue.mapUrl]),
+            venue.address && (
+              <div className="papu-footer-location">
+                <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
+                {venue.mapUrl ? (
+                  <a
+                    href={path ? venue.mapUrl : undefined}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {venue.address}
+                    <ArrowUpRight size={13} aria-hidden="true" />
+                  </a>
+                ) : (
+                  <span>{venue.address}</span>
+                )}
+              </div>
+            ),
+          )}
+          <PapupayLogo size={20} />
+        </footer>
+      </div>
+    </>
+  );
+};

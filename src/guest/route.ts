@@ -1,4 +1,5 @@
-export type View = "home" | "menu" | "card" | "reviews" | "wifi" | "wallet" | "restore" | "missing";
+export type View =
+  "home" | "menu" | "card" | "reviews" | "feedback" | "wifi" | "wallet" | "restore" | "missing";
 export interface GuestRoute {
   view: View;
   placement?: "table" | "counter";
@@ -14,7 +15,7 @@ export const guestPath = (view: Exclude<View, "missing">, id: string) => {
 export const guestRoute = (pathname: string): GuestRoute => {
   const path = pathname.replace(/\/$/, "") || "/";
   const venue = path.match(
-    /^\/v\/([a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?)(?:\/(menu|card|reviews|wifi|wallet|restore))?$/,
+    /^\/v\/([a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?)(?:\/(menu|card|reviews|feedback|wifi|wallet|restore))?$/,
   );
   if (venue) return { view: (venue[2] || "home") as View };
   const placement = path.match(

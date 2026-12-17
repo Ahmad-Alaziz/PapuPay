@@ -1,4 +1,5 @@
 import "server-only";
+import { featuresSchema, menuItemsSchema } from "./guest-options";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { canEditSettings, requireOrganization, requireOrganizationById } from "./auth/organization";
@@ -54,7 +55,11 @@ export const requireCounterVenueById = async (venueId: unknown) => {
 /** The draft settings with file URLs resolved. Missing rows read as defaults. */
 export const getVenueDraft = cache(async (venueId: string) => {
   const settings = await db.venueSettings.findUnique({ where: { venueId } });
+  const menu = menuItemsSchema.safeParse(settings?.menuItems);
+  const items = menu.success ? menu.data : [];
+  const features = featuresSchema.partial().parse(settings?.guestFeatures ?? {});
   const assetIds = [
+    ...items.map((item) => item.photoId),
     settings?.logoAssetId,
     settings?.bannerAssetId,
     settings?.menuPdfPlAssetId,
@@ -94,6 +99,10 @@ export const getVenueDraft = cache(async (venueId: string) => {
   ) as Record<MenuLanguage, ReturnType<typeof asset>>;
 
   return {
+    features: { menu: true, loyalty: true, wifi: true, feedback: true, reviews: true, ...features },
+    menuItems: items.map((item) => ({ ...item, photo: asset(item.photoId) })),
+    bannerMode: settings?.bannerMode === "cutout" ? ("cutout" as const) : ("full" as const),
+    wifiUrl: settings?.wifiUrl ?? "",
     address: settings?.address ?? "",
     mapUrl: settings?.mapUrl ?? "",
     logo: asset(settings?.logoAssetId),
@@ -133,8 +142,8 @@ export const draftChecklist = (draft: VenueDraft) => {
   return {
     banner: Boolean(draft.banner),
     logo: Boolean(draft.logo),
-    wifi: Boolean(draft.wifi),
+    wifi: Boolean(draft.wifi || draft.wifiUrl),
     reviews: Boolean(draft.reviewUrl),
-    menu: Object.values(draft.menuPdf).some(Boolean),
+    menu: draft.menuItems.length > 0 || Object.values(draft.menuPdf).some(Boolean),
   };
 };

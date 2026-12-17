@@ -1,67 +1,49 @@
-import type { StampIcon } from "@/guest/home/stamp-icons";
 import type { DashboardDictionary } from "@/merchant/i18n";
 import type { DashboardLocale } from "@/merchant/i18n/config";
-import { draftChecklist, type VenueDraft } from "@/merchant/venues";
-import { themePresets } from "@/merchant/venue-rules";
+import type { VenueDraft } from "@/merchant/venues";
+import { guestVenueSettings } from "@/merchant/guest-catalog";
+import { fallbackReviewUrl, guestBrand } from "@/guest-api/venues";
+import { validReviewLink } from "@/merchant/venue-rules";
+import { PreviewMode } from "@/components/product/iphone-demo";
 import { ProductPhone } from "@/components/product/product-phone";
 import { VenuePreviewScreen } from "./venue-preview-screen";
 
-export interface PhonePreviewProps {
-  name: string;
+interface PhonePreviewProps {
+  venue: { slug: string; name: string };
   draft: VenueDraft;
-  /** The programme's goal, name and reward in the merchant's language, once set up. */
-  loyalty: {
-    stampsRequired: number;
-    programName: string;
-    reward: string;
-    stampIcon?: StampIcon;
-  } | null;
+  loyaltyGoal: number | null;
   language: DashboardLocale;
   t: DashboardDictionary["venue"];
 }
 
-/**
- * The guest home screen from the draft: the same component guests get, at a
- * phone's size. Each part swipes to its new content when a save changes it.
- */
-export const PhonePreview = ({ name, draft, loyalty, language, t }: PhonePreviewProps) => {
-  const preset = themePresets[draft.themePreset];
-  const ready = draftChecklist(draft);
-  // Over a photo the status bar is white, as on a phone.
-  const statusInk = draft.banner ? "#ffffff" : preset.ink;
-  const font = draft.font ?? preset.font;
+export const PhonePreview = ({ venue, draft, loyaltyGoal, language, t }: PhonePreviewProps) => {
+  const settings = guestVenueSettings(venue, draft);
+  const brand = guestBrand(settings);
+  const balance = loyaltyGoal
+    ? { stamps: Math.min(2, loyaltyGoal - 1), goal: loyaltyGoal, rewardAvailable: false }
+    : null;
 
   return (
     <figure className="mx-auto w-full max-w-[16.5rem]">
-      <ProductPhone background={preset.background} statusInk={statusInk}>
-        <VenuePreviewScreen
-          language={language}
-          themeKey={`${draft.themePreset}|${font}`}
-          data={{
-            name,
-            address: draft.address,
-            mapUrl: draft.mapUrl,
-            logoUrl: draft.logo?.url,
-            photoUrl: draft.banner?.url,
-            theme: { ...preset, font },
-            loyalty: loyalty
-              ? {
-                  goal: loyalty.stampsRequired,
-                  programName: loyalty.programName,
-                  reward: loyalty.reward,
-                  stampIcon: loyalty.stampIcon,
-                }
-              : null,
-            // An example card with a few stamps, so the merchant sees how it fills up.
-            card: loyalty
-              ? { stamps: Math.min(2, loyalty.stampsRequired - 1), rewardAvailable: false }
-              : null,
-            hasMenu: ready.menu,
-            hasWifi: ready.wifi,
-            hasReview: ready.reviews,
-          }}
-        />
-      </ProductPhone>
+      <PreviewMode language={language}>
+        <ProductPhone background={brand.theme.background}>
+          <VenuePreviewScreen
+            language={language}
+            balance={balance}
+            venue={{
+              ...brand,
+              reviewUrl: validReviewLink(settings.reviewUrl ?? "") ?? fallbackReviewUrl(brand),
+              menuPdf: settings.menuPdf,
+              wifi:
+                draft.features.wifi &&
+                draft.wifi &&
+                (draft.wifi.security === "NOPASS" || draft.wifi.hasPassword)
+                  ? { ssid: draft.wifi.ssid }
+                  : undefined,
+            }}
+          />
+        </ProductPhone>
+      </PreviewMode>
       <figcaption className="mt-4 text-center leading-relaxed">
         <span className="block text-sm font-semibold text-leaf">{t.previewTitle}</span>
         <span className="block text-xs text-muted-foreground">{t.previewNote}</span>

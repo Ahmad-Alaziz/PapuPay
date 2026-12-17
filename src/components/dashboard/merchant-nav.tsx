@@ -8,6 +8,7 @@ import {
   LayoutDashboard,
   Palette,
   ScanLine,
+  MessageSquareText,
   Stamp,
   Star,
   Users,
@@ -40,7 +41,15 @@ export interface NavMerchant {
 
 export interface MerchantNavLabels {
   nav: Record<
-    "overview" | "counter" | "branding" | "wifi" | "reviews" | "menu" | "loyalty" | "team",
+    | "overview"
+    | "counter"
+    | "experience"
+    | "branding"
+    | "wifi"
+    | "reviews"
+    | "menu"
+    | "loyalty"
+    | "team",
     string
   >;
   soon: string;
@@ -57,6 +66,7 @@ const sections: {
   { key: "overview", icon: LayoutDashboard },
   // Everyone stamps; staff see only these two.
   { key: "counter", icon: ScanLine },
+  { key: "experience", icon: MessageSquareText, settings: true },
   { key: "branding", icon: Palette, settings: true },
   { key: "wifi", icon: Wifi, settings: true },
   { key: "reviews", icon: Star, settings: true },

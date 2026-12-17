@@ -15,6 +15,7 @@ const previewPart: Record<UploadKind, PreviewPart> = {
   BANNER: "banner",
   LOGO: "identity",
   MENU_PDF: "menu",
+  MENU_IMAGE: "menu",
 };
 
 interface Cropping {
@@ -26,11 +27,11 @@ interface Cropping {
 }
 
 /**
- * Images framed before upload: the banner is the cover across the top quarter of
- * the guest screen (about 16:9 on a phone); the logo sits in a rounded square.
+ * Images framed before upload: square crops preserve transparent cutouts and fill the phone cover.
  */
 const cropping: Partial<Record<UploadKind, Cropping>> = {
-  BANNER: { aspect: 16 / 9, maxWidth: 1600, thumbnail: "aspect-video" },
+  BANNER: { aspect: 1, maxWidth: 1280, thumbnail: "aspect-square", keepTransparency: true },
+  MENU_IMAGE: { aspect: 1, maxWidth: 900, thumbnail: "aspect-square", keepTransparency: true },
   LOGO: { aspect: 1, maxWidth: 512, thumbnail: "aspect-square", keepTransparency: true },
 };
 /** Originals can be large; what's uploaded is the re-encoded crop, well under the limit. */
@@ -60,6 +61,7 @@ export interface AssetUploadProps {
   labels: DashboardDictionary["venue"]["upload"];
   title: string;
   /** Background behind image thumbnails: "dark" for white logos. */
+  onPhoto?: (photo: (NonNullable<Current> & { id: string }) | null) => void;
   surface?: "light" | "dark";
 }
 
@@ -76,6 +78,7 @@ export const AssetUpload = ({
   hint,
   labels,
   title,
+  onPhoto,
   surface = "light",
 }: AssetUploadProps) => {
   const inputId = useId();
@@ -132,6 +135,7 @@ export const AssetUpload = ({
           ...dimensions,
         });
         if (!confirmed.ok) setError(confirmed.error);
+        else if (confirmed.asset) onPhoto?.(confirmed.asset);
       } catch {
         setError("failed");
       }
@@ -168,6 +172,7 @@ export const AssetUpload = ({
                 crop
                   ? `${crop.thumbnail} h-24 rounded-2xl border border-border object-cover`
                   : "h-24 max-w-56 rounded-2xl border border-border object-contain p-2",
+                onPhoto,
                 surface === "dark"
                   ? "bg-leaf"
                   : "bg-[repeating-conic-gradient(#f3e4d0_0_25%,#fffbf5_0_50%)] bg-[length:16px_16px]",
@@ -210,6 +215,7 @@ export const AssetUpload = ({
               type="button"
               disabled={busy || removing}
               onClick={() => {
+                if (onPhoto) return onPhoto(null);
                 removingPreview([previewPart[kind]]);
                 startRemoving(async () => {
                   const result = await removeUpload({ venueId, kind, language });

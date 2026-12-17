@@ -4,11 +4,11 @@
 
 export const themePresets = {
   default: {
-    background: "#fffcf7",
-    ink: "#0c477b",
-    accent: "#1765a8",
-    muted: "#647382",
-    surface: "#e8f0f8",
+    background: "#faf6ed",
+    ink: "#123c2d",
+    accent: "#ff7938",
+    muted: "#486253",
+    surface: "#fff9ee",
     font: "bricolage",
   },
   berry: {
@@ -39,6 +39,7 @@ export type MenuLanguage = (typeof menuLanguages)[number];
 
 export const uploadRules = {
   LOGO: { types: ["image/png", "image/jpeg", "image/webp"], maxBytes: 5 * 1024 * 1024 },
+  MENU_IMAGE: { types: ["image/png", "image/jpeg", "image/webp"], maxBytes: 5 * 1024 * 1024 },
   BANNER: { types: ["image/png", "image/jpeg", "image/webp"], maxBytes: 5 * 1024 * 1024 },
   MENU_PDF: { types: ["application/pdf"], maxBytes: 15 * 1024 * 1024 },
 } as const;

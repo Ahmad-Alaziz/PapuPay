@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
   "installCommand": "npm ci",
-  "buildCommand": "node scripts/prepare-vercel-assets.mjs && npm run build",
+  "buildCommand": "node scripts/prepare-vercel-assets.mjs && npm run build && node scripts/deploy-guest-schema.mjs",
   "outputDirectory": ".next",
   "regions": ["fra1"],
   "redirects": [

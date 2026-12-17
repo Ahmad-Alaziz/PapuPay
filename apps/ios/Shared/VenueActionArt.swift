@@ -34,78 +34,21 @@ import class RiveRuntime.Worker
   }
 }
 
+/// Keep the same 3D papaya from the system launch screen through the handoff.
 struct PapuLaunchHandoff: View {
-  @State private var player: Rive?
-
+  @State private var settled = false
   var body: some View {
     ZStack {
-      Color("GuestLaunchPaper")
-      if let player {
-        RiveUIViewRepresentable(rive: player).frameRate(.fps(60)).paused(false)
-          .aspectRatio(340.0 / 110, contentMode: .fit)
-          .frame(maxWidth: 306)
-      } else {
-        Image("PapuPayLaunchLockup").resizable().scaledToFit()
-          .frame(width: 180, height: 44)
-      }
+      Color("GuestLaunchPaper").ignoresSafeArea()
+      PapayaMark()
+        .frame(width: 96, height: 96)
+        .rotationEffect(.degrees(settled ? -8 : 0))
+        .scaleEffect(settled ? 1.18 : 1)
     }
-    .ignoresSafeArea()
     .allowsHitTesting(false)
     .accessibilityHidden(true)
-    .task {
-      do {
-        let worker = try await Worker()
-        let file = try await File(source: .local("papupay-arrival", Bundle.main), worker: worker)
-        let artboard = try await file.createArtboard("PapuPay")
-        let machine = try await artboard.createStateMachine("Arrival")
-        let animation = try await Rive(
-          file: file, artboard: artboard, stateMachine: machine, dataBind: .none)
-        try Task.checkCancellation()
-        player = animation
-      } catch { /* The system launch lockup remains available. */  }
-    }
-  }
-}
-
-@MainActor @Observable final class PapuGuestArrival {
-  private(set) var player: Rive?
-  private(set) var docked = false
-  @ObservationIgnored private var played = false
-
-  func play() async {
-    guard !played else { return }
-    played = true
-    defer {
-      player = nil
-      docked = false
-    }
-    do {
-      let file = try await SweetoStampMotionSource.file.value
-      let artboard = try await file.createArtboard("SweetoPass")
-      let machine = try await artboard.createStateMachine("PapuPay Welcome")
-      let welcome = try await Rive(
-        file: file, artboard: artboard, stateMachine: machine, dataBind: .none)
-      try Task.checkCancellation()
-      player = welcome
-      try await Task.sleep(for: .milliseconds(720))
-      withAnimation(.easeInOut(duration: 0.28)) { docked = true }
-      try await Task.sleep(for: .milliseconds(300))
-    } catch {}
-  }
-}
-
-struct PapuGuestArrivalMark: View {
-  let arrival: PapuGuestArrival
-
-  var body: some View {
-    if let player = arrival.player {
-      RiveUIViewRepresentable(rive: player)
-        .frameRate(.fps(60)).paused(false)
-        .frame(width: 20, height: 20)
-        .scaleEffect(arrival.docked ? 1 : 2.45)
-        .offset(x: arrival.docked ? 0 : -5, y: arrival.docked ? 0 : -27)
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
+    .onAppear {
+      withAnimation(.spring(duration: 0.6, bounce: 0.43)) { settled = true }
     }
   }
 }

@@ -1,8 +1,32 @@
 # 02 — Guest flows
 
-Guests can use a browser, the installed iOS app or an App Clip without creating an account. These are alternative entry surfaces, not simultaneous actions; each client reads the live venue and anonymous loyalty-card session from the same API. The App Clip is distributed inside PapuPay’s App Store iOS release, but guests do not need to install that parent app to use the Clip. When the parent app is installed, universal links open it instead; it can retain the guest’s membership credential in Keychain and show cached card data offline. ([guest UI](../../src/guest/GuestApp.tsx), [iOS API client](../../apps/ios/Shared/VenueGuestAPI.swift), [guest API](../../src/guest-api/api.ts))
+PapuPay has one guest experience with three ways to open it. Guests can use it without an account. The separate [merchant dashboard](../merchant-dashboard.md) is for staff.
+
+| Where         | Who uses it                     | How it works                                                                                      |
+| ------------- | ------------------------------- | ------------------------------------------------------------------------------------------------- |
+| App Clip      | A guest with an eligible iPhone | A QR code or NFC tag opens a specific venue or task without installing the full app.              |
+| Full iOS app  | A guest who installs PapuPay    | The same links open the installed app. It can resume a Clip membership and reopen the last venue. |
+| Guest website | A guest using a browser         | The same URLs work on the web. Browser cookies hold the web membership.                           |
+| Staff Counter | Authorized venue staff          | Staff sign in to the dashboard, scan a guest’s checkout code, and award stamps or redeem rewards. |
+| Wallet pass   | A guest who saves a card        | A shortcut to an existing membership. Availability depends on the venue and device.               |
+
+The iOS targets share [the home screen](../../apps/ios/Shared/VenueHome.swift) and [guest features](../../apps/ios/Shared/VenueGuestFeatures.swift). The website and native apps use the same [guest API](../../src/guest-api/api.ts), but separate sessions can have different cards. Use the existing Wallet recovery flow to reconnect a card where supported.
 
 ## Open a venue
+
+The last word of a printed link selects the first screen. It does not identify a table number, start an order or grant staff access.
+
+| Printed link         | TestFlight title      | What the guest sees                                                                                                           |
+| -------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `/go/<slug>/table`   | Venue home            | Enabled guest features, including private feedback. The equivalent short link is `/v/<slug>`.                                 |
+| `/go/<slug>/menu`    | View menu             | The venue’s menu. Sweeto has a dessert catalog and a PDF option.                                                              |
+| `/go/<slug>/counter` | Show card at checkout | The QR side of an existing card. Guests without a card can review the offer and choose to create one at participating venues. |
+
+Use **Venue home** for a single all-purpose QR code. Use **View menu** on printed menus and **Show card at checkout** beside the register. A guest shows their code to staff. Staff scan it in **Dashboard → Counter**. There is no Kitchen app or kitchen order queue in this project.
+
+Direct links under `/v/<slug>/` include `menu`, `card`, `wifi`, `feedback`, `reviews` and `wallet`. The native Wallet link opens the card with its Wallet actions. The separate `restore` link uses the recovery flow. Guests can switch between Polish, English, Russian and Ukrainian.
+
+The card shows the balance and goal for the membership’s own programme version. When the server supplies them, the guest can see visits, rewards ready to claim and the next stamp expiry in local time. That date applies to unspent stamps. Earned rewards do not expire. When the app only has an offline copy, it labels the saved balance and omits the live details.
 
 The QR/NFC link points to `/go/<slug>/…` or `/v/<slug>`. App Clip invocation rules and universal links route eligible iPhones into the Clip or installed app; the browser renders the guest experience. ([association file](../../public/.well-known/apple-app-site-association), [guest route](../../src/guest/route.ts), [iOS URL handling](../../apps/ios/Shared/VenueGuestAPI.swift))
 
@@ -37,6 +61,14 @@ sequenceDiagram
 ```
 
 **What to notice:** the entry surface differs, but all three clients depend on the same live venue lookup; a draft venue has no guest demo fallback. ([catalog](../../src/merchant/guest-catalog.ts), [API tests](../../src/guest-api/api.test.ts))
+
+## Guest controls and feedback
+
+In the dashboard, owners and managers can open **App & feedback** to set each service independently, switch between a full cover and a transparent cutout, enter an HTTPS Wi-Fi portal and read private messages. **Branding** controls the logo, cover file and theme. **Menu** supports photos, descriptions, optional calories and allergens, plus PDFs. An uploaded photo menu takes priority over the sample desserts.
+
+The iOS app, App Clip and Android web app use the same venue settings. With no valid Wi-Fi network or portal the Wi-Fi action stays hidden. When a portal is present it takes precedence over network details. Turning off loyalty leaves existing Wallet registrations intact.
+
+`POST /api/v/<slug>/venue/feedback` accepts a JSON message of up to 1,000 characters for a live venue with feedback enabled. It stores the text, submission time and venue. The public API never lists messages. The private dashboard uses venue-scoped access and pagination.
 
 ## Home, menu, reviews and Wi-Fi
 

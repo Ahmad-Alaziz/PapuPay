@@ -30,7 +30,7 @@ export const en = {
   },
 
   hero: {
-    title: ["Menus.", "Reviews.", "Loyalty cards."],
+    title: ["Menus", "Reviews", "Loyalty cards"],
     subtitle:
       "PapuPay is one sticker on your tables and one dashboard behind it. Guests open your digital menu, leave a Google review in seconds and collect loyalty stamps, all from a single tap or scan.",
     primaryCta: "Contact us",
@@ -39,8 +39,7 @@ export const en = {
   },
 
   mockup: {
-    label:
-      "Preview of a venue page in PapuPay: buttons for the menu, a Google review and a loyalty card. The phone taps the NFC sticker and collects the sixth of eight stamps.",
+    label: "PapuPay on iPhone showing the Sweeto menu, stamp card and private feedback.",
     venue: "Café Papaya",
     greeting: "Welcome back!",
     menu: "See the menu",
@@ -52,12 +51,12 @@ export const en = {
     notificationTitle: "Stamp added!",
     notificationBody: "2 more until a free coffee.",
     sticker: "Tap or scan",
-    tagline: "Tap. Scan. Come back.",
+    tagline: "Tap. Scan. Come back",
   },
 
   problem: {
     eyebrow: "The problem",
-    title: "Paper menus, missing reviews, forgotten stamp cards.",
+    title: "Paper menus, missing reviews, forgotten stamp cards",
     intro:
       "Most venues juggle a printed menu, a review card nobody uses and a loyalty card that lives in a drawer at home. Each one costs time, and none of them tells you who your regulars are.",
     guests: {
@@ -82,7 +81,7 @@ export const en = {
 
   features: {
     eyebrow: "Features",
-    title: "Three tools. One tap.",
+    title: "Three tools in one tap",
     intro:
       "Start with what you need today and switch on the rest when you're ready. Everything runs from the same sticker and the same dashboard.",
     earlyAccess: "Early access",
@@ -91,10 +90,10 @@ export const en = {
       "Each tool works on its own. Start with one and switch on the others when you are ready.",
     menu: {
       tag: "Digital menu",
-      title: "A menu you can change in seconds.",
+      title: "A menu you can change in seconds",
       body: "Build your menu in the dashboard, or simply upload the PDF you already have. Either way every table sees the update straight away. No reprinting, no crossed-out prices.",
       points: [
-        "Customise dishes, prices and photos in an easy dashboard",
+        "Add photos, descriptions, calories and allergens",
         "Or just upload your menu as a PDF",
         "Changes go live instantly on every table",
         "QR code stickers for your tables included",
@@ -115,7 +114,7 @@ export const en = {
     },
     reviews: {
       tag: "Google reviews",
-      title: "More Google reviews, without the awkward ask.",
+      title: "More Google reviews, without the awkward ask",
       body: "One tap takes happy guests straight to your Google review form. No searching for your venue, no extra cards on the table.",
       points: [
         "Opens your Google review form directly",
@@ -131,21 +130,17 @@ export const en = {
     },
     loyalty: {
       tag: "Loyalty cards",
-      title: "A loyalty card nobody leaves at home.",
-      body: "Guests tap the NFC tag at your counter, PapuPay opens instantly through an App Clip, and the stamp lands on their card. Every card from every PapuPay venue lives in one place.",
-      points: [
-        "Tap the NFC tag to collect a stamp",
-        "All loyalty cards in one place",
-        "You choose the rewards",
-      ],
+      title: "A loyalty card nobody leaves at home",
+      body: "Guests open their card in an App Clip on iPhone. They show the QR code at checkout and staff add a stamp in the dashboard.",
+      points: ["A QR code for checkout", "Save the card to Apple Wallet", "You choose the rewards"],
       mock: {
-        title: "My cards",
+        title: "Your card",
         cards: [
           { venue: "Café Papaya", stamps: 7, total: 10, reward: "Free coffee" },
           { venue: "Lime Bar", stamps: 3, total: 8, reward: "Free cocktail" },
           { venue: "Pizzeria Verde", stamps: 5, total: 6, reward: "Free dessert" },
         ],
-        tap: "Tap to collect",
+        tap: "Open your card",
         stamps: "stamps",
       },
     },
@@ -159,7 +154,7 @@ export const en = {
 
   benefits: {
     eyebrow: "Benefits",
-    title: ["More regulars.", "More reviews.", "Less hassle."],
+    title: ["More regulars", "More reviews", "Less hassle"],
     intro: "What changes when your menu, reviews and loyalty live behind one tap.",
     owners: {
       loyalty: {
@@ -200,7 +195,7 @@ export const en = {
           title: "Cards that don't get lost",
           body: "Stamps live on their phone, not in a drawer.",
         },
-        { title: "Everything in one place", body: "All their PapuPay venues and cards together." },
+        { title: "Private feedback", body: "Guests can send a suggestion directly to the venue." },
         { title: "Say thanks in seconds", body: "A review is one tap away." },
       ],
     },
@@ -209,7 +204,7 @@ export const en = {
 
   pricing: {
     eyebrow: "Pricing",
-    title: "Start small. Switch on more when you're ready.",
+    title: "Start small. Switch on more when you're ready",
     intro:
       "Simple plans for restaurants, bars and cafés of any size. We'll help you set everything up.",
     featured: "Most popular",
@@ -217,7 +212,7 @@ export const en = {
 
   faq: {
     eyebrow: "FAQ",
-    title: "Questions owners ask us.",
+    title: "Questions owners ask us",
     items: [
       {
         q: "Do my guests need to download an app?",
@@ -248,7 +243,7 @@ export const en = {
 
   contact: {
     eyebrow: "Contact",
-    title: "Let's bring your regulars back.",
+    title: "Let's bring your regulars back",
     body: "Tell us about your venue. We'll reply by email.",
     points: [
       "A short call to understand your venue",
@@ -281,12 +276,12 @@ export const en = {
 
   footer: {
     privacy: "Privacy policy",
-    tagline: "Digital menus, Google reviews and loyalty cards. One tap.",
+    tagline: "Digital menus, Google reviews and loyalty cards. One tap",
     rights: "All rights reserved.",
   },
 
   notFound: {
-    title: "This page isn't on the menu.",
+    title: "This page isn't on the menu",
     body: "The page you're looking for doesn't exist.",
     cta: "Back to the home page",
   },

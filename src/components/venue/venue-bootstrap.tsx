@@ -15,6 +15,7 @@ const sweetoHeadings: Record<VenueScreen, string> = {
   card: "Karta lojalnościowa Sweeto",
   reviews: "Opinie o Sweeto",
   wifi: "Wi-Fi w Sweeto",
+  feedback: "Sugestie",
   wallet: "Portfel · Sweeto",
   restore: "Odzyskaj kartę Sweeto",
 };
@@ -49,18 +50,6 @@ export const VenueBootstrap = ({ screen, venue }: VenueBootstrapProps) => {
             <PapupayLogo size={28} className="venue-bootstrap-papu" />
           ))}
         <h1>{sweeto ? sweetoHeadings[screen] : "PapuPay"}</h1>
-        {sweeto && screen === "home" && (
-          <p>Menu deserów, karta lojalnościowa i Wi-Fi przy ladzie.</p>
-        )}
-        {sweeto && screen === "menu" && <p>Wybierz desery i zamów przy ladzie.</p>}
-        {sweeto && (
-          <div className="venue-bootstrap-links">
-            <a href="/assets/sweeto/menu.pdf">Zobacz menu (PDF)</a>
-            <a href="https://search.google.com/local/writereview?placeid=ChIJZSkE8-IzGUcRewjXh2vCRK8">
-              Oceń w Google
-            </a>
-          </div>
-        )}
         <noscript>
           <p>
             Włącz JavaScript, aby korzystać z karty lojalnościowej, menu i pozostałych funkcji

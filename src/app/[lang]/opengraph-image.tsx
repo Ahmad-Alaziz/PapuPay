@@ -19,9 +19,9 @@ interface OpengraphImageProps {
 const OpengraphImage = async ({ params }: OpengraphImageProps) => {
   const { lang } = await params;
   const dict = getDictionary(hasLocale(lang) ? lang : defaultLocale);
-  // The one PapuPay mark (public/assets/papupay-logo.svg).
-  const mark = await readFile(join(process.cwd(), "public/assets/papupay-logo.svg"));
-  const markSrc = `data:image/svg+xml;base64,${mark.toString("base64")}`;
+  // The one PapuPay mark (public/assets/papupay-3d.png).
+  const mark = await readFile(join(process.cwd(), "public/assets/papupay-3d.png"));
+  const markSrc = `data:image/png;base64,${mark.toString("base64")}`;
   const outfit = await readFile(join(process.cwd(), "src/assets/fonts/Outfit-ExtraBold.ttf"));
 
   return new ImageResponse(

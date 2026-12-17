@@ -31,6 +31,7 @@ test("venue QR and page links render the browser fallback while the app loads", 
     ["/go/cafe-lumi/counter", "PapuPay"],
     ["/v/cafe-lumi", "PapuPay"],
     ["/v/cafe-lumi/reviews", "PapuPay"],
+    ["/v/cafe-lumi/feedback", "PapuPay"],
     ["/v/cafe-lumi/wifi", "PapuPay"],
     ["/v/another-venue", "PapuPay"],
   ]) {

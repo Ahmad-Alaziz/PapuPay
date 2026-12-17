@@ -48,11 +48,11 @@
   font-display: swap;
 }
 
-body:has(.sweeto-guest, .sweeto-venue-status) {
+body:has(.sweeto-guest:not([data-preview]), .sweeto-venue-status) {
   margin: 0;
   background: #f7f0e2;
 }
-body:has(.sweeto-guest) {
+body:has(.sweeto-guest:not([data-preview])) {
   background: #102e24;
 }
 .sweeto-guest,
@@ -108,17 +108,23 @@ body:has(.sweeto-guest) {
   display: block;
   max-width: 100%;
 }
+.papu-guest-viewport {
+  container: papu-guest / inline-size;
+  --guest-viewport-height: 100svh;
+  --guest-inset-top: env(safe-area-inset-top);
+  --guest-inset-bottom: env(safe-area-inset-bottom);
+}
 .sweeto-guest {
-  --home-gutter: clamp(18px, 5vw, 42px);
+  --home-gutter: clamp(18px, 5cqw, 42px);
   --home-width: 75rem;
   --guest-cream: #fff5e3;
   --guest-orange: #ff7d43;
   --guest-green: #102e24;
   position: relative;
-  min-height: 100svh;
+  min-height: var(--guest-viewport-height);
   display: flex;
   flex-direction: column;
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--guest-inset-bottom);
   background: var(--paper);
 }
 .papu-home-width,
@@ -132,8 +138,8 @@ body:has(.sweeto-guest) {
   position: absolute;
   z-index: 1;
   inset-inline: 0;
-  inset-block-start: env(safe-area-inset-top);
-  min-height: clamp(66px, 9.5vw, 92px);
+  inset-block-start: var(--guest-inset-top);
+  min-height: clamp(66px, 9.5cqw, 92px);
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -147,11 +153,11 @@ body:has(.sweeto-guest) {
   min-height: 44px;
 }
 .sweeto-venue-mark {
-  width: clamp(122px, 24vw, 170px);
+  width: clamp(122px, 24cqw, 170px);
   height: auto;
 }
 .sweeto-venue-wordmark {
-  font-size: clamp(1.2rem, 3vw, 1.65rem);
+  font-size: clamp(1.2rem, 3cqw, 1.65rem);
   font-weight: 780;
   line-height: 1.1;
   overflow-wrap: anywhere;
@@ -190,8 +196,8 @@ body:has(.sweeto-guest) {
   isolation: isolate;
   display: flex;
   align-items: end;
-  min-height: clamp(30rem, 66svh, 42rem);
-  padding-top: calc(86px + env(safe-area-inset-top));
+  min-height: clamp(30rem, calc(var(--guest-viewport-height) * 0.66), 42rem);
+  padding-top: calc(86px + var(--guest-inset-top));
   background: #10251c;
 }
 .papu-cover-photo,
@@ -219,14 +225,14 @@ body:has(.sweeto-guest) {
 }
 .papu-cover-copy {
   position: relative;
-  padding-bottom: clamp(33px, 6vw, 78px);
+  padding-bottom: clamp(33px, 6cqw, 78px);
   color: var(--guest-cream);
 }
 .papu-cover h1 {
   max-width: 11ch;
-  margin: 0 0 clamp(22px, 4vw, 42px);
+  margin: 0 0 clamp(22px, 4cqw, 42px);
   font:
-    760 clamp(5.3rem, 8.5vw, 9rem) / 0.79 "Papu Editorial",
+    760 clamp(5.3rem, 8.5cqw, 9rem) / 0.79 var(--guest-title-font, "Papu Editorial"),
     "Papu Cyrillic",
     sans-serif;
   letter-spacing: -0.055em;
@@ -242,13 +248,13 @@ body:has(.sweeto-guest) {
   letter-spacing: -0.046em;
 }
 :is([lang="ru"], [lang="uk"]) .papu-cover h1 {
-  font-size: clamp(4.5rem, 7.7vw, 8rem);
+  font-size: clamp(4.5rem, 7.7cqw, 8rem);
   letter-spacing: -0.055em;
 }
 .papu-cover-dish {
   position: absolute;
   right: max(var(--home-gutter), env(safe-area-inset-right));
-  bottom: clamp(24px, 4vw, 48px);
+  bottom: clamp(24px, 4cqw, 48px);
   display: flex;
   align-items: center;
   gap: 9px;
@@ -266,12 +272,12 @@ body:has(.sweeto-guest) {
   content: "";
 }
 .papu-home-actions {
-  margin-block: clamp(17px, 3vw, 34px) 0;
+  margin-block: clamp(17px, 3cqw, 34px) 0;
 }
 .papu-home-action-group {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0 clamp(9px, 1.8vw, 20px);
+  gap: 0 clamp(9px, 1.8cqw, 20px);
 }
 .sweeto-guest .papu-home-action {
   display: grid;
@@ -280,8 +286,8 @@ body:has(.sweeto-guest) {
   position: relative;
   min-width: 0;
   min-height: 76px;
-  gap: clamp(10px, 1.5vw, 18px);
-  padding: 8px clamp(13px, 2vw, 21px);
+  gap: clamp(10px, 1.5cqw, 18px);
+  padding: 8px clamp(13px, 2cqw, 21px);
   color: var(--guest-green);
   background: var(--surface);
   border: 1px solid #d5c9b0;
@@ -308,7 +314,7 @@ body:has(.sweeto-guest) {
   overflow-wrap: anywhere;
 }
 .papu-action-label {
-  font-size: clamp(0.9375rem, 1.6vw, 1.0625rem);
+  font-size: clamp(0.9375rem, 1.6cqw, 1.0625rem);
   font-weight: 780;
   line-height: 1.18;
 }
@@ -388,9 +394,9 @@ body:has(.sweeto-guest) {
   align-items: center;
   justify-content: space-between;
   gap: 2px 18px;
-  margin-top: clamp(7px, 1.2vw, 15px);
-  padding-top: clamp(10px, 2.8vw, 33px);
-  padding-bottom: clamp(7px, 2.5vw, 25px);
+  margin-top: clamp(7px, 1.2cqw, 15px);
+  padding-top: clamp(10px, 2.8cqw, 33px);
+  padding-bottom: clamp(7px, 2.5cqw, 25px);
   color: var(--muted);
   font-size: 0.78rem;
 }
@@ -495,7 +501,7 @@ body:has(.sweeto-guest) {
 .sweeto-detail h2,
 .sweeto-loyalty h2 {
   font-family: var(--display);
-  font-size: clamp(31px, 7vw, 44px);
+  font-size: clamp(31px, 7cqw, 44px);
   line-height: 1.05;
   font-weight: 400;
   text-transform: uppercase;
@@ -613,7 +619,7 @@ body:has(.sweeto-guest) {
   line-height: 1.5;
 }
 
-@media (780px < width <= 1040px) {
+@container papu-guest (780px < width <= 1040px) {
   .papu-home-action-group {
     gap: 9px;
   }
@@ -627,9 +633,9 @@ body:has(.sweeto-guest) {
     height: 31px;
   }
 }
-@media (max-width: 780px) {
+@container papu-guest (max-width: 780px) {
   .papu-cover {
-    min-height: clamp(21rem, calc(100vw + 2rem), 32rem);
+    min-height: clamp(21rem, calc(100cqw + 2rem), 32rem);
   }
   .papu-cover-photo {
     width: 100%;
@@ -644,17 +650,17 @@ body:has(.sweeto-guest) {
   }
   .papu-cover-copy {
     padding-top: 21px;
-    padding-bottom: clamp(21px, 4vw, 36px);
+    padding-bottom: clamp(21px, 4cqw, 36px);
   }
   .papu-cover h1,
   :is([lang="ru"], [lang="uk"]) .papu-cover h1 {
     max-width: none;
     margin-bottom: 6px;
-    font: 400 clamp(2.35rem, 10.1vw, 4.7rem) / 1.1 var(--display);
+    font: 400 clamp(2.35rem, 10.1cqw, 4.7rem) / 1.1 var(--display);
     letter-spacing: -0.025em;
   }
   :is([lang="ru"], [lang="uk"]) .papu-cover h1 {
-    font-size: clamp(1.95rem, 8.3vw, 4.7rem);
+    font-size: clamp(1.95rem, 8.3cqw, 4.7rem);
     font-weight: 850;
     letter-spacing: -0.048em;
   }
@@ -696,7 +702,8 @@ body:has(.sweeto-guest) {
     border-radius: 0;
     padding-inline: 0;
   }
-  .sweeto-guest .papu-home-actions .papu-home-action:last-child {
+  .sweeto-guest .papu-home-actions .papu-home-action:last-child:not([data-preview] *),
+  .sweeto-guest .papu-home-actions [data-swap]:last-child .papu-home-action {
     border-bottom-width: 0;
   }
   .sweeto-guest .papu-home-actions .papu-home-action:active,
@@ -718,6 +725,8 @@ body:has(.sweeto-guest) {
     justify-content: center;
     margin-inline-start: 0;
   }
+}
+@media (max-width: 780px) {
   .sweeto-dialog {
     width: 100%;
     max-height: 94svh;
@@ -738,7 +747,7 @@ body:has(.sweeto-guest) {
     padding-inline: 23px;
   }
 }
-@media (max-width: 360px) {
+@container papu-guest (max-width: 360px) {
   .sweeto-guest {
     --home-gutter: 14px;
   }
@@ -758,8 +767,8 @@ body:has(.sweeto-guest) {
   }
 }
 
-/* Photo and ticket tiles for venue homes that use the App Clip layout. */
-body:has(.sweeto-guest[data-home-layout="tickets"]) {
+/* Sweeto home follows the same PapuPay poster and paper actions as the App Clip. */
+body:has(.sweeto-guest[data-home-layout="tickets"]:not([data-preview])) {
   background: #faf6ed;
 }
 
@@ -778,8 +787,12 @@ body:has(.sweeto-guest[data-home-layout="tickets"]) {
   --guest-green: #123c2d;
   --home-gutter: 20px;
   --home-width: 35rem;
-  --home-cover-height: clamp(250px, 75vw, 360px);
-  --home-row-height: clamp(52px, calc((100svh - var(--home-cover-height) - 110px) / 4), 64px);
+  --home-cover-height: clamp(250px, 75cqw, 360px);
+  --home-row-height: clamp(
+    52px,
+    calc((var(--guest-viewport-height) - var(--home-cover-height) - 110px) / 4),
+    64px
+  );
   --paper-edge: rgb(18 60 45 / 16%);
   container: sweeto-home / inline-size;
 }
@@ -793,11 +806,11 @@ body:has(.sweeto-guest[data-home-layout="tickets"]) {
 }
 
 .sweeto-guest[data-home-layout="tickets"] .sweeto-venue-mark {
-  width: clamp(118px, 36vw, 142px);
+  width: clamp(118px, 36cqw, 142px);
 }
 
 .sweeto-guest[data-home-layout="tickets"] .papu-header .sweeto-venue-mark:not([data-custom-logo]) {
-  width: clamp(132px, 36.5vw, 156px);
+  width: clamp(132px, 36.5cqw, 156px);
 }
 
 .sweeto-venue-mark[data-custom-logo] {
@@ -826,7 +839,7 @@ body:has(.sweeto-guest[data-home-layout="tickets"]) {
 
 .sweeto-guest[data-home-layout="tickets"] .papu-cover {
   min-height: var(--home-cover-height);
-  padding-top: calc(72px + env(safe-area-inset-top));
+  padding-top: calc(72px + var(--guest-inset-top));
   background: #1a1711;
   overflow: hidden;
   border-radius: 0 0 22px 22px;
@@ -842,7 +855,7 @@ body:has(.sweeto-guest[data-home-layout="tickets"]) {
   mask-image: none;
 }
 
-@media (max-width: 799px) {
+@container papu-guest (max-width: 799px) {
   .sweeto-guest[data-home-layout="tickets"] .papu-cover:not([data-custom-cover]) {
     --cake-position: center calc(50% + 8px);
   }
@@ -954,13 +967,6 @@ body:has(.sweeto-guest[data-home-layout="tickets"]) {
   background: var(--accent);
 }
 
-.sweeto-guest[data-home-layout="tickets"] .papu-ticket-stub::before,
-.sweeto-guest[data-home-layout="tickets"] .papu-ticket-stub::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-}
-
 /* The physical stub is the pointer target, including its decorative arrow. */
 .sweeto-guest[data-home-layout="tickets"] .papu-ticket-stub .papu-action-arrow {
   pointer-events: none;
@@ -969,23 +975,6 @@ body:has(.sweeto-guest[data-home-layout="tickets"]) {
 .sweeto-guest[data-home-layout="tickets"] .papu-ticket-stub {
   border-radius: 0 12px 12px 0;
   transition: transform 160ms var(--ease);
-}
-
-.sweeto-guest[data-home-layout="tickets"] .papu-ticket-stub::before {
-  inset-block: 3px;
-  left: 0;
-  border-left: 1px dashed rgb(18 60 45 / 36%);
-}
-
-.sweeto-guest[data-home-layout="tickets"] .papu-ticket-stub::after {
-  inset-block: -1px;
-  left: -3px;
-  width: 6px;
-  background:
-    radial-gradient(circle at center top, var(--paper) 2.5px, transparent 3px) center top / 6px 6px
-      no-repeat,
-    radial-gradient(circle at center bottom, var(--paper) 2.5px, transparent 3px) center bottom /
-      6px 6px no-repeat;
 }
 
 @media (hover: hover) {
@@ -1048,7 +1037,7 @@ body:has(.sweeto-guest[data-home-layout="tickets"]) {
   opacity: 1;
 }
 
-@media (560px <= width < 800px) {
+@container papu-guest (560px <= width < 800px) {
   .sweeto-guest[data-home-layout="tickets"] .papu-cover-photo {
     mask-image: linear-gradient(90deg, transparent, #000 12%, #000 89%, transparent);
   }
@@ -1056,10 +1045,10 @@ body:has(.sweeto-guest[data-home-layout="tickets"]) {
 
 /* On shorter phones the full ticket list takes priority. Retain the whole tub. */
 @media (max-width: 360px) and (max-height: 650px) {
-  .sweeto-guest[data-home-layout="tickets"] {
+  .sweeto-guest[data-home-layout="tickets"]:not([data-preview]) {
     --home-gutter: 14px;
   }
-  .sweeto-guest[data-home-layout="tickets"] .papu-cover-photo {
+  .sweeto-guest[data-home-layout="tickets"]:not([data-preview]) .papu-cover-photo {
     inset: -18px 0 auto auto;
     width: 91%;
     height: auto;
@@ -1070,29 +1059,33 @@ body:has(.sweeto-guest[data-home-layout="tickets"]) {
       linear-gradient(90deg, transparent, #000 12%), linear-gradient(180deg, #000 84%, transparent);
     mask-composite: intersect;
   }
-  .sweeto-guest[data-home-layout="tickets"] .papu-cover-copy {
+  .sweeto-guest[data-home-layout="tickets"]:not([data-preview]) .papu-cover-copy {
     padding-bottom: 12px;
   }
-  .sweeto-guest[data-home-layout="tickets"] .papu-home-actions {
+  .sweeto-guest[data-home-layout="tickets"]:not([data-preview]) .papu-home-actions {
     margin-top: 8px;
   }
-  .sweeto-guest[data-home-layout="tickets"] .papu-home-action-group {
+  .sweeto-guest[data-home-layout="tickets"]:not([data-preview]) .papu-home-action-group {
     gap: 6px;
   }
-  .sweeto-guest[data-home-layout="tickets"] .papu-home-actions .papu-home-action {
+  .sweeto-guest[data-home-layout="tickets"]:not([data-preview])
+    .papu-home-actions
+    .papu-home-action {
     min-height: 48px;
     padding: 6px 0 6px 10px;
     gap: 8px;
   }
-  .sweeto-guest[data-home-layout="tickets"] .papu-action-tail {
+  .sweeto-guest[data-home-layout="tickets"]:not([data-preview]) .papu-action-tail {
     margin-block: -6px;
     min-height: 46px;
   }
-  .sweeto-guest[data-home-layout="tickets"] .papu-home-action .papu-action-arrow {
+  .sweeto-guest[data-home-layout="tickets"]:not([data-preview])
+    .papu-home-action
+    .papu-action-arrow {
     width: 32px;
     height: 32px;
   }
-  .sweeto-guest[data-home-layout="tickets"] .papu-footer {
+  .sweeto-guest[data-home-layout="tickets"]:not([data-preview]) .papu-footer {
     padding-top: 5px;
     padding-bottom: 5px;
     font-size: 0.72rem;
@@ -1100,11 +1093,11 @@ body:has(.sweeto-guest[data-home-layout="tickets"]) {
   }
 }
 
-@media (min-width: 800px) {
+@container papu-guest (min-width: 800px) {
   .sweeto-guest[data-home-layout="tickets"] {
     --home-gutter: 36px;
     --home-width: 67.5rem;
-    --home-cover-height: clamp(320px, 36vw, 380px);
+    --home-cover-height: clamp(320px, 36cqw, 380px);
   }
   .sweeto-guest[data-home-layout="tickets"] .papu-header {
     min-height: 80px;

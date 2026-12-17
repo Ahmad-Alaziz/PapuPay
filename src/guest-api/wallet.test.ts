@@ -396,10 +396,17 @@ test("Sweeto keeps its illustrated pass: the poster for six stamps, its own stri
     label: "Card code",
     value: "TESTCARD",
   });
+  assert.equal(poster.footerBackgroundColor, "rgb(82, 122, 99)");
+  assert.equal(poster.barcodes[0].format, "PKBarcodeFormatQR");
+  assert.equal(poster.barcodes[0].message, card.checkout);
   assert.equal(poster.barcodes[0].altText, undefined);
   const files = await passFiles(sweeto, { ...card, goal: 6 }, config);
   for (const name of ["artwork@3x.png", "primaryLogo@2x.png", "strip@2x.png", "logo.png"])
     assert.ok(files.has(name), name);
+  assert.deepEqual(
+    files.get("artwork@2x.png"),
+    await readFile(new URL("./wallet-assets/sweeto-artwork-2@2x.png", import.meta.url)),
+  );
   assert.deepEqual(
     files.get("strip@2x.png"),
     await readFile(new URL("./wallet-assets/sweeto-strip-2@2x.png", import.meta.url)),

@@ -93,7 +93,6 @@ export const SweetoCardFace = ({
         <PapayaMark className="sweeto-card-engraving" />
         <div className="sweeto-card-brand">
           {logo ? <img src={logo} alt={venue.name} /> : <strong>{venue.name}</strong>}
-          <span>{t.title}</span>
         </div>
         <div className="sweeto-card-balance" role="status" aria-atomic="true">
           <span className="sweeto-sr-only">{t.stamps} </span>
@@ -181,8 +180,12 @@ export const SweetoMemberCard = ({
           >
             <div className="sweeto-code-side">
               <div className="sweeto-code-identity">
-                {venue.logoWhiteUrl && <img src={venue.logoWhiteUrl} alt={venue.name} />}
-                <span>{t.title}</span>
+                {venue.logoWhiteUrl || venue.logoUrl ? (
+                  <img src={venue.logoWhiteUrl || venue.logoUrl} alt={venue.name} />
+                ) : (
+                  <span>{venue.name}</span>
+                )}
+
                 <strong>{t.back}</strong>
                 <span>
                   {t.code}

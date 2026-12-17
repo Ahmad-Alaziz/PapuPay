@@ -1,0 +1,353 @@
+.venue-front {
+  position: relative;
+  width: min(100%, 560px);
+  margin-inline: auto;
+  min-height: calc(var(--guest-viewport-height) - var(--guest-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  --title-font: var(--guest-title-font, "Nunito"), system-ui, sans-serif;
+}
+.venue-front .papu-header {
+  z-index: 2;
+  color: #fff9ed;
+}
+.venue-front .papu-header .sweeto-venue-mark[data-custom-logo] {
+  width: auto;
+  max-width: 145px;
+  height: 58px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 5px #0003);
+}
+.venue-photo {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(315px, 53.5svh, 510px);
+  height: clamp(315px, calc(var(--guest-viewport-height) * 0.535), 510px);
+  overflow: hidden;
+  background: var(--guest-green);
+  border-radius: 0 0 46% 46% / 0 0 8% 8%;
+}
+.venue-photo::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#00180c77, transparent 35%);
+  pointer-events: none;
+}
+.venue-image {
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  position: absolute;
+  object-fit: cover;
+}
+.venue-photo[data-mode="sweeto"] .venue-image {
+  object-fit: contain;
+  mask-image: linear-gradient(transparent 6%, black 29%, black 91%, transparent);
+}
+.venue-photo[data-mode="cutout"] .venue-image {
+  object-fit: contain;
+  padding: calc(68px + var(--guest-inset-top)) 5% 50px;
+  filter: drop-shadow(0 12px 12px #0003);
+}
+.cover-stars {
+  position: absolute;
+  left: 8%;
+  top: 27%;
+  color: white;
+  font-size: 26px;
+}
+.venue-actions {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  padding-inline: 5%;
+  margin-top: -46px;
+}
+.venue-front .venue-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 14px 16px 14px 20px;
+  border-radius: 24px;
+  background: var(--guest-orange);
+  color: var(--guest-green);
+  transition: transform 0.18s;
+  box-shadow: 0 5px 9px #102e2410;
+}
+.venue-front .venue-action:active {
+  transform: scale(0.97);
+}
+.venue-action-copy {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+  min-width: 0;
+}
+.venue-action-label {
+  font: 950 23px/1.12 var(--title-font);
+  letter-spacing: -0.03em;
+}
+.venue-action-detail {
+  font:
+    600 14px/1.3 "Nunito",
+    system-ui;
+  opacity: 0.85;
+}
+.venue-tail,
+.venue-arrow {
+  display: grid;
+  place-items: center;
+}
+.venue-arrow {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: var(--guest-green);
+  color: var(--guest-cream);
+}
+.venue-arrow svg {
+  width: 21px;
+  height: 21px;
+  stroke-width: 2.6px;
+}
+.venue-front .venue-action[data-destination="card"] {
+  color: #fff8e9;
+  background: var(--guest-green);
+  padding: 0 0 0 20px;
+  min-height: 125px;
+}
+.venue-action[data-destination="card"] .venue-action-copy {
+  padding-block: 17px;
+}
+.venue-tail.papu-ticket-stub {
+  align-self: stretch;
+  border-left: 1px dashed #fff8e970;
+  width: 65px;
+  touch-action: pan-y;
+  transform: translateX(calc(var(--ticket-pull, 0) * 5px));
+}
+.papu-ticket-stub .venue-arrow {
+  color: var(--guest-orange);
+}
+.venue-progress {
+  display: flex;
+  gap: 5px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.venue-progress > span {
+  display: grid;
+  place-items: center;
+  flex: 1 1 24px;
+  min-width: 18px;
+  max-width: 36px;
+  border: 1px dashed #fff9;
+  border-radius: 50%;
+  aspect-ratio: 1;
+  background: #ffffff0b;
+}
+.venue-progress > span[data-earned],
+.venue-progress > span:last-child {
+  background: var(--guest-orange);
+  color: var(--guest-green);
+  border: none;
+}
+.venue-services {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.venue-services:empty {
+  display: none;
+}
+.venue-services .venue-action {
+  height: 100%;
+  min-height: 120px;
+  background: #fffcf6;
+  border: 1px solid #163c2d27;
+  box-shadow: 0 3px #163c2d29;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 12px 0;
+  padding: 16px;
+  border-radius: 22px;
+}
+.venue-services > :last-child:nth-child(odd) {
+  grid-column: 1/-1;
+}
+.venue-services .venue-action-copy {
+  grid-column: 1/-1;
+  grid-row: 2;
+}
+.venue-services .venue-symbol svg {
+  stroke-width: 2.9px;
+  transform: rotate(9deg);
+}
+.venue-services [data-destination="reviews"] .venue-symbol svg {
+  fill: currentColor;
+}
+.venue-services .venue-action-label {
+  font-size: 17px;
+}
+.venue-services .venue-action-detail {
+  font-size: 13px;
+}
+.venue-services .venue-arrow {
+  width: 33px;
+  height: 33px;
+  background: var(--guest-orange);
+  color: var(--guest-green);
+}
+.venue-services .venue-arrow svg {
+  width: 16px;
+}
+.venue-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 5%;
+  font:
+    600 12px/1.3 "Nunito",
+    system-ui;
+  margin-top: auto;
+}
+.venue-footer > span {
+  margin-left: auto;
+}
+.guest-note,
+.guest-note form,
+.photo-menu {
+  display: grid;
+  gap: 16px;
+}
+.guest-note h2,
+.photo-menu h2,
+.photo-menu h3 {
+  margin: 0;
+  font:
+    950 32px/1.1 "Nunito",
+    system-ui;
+  letter-spacing: -0.03em;
+}
+.guest-note p,
+.photo-menu p {
+  line-height: 1.55;
+  margin: 10px 0;
+  color: var(--muted);
+  white-space: pre-line;
+}
+.note-art {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  overflow: hidden;
+  padding: 44px;
+  background: var(--guest-green);
+  color: var(--guest-cream);
+  border-radius: 28px;
+}
+.note-art span {
+  display: grid;
+  place-items: center;
+  width: 82px;
+  height: 82px;
+  background: var(--guest-orange);
+  color: var(--guest-green);
+  border-radius: 50%;
+}
+.note-art span svg {
+  width: 40px;
+  height: 40px;
+  stroke-width: 3px;
+}
+.guest-note textarea {
+  width: 100%;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  resize: vertical;
+  font: inherit;
+  background: var(--surface);
+  color: var(--ink);
+}
+.guest-note small {
+  text-align: right;
+}
+.guest-note button {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+}
+.photo-menu article {
+  border-radius: 24px;
+  padding: 18px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.photo-menu img {
+  width: 100%;
+  border-radius: 16px;
+  margin-bottom: 16px;
+}
+.photo-menu h3 {
+  font-size: 23px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guest-note[data-state="sending"] .note-art span svg {
+    animation: note-fly 0.45s ease-in both;
+  }
+  .guest-note[data-state="sent"] .note-art span,
+  .guest-note[data-state="sent"] .note-art > svg {
+    animation: note-spring 0.55s cubic-bezier(0.2, 1.8, 0.44, 1) both;
+  }
+  .venue-front[data-arrival] .cover-stars {
+    animation: note-spring 0.65s 0.22s both;
+  }
+}
+@keyframes note-fly {
+  30% {
+    transform: translate(-5px, 5px) rotate(-8deg);
+  }
+  100% {
+    transform: translate(155px, -125px) scale(0.5);
+    opacity: 0;
+  }
+}
+@keyframes note-spring {
+  from {
+    transform: scale(0.3) rotate(-25deg);
+    opacity: 0;
+  }
+}
+
+.guest-destination :is(.guest-note, .photo-menu) {
+  padding: 20px;
+  max-width: 560px;
+  margin-inline: auto;
+}
+.venue-action-copy,
+.guest-note,
+.guest-note form {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.venue-services .venue-action:only-child {
+  width: 100%;
+}
+.venue-front .venue-services > :nth-child(3) {
+  display: flex;
+  align-items: center;
+  min-height: 60px;
+}
+.venue-front .venue-services > :nth-child(3) .venue-action {
+  display: flex;
+  min-height: 60px;
+  width: 100%;
+}

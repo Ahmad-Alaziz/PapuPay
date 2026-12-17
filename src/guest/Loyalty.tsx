@@ -123,9 +123,36 @@ const PassIdentity = ({ name, logo }: { name: string; logo?: string }) => {
   );
 };
 
+const CardSummary = ({ card, language }: { card: LoyaltyCard; language: Language }) => {
+  const [visits, rewards, expiry] = {
+    pl: ["Wizyty", "Nagrody do odbioru", "Najbliższy termin ważności pieczątek"],
+    en: ["Visits", "Rewards ready", "Next stamp expiry"],
+    ru: ["Визиты", "Доступные награды", "Срок действия отметок"],
+    uk: ["Візити", "Доступні нагороди", "Термін дії штампів"],
+  }[language];
+  const date = card.stampsExpireAt ? new Date(card.stampsExpireAt) : null;
+  return (
+    <dl className="guest-card-summary">
+      <div>
+        <dt>{visits}</dt>
+        <dd>{card.visits}</dd>
+      </div>
+      <div>
+        <dt>{rewards}</dt>
+        <dd>{card.rewardsAvailable ?? Number(card.rewardAvailable)}</dd>
+      </div>
+      {date && Number.isFinite(date.getTime()) && (
+        <div>
+          <dt>{expiry}</dt>
+          <dd>{date.toLocaleString(language, { dateStyle: "medium", timeStyle: "short" })}</dd>
+        </div>
+      )}
+    </dl>
+  );
+};
 export const Loyalty = ({ language }: { language: Language }) => {
   const { venue, apiBase } = useVenue();
-  const isSweeto = venue.id === "sweeto";
+  const useFlipCard = venue.id === "sweeto" || venue.features?.loyalty === true;
   // The programme set up in the dashboard; cards report their own goal once issued.
   const programGoal = venue.loyalty?.stampsRequired ?? 6;
   const cardPath = `${apiBase}/loyalty/card`;
@@ -195,11 +222,11 @@ export const Loyalty = ({ language }: { language: Language }) => {
         if (id !== request.current) return;
         const previous = current.current;
         const isVisibleRequest = () => id === request.current && !document.hidden;
-        if (isSweeto && !isVisibleRequest()) return;
-        const observation = isSweeto
+        if (useFlipCard && !isVisibleRequest()) return;
+        const observation = useFlipCard
           ? await observeStampBalance(apiBase, next, isVisibleRequest)
           : null;
-        if (id !== request.current || (isSweeto && document.hidden)) return;
+        if (id !== request.current || (useFlipCard && document.hidden)) return;
         if (observation?.kind === "stale" && next) {
           // Keep the newer confirmed balance and the server-supplied scannable QR.
           const { goal, visits, stamps } = observation.previous;
@@ -217,7 +244,7 @@ export const Loyalty = ({ language }: { language: Language }) => {
           setReceipt(null);
           return;
         }
-        const gained = isSweeto
+        const gained = useFlipCard
           ? observation?.kind === "earned"
             ? observation.count
             : 0
@@ -257,7 +284,7 @@ export const Loyalty = ({ language }: { language: Language }) => {
         if (id === request.current) setRefreshing(false);
       }
     },
-    [apiBase, cardPath, isSweeto],
+    [apiBase, cardPath, useFlipCard],
   );
   useEffect(() => {
     current.current = null;
@@ -272,9 +299,9 @@ export const Loyalty = ({ language }: { language: Language }) => {
       if (current.current && !document.hidden) void load(true);
     };
     const visibilityChanged = () => {
-      if (document.hidden && isSweeto) {
+      if (document.hidden && useFlipCard) {
         setReceipt(null);
-      } else if (!document.hidden && (isSweeto || current.current)) void load();
+      } else if (!document.hidden && (useFlipCard || current.current)) void load();
     };
     document.addEventListener("visibilitychange", visibilityChanged);
     const id = window.setInterval(poll, 3000);
@@ -285,7 +312,7 @@ export const Loyalty = ({ language }: { language: Language }) => {
       document.removeEventListener("visibilitychange", visibilityChanged);
       window.clearInterval(id);
     };
-  }, [isSweeto, load]);
+  }, [useFlipCard, load]);
   useEffect(() => {
     if (!cardCode) return;
     const controller = new AbortController();
@@ -313,12 +340,12 @@ export const Loyalty = ({ language }: { language: Language }) => {
     return () => controller.abort();
   }, [apiBase, cardCode]);
   useEffect(() => {
-    if (isSweeto || !receipt) return;
+    if (useFlipCard || !receipt) return;
     const id = window.setTimeout(() => {
       setReceipt(null);
     }, 4200);
     return () => window.clearTimeout(id);
-  }, [isSweeto, receipt]);
+  }, [useFlipCard, receipt]);
   const join = async () => {
     const id = ++request.current;
     setSaving(true);
@@ -327,7 +354,7 @@ export const Loyalty = ({ language }: { language: Language }) => {
       const { card: created } = await joinCard(cardPath);
       if (id !== request.current) return;
       if (!created) throw new Error("Missing card");
-      if (isSweeto) {
+      if (useFlipCard) {
         await observeStampBalance(
           apiBase,
           created,
@@ -359,18 +386,18 @@ export const Loyalty = ({ language }: { language: Language }) => {
       <span
         role="status"
         aria-atomic="true"
-        className={isSweeto && !error && receipt ? "papu-stamp-receipt" : undefined}
+        className={useFlipCard && !error && receipt ? "papu-stamp-receipt" : undefined}
       >
-        {isSweeto && !error && receipt && <GuestMotion playKey={receipt.key} />}
+        {useFlipCard && !error && receipt && <GuestMotion playKey={receipt.key} />}
         {error
           ? labels.stale
           : receipt
-            ? isSweeto
+            ? useFlipCard
               ? labels.receipt(receipt.count)
               : t.stampAdded
             : t.cardSaved}
       </span>
-      {(!isSweeto || error || QRCode === "unavailable") && (
+      {(!useFlipCard || error || QRCode === "unavailable") && (
         <button
           className="sweeto-refresh"
           type="button"
@@ -389,24 +416,26 @@ export const Loyalty = ({ language }: { language: Language }) => {
   return (
     <section
       className="sweeto-loyalty papu-loyalty"
-      data-papu-paper={isSweeto || undefined}
-      aria-labelledby={isSweeto && status === "loading" && !card ? undefined : "papu-loyalty-title"}
-      aria-label={isSweeto && status === "loading" && !card ? labels.paperTitle : undefined}
+      data-papu-paper={useFlipCard || undefined}
+      aria-labelledby={
+        useFlipCard && status === "loading" && !card ? undefined : "papu-loyalty-title"
+      }
+      aria-label={useFlipCard && status === "loading" && !card ? labels.paperTitle : undefined}
     >
-      {isSweeto && status === "loading" && !card ? (
+      {useFlipCard && status === "loading" && !card ? (
         <p role="status" className="sweeto-loading">
           {t.loading}
         </p>
       ) : card ? (
         <div key="card">
           <div
-            className={isSweeto ? "sweeto-card-page" : "papu-member-pass"}
+            className={useFlipCard ? "sweeto-card-page" : "papu-member-pass"}
             data-reward={(!error && card.rewardAvailable) || undefined}
           >
-            {isSweeto ? (
+            {useFlipCard ? (
               <>
                 <h2
-                  className="sweeto-sr-only"
+                  className="guest-card-title"
                   id="papu-loyalty-title"
                   tabIndex={-1}
                   ref={focusHeading}
@@ -425,6 +454,7 @@ export const Loyalty = ({ language }: { language: Language }) => {
                   earnedKey={error ? undefined : receipt?.key}
                   initiallyAtCounter={guestRoute(location.pathname).placement === "counter"}
                 />
+                {!error && <CardSummary language={language} card={card} />}
                 {(receipt || error || QRCode === "unavailable") && cardMeta}
               </>
             ) : (
@@ -509,33 +539,39 @@ export const Loyalty = ({ language }: { language: Language }) => {
               </div>
             )}
           </div>
-          {!isSweeto && cardMeta}
+          {!useFlipCard && cardMeta}
         </div>
       ) : (
         <div key="join">
-          <div className={isSweeto && status === "ready" ? "sweeto-card-page" : "papu-member-pass"}>
-            {isSweeto && status === "ready" ? (
+          <div
+            className={useFlipCard && status === "ready" ? "sweeto-card-page" : "papu-member-pass"}
+          >
+            {useFlipCard && status === "ready" ? (
               <>
-                <h2 className="sweeto-sr-only" id="papu-loyalty-title">
+                <h2 className="guest-card-title" id="papu-loyalty-title">
                   {labels.paperTitle}
                 </h2>
                 <SweetoCardFace language={language} goal={programGoal} stamps={0} unissued />
               </>
             ) : (
               <header className="papu-pass-heading">
-                {isSweeto ? (
+                {useFlipCard ? (
                   <span className="papu-pass-identity">{venue.name}</span>
                 ) : (
                   <PassIdentity name={venue.name} logo={venue.logoWhiteUrl ?? undefined} />
                 )}
                 <h2 id="papu-loyalty-title">
-                  {isSweeto ? labels.paperTitle : status === "ready" ? t.joinIntro : labels.title}
+                  {useFlipCard
+                    ? labels.paperTitle
+                    : status === "ready"
+                      ? t.joinIntro
+                      : labels.title}
                 </h2>
               </header>
             )}
             {status === "ready" && (
               <>
-                {!isSweeto && (
+                {!useFlipCard && (
                   <div className="papu-join-illustration" aria-hidden="true">
                     <ol className="papu-member-stamps">
                       {Array.from({ length: Math.max(0, programGoal - 1) }, (_, i) => (
@@ -591,7 +627,7 @@ export const Loyalty = ({ language }: { language: Language }) => {
           </div>
         </div>
       )}
-      {((!card && status === "ready") || (card && !isSweeto)) && (
+      {((!card && status === "ready") || (card && !useFlipCard)) && (
         <p className="sweeto-card-terms">{t.terms}</p>
       )}
       {error && !card && status === "ready" && (

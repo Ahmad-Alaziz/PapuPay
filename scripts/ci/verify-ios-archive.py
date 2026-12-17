@@ -39,7 +39,8 @@ for bundle, identifier in bundles.items():
         "Assets.car",
         "PapuDisplay-ExtraBold.ttf",
         "PapuPoster.ttf",
-        "papupay-arrival.riv",
+        "sweeto-crunch.jpg",
+        "sweeto-pass.riv",
     ]:
         assert (bundle / required).is_file(), f"Missing guest resource {required}: {bundle}"
     assert "PapuPoster.ttf" in info.get("UIAppFonts", []), f"Poster font not registered: {bundle}"

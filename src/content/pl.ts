@@ -31,7 +31,7 @@ export const pl: Dictionary = {
   },
 
   hero: {
-    title: ["Menu.", "Opinie.", "Karty lojalnościowe."],
+    title: ["Menu", "Opinie", "Karty lojalnościowe"],
     subtitle:
       "PapuPay to jedna naklejka na Twoich stolikach i jeden panel za nią. Goście otwierają cyfrowe menu, w kilka sekund wystawiają opinię w Google i zbierają pieczątki lojalnościowe, a wszystko jednym dotknięciem lub skanem.",
     primaryCta: "Skontaktuj się",
@@ -40,8 +40,7 @@ export const pl: Dictionary = {
   },
 
   mockup: {
-    label:
-      "Podgląd strony lokalu w PapuPay: przyciski do menu, opinii w Google i karta lojalnościowa. Telefon przykłada się do naklejki NFC i zbiera szóstą z ośmiu pieczątek.",
+    label: "PapuPay na iPhonie. Menu Sweeto, karta lojalnościowa i prywatne sugestie.",
     venue: "Café Papaya",
     greeting: "Miło Cię znowu widzieć!",
     menu: "Zobacz menu",
@@ -53,12 +52,12 @@ export const pl: Dictionary = {
     notificationTitle: "Pieczątka dodana!",
     notificationBody: "Jeszcze 2 do darmowej kawy.",
     sticker: "Dotknij lub zeskanuj",
-    tagline: "Dotknij. Zeskanuj. Wracaj.",
+    tagline: "Dotknij. Zeskanuj. Wracaj",
   },
 
   problem: {
     eyebrow: "Problem",
-    title: "Papierowe menu, brak opinii, zapomniane karty z pieczątkami.",
+    title: "Papierowe menu, brak opinii, zapomniane karty z pieczątkami",
     intro:
       "Większość lokali żongluje drukowanym menu, kartką z prośbą o opinię, której nikt nie używa, i kartą lojalnościową, która leży w szufladzie. Każde z nich zabiera czas, a żadne nie mówi, kim są Twoi stali goście.",
     guests: {
@@ -83,7 +82,7 @@ export const pl: Dictionary = {
 
   features: {
     eyebrow: "Funkcje",
-    title: "Trzy narzędzia. Jedno dotknięcie.",
+    title: "Trzy narzędzia w jednym miejscu",
     intro:
       "Zacznij od tego, czego potrzebujesz dziś, a resztę włącz, kiedy będziesz gotowy. Wszystko działa z tej samej naklejki i tego samego panelu.",
     earlyAccess: "Wczesny dostęp",
@@ -92,10 +91,10 @@ export const pl: Dictionary = {
       "Każde narzędzie działa samodzielnie. Zacznij od jednego, a resztę włącz, gdy zechcesz.",
     menu: {
       tag: "Cyfrowe menu",
-      title: "Menu, które zmienisz w kilka sekund.",
+      title: "Menu, które zmienisz w kilka sekund",
       body: "Ułóż menu w panelu albo po prostu wgraj PDF, który już masz. Tak czy inaczej każdy stolik od razu widzi zmianę. Bez dodruku i bez skreślonych cen.",
       points: [
-        "Dania, ceny i zdjęcia dopasujesz w prostym panelu",
+        "Dodaj zdjęcia, opisy, kalorie i alergeny",
         "Albo po prostu wgraj menu jako PDF",
         "Zmiany od razu widoczne na każdym stoliku",
         "Naklejki z kodem QR na stoliki w zestawie",
@@ -116,7 +115,7 @@ export const pl: Dictionary = {
     },
     reviews: {
       tag: "Opinie Google",
-      title: "Więcej opinii w Google, bez niezręcznego proszenia.",
+      title: "Więcej opinii w Google, bez niezręcznego proszenia",
       body: "Jedno dotknięcie przenosi zadowolonych gości prosto do formularza opinii w Google. Bez szukania lokalu i bez dodatkowych kartek na stoliku.",
       points: [
         "Otwiera bezpośrednio formularz opinii Google",
@@ -132,21 +131,17 @@ export const pl: Dictionary = {
     },
     loyalty: {
       tag: "Karty lojalnościowe",
-      title: "Karta lojalnościowa, której nikt nie zostawi w domu.",
-      body: "Goście dotykają tagu NFC przy ladzie, PapuPay otwiera się od razu jako App Clip, a pieczątka trafia na ich kartę. Karty ze wszystkich lokali PapuPay są w jednym miejscu.",
-      points: [
-        "Dotknij tagu NFC, by zebrać pieczątkę",
-        "Wszystkie karty lojalnościowe w jednym miejscu",
-        "Ty decydujesz o nagrodach",
-      ],
+      title: "Karta lojalnościowa, której nikt nie zostawi w domu",
+      body: "Goście otwierają kartę przez App Clip na iPhonie. Przy kasie pokazują kod QR, a obsługa dodaje pieczątkę w panelu.",
+      points: ["Kod QR przy kasie", "Karta w Apple Wallet", "Ty decydujesz o nagrodach"],
       mock: {
-        title: "Moje karty",
+        title: "Twoja karta",
         cards: [
           { venue: "Café Papaya", stamps: 7, total: 10, reward: "Darmowa kawa" },
           { venue: "Lime Bar", stamps: 3, total: 8, reward: "Darmowy koktajl" },
           { venue: "Pizzeria Verde", stamps: 5, total: 6, reward: "Darmowy deser" },
         ],
-        tap: "Dotknij, by zebrać",
+        tap: "Otwórz kartę",
         stamps: "pieczątek",
       },
     },
@@ -160,7 +155,7 @@ export const pl: Dictionary = {
 
   benefits: {
     eyebrow: "Korzyści",
-    title: ["Więcej stałych gości.", "Więcej opinii.", "Mniej zachodu."],
+    title: ["Więcej stałych gości", "Więcej opinii", "Mniej zachodu"],
     intro: "Co się zmienia, gdy menu, opinie i lojalność są pod jednym dotknięciem.",
     owners: {
       loyalty: {
@@ -201,7 +196,10 @@ export const pl: Dictionary = {
           title: "Karty, które się nie gubią",
           body: "Pieczątki są w telefonie, nie w szufladzie.",
         },
-        { title: "Wszystko w jednym miejscu", body: "Wszystkie lokale i karty PapuPay razem." },
+        {
+          title: "Prywatne sugestie",
+          body: "Goście mogą wysłać wiadomość bezpośrednio do lokalu.",
+        },
         { title: "Podziękuj w kilka sekund", body: "Opinia jest o jedno dotknięcie." },
       ],
     },
@@ -210,7 +208,7 @@ export const pl: Dictionary = {
 
   pricing: {
     eyebrow: "Cennik",
-    title: "Zacznij od małego. Resztę włącz, kiedy zechcesz.",
+    title: "Zacznij od małego. Resztę włącz, kiedy zechcesz",
     intro:
       "Proste plany dla restauracji, barów i kawiarni każdej wielkości. Pomożemy we wdrożeniu.",
     featured: "Najczęściej wybierany",
@@ -218,7 +216,7 @@ export const pl: Dictionary = {
 
   faq: {
     eyebrow: "FAQ",
-    title: "O to pytają właściciele.",
+    title: "O to pytają właściciele",
     items: [
       {
         q: "Czy goście muszą pobierać aplikację?",
@@ -249,7 +247,7 @@ export const pl: Dictionary = {
 
   contact: {
     eyebrow: "Kontakt",
-    title: "Sprawmy, by goście wracali.",
+    title: "Sprawmy, by goście wracali",
     body: "Opowiedz nam o swoim lokalu. Odpowiemy mailowo.",
     points: [
       "Krótka rozmowa o Twoim lokalu",
@@ -282,12 +280,12 @@ export const pl: Dictionary = {
 
   footer: {
     privacy: "Polityka prywatności",
-    tagline: "Cyfrowe menu, opinie Google i karty lojalnościowe. Jednym dotknięciem.",
+    tagline: "Cyfrowe menu, opinie Google i karty lojalnościowe. Jednym dotknięciem",
     rights: "Wszelkie prawa zastrzeżone.",
   },
 
   notFound: {
-    title: "Tej strony nie ma w menu.",
+    title: "Tej strony nie ma w menu",
     body: "Strona, której szukasz, nie istnieje.",
     cta: "Wróć na stronę główną",
   },

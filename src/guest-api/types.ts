@@ -108,6 +108,7 @@ export interface GuestStore {
   wallet: WalletStore;
   guest(token: string | null): Promise<GuestCard | null>;
   createGuest(token: string, expiresAt: number): Promise<GuestCard | null>;
+  submitFeedback?(message: string): Promise<unknown>;
   countReviewClick(): Promise<unknown>;
   rateLimit: RateLimit;
 }
@@ -123,7 +124,28 @@ export interface LiveVenue {
 }
 
 /** What a venue configures; guestBrand() turns it into what the apps show. */
+export interface GuestFeatures {
+  menu: boolean;
+  loyalty: boolean;
+  wifi: boolean;
+  feedback: boolean;
+  reviews: boolean;
+}
+
+export interface MenuItem {
+  id: string;
+  name: string;
+  description: string;
+  kcal: number | null;
+  allergens: string;
+  photoUrl: string | null;
+}
+
 export interface VenueSettings {
+  features?: GuestFeatures;
+  menuItems?: MenuItem[];
+  bannerMode?: "full" | "cutout";
+  wifiUrl?: string | null;
   id: string;
   name: string;
   address?: string;

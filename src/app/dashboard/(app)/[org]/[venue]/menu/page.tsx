@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { MenuEditor } from "@/components/dashboard/experience-forms";
 import { AssetUpload } from "@/components/dashboard/asset-upload";
 import { ContentSkeleton } from "@/components/dashboard/app-shell";
 import { Panel, pickMessage } from "@/components/dashboard/form";
@@ -39,6 +40,13 @@ const Menu = async ({ params, searchParams }: PageProps<"/dashboard/[org]/[venue
       notice={pickMessage(t.venue.notices, query.notice)}
       draft={draft}
     >
+      <MenuEditor
+        key={venue.id}
+        venueId={venue.id}
+        locale={locale}
+        initial={draft.menuItems}
+        upload={t.venue.upload}
+      />
       {menuLanguages.map((language) => (
         <Panel
           key={language}

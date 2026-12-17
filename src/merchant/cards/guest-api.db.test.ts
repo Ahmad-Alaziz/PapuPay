@@ -156,6 +156,62 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
   const anyUser = async () =>
     (user ??= await db.user.create({ data: { email: `guest-api-${randomUUID()}@example.test` } }));
 
+  it("scopes guest notes and menu details to a live venue, applies switches and limits spam", async () => {
+    const cafe = await venue("Experience");
+    const api = start();
+    const base = "/api/v/" + cafe.slug;
+    const note = (message: string) => api(base + "/venue/feedback", { body: { message } });
+    const dish = {
+      id: randomUUID(),
+      name: "Soup",
+      description: "Tomato",
+      photoId: null,
+      allergens: "Milk",
+      kcal: 225,
+    };
+    const where = { venueId: cafe.id };
+    await db.venueSettings.update({
+      where,
+      data: {
+        menuItems: [dish],
+        wifiUrl: "https://wifi.example.com/",
+        bannerMode: "cutout",
+        reviewUrl: "https://g.page/r/abc/review",
+      },
+    });
+    expect((await api(base + "/venue")).data).toMatchObject({
+      menuItems: [{ name: "Soup", kcal: 225, allergens: "Milk", photoUrl: null }],
+      wifiUrl: "https://wifi.example.com/",
+      bannerMode: "cutout",
+    });
+    expect((await note("   ")).status).toBe(400);
+    expect((await note("x".repeat(1001))).status).toBe(400);
+    expect((await note("  More vegan options  ")).status).toBe(201);
+    expect(await db.venueFeedback.findMany({ where })).toMatchObject([
+      { message: "More vegan options", venueId: cafe.id },
+    ]);
+    expect(JSON.stringify((await api(base + "/venue")).data)).not.toContain("More vegan");
+    for (let i = 1; i < 10; i++) expect((await note("Tea")).status).toBe(201);
+    expect((await note("Tea")).status).toBe(429);
+    await db.venueSettings.update({
+      where,
+      data: {
+        guestFeatures: {
+          menu: false,
+          loyalty: false,
+          reviews: false,
+          wifi: false,
+          feedback: false,
+        },
+      },
+    });
+    const hidden = (await api(base + "/venue")).data;
+    expect(hidden).toMatchObject({ menuItems: [], reviewUrl: null, wifiUrl: null });
+    expect(hidden.loyalty).toBeUndefined();
+    expect((await note("test")).status).toBe(404);
+    expect((await api(base + "/loyalty/card", { method: "POST" })).status).toBe(404);
+  });
+
   it("keeps each venue's cards apart, even with every cookie in one browser", async () => {
     const request = start();
     const bakery = (endpoint: string) => `/api/v/${slugs.bakery}${endpoint}`;
@@ -175,6 +231,25 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
     expect(
       (await start()(bakery("/loyalty/card"), { method: "POST", cookie: a.cookie })).data,
     ).toEqual(a.data);
+  });
+
+  it("distinguishes a saved font override from the preset font in the guest API", async () => {
+    const request = start();
+    const path = `/api/v/${slugs.forest}/venue`;
+    const preset = await request(path);
+    expect(preset.data.theme).toMatchObject({ motionTheme: "forest", font: "system" });
+    expect(preset.data.theme).not.toHaveProperty("customFont");
+
+    await db.venueSettings.updateMany({
+      where: { venue: { slug: slugs.forest } },
+      data: { font: "manrope" },
+    });
+    const saved = await request(path);
+    expect(saved.data.theme).toMatchObject({
+      motionTheme: "forest",
+      font: "manrope",
+      customFont: "manrope",
+    });
   });
 
   it("can't create a card where no loyalty programme is set up", async () => {

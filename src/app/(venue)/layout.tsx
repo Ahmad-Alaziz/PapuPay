@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   applicationName: "PapuPay",
   icons: {
     icon: [
-      { url: "/assets/papupay-logo.svg", type: "image/svg+xml" },
+      { url: "/assets/papupay-3d.png", type: "image/png" },
       { url: "/assets/papupay-logo.ico", sizes: "any" },
     ],
     apple: "/assets/papupay-app-192.png",

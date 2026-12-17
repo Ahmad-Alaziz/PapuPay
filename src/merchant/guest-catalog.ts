@@ -2,7 +2,35 @@ import "server-only";
 import { db } from "./db";
 import type { LiveVenue } from "@/guest-api/types";
 import type { ProgramCopy } from "./loyalty-rules";
-import { getVenueDraft, getWifiPassword } from "./venues";
+import { getVenueDraft, getWifiPassword, type VenueDraft } from "./venues";
+
+/** Branding and services use the same saved settings in the preview and public API. */
+export const guestVenueSettings = (venue: { slug: string; name: string }, draft: VenueDraft) => ({
+  id: venue.slug,
+  features: draft.features,
+  bannerMode: draft.bannerMode,
+  wifiUrl: draft.features.wifi ? draft.wifiUrl : null,
+  menuItems: draft.features.menu
+    ? draft.menuItems.map(({ id, name, description, kcal, allergens, photo }) => ({
+        id,
+        name,
+        description,
+        kcal,
+        allergens,
+        photoUrl: photo?.url ?? null,
+      }))
+    : [],
+  name: venue.name,
+  address: draft.address,
+  mapUrl: draft.mapUrl || null,
+  logoUrl: draft.logo?.url ?? null,
+  photoUrl: draft.banner?.url ?? null,
+  theme: { motionTheme: draft.themePreset, ...(draft.font ? { font: draft.font } : {}) },
+  reviewUrl: draft.reviewUrl || null,
+  menuPdf: Object.fromEntries(
+    Object.entries(draft.menuPdf).map(([language, pdf]) => [language, pdf?.url ?? null]),
+  ),
+});
 
 /**
  * What the guest apps (App Clip, Android web app) get for a venue, read
@@ -24,24 +52,10 @@ export const liveGuestVenue = async (slug: string): Promise<LiveVenue | null> =>
       select: { copy: true, stampIcon: true, versions: { orderBy: { version: "desc" }, take: 1 } },
     }),
   ]);
-  const wifi = draft.wifi;
+  const wifi = draft.features.wifi ? draft.wifi : null;
   const password = wifi && wifi.security !== "NOPASS" ? await getWifiPassword(venue.id) : "";
   const version = program?.versions[0] ?? null;
   const copy = program?.copy as ProgramCopy | undefined;
-
-  const settings = {
-    id: venue.slug,
-    name: venue.name,
-    address: draft.address,
-    mapUrl: draft.mapUrl || null,
-    logoUrl: draft.logo?.url ?? null,
-    photoUrl: draft.banner?.url ?? null,
-    theme: { motionTheme: draft.themePreset, ...(draft.font ? { font: draft.font } : {}) },
-    reviewUrl: draft.reviewUrl || null,
-    menuPdf: Object.fromEntries(
-      Object.entries(draft.menuPdf).map(([language, pdf]) => [language, pdf?.url ?? null]),
-    ),
-  };
 
   // The rules guests join under: the latest version, frozen when the loyalty
   // wizard is finished. Names and descriptions are display text, not rules,
@@ -66,7 +80,7 @@ export const liveGuestVenue = async (slug: string): Promise<LiveVenue | null> =>
   const result = {
     /** The venue's ID in the dashboard, for its card store. */
     venueId: venue.id,
-    settings,
+    settings: guestVenueSettings(venue, draft),
     wifi: wifi
       ? {
           ssid: wifi.ssid,

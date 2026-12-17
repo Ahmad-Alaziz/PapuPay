@@ -12,6 +12,8 @@ fi
 build_number="${GITHUB_RUN_NUMBER:-1}.${GITHUB_RUN_ATTEMPT:-1}"
 mkdir -p build/reports
 xcodebuild -version
+xcrun swiftc apps/ios/Shared/VenueGuestAPI.swift scripts/ci/check-ios-links.swift -o build/check-ios-links
+build/check-ios-links
 signing=(CODE_SIGN_STYLE=Manual)
 if [[ "$mode" == unsigned ]]; then
   signing=(CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO)

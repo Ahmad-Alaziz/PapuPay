@@ -23,6 +23,7 @@ export const en = {
     admin: "Merchants",
   },
   nav: {
+    experience: "App & feedback",
     overview: "Overview",
     branding: "Branding",
     wifi: "Wi-Fi",
@@ -146,12 +147,11 @@ export const en = {
       bannerBody:
         "The photo at the top of the guest screen. After choosing it, drag and zoom to pick the part guests see. At least 1200 pixels across works best.",
       logoTitle: "Logo",
-      logoBody:
-        "Shown in a rounded square at the top of the guest screen and on each stamp. After choosing it, drag and zoom to frame it.",
+      logoBody: "Your logo appears on the cover and loyalty card. A transparent PNG works best.",
       themeTitle: "Colours and font",
       themeBody: "Pick the colour theme of the guest screens.",
       themeLabel: "Colour theme",
-      presets: { default: "Blue", berry: "Berry", forest: "Forest" },
+      presets: { default: "PapuPay", berry: "Berry", forest: "Forest" },
       fontLabel: "Font",
       fontDefault: "Theme default",
       fonts: {

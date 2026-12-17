@@ -14,7 +14,7 @@ APP = "6826778125"
 GROUP = "PapuPay Internal"
 ORIGIN = "https://papupay.com"
 # The printed links every venue has; the App Clip is the same for all of them.
-ROUTES = {"table": "Table", "menu": "Menu", "counter": "Counter"}
+ROUTES = {"table": "Venue home", "menu": "View menu", "counter": "Show card at checkout"}
 SLUG = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?")
 
 

@@ -14,8 +14,7 @@ export const proxy = (request: NextRequest) => {
   const { pathname } = request.nextUrl;
   if (pathname === "/v" || pathname.startsWith("/v/")) {
     if (venuePath.test(pathname)) return;
-    // No such route: Next.js renders its not-found page with a 404.
-    return NextResponse.rewrite(new URL("/_venue-not-found", request.url));
+    return new NextResponse(null, { status: 404 });
   }
   const hasPrefix = locales.some(
     (locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`),

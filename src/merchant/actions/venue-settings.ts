@@ -10,6 +10,7 @@ import {
   createSignedUpload,
   deleteStoredObject,
   matchesSignature,
+  publicUrl,
   readFileStart,
   storedObject,
 } from "@/merchant/storage";
@@ -33,6 +34,12 @@ import {
   type UploadKind,
 } from "@/merchant/venue-rules";
 import { requireVenueById } from "@/merchant/venues";
+import {
+  guestOptionsSchema,
+  menuItemsSchema,
+  type GuestOptions,
+  type MenuEntry,
+} from "@/merchant/guest-options";
 import { refreshDashboard } from "@/merchant/refresh";
 
 type SettingsColumns = Omit<Prisma.VenueSettingsUncheckedCreateInput, "venueId" | "updatedAt">;
@@ -177,16 +184,61 @@ export const clearReviews = async (venueId: string): Promise<ActionResult> => {
   return { ok: true };
 };
 
+export const saveGuestOptions = async (
+  venueId: string,
+  values: GuestOptions,
+): Promise<ActionResult> => {
+  const access = await requireVenueById(venueId);
+  if (!access) return forbidden;
+  const parsed = guestOptionsSchema.safeParse(values);
+  if (!parsed.success) return firstIssue(parsed.error);
+  const { features, bannerMode, wifiUrl } = parsed.data;
+  const { context } = access;
+  await saveDraft(venueId, context.organization.id, context.user.id, "venue.features_updated", {
+    guestFeatures: features,
+    bannerMode,
+    wifiUrl: wifiUrl || null,
+  });
+  refreshDashboard();
+  return { ok: true };
+};
+
+export const saveMenuItems = async (
+  venueId: string,
+  values: MenuEntry[],
+): Promise<ActionResult> => {
+  const access = await requireVenueById(venueId);
+  if (!access) return forbidden;
+  const parsed = menuItemsSchema.safeParse(values);
+  if (!parsed.success) return firstIssue(parsed.error);
+  const photos = [...new Set(parsed.data.flatMap((item) => (item.photoId ? [item.photoId] : [])))];
+  if (
+    photos.length &&
+    (await db.asset.count({ where: { venueId, kind: "MENU_IMAGE", id: { in: photos } } })) !==
+      photos.length
+  )
+    return forbidden;
+  const { context } = access;
+  await saveDraft(venueId, context.organization.id, context.user.id, "venue.menu_updated", {
+    menuItems: parsed.data,
+  });
+  refreshDashboard();
+  return { ok: true };
+};
+
 // File uploads. The browser asks for a signed URL, uploads the file straight
 // to Storage, then asks the server to check it and attach it to the draft.
 
 type UploadError = "forbidden" | "type" | "size" | "failed" | "mismatch";
-export type UploadResult = { ok: true } | { ok: false; error: UploadError };
+export type UploadResult =
+  | { ok: true; asset?: { id: string; url: string; contentType: string; byteSize: number } }
+  | { ok: false; error: UploadError };
 
-const uploadKind = z.enum(["LOGO", "BANNER", "MENU_PDF"]);
+const uploadKind = z.enum(["LOGO", "BANNER", "MENU_PDF", "MENU_IMAGE"]);
 const menuLanguage = z.enum(menuLanguages);
 
 const column = (kind: UploadKind, language?: MenuLanguage) => {
+  if (kind === "MENU_IMAGE") return null;
   if (kind === "MENU_PDF") {
     return (
       {
@@ -276,7 +328,7 @@ export const confirmUpload = async (input: ConfirmUploadInput): Promise<UploadRe
       : null;
   const field = column(kind.data, language?.data);
 
-  await db.$transaction(async (tx) => {
+  const uploaded = await db.$transaction(async (tx) => {
     const asset = await tx.asset.create({
       data: {
         venueId: venue.id,
@@ -290,11 +342,12 @@ export const confirmUpload = async (input: ConfirmUploadInput): Promise<UploadRe
         createdById: context.user.id,
       },
     });
-    await tx.venueSettings.upsert({
-      where: { venueId: venue.id },
-      create: { venueId: venue.id, [field]: asset.id, updatedById: context.user.id },
-      update: { [field]: asset.id, updatedById: context.user.id },
-    });
+    if (field)
+      await tx.venueSettings.upsert({
+        where: { venueId: venue.id },
+        create: { venueId: venue.id, [field]: asset.id, updatedById: context.user.id },
+        update: { [field]: asset.id, updatedById: context.user.id },
+      });
     await audit(
       {
         action: "venue.file_uploaded",
@@ -306,7 +359,18 @@ export const confirmUpload = async (input: ConfirmUploadInput): Promise<UploadRe
       },
       tx,
     );
+    return asset;
   });
+  if (!field)
+    return {
+      ok: true,
+      asset: {
+        id: uploaded.id,
+        url: publicUrl(uploaded.storagePath),
+        contentType: uploaded.contentType,
+        byteSize: uploaded.byteSize,
+      },
+    };
   refreshDashboard();
   return { ok: true };
 };
@@ -326,8 +390,10 @@ export const removeUpload = async (input: RemoveUploadInput): Promise<UploadResu
     return { ok: false, error: "forbidden" };
   const { context, venue } = access;
 
+  const field = column(kind.data, language?.data);
+  if (!field) return forbidden;
   await saveDraft(venue.id, context.organization.id, context.user.id, "venue.file_removed", {
-    [column(kind.data, language?.data)]: null,
+    [field]: null,
   });
   refreshDashboard();
   return { ok: true };

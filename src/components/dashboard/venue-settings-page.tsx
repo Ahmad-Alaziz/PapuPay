@@ -1,4 +1,3 @@
-import { isStampIcon } from "@/guest/home/stamp-icons";
 import type { ReactNode } from "react";
 import type { OrganizationContext } from "@/merchant/auth/organization";
 import type { DashboardDictionary, DashboardLocale } from "@/merchant/i18n";
@@ -37,15 +36,7 @@ export const VenueSettingsPage = async ({
   children,
 }: VenueSettingsPageProps) => {
   const loyalty = await getLoyalty(venue.id);
-  const loyaltyPreview =
-    loyalty && loyalty.completed.has("reward")
-      ? {
-          stampsRequired: loyalty.rules.stampsRequired,
-          programName: loyalty.copy.pl.name,
-          reward: loyalty.copy.pl.reward,
-          stampIcon: isStampIcon(loyalty.program.stampIcon) ? loyalty.program.stampIcon : undefined,
-        }
-      : null;
+  const loyaltyGoal = loyalty?.completed.has("reward") ? loyalty.rules.stampsRequired : null;
   return (
     <ContentArea wide>
       <PageHeading eyebrow={venue.name} title={title} body={body} />
@@ -64,9 +55,9 @@ export const VenueSettingsPage = async ({
           </div>
           <aside className="xl:sticky xl:top-[calc(var(--strip-height)+3rem)] xl:self-start">
             <PhonePreview
-              name={venue.name}
+              venue={venue}
               draft={draft}
-              loyalty={loyaltyPreview}
+              loyaltyGoal={loyaltyGoal}
               language={locale}
               t={t.venue}
             />

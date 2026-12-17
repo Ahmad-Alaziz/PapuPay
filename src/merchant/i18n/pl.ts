@@ -29,6 +29,7 @@ export const pl: DashboardDictionary = {
     admin: "Firmy",
   },
   nav: {
+    experience: "Aplikacja i sugestie",
     overview: "Przegląd",
     branding: "Wygląd",
     wifi: "Wi-Fi",
@@ -151,11 +152,11 @@ export const pl: DashboardDictionary = {
         "Zdjęcie u góry ekranu gościa. Po wybraniu przesuń je i przybliż, aby wskazać fragment, który zobaczą goście. Najlepiej co najmniej 1200 pikseli szerokości.",
       logoTitle: "Logo",
       logoBody:
-        "Widoczne w zaokrąglonym kwadracie u góry ekranu gościa i na każdej pieczątce. Po wybraniu przesuń je i przybliż, aby je wykadrować.",
+        "Logo lokalu pojawi się na zdjęciu głównym i karcie. Użyj PNG z przezroczystym tłem.",
       themeTitle: "Kolory i czcionka",
       themeBody: "Wybierz motyw kolorystyczny ekranów dla gości.",
       themeLabel: "Motyw kolorystyczny",
-      presets: { default: "Niebieski", berry: "Jagodowy", forest: "Leśny" },
+      presets: { default: "PapuPay", berry: "Jagodowy", forest: "Leśny" },
       fontLabel: "Czcionka",
       fontDefault: "Domyślna dla motywu",
       fonts: {

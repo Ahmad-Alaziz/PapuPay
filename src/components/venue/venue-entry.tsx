@@ -19,16 +19,9 @@ export const VenueEntry = ({ children, arrival = false }: VenueEntryProps) => {
   return (
     <div className="venue-entry">
       {arrival && (
-        // PapuPay's arrival film (packages/motion/papupay-arrival), still for reduced motion.
         <div className="papu-launch-film" aria-hidden="true">
-          <picture>
-            <source
-              media="(prefers-reduced-motion: no-preference)"
-              srcSet="/assets/papupay-arrival.webp"
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img alt="" width={340} height={110} src={papupayMarkSrc} fetchPriority="high" />
-          </picture>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img alt="" width={100} height={100} src={papupayMarkSrc} fetchPriority="high" />
         </div>
       )}
       {children}

@@ -1,0 +1,488 @@
+import SwiftUI
+
+/// One venue experience for the installed app and its App Clip.
+struct VenueHome<Header: View, Cover: View, Footer: View>: View {
+  let palette: VenueGuestPalette
+  let showBowl: Bool
+  let hasMenu: Bool
+  let stamps: VenueLoyaltyCard?
+  let goal: Int?
+  let programUnavailable: Bool
+  let caption: String
+  let hasLoyalty: Bool
+  let hasWifi: Bool
+  let portal: URL?
+  let hasFeedback: Bool
+  let ticketPull: CGFloat
+  let pull: (CGFloat) -> Void
+  let release: (Bool) -> Void
+  let openCard: () -> Void
+  let openReview: (() -> Void)?
+  let transition: Namespace.ID
+  @ViewBuilder let header: () -> Header
+  @ViewBuilder let cover: () -> Cover
+  @ViewBuilder let footer: () -> Footer
+  @Environment(\.dynamicTypeSize) private var typeSize
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  private var largeText: Bool { typeSize >= .xxLarge }
+
+  private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String) -> String {
+    palette.language.text(pl, en, ru, uk)
+  }
+
+  var body: some View {
+    GeometryReader { viewport in
+      let inset = viewport.safeAreaInsets.top
+      let height = viewport.size.height + inset
+      let heroHeight = min(
+        viewport.size.width + inset, max(min(viewport.size.width, 420), height * 0.535))
+      ScrollView {
+        VStack(spacing: 0) {
+          ZStack(alignment: .top) {
+            Group {
+              if showBowl {
+                CrunchCover(palette: palette)
+              } else {
+                cover()
+              }
+            }
+            .frame(height: heroHeight)
+            .clipShape(VenueWave())
+            .accessibilityHidden(true)
+            header()
+              .padding(.horizontal, 22)
+              .padding(.top, inset)
+              .frame(maxWidth: 560)
+          }
+          .overlay {
+            if showBowl && hasMenu {
+              NavigationLink(value: VenueGuestScreen.menu) {
+                Color.clear.contentShape(.rect)
+              }
+              .buttonStyle(.plain)
+              .accessibilityHidden(true)
+              .padding(.top, inset + 60)
+              .padding(.bottom, 50)
+            }
+          }
+          VStack(spacing: 14) {
+            if hasMenu { menuButton }
+            if hasLoyalty && (stamps != nil || !programUnavailable) { loyaltyButton }
+            if hasWifi || hasFeedback || openReview != nil { services }
+            if hasWifi && hasFeedback && openReview != nil {
+              NavigationLink(value: VenueGuestScreen.feedback) {
+                HStack {
+                  Label(feedbackTitle, systemImage: "paperplane.fill")
+                  Spacer()
+                  Image(systemName: "arrow.right")
+                }.font(palette.display(.headline)).padding(18).background(
+                  palette.peach, in: .rect(cornerRadius: 20))
+              }
+            }
+          }
+          .buttonStyle(GuestActionPress(prominent: true, cornerRadius: 24))
+          .padding(.horizontal, 19)
+          .padding(.top, -46)
+          .frame(maxWidth: 560)
+          Spacer(minLength: 10)
+          footer().padding(.horizontal, 22).frame(maxWidth: 560)
+            .padding(.bottom, 4)
+        }
+        .frame(minHeight: height, alignment: .top)
+      }
+      .scrollBounceBehavior(.basedOnSize)
+      .overlay(alignment: .top) {
+        LinearGradient(
+          colors: [palette.forest.opacity(0.8), .clear], startPoint: .top, endPoint: .bottom
+        )
+        .frame(height: inset + 8)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+      }
+      .ignoresSafeArea(.container, edges: .top)
+    }
+    .foregroundStyle(palette.ink)
+    .background(alignment: .top) {
+      palette.forest.frame(height: 110).ignoresSafeArea(.container, edges: .top)
+    }
+    .background(palette.paper.ignoresSafeArea())
+  }
+
+  private var menuButton: some View {
+    NavigationLink(value: VenueGuestScreen.menu) {
+      HStack(spacing: 14) {
+        Image(systemName: "book.pages")
+          .font(.system(size: 24, weight: .semibold))
+          .accessibilityHidden(true)
+        Text(t("Zobacz menu", "View menu", "Открыть меню", "Відкрити меню"))
+          .font(palette.display(.title2))
+          .multilineTextAlignment(.leading)
+          .fixedSize(horizontal: false, vertical: true)
+        Spacer(minLength: 0)
+        arrow.background(palette.ink, in: .circle).foregroundStyle(palette.frosting)
+      }
+      .padding(.leading, 22).padding(.trailing, 14)
+      .padding(.vertical, 14)
+      .frame(maxWidth: .infinity, minHeight: 72)
+      .foregroundStyle(palette.onAccent)
+      .background(palette.primary, in: .rect(cornerRadius: 26))
+      .shadow(color: palette.forest.opacity(0.14), radius: 6, y: 4)
+      .contentShape(.rect(cornerRadius: 26))
+    }
+    .accessibilityIdentifier("venue-menu")
+    .modifier(
+      GuestPaperNavigation(
+        screen: .menu, namespace: transition, reduceMotion: reduceMotion || palette.isSweeto))
+  }
+
+  private var loyaltyButton: some View {
+    let title =
+      stamps == nil
+      ? t("Otwórz kartę", "Open your card", "Открыть карту", "Відкрити картку")
+      : t("Twoja karta", "Your stamp card", "Ваша карта", "Ваша картка")
+    return Button(action: openCard) {
+      HStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 3) {
+          Text(title).font(palette.display(.title2)).tracking(-0.4)
+          Text(caption).font(.system(.subheadline, design: .rounded, weight: .medium))
+            .foregroundStyle(palette.frosting.opacity(0.86))
+            .contentTransition(reduceMotion ? .identity : .numericText())
+          if let target = stamps?.goal ?? goal, target > 0 {
+            VenueStamps(balance: stamps?.stamps ?? 0, goal: target, palette: palette)
+              .padding(.top, 12)
+          }
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.leading, 20).padding(.trailing, 14)
+        .padding(.vertical, 19)
+        arrow.foregroundStyle(palette.primary).frame(width: 64)
+          .frame(maxHeight: .infinity)
+          .overlay(alignment: .leading) {
+            GuestPerforation(
+              color: palette.frosting.opacity(0.46), vertical: true
+            )
+
+          }
+          .offset(x: reduceMotion ? 0 : ticketPull * 6)
+      }
+      .frame(minHeight: 124)
+      .foregroundStyle(palette.frosting)
+      .background(palette.forest, in: .rect(cornerRadius: 24))
+      .overlay { GuestPaperGrain(ink: palette.frosting).opacity(0.28) }
+      .contentShape(.rect(cornerRadius: 24))
+    }
+    .accessibilityLabel(title)
+    .accessibilityValue(caption)
+    .accessibilityIdentifier("venue-card")
+    .overlay(alignment: .trailing) {
+      GuestTicketPull(opensOnRelease: palette.isSweeto, pull: pull, release: release, tap: openCard)
+        .frame(width: 64).accessibilityHidden(true)
+    }
+    .modifier(
+      GuestPaperNavigation(screen: .card, namespace: transition, reduceMotion: reduceMotion))
+  }
+
+  private var arrow: some View {
+    Image(systemName: "arrow.right")
+      .font(.system(size: 20, weight: .bold)).frame(width: 42, height: 42)
+      .accessibilityHidden(true)
+  }
+
+  private var wifiTile: some View {
+    tile(
+      t("Wi-Fi dla gości", "Guest Wi-Fi", "Wi-Fi", "Wi-Fi"), symbol: "wifi",
+      detail: t("Połącz się", "Connect", "Подключиться", "Під’єднатися"), external: portal != nil)
+  }
+  private var feedbackTitle: String { t("Masz pomysł?", "Any ideas?", "Есть идея?", "Маєте ідею?") }
+  private var feedbackTile: some View {
+    NavigationLink(value: VenueGuestScreen.feedback) {
+      tile(
+        feedbackTitle, symbol: "paperplane.fill",
+        detail: t("Wyślij sugestię", "Send feedback", "Напишите нам", "Напишіть нам"))
+    }
+  }
+  private var services: some View {
+    let layout =
+      largeText ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+    return layout {
+      if hasWifi {
+        if let portal {
+          Link(destination: portal) { wifiTile }
+        } else {
+          NavigationLink(value: VenueGuestScreen.wifi) { wifiTile }
+        }
+      }
+      if hasFeedback && (!hasWifi || openReview == nil) { feedbackTile }
+      if let openReview {
+        Button(action: openReview) {
+          tile(
+            t("Oceń w Google", "Rate us", "Оценить", "Оцінити"),
+            symbol: "star.fill",
+            detail: t("Dodaj opinię", "Google Reviews", "Отзывы Google", "Відгуки Google"),
+            external: true)
+        }
+        .accessibilityHint(
+          t("Otwiera Google", "Opens Google", "Открывает Google", "Відкриває Google"))
+      }
+    }
+    .fixedSize(horizontal: false, vertical: true)
+    .buttonStyle(GuestActionPress(palette: palette, cornerRadius: 22, tactileEdge: true))
+  }
+
+  private func tile(
+    _ title: String, symbol: String, detail: String,
+    external: Bool = false
+  ) -> some View {
+    VStack(alignment: .leading, spacing: 0) {
+      HStack(alignment: .top) {
+        Image(systemName: symbol)
+          .font(.system(size: 27, weight: .heavy))
+          .rotationEffect(.degrees(symbol == "wifi" ? -12 : 12))
+        Spacer()
+        Image(systemName: external ? "arrow.up.right" : "arrow.right")
+          .font(.system(size: 15, weight: .bold))
+          .frame(width: 33, height: 33)
+          .background(palette.primary, in: .circle)
+      }
+      .accessibilityHidden(true)
+      .padding(.bottom, 13)
+      Text(title).font(palette.display(.headline))
+        .minimumScaleFactor(0.93)
+        .fixedSize(horizontal: false, vertical: true)
+      Text(detail).font(.footnote.weight(.medium)).foregroundStyle(palette.muted)
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityHidden(true)
+    }
+    .multilineTextAlignment(.leading)
+    .padding(.horizontal, 17).padding(.vertical, 16)
+    .frame(maxWidth: .infinity, minHeight: 118, maxHeight: .infinity, alignment: .topLeading)
+    .background(palette.surface, in: .rect(cornerRadius: 22))
+    .overlay { RoundedRectangle(cornerRadius: 22).strokeBorder(palette.ink.opacity(0.16)) }
+    .contentShape(.rect(cornerRadius: 22))
+  }
+}
+
+private struct VenueStamps: View {
+  let balance: Int
+  let goal: Int
+  let palette: VenueGuestPalette
+
+  var body: some View {
+    Group {
+      if goal <= 8 {
+        HStack(spacing: 6) {
+          ForEach(0..<goal, id: \.self) { index in
+            ZStack {
+              if index < balance {
+                if palette.isSweeto {
+                  Image("sweeto-pass-settled").resizable().scaledToFit()
+                } else {
+                  Circle().fill(palette.primary)
+                  Image(systemName: "checkmark").font(.headline).foregroundStyle(palette.ink)
+                }
+              } else if index == goal - 1 {
+                Circle().fill(palette.primary)
+                Image(systemName: "gift.fill").foregroundStyle(palette.ink)
+                  .font(.system(size: 15, weight: .medium))
+              } else {
+                Circle().fill(palette.frosting.opacity(0.08))
+                Circle().strokeBorder(
+                  palette.frosting.opacity(0.7),
+                  style: StrokeStyle(lineWidth: 1.25, dash: [3, 3]))
+              }
+            }
+            .frame(maxWidth: 39).aspectRatio(1, contentMode: .fit)
+          }
+        }
+      } else {
+        ProgressView(value: Double(min(max(balance, 0), goal)), total: Double(goal)).tint(
+          palette.primary)
+      }
+    }
+    .accessibilityHidden(true)
+  }
+}
+
+private struct VenueWave: Shape {
+  func path(in rect: CGRect) -> Path {
+    var path = Path()
+    path.move(to: .zero)
+    path.addLine(to: CGPoint(x: 0, y: rect.maxY - 30))
+    path.addCurve(
+      to: CGPoint(x: rect.maxX, y: rect.maxY - 22),
+      control1: CGPoint(x: rect.width * 0.33, y: rect.maxY + 36),
+      control2: CGPoint(x: rect.width * 0.7, y: rect.maxY - 72))
+    path.addLine(to: CGPoint(x: rect.maxX, y: 0))
+    path.closeSubpath()
+    return path
+  }
+}
+
+private struct CrunchCover: View {
+  private static let photo = Bundle.main.path(forResource: "sweeto-crunch", ofType: "jpg")
+    .flatMap(UIImage.init(contentsOfFile:))
+  let palette: VenueGuestPalette
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @State private var arrived = false
+
+  var body: some View {
+    GeometryReader { frame in
+      let size = frame.size
+      ZStack {
+        palette.forest
+        Group {
+          if let photo = Self.photo {
+            Image(uiImage: photo).resizable().scaledToFill()
+          } else {
+            Image("menu-crunch-bowl").resizable().scaledToFill()
+          }
+        }
+        .frame(width: size.width, height: size.width)
+        .mask(
+          LinearGradient(
+            stops: [
+              .init(color: .clear, location: 0.19),
+              .init(color: .black, location: 0.285),
+              .init(color: .black, location: 0.94),
+              .init(color: .clear, location: 1),
+            ],
+            startPoint: .top, endPoint: .bottom)
+        )
+        .offset(y: (size.height - size.width) / 2 - 12)
+        ForEach(0..<3) { index in
+          Image(systemName: "sparkle")
+            .font(.system(size: [24, 13, 23][index], weight: .black))
+            .foregroundStyle(palette.frosting)
+            .scaleEffect(arrived || reduceMotion ? 1 : 0.4)
+            .position(
+              x: size.width * [0.124, 0.075, 0.91][index],
+              y: size.height * [0.286, 0.32, 0.575][index])
+        }
+      }
+      .frame(width: size.width, height: size.height)
+      .clipped()
+    }
+    .onAppear {
+      withAnimation(reduceMotion ? nil : .spring(duration: 0.6, bounce: 0.35).delay(1.05)) {
+        arrived = true
+      }
+    }
+  }
+}
+
+/// Keep room for larger type in the dessert catalog.
+struct VenueHeading: View {
+  let title: String
+  let subtitle: String?
+  let palette: VenueGuestPalette
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  var body: some View {
+    HStack(spacing: 10) {
+      VStack(alignment: .leading, spacing: 5) {
+        Text(title)
+          .font(palette.display(.largeTitle)).tracking(-1.1)
+          .foregroundStyle(palette.forest)
+          .accessibilityAddTraits(.isHeader)
+        if let subtitle {
+          Text(subtitle)
+            .font(.subheadline.weight(.medium))
+            .foregroundStyle(palette.muted)
+        }
+      }
+      .fixedSize(horizontal: false, vertical: true)
+      Spacer(minLength: 0)
+    }
+  }
+}
+
+struct VenueDessertTile: View {
+  let id: String
+  let title: String
+  let summary: String
+  let palette: VenueGuestPalette
+
+  private var backdrop: Color {
+    switch id {
+    case "menu-matylda": Color(hex: "FFE2CC")
+    case "menu-crunch-bowl": palette.line
+    case "menu-san-sebastian": palette.peach
+    default: palette.paper
+    }
+  }
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 0) {
+      backdrop
+        .frame(height: 129)
+        .overlay {
+          Image(id).resizable().scaledToFill()
+            .scaleEffect(id == "menu-crunch-bowl" ? 1.05 : 1.24)
+            .blendMode(.darken)
+        }
+        .clipped()
+        .overlay(alignment: .bottomTrailing) {
+          Image(systemName: "arrow.up.right")
+            .font(.system(size: 13, weight: .bold)).frame(width: 31, height: 31)
+            .background(palette.surface, in: .circle).padding(9)
+        }
+        .accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 5) {
+        Text(title).font(palette.display(.headline)).tracking(-0.4)
+        Text(summary).font(.footnote.weight(.medium)).foregroundStyle(palette.muted)
+      }
+      .fixedSize(horizontal: false, vertical: true)
+      .padding(13)
+      .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+    .multilineTextAlignment(.leading)
+    .background(palette.surface)
+    .clipShape(.rect(cornerRadius: 22))
+    .overlay { RoundedRectangle(cornerRadius: 22).strokeBorder(palette.line) }
+    .contentShape(.rect(cornerRadius: 22))
+  }
+}
+
+struct VenueCardInstructions: View {
+  let palette: VenueGuestPalette
+  let reward: String?
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 18) {
+      step(
+        "qrcode", palette.line,
+        palette.language.text(
+          "Pokaż kod przy kasie, żeby zebrać pieczątkę.",
+          "Show your code at checkout to collect a stamp.",
+          "Покажите код на кассе, чтобы получить отметку.",
+          "Покажіть код на касі, щоб отримати штамп."))
+      step(
+        "gift.fill", palette.peach,
+        reward.flatMap { value in
+          guard !value.isEmpty else { return nil }
+          return palette.language.text(
+            "Nagroda za komplet", "Reward for a full card", "Награда за полную карту",
+            "Винагорода за повну картку") + " · " + value
+        }
+          ?? palette.language.text(
+            "Zbierz komplet i odbierz nagrodę.",
+            "Fill your card and claim your reward.",
+            "Соберите все отметки и получите награду.",
+            "Зберіть усі штампи й отримайте винагороду."))
+    }
+    .padding(.vertical, 12)
+  }
+
+  private func step(_ symbol: String, _ tint: Color, _ text: String) -> some View {
+    HStack(spacing: 14) {
+      Image(systemName: symbol).font(.system(size: 21, weight: .semibold))
+        .frame(width: 48, height: 48).background(tint, in: .circle).accessibilityHidden(true)
+      Text(text)
+        .font(.system(.body, design: .rounded, weight: .medium))
+        .fixedSize(horizontal: false, vertical: true)
+    }
+  }
+}

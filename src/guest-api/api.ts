@@ -224,14 +224,16 @@ const createVenueApi = ({
     readBody,
     respond,
   });
-  const reviewUrl = configuredReviewLink(reviewLink);
+  const reviewUrl = brand.features.reviews ? configuredReviewLink(reviewLink) : null;
   const menuPdf: Partial<Record<"en" | "pl" | "ru" | "uk", string | null>> = {
     en: configuredMenuPdf(englishMenu),
     pl: configuredMenuPdf(polishMenu),
     ru: configuredMenuPdf(russianMenu),
   };
   if (ukrainianMenu) menuPdf.uk = configuredMenuPdf(ukrainianMenu);
-  const wifi = configuredWifi(wifiSsid, wifiPassword, wifiSecurity, wifiHidden);
+  const wifi = brand.features.wifi
+    ? configuredWifi(wifiSsid, wifiPassword, wifiSecurity, wifiHidden)
+    : null;
 
   const guest = (request: Request) => store.guest(readCookie(request, guestCookie));
 
@@ -243,12 +245,30 @@ const createVenueApi = ({
       return respond(200, {
         ...brand,
         reviewUrl,
-        ...(Object.values(menuPdf).some(Boolean) ? { menuPdf } : {}),
+        ...(brand.features.menu && Object.values(menuPdf).some(Boolean) ? { menuPdf } : {}),
         ...(wifi ? { wifi: wifi.settings } : {}),
         // The loyalty programme set up in the merchant dashboard: the rules new members join under.
-        ...(loyaltyProgram ? { loyalty: loyaltyProgram } : {}),
+        ...(brand.features.loyalty && loyaltyProgram ? { loyalty: loyaltyProgram } : {}),
       });
     }
+    if (path === "/api/venue/feedback" && method === "POST") {
+      if (!brand.features.feedback || !store.submitFeedback) throw new ApiError(404, "not_found");
+      const { message } = await readBody(request);
+      if (
+        typeof message !== "string" ||
+        !message.trim() ||
+        message.includes("\0") ||
+        message.trim().length > 1000
+      )
+        throw new ApiError(400, "invalid_message");
+      if (!(await store.rateLimit("feedback", clientIP, false, { limit: 10, windowMs: 60_000 })))
+        throw new ApiError(429, "too_many_requests");
+      await store.submitFeedback(message.trim());
+      return respond(201, { ok: true });
+    }
+    // Wallet's update protocol stays available to previously issued passes.
+    if (!brand.features.loyalty && path.startsWith("/api/loyalty/"))
+      throw new ApiError(404, "not_found");
     if (path === "/api/venue/wifi" && method === "GET") {
       return respond(200, { wifi: wifi ? { ...wifi.settings, password: wifi.password } : null });
     }

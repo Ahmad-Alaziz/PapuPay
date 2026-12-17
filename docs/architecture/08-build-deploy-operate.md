@@ -10,7 +10,6 @@ Names below describe configuration only; never place real values in documentatio
 | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `DATABASE_URL`, `DIRECT_URL`                                                                                                                                  | Runtime pooled DB connection; direct/session connection for Prisma migrations and admin tooling.                                             | `.env.local`; Vercel for runtime; migration environment. ([Prisma config](../../prisma.config.ts), [DB client](../../src/merchant/db.ts))                                                                          |
 | `SUPABASE_URL`, `SUPABASE_SECRET_KEY`, `SUPABASE_STORAGE_BUCKET`                                                                                              | Server-side signed uploads and Storage access.                                                                                               | `.env.local`, Vercel. ([storage](../../src/merchant/storage.ts))                                                                                                                                                   |
-| `SUPABASE_PUBLISHABLE_KEY`                                                                                                                                    | Present in `.env.example`, but no source consumer was found; confirm whether it is still needed or remove the sample entry.                  | `.env.example` only until verified. ([environment example](../../.env.example), [Storage integration](../../src/merchant/storage.ts))                                                                              |
 | `PAPUPAY_SECRETS_KEY`                                                                                                                                         | AES-GCM Wi-Fi encryption and keyed hashing; 32-byte key material.                                                                            | `.env.local`, same persistent secret in each environment using the DB; Vercel. ([secrets](../../src/merchant/secrets.ts))                                                                                          |
 | `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `MAILJET_SENDER_EMAIL`, `MAILJET_ACCOUNT_SENDER_EMAIL`, `CONTACT_RECIPIENTS`                                         | Sign-in/invitation and contact email delivery.                                                                                               | `.env.local`, Vercel Production/Preview as needed. ([Mailjet client](../../src/lib/mailjet.ts), [email](../../src/merchant/email.ts))                                                                              |
 | `NEXT_PUBLIC_SITE_URL`, `VERCEL`, `VERCEL_PROJECT_PRODUCTION_URL`, `VERCEL_BRANCH_URL`, `VERCEL_ENV`                                                          | Canonical URL, trusted Vercel client-IP header selection and safe origin selection for links/cookies.                                        | `NEXT_PUBLIC_SITE_URL` local/Vercel; remaining values supplied by Vercel. ([site helper](../../src/lib/site.ts), [origin helper](../../src/merchant/auth/origin.ts), [API dispatcher](../../src/guest-api/api.ts)) |
@@ -28,7 +27,7 @@ Names below describe configuration only; never place real values in documentatio
 
 ## Web deployment and migrations
 
-The `papupay` Vercel project builds the Next.js app on Node 24; `main` is the production branch. `vercel.json` skips deploys when only documentation/native-only files change, except web-served Wallet badge assets. Apply migrations with `npm run db:deploy` before serving code that depends on a new schema. ([Vercel config](../../vercel.json), [Node version](../../.nvmrc), [package scripts](../../package.json), [deployment guide](../deployment.md))
+The `papupay` Vercel project builds the Next.js app on Node 24; `main` is the production branch. `vercel.json` skips deploys when only documentation/native-only files change, except web-served Wallet badge assets. Apply migrations with `npm run db:deploy` before serving code that depends on a new schema. The production build checks the guest experience schema after compilation. It applies the additive guest settings migration only when it is the sole pending migration. Preview builds skip this step. ([Vercel config](../../vercel.json), [Node version](../../.nvmrc), [package scripts](../../package.json), [deployment guide](../deployment.md))
 
 For a fresh local environment, install dependencies, configure `.env.local`, run `npm run db:deploy`, then `npm run dev`. Database migrations need a working `DIRECT_URL`; runtime requests need `DATABASE_URL`. ([Prisma config](../../prisma.config.ts), [README setup](../../README.md))
 
@@ -46,9 +45,11 @@ Every venue uses the same three printed links; replace `<slug>` with a live venu
 
 | TestFlight invocation | URL                                     |
 | --------------------- | --------------------------------------- |
-| Table                 | `https://papupay.com/go/<slug>/table`   |
-| Menu                  | `https://papupay.com/go/<slug>/menu`    |
-| Counter               | `https://papupay.com/go/<slug>/counter` |
+| Venue home            | `https://papupay.com/go/<slug>/table`   |
+| View menu             | `https://papupay.com/go/<slug>/menu`    |
+| Show card at checkout | `https://papupay.com/go/<slug>/counter` |
+
+The [guest flow guide](02-guest-flows.md#open-a-venue) explains the difference between the guest checkout link and the staff Counter.
 
 ## Common failures
 

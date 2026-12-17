@@ -2,8 +2,32 @@ import CryptoKit
 import Foundation
 import Security
 
+enum GuestLanguage: String, CaseIterable {
+  case pl, en, ru, uk
+
+  var usesCyrillic: Bool { self == .ru || self == .uk }
+
+  var label: String {
+    switch self {
+    case .pl: "Polski"
+    case .en: "English"
+    case .ru: "Русский"
+    case .uk: "Українська"
+    }
+  }
+
+  func text(_ polish: String, _ english: String, _ russian: String, _ ukrainian: String) -> String {
+    switch self {
+    case .pl: polish
+    case .en: english
+    case .ru: russian
+    case .uk: ukrainian
+    }
+  }
+}
+
 enum VenueGuestScreen: String, Hashable {
-  case menu, card, checkout, reviews, wifi
+  case menu, card, checkout, reviews, wifi, feedback
 }
 
 struct VenueGuestLink: Hashable {
@@ -74,6 +98,7 @@ struct VenueGuestLink: Hashable {
     switch (path[0], path.count == 3 ? path[2] : nil) {
     case ("go", "table"), ("v", nil): screen = nil
     case ("go", "counter"): screen = .checkout
+    case ("v", "wallet"): screen = .card
     case ("go", "menu"): screen = .menu
     case ("v", let destination?):
       guard let value = VenueGuestScreen(rawValue: destination), value != .checkout else {
@@ -150,7 +175,11 @@ struct VenueGuestTheme: Decodable {
 }
 
 struct VenueGuestWiFi: Decodable {
-  enum Security: String, Decodable { case WPA, WEP, nopass }
+  enum Security: String, Decodable {
+    case wpa = "WPA"
+    case wep = "WEP"
+    case nopass
+  }
   let ssid: String
   let security: Security
   let hidden: Bool
@@ -188,7 +217,21 @@ struct VenueGuestPhotoDrip: Decodable, Sendable {
   }
 }
 
+struct GuestFeatures: Decodable {
+  let menu, loyalty, wifi, reviews, feedback: Bool
+}
+
+struct GuestMenuDish: Decodable, Identifiable {
+  let id, name, description, allergens: String
+  let photoUrl: String?
+  let kcal: Int?
+}
+
 struct VenueGuestConfig: Decodable {
+  let features: GuestFeatures?
+  let menuItems: [GuestMenuDish]?
+  let wifiUrl: String?
+  let bannerMode: String?
   let id: String?
   let name: String?
   let address: String?
@@ -219,15 +262,17 @@ struct VenueLoyaltyCard: Codable, Equatable {
   let stamps: Int
   let goal: Int
   let rewardAvailable: Bool
+  var rewardsAvailable: Int?
+  var stampsExpireAt: String?
   var visits: Int?
   var updatedAt: String?
 
-  var revisionDate: Date? {
-    guard let updatedAt else { return nil }
-    return try? Date(
-      updatedAt,
-      strategy: .iso8601.year().month().day()
-        .time(includingFractionalSeconds: true).timeZone(separator: .omitted))
+  var nextStampExpiry: Date? { stampsExpireAt.flatMap(Self.timestamp) }
+  var revisionDate: Date? { updatedAt.flatMap(Self.timestamp) }
+
+  private static func timestamp(_ value: String) -> Date? {
+    let milliseconds = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+    return (try? milliseconds.parse(value)) ?? (try? Date(value, strategy: .iso8601))
   }
 
   func fingerprint(in venue: VenueGuestLink) -> Data {
@@ -289,7 +334,11 @@ struct VenueGuestAPI {
   private struct WiFiResponse: Decodable { let wifi: VenueGuestWiFi? }
   private struct GoogleWalletResponse: Decodable { let url: URL }
   struct WalletResponse: Decodable {
-    enum Status: String, Decodable { case unconfigured, requires_card, ready }
+    enum Status: String, Decodable {
+      case unconfigured
+      case requiresCard = "requires_card"
+      case ready
+    }
     let status: Status
     let passUrl: String?
     let updatesEnabled: Bool?
@@ -378,6 +427,13 @@ struct VenueGuestAPI {
   func wifi() async throws -> VenueGuestWiFi? {
     let result: WiFiResponse = try await json("\(venuePath)/wifi")
     return result.wifi
+  }
+
+  func sendFeedback(_ message: String) async throws {
+    var submission = request(venuePath + "/feedback", method: "POST")
+    submission.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    submission.httpBody = try JSONEncoder().encode(["message": message])
+    _ = try await transport(submission)
   }
 
   func countReview() async {

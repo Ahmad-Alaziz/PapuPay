@@ -11,7 +11,7 @@ interface MarkProps {
 /** The papaya mark alone, sized by its class (e.g. `size-8`). */
 export const PapayaMark = ({ className, title }: MarkProps) => {
   return (
-    // eslint-disable-next-line @next/next/no-img-element -- a small static SVG, same everywhere
+    // eslint-disable-next-line @next/next/no-img-element -- the 3D papaya, same everywhere
     <img
       src={papupayMarkSrc}
       alt={title ?? ""}

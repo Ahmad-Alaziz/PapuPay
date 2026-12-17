@@ -7,44 +7,28 @@ import {
   type ReactNode,
 } from "react";
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from "papu-guest-motion/react";
+import { ArrowLeft, ArrowUpRight, X } from "papu-guest-icons";
 import {
-  ArrowLeft,
-  ArrowRight,
-  ArrowUpRight,
-  Badge,
-  BookOpen,
-  ChevronDown,
-  ClipboardList,
-  Globe2,
-  MapPin,
-  Star,
-  Wifi as WifiIcon,
-  X,
-  type LucideIcon,
-} from "papu-guest-icons";
-import { PapupayLogo } from "@/components/brand/papupay-logo";
-import { guestLanguages, isGuestLanguage, type Language } from "./catalog";
+  GuestHome,
+  VenueLanguage,
+  VenueMark,
+  guestAppearance,
+  sweetoLogo,
+  type GuestHomeBalance,
+} from "./GuestHome";
+import { isGuestLanguage, type Language } from "./catalog";
 import { copy } from "./copy";
 import { guestRequest, type LoyaltyCard, type VenueStatus } from "./api";
 import { Loyalty } from "./Loyalty";
 import { MenuReader } from "./MenuReader";
-import { PapuWelcomeMark } from "./PapuWelcomeMark";
 import { parseRecoveryLink } from "./recovery-link";
 import { RestoreCard } from "./RestoreCard";
 import { guestPath, guestRoute, venueId, type View } from "./route";
-import { attachTicketPull } from "./ticketPull";
 import { VenueContext } from "./VenueContext";
 import { Wallet } from "./Wallet";
+import { Feedback, feedbackCopy } from "./Feedback";
 import { Wifi } from "./Wifi";
-import "./guest.css";
 import "./destination-nav.css";
-
-// Sweeto's own artwork, which the guest API sends while Sweeto's dashboard
-// leaves those fields empty (src/guest-api/venues.ts). Sweeto has its own
-// look; every other venue gets the standard design (its palette is fixed).
-const sweetoPhoto = "/assets/sweeto/matylda-puddle.webp";
-const sweetoLogo = "/assets/sweeto/logo-blue.png";
-const sweetoFeaturedPhoto = "/assets/sweeto/matylda-table.webp";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 const initialLanguage = (): Language => {
@@ -63,32 +47,6 @@ const reviewClick = (apiBase: string) => {
     method: "POST",
     keepalive: true,
   }).catch(() => {});
-};
-
-interface VenueLanguageProps {
-  language: Language;
-  onChange: (next: Language) => void;
-}
-
-const VenueLanguage = ({ language, onChange }: VenueLanguageProps) => {
-  return (
-    <label className="papu-language">
-      <Globe2 size={16} aria-hidden="true" />
-      <span aria-hidden="true">{language.toUpperCase()}</span>
-      <ChevronDown size={13} aria-hidden="true" />
-      <select
-        aria-label={copy[language].language}
-        value={language}
-        onChange={(event) => onChange(event.target.value as Language)}
-      >
-        {Object.entries(guestLanguages).map(([code, name]) => (
-          <option key={code} value={code} lang={code}>
-            {name}
-          </option>
-        ))}
-      </select>
-    </label>
-  );
 };
 
 interface SheetProps {
@@ -127,11 +85,11 @@ const Sheet = ({
         trigger.focus({ preventScroll: true });
       } else if (guestRoute(location.pathname).view === "home") {
         const homeAction = document.querySelector<HTMLElement>(
-          `.papu-home-actions [data-destination="${view}"]`,
+          `.venue-actions [data-destination="${view}"]`,
         );
         (
           homeAction ??
-          document.querySelector<HTMLElement>('.papu-home-action[data-destination="menu"]')
+          document.querySelector<HTMLElement>('.venue-action[data-destination="menu"]')
         )?.focus({ preventScroll: true });
       }
     };
@@ -193,98 +151,6 @@ const GoogleMark = () => {
   );
 };
 
-interface VenueMarkProps {
-  venue: VenueStatus;
-  onPhoto?: boolean;
-}
-
-const VenueMark = ({ venue, onPhoto = false }: VenueMarkProps) => {
-  const [unavailable, setUnavailable] = useState<string>();
-  const logo = onPhoto ? venue.logoWhiteUrl || venue.logoUrl : venue.logoUrl;
-  const sweetoIdentity = venue.id === "sweeto" && venue.logoUrl === sweetoLogo;
-  return logo &&
-    unavailable !== logo &&
-    (!sweetoIdentity || venue.name.toLowerCase() === "sweeto") ? (
-    <img
-      className="sweeto-venue-mark"
-      data-custom-logo={!sweetoIdentity || undefined}
-      src={logo}
-      alt={venue.name}
-      width="398"
-      height="63"
-      onError={() => setUnavailable(logo)}
-    />
-  ) : (
-    <span className="sweeto-venue-wordmark">{venue.name}</span>
-  );
-};
-
-interface FooterBrandProps {
-  welcome: boolean;
-}
-
-const FooterBrand = ({ welcome }: FooterBrandProps) => {
-  return (
-    <span className="papu-footer-brand">
-      <PapuWelcomeMark eligible={welcome} />
-      <PapupayLogo variant="wordmark" size={26} />
-    </span>
-  );
-};
-
-interface HomeActionProps {
-  icon: LucideIcon;
-  label: string;
-  detail?: string;
-  destination: Exclude<View, "home" | "missing">;
-  href: string;
-  onClick: (event: MouseEvent<HTMLAnchorElement>) => void;
-  external?: boolean;
-  pullable?: boolean;
-  primary?: boolean;
-}
-
-const HomeAction = ({
-  icon: Icon,
-  label,
-  detail,
-  destination,
-  href,
-  onClick,
-  external = false,
-  pullable = false,
-  primary = false,
-}: HomeActionProps) => {
-  const Direction = external ? ArrowUpRight : ArrowRight;
-  return (
-    <a
-      ref={pullable ? attachTicketPull : undefined}
-      className={`papu-home-action${primary ? " papu-home-action-primary" : ""}`}
-      data-destination={destination}
-      href={href}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener noreferrer" : undefined}
-      onClick={onClick}
-    >
-      <span className="papu-action-icon" aria-hidden="true">
-        <Icon className="papu-action-symbol" size={21} strokeWidth={1.8} />
-      </span>
-      <span className="papu-action-copy">
-        <span className="papu-action-label">{label}</span>
-        {detail && <span className="papu-action-detail">{detail}</span>}
-      </span>
-      <span
-        className={pullable ? "papu-action-tail papu-ticket-stub" : "papu-action-tail"}
-        aria-hidden="true"
-      >
-        <span className="papu-action-arrow">
-          <Direction size={16} strokeWidth={1.8} />
-        </span>
-      </span>
-    </a>
-  );
-};
-
 export const GuestApp = () => {
   const [language, setLanguage] = useState(initialLanguage);
   const [view, setView] = useState<View>(() => guestRoute(location.pathname).view);
@@ -319,16 +185,14 @@ export const GuestApp = () => {
   // Everything about the venue comes from the merchant dashboard, via the guest API.
   const [venue, setVenue] = useState<VenueStatus | null>(null);
   const [venueError, setVenueError] = useState(false);
-  const [balance, setBalance] = useState<Pick<
-    LoyaltyCard,
-    "stamps" | "goal" | "rewardAvailable"
-  > | null>(null);
+  const [balance, setBalance] = useState<GuestHomeBalance | null>(null);
   const t = copy[language];
   const venueName = venue?.name ?? "";
   const titles: Record<View, string> = {
     home: venueName,
     menu: t.menuTitle,
     card: t.card,
+    feedback: feedbackCopy(language).title,
     wifi: t.homeWifi,
     reviews: t.review,
     missing: t.missing,
@@ -337,9 +201,6 @@ export const GuestApp = () => {
   };
   const screenTitle = titles[view];
   const isSweeto = id === "sweeto";
-  const usesTicketLayout = isSweeto || id === "cafe-papaya";
-  const defaultSweetoCover = isSweeto && (!venue?.photoUrl || venue.photoUrl === sweetoPhoto);
-  const photo = defaultSweetoCover ? sweetoFeaturedPhoto : venue?.photoUrl;
   const defaultSweetoLogo =
     isSweeto && venue?.logoUrl === sweetoLogo && venue.name.toLowerCase() === "sweeto";
   const parentView: View | undefined = history.state?.papupayParentView;
@@ -371,7 +232,7 @@ export const GuestApp = () => {
     }
   }, [language, screenTitle, venueName, view]);
   useEffect(() => {
-    if (view !== "home" || !apiBase) return;
+    if (view !== "home" || !apiBase || !venue || venue.features?.loyalty === false) return;
     const controller = new AbortController();
     void guestRequest<{ card: LoyaltyCard | null }>(`${apiBase}/loyalty/card`, {
       signal: controller.signal,
@@ -388,7 +249,7 @@ export const GuestApp = () => {
         if (!controller.signal.aborted) setBalance(null);
       });
     return () => controller.abort();
-  }, [apiBase, view]);
+  }, [apiBase, view, venue]);
   const closing = useRef(false);
   useEffect(() => {
     closing.current = false;
@@ -449,227 +310,127 @@ export const GuestApp = () => {
       </main>
     );
   const reviewUrl = venue.reviewUrl;
-  const menuAction = (
-    <HomeAction
-      icon={BookOpen}
-      label={t.menu}
-      destination="menu"
-      href={path("menu")}
-      onClick={(event) => route(event, "menu")}
-      primary
-    />
-  );
-  const utilities = (
-    <>
-      <HomeAction
-        icon={WifiIcon}
-        label={t.homeWifi}
-        destination="wifi"
-        detail={!venue.wifi ? t.homeWifiAtCounter : undefined}
-        href={path("wifi")}
-        onClick={(event) => route(event, "wifi")}
-      />
-      <HomeAction
-        icon={Star}
-        label={reviewUrl ? t.reviewAction : t.review}
-        destination="reviews"
-        href={reviewUrl || path("reviews")}
-        external={Boolean(reviewUrl)}
-        onClick={(event) => (reviewUrl ? reviewClick(apiBase) : route(event, "reviews"))}
-      />
-    </>
-  );
-
+  const blocked =
+    (view === "wifi" && (venue.features?.wifi === false || (!venue.wifi && !venue.wifiUrl))) ||
+    (view === "feedback" && !venue.features?.feedback) ||
+    (view === "reviews" && (!reviewUrl || venue.features?.reviews === false)) ||
+    (view === "menu" && venue.features?.menu === false) ||
+    (["card", "wallet", "restore"].includes(view) && venue.features?.loyalty === false);
   return (
     <VenueContext.Provider value={{ venue, apiBase, navigate }}>
       <MotionConfig reducedMotion="user" transition={{ duration: 0.3, ease }}>
-        <div
-          className="sweeto-guest"
-          data-venue={id}
-          data-home-layout={usesTicketLayout ? "tickets" : undefined}
-        >
-          <header className="papu-header">
-            <a
-              className="sweeto-venue-brand-link"
-              href={path("home")}
-              onClick={(event) => route(event, "home")}
-            >
-              <VenueMark venue={venue} onPhoto />
-            </a>
-            <VenueLanguage language={language} onChange={changeLanguage} />
-          </header>
-          <main className="papu-home">
-            <section
-              className="papu-cover"
-              aria-labelledby="guest-welcome"
-              data-custom-cover={!defaultSweetoCover || undefined}
-            >
-              {photo && (
-                <img
-                  className="papu-cover-photo"
-                  key={photo}
-                  src={photo}
-                  alt=""
-                  width={defaultSweetoCover ? 1170 : 1296}
-                  height={defaultSweetoCover ? 1170 : 864}
-                  fetchPriority="high"
-                  draggable={false}
-                  onError={
-                    isSweeto
-                      ? (event) => {
-                          const image = event.currentTarget;
-                          if (image.dataset.fallback) return;
-                          image.dataset.fallback = "true";
-                          image.src = defaultSweetoCover
-                            ? "/assets/sweeto/matylda.webp"
-                            : sweetoFeaturedPhoto;
-                        }
-                      : undefined
+        <div className="papu-guest-viewport">
+          <div
+            className="sweeto-guest"
+            data-venue={id}
+            data-home-layout="tickets"
+            style={guestAppearance(venue.theme)}
+          >
+            <GuestHome
+              venue={venue}
+              language={language}
+              balance={balance}
+              path={path}
+              onRoute={route}
+              onReview={() => reviewClick(apiBase)}
+              onLanguageChange={changeLanguage}
+              welcome={view === "home"}
+            />
+            <AnimatePresence mode="wait">
+              {view !== "home" && !blocked && (
+                <Sheet
+                  key={view === "restore" ? "card" : view}
+                  navigation={
+                    ["menu", "card", "feedback", "wifi", "reviews", "restore"].includes(view) ? (
+                      <header className="guest-destination-nav">
+                        <button
+                          type="button"
+                          className="guest-destination-back"
+                          aria-label={t.returnToPrevious}
+                          onClick={closeSheet}
+                        >
+                          <ArrowLeft size={19} aria-hidden="true" />
+                        </button>
+                        {defaultSweetoLogo ? (
+                          <span
+                            className="guest-destination-venue"
+                            role="img"
+                            aria-label={venue.name}
+                          />
+                        ) : (
+                          <span className="guest-destination-venue guest-destination-custom-venue">
+                            <VenueMark venue={venue} />
+                          </span>
+                        )}
+                        <VenueLanguage language={language} onChange={changeLanguage} />
+                      </header>
+                    ) : undefined
                   }
-                />
-              )}
-              {usesTicketLayout ? (
-                <>
-                  <h1 id="guest-welcome" className="sweeto-sr-only">
-                    {venue.name}
-                  </h1>
-                  {defaultSweetoCover && (
-                    <div className="papu-cover-copy papu-home-width">
-                      <p className="papu-cover-dish">{t.gallery[0]}</p>
-                    </div>
-                  )}
-                </>
-              ) : (
-                <div className="papu-cover-copy papu-home-width">
-                  <h1 id="guest-welcome">{venue.name}</h1>
-                  {menuAction}
-                </div>
-              )}
-            </section>
-            <nav className="papu-home-actions papu-home-width" aria-label={t.guestServices}>
-              <div className="papu-home-action-group">
-                {usesTicketLayout && menuAction}
-                <HomeAction
-                  icon={usesTicketLayout ? ClipboardList : Badge}
-                  label={usesTicketLayout && !balance ? t.openCard : t.homeCard}
-                  destination="card"
-                  detail={
-                    balance
-                      ? balance.rewardAvailable
-                        ? t.homeReward
-                        : `${balance.stamps} ${t.from} ${balance.goal} ${t.progress}`
-                      : t.cardNote
-                  }
-                  href={path("card")}
-                  onClick={(event) => route(event, "card")}
-                  pullable
-                />
-                {utilities}
-              </div>
-            </nav>
-          </main>
-          <footer className="papu-footer papu-home-width">
-            {venue.address && (
-              <div className="papu-footer-location">
-                <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
-                {venue.mapUrl ? (
-                  <a href={venue.mapUrl} target="_blank" rel="noopener noreferrer">
-                    {venue.address}
-                    <ArrowUpRight size={13} aria-hidden="true" />
-                  </a>
-                ) : (
-                  <span>{venue.address}</span>
-                )}
-              </div>
-            )}
-            <FooterBrand welcome={isSweeto && view === "home"} />
-          </footer>
-          <AnimatePresence mode="wait">
-            {view !== "home" && (
-              <Sheet
-                key={view === "restore" ? "card" : view}
-                navigation={
-                  isSweeto && ["menu", "card", "wifi", "reviews", "restore"].includes(view) ? (
-                    <header className="guest-destination-nav">
-                      <button
-                        type="button"
-                        className="guest-destination-back"
-                        aria-label={t.returnToPrevious}
-                        onClick={closeSheet}
-                      >
-                        <ArrowLeft size={19} aria-hidden="true" />
-                      </button>
-                      {defaultSweetoLogo ? (
-                        <span
-                          className="guest-destination-venue"
-                          role="img"
-                          aria-label={venue.name}
-                        />
-                      ) : (
-                        <span className="guest-destination-venue guest-destination-custom-venue">
-                          <VenueMark venue={venue} />
-                        </span>
-                      )}
-                      <VenueLanguage language={language} onChange={changeLanguage} />
-                    </header>
-                  ) : undefined
-                }
-                label={screenTitle}
-                closeLabel={parentView && parentView !== "home" ? t.returnToPrevious : t.close}
-                onClose={closeSheet}
-                view={view === "restore" ? "card" : view}
-                returnsToSheet={Boolean(parentView && parentView !== "home")}
-              >
-                {(view === "card" || view === "restore") &&
-                  (view === "restore" ? (
-                    <RestoreCard
-                      key={restoreLink?.token ?? "invalid"}
-                      language={language}
-                      token={restoreLink?.token ?? ""}
-                      onRestored={enterRecoveredCard}
-                    />
-                  ) : (
-                    <Loyalty language={language} />
-                  ))}
-                {view === "wifi" && <Wifi language={language} />}
-                {view === "wallet" && <Wallet language={language} />}
-                {view === "menu" && <MenuReader language={language} />}
-                {view === "reviews" && (
-                  <section className="sweeto-detail">
-                    <span className="papu-action-icon">
-                      <GoogleMark />
-                    </span>
-                    <h2>{t.review}</h2>
-                    <p>{t.reviewText}</p>
-                    {reviewUrl ? (
-                      <a
-                        className="sweeto-button"
-                        href={reviewUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={() => reviewClick(apiBase)}
-                      >
-                        {t.writeReview}
-                        <ArrowUpRight size={18} />
+                  label={screenTitle}
+                  closeLabel={parentView && parentView !== "home" ? t.returnToPrevious : t.close}
+                  onClose={closeSheet}
+                  view={view === "restore" ? "card" : view}
+                  returnsToSheet={Boolean(parentView && parentView !== "home")}
+                >
+                  {(view === "card" || view === "restore") &&
+                    (view === "restore" ? (
+                      <RestoreCard
+                        key={restoreLink?.token ?? "invalid"}
+                        language={language}
+                        token={restoreLink?.token ?? ""}
+                        onRestored={enterRecoveredCard}
+                      />
+                    ) : (
+                      <Loyalty language={language} />
+                    ))}
+                  {view === "feedback" && <Feedback language={language} />}
+                  {view === "wifi" &&
+                    (venue.wifiUrl ? (
+                      <a className="sweeto-button" href={venue.wifiUrl}>
+                        {t.homeWifi}
                       </a>
                     ) : (
-                      <p role="status">{t.reviewUnavailable}</p>
-                    )}
-                  </section>
-                )}
-                {view === "missing" && (
-                  <section className="sweeto-detail">
-                    <h2>{t.missing}</h2>
-                    <p>{t.missingText}</p>
-                    <button className="sweeto-button" onClick={() => navigate("home")}>
-                      <ArrowLeft size={18} />
-                      {t.back}
-                    </button>
-                  </section>
-                )}
-              </Sheet>
-            )}
-          </AnimatePresence>
+                      <Wifi language={language} />
+                    ))}
+                  {view === "wallet" && <Wallet language={language} />}
+                  {view === "menu" && <MenuReader language={language} />}
+                  {view === "reviews" && (
+                    <section className="sweeto-detail">
+                      <span className="papu-action-icon">
+                        <GoogleMark />
+                      </span>
+                      <h2>{t.review}</h2>
+                      <p>{t.reviewText}</p>
+                      {reviewUrl ? (
+                        <a
+                          className="sweeto-button"
+                          href={reviewUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          onClick={() => reviewClick(apiBase)}
+                        >
+                          {t.writeReview}
+                          <ArrowUpRight size={18} />
+                        </a>
+                      ) : (
+                        <p role="status">{t.reviewUnavailable}</p>
+                      )}
+                    </section>
+                  )}
+                  {view === "missing" && (
+                    <section className="sweeto-detail">
+                      <h2>{t.missing}</h2>
+                      <p>{t.missingText}</p>
+                      <button className="sweeto-button" onClick={() => navigate("home")}>
+                        <ArrowLeft size={18} />
+                        {t.back}
+                      </button>
+                    </section>
+                  )}
+                </Sheet>
+              )}
+            </AnimatePresence>
+          </div>
         </div>
       </MotionConfig>
     </VenueContext.Provider>

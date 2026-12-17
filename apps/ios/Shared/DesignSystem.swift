@@ -23,13 +23,18 @@ struct PapayaMark: View {
 }
 struct BrandView: View {
   var size: CGFloat = 31
+  var inverted = false
   var body: some View {
-    HStack(spacing: 7) {
-      PapayaMark().frame(width: size, height: size * 1.2).rotationEffect(.degrees(-8))
-      (Text("Papu").foregroundStyle(Papu.ink) + Text("Pay").foregroundStyle(Papu.orange)).font(
-        Papu.wordmark(size)
-      ).tracking(-1.1)
-    }.accessibilityLabel("PapuPay")
+    HStack(spacing: size * 0.18) {
+      PapayaMark().frame(width: size * 1.48, height: size * 1.48)
+      HStack(spacing: 0) {
+        Text("papu").foregroundStyle(inverted ? Papu.cream : Papu.ink)
+        Text("pay").foregroundStyle(Papu.orange)
+      }.font(Papu.wordmark(size)).tracking(-size * 0.045)
+    }
+    .fixedSize()
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel("PapuPay")
   }
 }
 struct PressStyle: ButtonStyle {

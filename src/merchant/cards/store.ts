@@ -299,6 +299,12 @@ export const openCardStore = (venueId: string) => {
       });
     },
 
+    submitFeedback: (message: string) =>
+      database.query(
+        "INSERT INTO venue_feedback (id, venue_id, message) VALUES ($1::uuid, $2::uuid, $3)",
+        [randomUUID(), venueId, message],
+      ),
+
     countReviewClick: () =>
       database.query(
         `INSERT INTO loyalty_review_clicks (venue_id, day, clicks) VALUES ($1::uuid, $2, 1)

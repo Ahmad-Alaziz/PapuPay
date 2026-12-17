@@ -7,10 +7,16 @@ export interface LoyaltyCard {
   goal: number;
   rewardAvailable: boolean;
   visits: number;
+  stampsExpireAt?: string | null;
+  rewardsAvailable?: number;
   updatedAt: string;
 }
 
 export interface VenueStatus {
+  features?: import("@/guest-api/types").GuestFeatures;
+  menuItems?: import("@/guest-api/types").MenuItem[];
+  bannerMode?: "full" | "cutout";
+  wifiUrl?: string | null;
   id: string;
   name: string;
   address: string;
@@ -33,6 +39,7 @@ export interface VenueStatus {
     muted: string;
     surface: string;
     font: string;
+    customFont?: string;
     motionTheme?: "default" | "berry" | "forest";
   };
   wifi?: { ssid: string; security: "WPA" | "WEP" | "nopass"; hidden: boolean };

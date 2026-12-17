@@ -40,6 +40,7 @@ enum AssetKind {
   LOGO_WHITE
   BANNER
   MENU_PDF
+  MENU_IMAGE
 }
 
 /// How customers earn stamps.
@@ -127,6 +128,7 @@ model Venue {
   updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
   organization   Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   settings       VenueSettings?
+  feedback       VenueFeedback[]
   assets         Asset[]
   loyalty        LoyaltyProgram?
   cards          LoyaltyCard[]
@@ -219,6 +221,10 @@ model VenueSettings {
   mapUrl                String?       @map("map_url")
   logoAssetId           String?       @map("logo_asset_id") @db.Uuid
   logoWhiteAssetId      String?       @map("logo_white_asset_id") @db.Uuid
+  guestFeatures         Json          @default("{}") @map("guest_features")
+  menuItems             Json          @default("[]") @map("menu_items")
+  bannerMode            String        @default("full") @map("banner_mode")
+  wifiUrl               String?       @map("wifi_url")
   bannerAssetId         String?       @map("banner_asset_id") @db.Uuid
   /// One of the guest apps' theme presets: default, berry or forest.
   themePreset           String        @default("default") @map("theme_preset")
@@ -240,6 +246,17 @@ model VenueSettings {
   updatedBy             User?         @relation(fields: [updatedById], references: [id], onDelete: SetNull)
 
   @@map("venue_settings")
+}
+
+model VenueFeedback {
+  id        String   @id @default(uuid()) @db.Uuid
+  venueId   String   @map("venue_id") @db.Uuid
+  message   String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  venue     Venue    @relation(fields: [venueId], references: [id], onDelete: Cascade)
+
+  @@index([venueId, createdAt, id])
+  @@map("venue_feedback")
 }
 
 /// An uploaded file in Supabase Storage. Replaced files are retained after

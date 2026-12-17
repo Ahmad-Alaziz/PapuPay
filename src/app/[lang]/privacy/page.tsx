@@ -13,6 +13,10 @@ const policy = {
         text: "You can browse a venue without creating an account. When you create a loyalty card, PapuPay stores a card identifier, a session credential, and the card’s balance and activity, including stamps, rewards and their dates. Depending on the venue’s rules, the venue may record purchase information such as a receipt reference or amount to award stamps. Venue staff can read the card and its status when you present the checkout code.",
       },
       {
+        title: "Private feedback",
+        text: "If you send a suggestion, PapuPay stores the message, venue and submission time for the venue team. No contact details or card number are required. Please leave sensitive information out of your note.",
+      },
+      {
         title: "Wallet passes and security",
         text: "If you save a pass, PapuPay shares the information needed to display it with your chosen wallet provider. Apple Wallet can register a device and push token so PapuPay can send pass updates. PapuPay also processes technical request information to operate the service, prevent abuse and troubleshoot problems. This information supports the service you request and our legitimate interest in keeping it secure.",
       },
@@ -35,6 +39,10 @@ const policy = {
       {
         title: "Przeglądanie i karty lojalnościowe",
         text: "Informacje o lokalu możesz przeglądać bez zakładania konta. Gdy zakładasz kartę lojalnościową, PapuPay zapisuje identyfikator karty, dane sesji, saldo oraz historię karty, w tym pieczątki, nagrody i ich daty. W zależności od zasad lokalu obsługa może zapisać informacje o zakupie, takie jak numer paragonu lub kwotę, aby naliczyć pieczątki. Obsługa lokalu może odczytać kartę i jej stan po okazaniu kodu przy kasie.",
+      },
+      {
+        title: "Prywatne sugestie",
+        text: "Po wysłaniu sugestii PapuPay zapisuje treść wiadomości, lokal i czas wysłania dla zespołu lokalu. Nie wymagamy danych kontaktowych ani numeru karty. Nie podawaj w wiadomości wrażliwych informacji.",
       },
       {
         title: "Karty w portfelu i bezpieczeństwo",

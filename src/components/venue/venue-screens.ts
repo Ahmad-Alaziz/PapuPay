@@ -4,6 +4,7 @@ export const venueScreens = [
   "menu",
   "card",
   "reviews",
+  "feedback",
   "wifi",
   "wallet",
   "restore",

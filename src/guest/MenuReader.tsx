@@ -406,6 +406,33 @@ export const MenuReader = ({ language }: { language: Language }) => {
     document.getElementById(catalog ? "papu-dessert-title" : "sweeto-reader-title")?.focus();
   }, [catalog]);
 
+  if (venue.menuItems?.length)
+    return (
+      <section className="photo-menu">
+        <h2>{strings.title}</h2>
+        {venue.menuItems.map((item) => (
+          <article key={item.id}>
+            {item.photoUrl && <img src={item.photoUrl} alt="" loading="lazy" />}
+            <h3>{item.name}</h3>
+            {item.description && <p>{item.description}</p>}
+            {item.kcal !== null && <strong>{item.kcal} kcal</strong>}
+            {item.allergens && (
+              <p>
+                <b>
+                  {{ en: "Allergens", pl: "Alergeny", uk: "Алергени", ru: "Аллергены" }[language]}
+                </b>{" "}
+                · {item.allergens}
+              </p>
+            )}
+          </article>
+        ))}
+        {(venue.menuPdf?.[language] || venue.menuPdf?.pl) && pdf && (
+          <a className="sweeto-button" href={pdf} target="_blank" rel="noopener noreferrer">
+            {strings.open}
+          </a>
+        )}
+      </section>
+    );
   if (catalog) {
     return <DessertCatalog language={language} onOriginal={() => switchMenu(true)} />;
   }

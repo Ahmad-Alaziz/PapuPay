@@ -2,184 +2,55 @@
 
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
-import { BookOpen, Check, Nfc, Star, X } from "lucide-react";
-import { DemoHome } from "@/components/product/demo-home";
-import { ProductPhone } from "@/components/product/product-phone";
-import { demoCards, demoTheme } from "@/components/product/demo-venue";
+import { BookOpen, Check, Nfc, Star } from "lucide-react";
+import { IPhoneDemo } from "@/components/product/iphone-demo";
 import { Card, CardContent } from "@/components/ui/card";
 import { usePhaseLoop } from "@/components/motion/use-phase-loop";
-import { LoyaltyCardFace } from "@/guest/home/LoyaltyCardFace";
-import { homeCopy } from "@/guest/home/copy";
-import { venueThemeStyle } from "@/guest/home/theme";
 import { cn } from "@/lib/utils";
 import type { Dictionary } from "@/i18n/dictionaries";
 import type { Locale } from "@/i18n/config";
 
-// The product doing each job, as the features section shows it. The phones show
-// the guest screens themselves (VenueHome, LoyaltyCardFace) with made-up data.
-
 type Features = Dictionary["features"];
-
-/* ---------------- Digital menu: change a price, every table sees it ---------------- */
-
-interface MenuScreenProps {
-  copy: Features["menu"]["mock"];
-  locale: Locale;
-  saved: boolean;
-}
-
-/** The guest's menu screen: the venue's menu page under its header. */
-const MenuScreen = ({ copy, locale, saved }: MenuScreenProps) => {
-  return (
-    <div
-      className="flex h-full flex-col pt-11 text-(--vh-ink)"
-      style={{ ...venueThemeStyle(demoTheme), background: demoTheme.surface }}
-    >
-      <header className="flex items-center gap-3 border-b border-(--vh-ink)/10 bg-(--vh-paper) px-5 py-4">
-        <span className="grid size-11 place-items-center rounded-full bg-(--vh-accent)">
-          <BookOpen size={22} strokeWidth={1.7} />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-[11px] font-bold tracking-[0.09em] text-(--vh-muted) uppercase">
-            Café Papaya
-          </span>
-          <span className="block text-[30px] leading-none">{homeCopy[locale].menuTitle}</span>
-        </span>
-        <span className="grid size-10 place-items-center rounded-full bg-(--vh-surface)">
-          <X size={20} />
-        </span>
-      </header>
-      <div className="flex-1 overflow-hidden p-4">
-        <div className="rounded-md bg-white px-7 py-8 shadow-[0_8px_24px_-12px_rgb(23_61_43/0.35)]">
-          <p className="text-center font-serif text-[13px] tracking-[0.3em] text-(--vh-muted) uppercase">
-            Café Papaya
-          </p>
-          <p className="mt-6 font-serif text-[26px] italic">{copy.section}</p>
-          <ul className="mt-3 space-y-1">
-            {copy.items.map((item, index) => {
-              const changed = index === 0 && saved;
-              return (
-                <li
-                  key={item.name}
-                  className={cn(
-                    "-mx-2 flex items-baseline gap-2 rounded-md px-2 py-1.5 font-serif text-[17px] transition-colors duration-700",
-                    changed && "bg-(--vh-accent)/20",
-                  )}
-                >
-                  <span>{item.name}</span>
-                  <span className="mb-1 flex-1 border-b-2 border-dotted border-(--vh-ink)/25" />
-                  <span className="tabular-nums">
-                    {changed ? copy.editing : item.price} {copy.currency}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          {/* The rest of the page */}
-          <div className="mt-8 space-y-3" aria-hidden="true">
-            <span className="block h-5 w-1/3 rounded bg-(--vh-ink)/10" />
-            {[86, 72, 80, 64].map((width) => (
-              <span
-                key={width}
-                className="block h-3 rounded bg-(--vh-ink)/7"
-                style={{ width: `${width}%` }}
-              />
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-};
 
 export interface MenuFrameProps {
   copy: Features["menu"]["mock"];
   locale: Locale;
 }
 
-export const MenuFrame = ({ copy, locale }: MenuFrameProps) => {
-  // 0: idle · 1: editing a price in the dashboard · 2: saved, live on the phone
-  const { ref, phase } = usePhaseLoop<HTMLDivElement>([1400, 1600, 2800]);
-  const saved = phase === 2;
-
-  return (
-    <div
-      ref={ref}
-      aria-hidden="true"
-      className="flex w-full max-w-2xl flex-col items-center sm:flex-row sm:items-center sm:gap-8"
-    >
-      <Card className="relative z-10 order-2 -mt-24 pt-0 w-full max-w-xs shadow-[0_30px_60px_-30px_rgb(23_61_43/0.5)] sm:order-1 sm:mt-0 sm:max-w-none sm:flex-1">
-        <div className="flex items-center gap-1.5 border-b bg-cream px-4 py-2.5">
-          <span className="size-2.5 rounded-full bg-papaya" />
-          <span className="size-2.5 rounded-full bg-lime" />
-          <span className="size-2.5 rounded-full bg-leaf/30" />
-          <span className="ml-3 text-xs font-bold text-leaf">{copy.window}</span>
+export const MenuFrame = ({ copy, locale }: MenuFrameProps) => (
+  <div aria-hidden className="flex items-center justify-center gap-6">
+    <Card className="hidden w-56 sm:block">
+      <CardContent className="grid gap-3">
+        <BookOpen className="text-papaya-ink" />
+        <p className="font-bold">{copy.window}</p>
+        <div className="rounded-2xl bg-peach p-3">
+          {/* eslint-disable-next-line @next/next/no-img-element -- same local dessert image as the guest menu */}
+          <img
+            alt=""
+            src="/assets/sweeto/menu-bowl-cutout.webp"
+            width={140}
+            height={140}
+            loading="lazy"
+            className="mx-auto"
+          />
         </div>
-        <CardContent>
-          <p className="font-heading text-sm font-bold text-leaf">{copy.section}</p>
-          <ul className="mt-3 space-y-2">
-            {copy.items.map((item, index) => {
-              const editing = index === 0 && phase === 1;
-              const price = index === 0 && phase >= 1 ? copy.editing : item.price;
-              return (
-                <li
-                  key={item.name}
-                  className="flex items-center gap-3 rounded-lg bg-cream/70 px-3 py-2"
-                >
-                  <span className="flex-1 text-sm font-semibold text-leaf">{item.name}</span>
-                  <span
-                    className={cn(
-                      "flex min-w-20 items-center justify-end gap-1 rounded-md border bg-white px-2 py-1 text-sm font-bold text-leaf tabular-nums transition-[box-shadow,border-color] duration-300",
-                      editing
-                        ? "border-papaya shadow-[0_0_0_3px_rgb(255_118_47/0.25)]"
-                        : "border-border",
-                    )}
-                  >
-                    <AnimatePresence mode="wait" initial={false}>
-                      <m.span
-                        key={price}
-                        initial={{ y: 8, opacity: 0 }}
-                        animate={{ y: 0, opacity: 1 }}
-                        exit={{ y: -8, opacity: 0 }}
-                        transition={{ duration: 0.25 }}
-                      >
-                        {price}
-                      </m.span>
-                    </AnimatePresence>
-                    {editing ? <span className="h-4 w-px animate-pulse bg-papaya" /> : null}
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-          <div className="mt-3 h-7">
-            <AnimatePresence>
-              {saved ? (
-                <m.p
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className="inline-flex items-center gap-2 rounded-full bg-lime px-3 py-1.5 text-xs font-bold text-leaf"
-                >
-                  <Check className="size-3.5" strokeWidth={3} />
-                  {copy.saved}
-                </m.p>
-              ) : null}
-            </AnimatePresence>
-          </div>
-        </CardContent>
-      </Card>
-
-      <ProductPhone
-        background={demoTheme.surface}
-        statusInk={demoTheme.ink}
-        className="order-1 w-56 shrink-0 sm:order-2 sm:w-60"
-      >
-        <MenuScreen copy={copy} locale={locale} saved={saved} />
-      </ProductPhone>
+        <strong>{locale === "pl" ? "Chrupiący bowl" : "Crunchy bowl"}</strong>
+        <span className="text-sm">
+          {locale === "pl"
+            ? "Pistacja, truskawki i ciemna czekolada"
+            : "Pistachio, strawberries and dark chocolate"}
+        </span>
+        <span className="flex items-center gap-1 text-xs font-semibold">
+          <Check size={16} />
+          {copy.saved}
+        </span>
+      </CardContent>
+    </Card>
+    <div className="w-56 sm:w-60">
+      <IPhoneDemo locale={locale} image="menu" />
     </div>
-  );
-};
+  </div>
+);
 
 /* ---------------- Google reviews: one tap to the review form ---------------- */
 
@@ -212,7 +83,7 @@ export interface ReviewsFrameProps {
 }
 
 export const ReviewsFrame = ({ copy, locale }: ReviewsFrameProps) => {
-  // 0: home · 1: the review tile is tapped · 2–6: stars fill on Google · 7: posted
+  // The stars preview a review after the guest opens Google.
   const { ref, phase } = usePhaseLoop<HTMLDivElement>([1400, 700, 380, 260, 260, 260, 600, 2600]);
   const open = phase >= 2;
   const stars = phase >= 2 ? Math.min(phase - 1, 5) : 0;
@@ -220,11 +91,9 @@ export const ReviewsFrame = ({ copy, locale }: ReviewsFrameProps) => {
 
   return (
     <div ref={ref} aria-hidden="true" className="relative w-full max-w-md">
-      <DemoHome
-        locale={locale}
-        pressed={phase === 1 ? "reviews" : undefined}
-        className="mx-auto w-56 sm:w-60"
-      />
+      <div className="mx-auto w-56 sm:w-60">
+        <IPhoneDemo locale={locale} image="home" />
+      </div>
       <AnimatePresence>
         {open ? (
           <m.div
@@ -240,7 +109,7 @@ export const ReviewsFrame = ({ copy, locale }: ReviewsFrameProps) => {
                   <GoogleMark />
                   Google
                 </span>
-                <p className="mt-3 font-heading text-base font-bold text-leaf">Café Papaya</p>
+                <p className="mt-3 font-heading text-base font-bold text-leaf">Sweeto</p>
                 <p className="text-sm text-muted-foreground">{copy.question}</p>
                 <span className="mt-3 flex gap-1">
                   {Array.from({ length: 5 }, (_, index) => (
@@ -289,73 +158,12 @@ export interface LoyaltyFrameProps {
   locale: Locale;
 }
 
-export const LoyaltyFrame = ({ copy, locale }: LoyaltyFrameProps) => {
-  // 0: idle · 1: the phone taps the tag · 2: the stamp lands
-  const { ref, phase } = usePhaseLoop<HTMLDivElement>([1400, 900, 3000]);
-  const cards = demoCards(locale);
-
-  return (
-    <div
-      ref={ref}
-      aria-hidden="true"
-      className="flex w-full max-w-xl flex-col items-center gap-10 sm:flex-row sm:gap-10"
-    >
-      {/* The NFC tag on the counter */}
-      <div className="relative grid size-28 shrink-0 place-items-center">
-        <AnimatePresence>
-          {phase === 1
-            ? [0, 0.25].map((delay) => (
-                <m.span
-                  key={delay}
-                  className="absolute inset-0 rounded-full border-2 border-cream"
-                  initial={{ scale: 0.7, opacity: 0.9 }}
-                  animate={{ scale: 1.7, opacity: 0 }}
-                  exit={{ opacity: 0 }}
-                  transition={{ duration: 0.9, delay, ease: "easeOut" }}
-                />
-              ))
-            : null}
-        </AnimatePresence>
-        <span className="relative grid size-full place-items-center rounded-full border-[5px] border-cream bg-leaf text-lime shadow-lg">
-          <Nfc className="size-10" />
-        </span>
-        <span className="absolute -bottom-8 text-xs font-bold whitespace-nowrap text-leaf">
-          {copy.tap}
-        </span>
-      </div>
-
-      {/* The guest's cards, one per venue, in each venue's colours */}
-      <m.div
-        animate={{ x: phase === 1 ? -8 : 0 }}
-        transition={{ duration: 0.4 }}
-        className="w-full max-w-[22rem] flex-1"
-      >
-        <p className="mb-3 font-heading text-lg font-bold text-leaf">{copy.title}</p>
-        <div className="flex flex-col [&>*+*]:-mt-[5.75rem]">
-          {cards.map((card, index) => {
-            const front = index === cards.length - 1;
-            const stamps = front && phase === 2 ? card.stamps + 1 : card.stamps;
-            return (
-              <div
-                key={card.venueName}
-                className="relative rounded-[22px]"
-                style={{ ...venueThemeStyle(card.theme), zIndex: index }}
-              >
-                <LoyaltyCardFace
-                  language={locale}
-                  venueName={card.venueName}
-                  logoUrl={card.logoUrl}
-                  programName={card.programName}
-                  reward={card.reward}
-                  goal={card.goal}
-                  stamps={stamps}
-                  freshKey={front && phase === 2 ? "tap" : undefined}
-                />
-              </div>
-            );
-          })}
-        </div>
-      </m.div>
-    </div>
-  );
-};
+export const LoyaltyFrame = ({ copy, locale }: LoyaltyFrameProps) => (
+  <div aria-hidden className="relative w-56 sm:w-64">
+    <IPhoneDemo locale={locale} image="card" />
+    <span className="absolute -bottom-4 -left-4 flex items-center gap-2 rounded-full bg-leaf px-5 py-3 text-sm font-bold text-cream shadow-lg sm:-left-12">
+      <Nfc size={20} />
+      {copy.tap}
+    </span>
+  </div>
+);

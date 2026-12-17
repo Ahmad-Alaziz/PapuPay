@@ -3,11 +3,11 @@ import type { VenueSettings } from "./types.ts";
 export const venueIdPattern = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
 
 const defaultTheme = {
-  background: "#fffcf7",
-  ink: "#0c477b",
-  accent: "#1765a8",
-  muted: "#647382",
-  surface: "#e8f0f8",
+  background: "#faf6ed",
+  ink: "#123c2d",
+  accent: "#ff7938",
+  muted: "#486253",
+  surface: "#fff9ee",
   font: "bricolage",
 };
 const themePalette = {
@@ -103,8 +103,19 @@ const cleanBrand = (venue: VenueSettings) => {
   // Sweeto's cover keeps its sauce animation only on the photo it was drawn for.
   const drip = fallback && photoUrl === fallback.photoUrl ? fallback.photoDrip : null;
 
+  const features = venue.features ?? {
+    menu: true,
+    loyalty: true,
+    wifi: true,
+    reviews: true,
+    feedback: false,
+  };
   return {
     id: venue.id,
+    features,
+    bannerMode: venue.bannerMode ?? "full",
+    wifiUrl: features.wifi ? publicAsset(venue.wifiUrl) : null,
+    menuItems: features.menu ? (venue.menuItems ?? []) : [],
     name: venue.name,
     address,
     logoUrl,
@@ -115,9 +126,13 @@ const cleanBrand = (venue: VenueSettings) => {
     mapUrl,
     ...(hasPin ? { walletLocation: { latitude: pin!.latitude, longitude: pin!.longitude } } : {}),
     // Sweeto's printed menu, shown when its dashboard has no menu PDF.
-    menuFallback: fallback?.menuFallback ?? null,
-    menuImageUrl: fallback?.menuImageUrl ?? null,
-    theme: { ...theme, motionTheme },
+    menuFallback: features.menu ? (fallback?.menuFallback ?? null) : null,
+    menuImageUrl: features.menu ? (fallback?.menuImageUrl ?? null) : null,
+    theme: {
+      ...theme,
+      motionTheme,
+      ...(requested.font && fonts.includes(requested.font) ? { customFont: requested.font } : {}),
+    },
   };
 };
 
