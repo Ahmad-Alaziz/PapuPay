@@ -25,7 +25,7 @@ action_runtime = 'sweeto-actions/runtime'
 motion_posters = %w[menu loyalty review wifi].flat_map do |kind|
   %W[motion-#{kind}.webp motion-berry-#{kind}.webp motion-forest-#{kind}.webp]
 end
-motion_refs = (["#{action_runtime}/sweeto-actions.riv"] + motion_posters.map { |name| "#{action_runtime}/#{name}" } + %w[sweeto-pass/runtime/sweeto-pass.riv sweeto-reward-foil/runtime/sweeto-reward-foil.png sweeto-reward-foil/runtime/sweeto-reward-foil-strip.png])
+motion_refs = (["#{action_runtime}/sweeto-actions.riv"] + motion_posters.map { |name| "#{action_runtime}/#{name}" } + %w[sweeto-pass/runtime/sweeto-pass.riv suggestion-box/runtime/suggestion-box.riv suggestion-box/runtime/suggestion-idle.png suggestion-box/runtime/suggestion-deliver.png sweeto-reward-foil/runtime/sweeto-reward-foil.png sweeto-reward-foil/runtime/sweeto-reward-foil-strip.png])
 motion_refs.each { |path| resource_refs << resources.new_file("../../../packages/motion/#{path}") }
 %w[Manrope.ttf Manrope-OFL.txt ClimateCrisis-1990.ttf ClimateCrisis-OFL.txt Nunito.ttf Nunito-OFL.txt Shrikhand-Regular.ttf Shrikhand-OFL.txt ZalandoSansExpanded.ttf ZalandoSansExpanded-OFL.txt].each do |name|
   resource_refs << resources.new_file("../../../packages/brand/fonts/#{name}")
@@ -54,6 +54,7 @@ ids.each do |target,bundle|
   info_path = "#{target.name}-Info.plist"
   entitlements_path = "#{target.name}.entitlements"
   info = {
+    'CFBundleLocalizations'=>%w[pl en ru uk ar],
     'CFBundleDisplayName'=>'PapuPay', 'CFBundleName'=>'$(PRODUCT_NAME)',
     'CFBundleIdentifier'=>'$(PRODUCT_BUNDLE_IDENTIFIER)', 'CFBundleExecutable'=>'$(EXECUTABLE_NAME)',
     'CFBundlePackageType'=>'APPL',

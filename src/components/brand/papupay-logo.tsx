@@ -32,6 +32,7 @@ export const PapupayLogo = ({
   return (
     <span
       role="img"
+      dir="ltr"
       aria-label="PapuPay"
       className={className}
       style={{

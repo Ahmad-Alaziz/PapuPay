@@ -20,11 +20,17 @@ const DashboardNotFound = () => {
         <p lang="en" className="mt-2 text-muted-foreground">
           This page doesn&apos;t exist, or you don&apos;t have access to it.
         </p>
+        <div lang="ar" dir="rtl" className="mt-6">
+          <h2 className="text-xl font-bold">تعذّر العثور على الصفحة</h2>
+          <p className="mt-2 text-muted-foreground">
+            الصفحة غير موجودة أو ليس لديك صلاحية الوصول إليها.
+          </p>
+        </div>
         <Link
           href="/dashboard"
           className="mt-6 inline-flex rounded-full bg-leaf px-5 py-2.5 text-sm font-semibold text-cream hover:bg-leaf-soft"
         >
-          Panel · Dashboard
+          Panel · Dashboard · لوحة التحكم
         </Link>
       </div>
     </main>

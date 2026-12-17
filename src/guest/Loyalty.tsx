@@ -36,6 +36,28 @@ const joinCard = (cardPath: string) => {
   return request;
 };
 const cardLinks = {
+  ar: {
+    walletOptions: "خيارات المحفظة",
+    title: "بطاقة الأختام",
+    paperTitle: "بطاقة الأختام",
+    checkout: "اعرض عند الصندوق",
+    firstStamp: "اعرض هذا الرمز للحصول على أول ختم",
+    claimReward: "اعرض هذا الرمز لاستلام مكافأتك",
+    cardNumber: "رقم البطاقة",
+    useNumber: "استخدم رقم البطاقة أدناه",
+    rewardReady: "مكافأتك جاهزة",
+    receipt: (n: number) => (n === 1 ? "حصلت على ختم." : `عدد الأختام الجديدة ${n}`),
+    lastBalance: "آخر رصيد معروف",
+    stale: "تعذّر تحديث رصيد الأختام. ما زال الرمز متاحاً.",
+    nouns: { one: "ختم", few: "أختام", other: "ختمًا" },
+    untilReward: (n: number, noun: string) =>
+      n === 1
+        ? "بقي ختم واحد للمكافأة"
+        : n === 2
+          ? "بقي ختمان للمكافأة"
+          : `بقي للمكافأة ${n} ${noun}`,
+    unavailable: "برنامج الولاء غير متاح مؤقتاً هنا.",
+  },
   en: {
     walletOptions: "Wallet options",
     title: "Stamp card",
@@ -124,13 +146,13 @@ const PassIdentity = ({ name, logo }: { name: string; logo?: string }) => {
 };
 
 const CardSummary = ({ card, language }: { card: LoyaltyCard; language: Language }) => {
-  const [visits, rewards, expiry] = {
-    pl: ["Wizyty", "Nagrody do odbioru", "Najbliższy termin ważności pieczątek"],
-    en: ["Visits", "Rewards ready", "Next stamp expiry"],
-    ru: ["Визиты", "Доступные награды", "Срок действия отметок"],
-    uk: ["Візити", "Доступні нагороди", "Термін дії штампів"],
+  const [visits, rewards] = {
+    pl: ["Wizyty", "Nagrody do odbioru"],
+    ar: ["الزيارات", "مكافآت جاهزة"],
+    en: ["Visits", "Rewards ready"],
+    ru: ["Визиты", "Доступные награды"],
+    uk: ["Візити", "Доступні нагороди"],
   }[language];
-  const date = card.stampsExpireAt ? new Date(card.stampsExpireAt) : null;
   return (
     <dl className="guest-card-summary">
       <div>
@@ -141,12 +163,6 @@ const CardSummary = ({ card, language }: { card: LoyaltyCard; language: Language
         <dt>{rewards}</dt>
         <dd>{card.rewardsAvailable ?? Number(card.rewardAvailable)}</dd>
       </div>
-      {date && Number.isFinite(date.getTime()) && (
-        <div>
-          <dt>{expiry}</dt>
-          <dd>{date.toLocaleString(language, { dateStyle: "medium", timeStyle: "short" })}</dd>
-        </div>
-      )}
     </dl>
   );
 };

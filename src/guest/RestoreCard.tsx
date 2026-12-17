@@ -18,6 +18,18 @@ const copy = {
     retry: "Spróbuj ponownie",
     replace: "W tej przeglądarce masz inną kartę. Po otwarciu przełączymy się na kartę poniżej.",
   },
+  ar: {
+    loading: "جارٍ التحقّق من بطاقتك…",
+    code: "رمز البطاقة",
+    stamps: "أختام",
+    open: "افتح بطاقتي",
+    keepCurrent: "احتفظ بالبطاقة الحالية",
+    invalid: "انتهت صلاحية الرابط",
+    invalidBody: "افتح رابط أحدث بطاقة في المحفظة أو اطلب المساعدة من الفريق.",
+    error: "تعذّر الاتصال. حاول مجدداً.",
+    retry: "حاول مجدداً",
+    replace: "توجد بطاقة مختلفة في هذا المتصفح. ستنتقل إلى البطاقة أدناه إذا فتحتها.",
+  },
   en: {
     loading: "Checking your card…",
     code: "Card code",

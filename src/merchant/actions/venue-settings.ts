@@ -246,6 +246,7 @@ const column = (kind: UploadKind, language?: MenuLanguage) => {
         en: "menuPdfEnAssetId",
         ru: "menuPdfRuAssetId",
         uk: "menuPdfUkAssetId",
+        ar: "menuPdfArAssetId",
       } as const
     )[language ?? "pl"];
   }

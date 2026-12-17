@@ -15,6 +15,15 @@ const copy = {
     energy: "Wartość energetyczna porcji",
     kcal: "kcal",
   },
+  ar: {
+    title: "قائمة الحلويات",
+    intro: "اطلب عند الصندوق",
+    original: "القائمة الأصلية بالبولندية (PDF)",
+    done: "إغلاق",
+    polish: "الاسم في القائمة البولندية",
+    energy: "السعرات لكل حصة",
+    kcal: "سعرة حرارية",
+  },
   en: {
     title: "Dessert menu",
     intro: "Order at the counter",

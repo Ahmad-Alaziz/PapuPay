@@ -69,11 +69,15 @@ const RootLayout = async ({ children, params }: LayoutProps<"/[lang]">) => {
   const dict = getDictionary(lang);
 
   return (
-    <html lang={lang} className={`${brandFont.variable} ${manrope.variable} ${venueFontVariables}`}>
+    <html
+      lang={lang}
+      dir={lang === "ar" ? "rtl" : "ltr"}
+      className={`overflow-x-clip ${brandFont.variable} ${manrope.variable} ${venueFontVariables}`}
+    >
       <body className="min-h-dvh overflow-x-clip">
         <a
           href="#main"
-          className="sr-only z-50 rounded-full bg-leaf px-5 py-3 font-semibold text-cream focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+          className="sr-only z-50 rounded-full bg-leaf focus:px-5 focus:py-3 font-semibold text-cream focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
         >
           {dict.nav.skip}
         </a>

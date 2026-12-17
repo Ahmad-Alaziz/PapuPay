@@ -56,7 +56,7 @@ export const reviewsSchema = z.object({
 export type ReviewsValues = z.infer<typeof reviewsSchema>;
 
 const email = text.toLowerCase().max(254, "email").pipe(z.email("email"));
-const language = z.enum(["pl", "en", "uk", "ru"], "invalid");
+const language = z.enum(["pl", "en", "uk", "ru", "ar"], "invalid");
 
 export const invitationFormSchema = z.object({
   email,

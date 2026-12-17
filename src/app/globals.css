@@ -198,3 +198,28 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Arabic text needs room above and below the baseline. */
+[lang="ar"] {
+  font-family: system-ui, Tahoma, sans-serif;
+}
+:lang(ar):is(h1, h2, h3, h4, .font-heading) {
+  font-family: system-ui, Tahoma, sans-serif;
+  line-height: 1.35;
+  letter-spacing: normal;
+}
+:lang(ar).text-left {
+  text-align: start;
+}
+:lang(ar):is(
+  input[type="email"],
+  input[type="url"],
+  input[type="tel"],
+  input[autocomplete="one-time-code"]
+) {
+  direction: ltr;
+}
+
+:lang(ar):is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-chevron-left) {
+  scale: -1 1;
+}

@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
     "/api/\\[...venue\\]": ["./build/**/*", "./.env*", "./**/*.{p8,p12}"],
   },
   env: {
-    NEXT_PUBLIC_APPLE_WALLET_BADGES: ["en", "pl", "ru", "uk"]
+    NEXT_PUBLIC_APPLE_WALLET_BADGES: ["en", "pl", "ru", "uk", "ar"]
       .filter((language) =>
         existsSync(join(process.cwd(), "public/assets/wallet", `apple-${language}.svg`)),
       )

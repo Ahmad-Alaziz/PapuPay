@@ -34,11 +34,19 @@ export const MenuFrame = ({ copy, locale }: MenuFrameProps) => (
             className="mx-auto"
           />
         </div>
-        <strong>{locale === "pl" ? "Chrupiący bowl" : "Crunchy bowl"}</strong>
+        <strong>
+          {locale === "ar"
+            ? "طبق الفراولة المقرمش"
+            : locale === "pl"
+              ? "Chrupiący bowl"
+              : "Crunchy bowl"}
+        </strong>
         <span className="text-sm">
-          {locale === "pl"
-            ? "Pistacja, truskawki i ciemna czekolada"
-            : "Pistachio, strawberries and dark chocolate"}
+          {locale === "ar"
+            ? "فستق وفراولة وشوكولاتة داكنة"
+            : locale === "pl"
+              ? "Pistacja, truskawki i ciemna czekolada"
+              : "Pistachio, strawberries and dark chocolate"}
         </span>
         <span className="flex items-center gap-1 text-xs font-semibold">
           <Check size={16} />

@@ -161,6 +161,9 @@ test("Wallet bundles native-size artwork and localized terms and recovery links"
     files.get("ru.lproj/pass.strings").toString("utf16le"),
     /"Reward in" = "До награды"/,
   );
+  const arabic = files.get("ar.lproj/pass.strings").toString("utf16le");
+  assert.match(arabic, /"Loyalty card · Berry Counter" = "بطاقة الولاء · Berry Counter"/);
+  assert.match(arabic, /"4 stamps" = "4 أختام"/);
   const ukrainian = files.get("uk.lproj/pass.strings").toString("utf16le");
   assert.match(ukrainian, /"4 stamps" = "4 штампи"/);
   assert.match(ukrainian, /"Reward in" = "До винагороди"/);
@@ -386,11 +389,64 @@ test("the Wallet signature independently verifies as detached DER against its ma
   );
 });
 
+test("Sweeto keeps a full-width poster and a seamless dark store card at every balance", async () => {
+  const sweeto = { id: "sweeto", name: "Sweeto" };
+  for (let stamps = 0; stamps <= 6; stamps++) {
+    const files = await passFiles(sweeto, { ...card, stamps }, config);
+    const pass = JSON.parse(files.get("pass.json").toString());
+    assert.deepEqual(pass.posterGeneric.headerFields, pass.storeCard.headerFields);
+    assert.equal(pass.posterGeneric.headerFields[0].value, "Loyalty card");
+    assert.equal(pass.barcodes[0].message, card.checkout);
+    for (const scale of [1, 2, 3]) {
+      const suffix = scale === 1 ? ".png" : `@${scale}x.png`;
+      const strip = await sharp(files.get("strip" + suffix))
+        .removeAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      const poster = await sharp(files.get("artwork" + suffix))
+        .removeAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      assert.equal(strip.info.width, 375 * scale);
+      assert.equal(strip.info.height, 144 * scale);
+      assert.equal(poster.info.width, 358 * scale);
+      assert.equal(poster.info.height, 448 * scale);
+      // The whole strip must meet the native logo and loyalty title without a seam.
+      assert.equal(pass.backgroundColor, "rgb(18, 60, 45)");
+      for (let x = 0; x < strip.info.width; x++) {
+        assert.equal(strip.data.readUIntBE(x * 3, 3), 0x123c2d);
+      }
+      for (const x of [0, poster.info.width - 1]) {
+        const colorAt = (y: number) =>
+          poster.data.readUIntBE((y * scale * poster.info.width + x) * 3, 3);
+        assert.notEqual(colorAt(5), 0x527a63);
+        assert.equal(colorAt(160), stamps === 6 ? 0xffd5b0 : 0xfff2d6);
+        assert.equal(colorAt(210), 0x527a63);
+      }
+      // The stamp band curves into the QR background on both layouts.
+      for (const [image, bottom, margin, background] of [
+        [poster, 199, 14, 0x527a63],
+        [strip, 144, 0, 0x123c2d],
+      ] as const) {
+        const row = (bottom - 2) * scale * image.info.width;
+        const edge = (margin + 2) * scale;
+        for (const x of [edge, image.info.width - 1 - edge]) {
+          assert.equal(image.data.readUIntBE((row + x) * 3, 3), background);
+        }
+        const center = Math.floor(image.info.width / 2);
+        assert.equal(
+          image.data.readUIntBE((row + center) * 3, 3),
+          stamps === 6 ? 0xffd5b0 : 0xfff2d6,
+        );
+      }
+    }
+  }
+});
+
 test("Sweeto keeps its illustrated pass: the poster for six stamps, its own strip otherwise", async () => {
   const sweeto = guestBrand({ id: "sweeto", name: "Sweeto" } as VenueSettings);
   const poster = passDocument(sweeto, { ...card, goal: 6 }, config);
   assert.equal(poster.description, "Sweeto · Loyalty card");
-  assert.equal(poster.backgroundColor, "rgb(18, 60, 45)");
   assert.deepEqual(poster.posterGeneric.primaryFields[0], {
     key: "cardCode",
     label: "Card code",
@@ -401,6 +457,10 @@ test("Sweeto keeps its illustrated pass: the poster for six stamps, its own stri
   assert.equal(poster.barcodes[0].message, card.checkout);
   assert.equal(poster.barcodes[0].altText, undefined);
   const files = await passFiles(sweeto, { ...card, goal: 6 }, config);
+  assert.match(
+    files.get("ar.lproj/pass.strings").toString("utf16le"),
+    /"Loyalty card" = "بطاقة الولاء"/,
+  );
   for (const name of ["artwork@3x.png", "primaryLogo@2x.png", "strip@2x.png", "logo.png"])
     assert.ok(files.has(name), name);
   assert.deepEqual(
@@ -414,6 +474,7 @@ test("Sweeto keeps its illustrated pass: the poster for six stamps, its own stri
 
   // Any other goal: no poster, a drawn Sweeto strip with the right number of stamps.
   const eight = passDocument(sweeto, { ...card, goal: 8 }, config);
+  assert.equal(eight.backgroundColor, "rgb(18, 60, 45)");
   assert.equal(eight.posterGeneric, undefined);
   assert.equal(eight.storeCard.secondaryFields[0].value, "Show QR code");
   const drawn = await passFiles(sweeto, { ...card, goal: 8 }, config);

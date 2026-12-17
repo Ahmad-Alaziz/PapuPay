@@ -303,3 +303,50 @@ struct VenueActionArt: View {
     }
   }
 }
+
+@MainActor private enum SuggestionMotionSource {
+  static let file = Task {
+    let worker = try await Worker()
+    return try await File(source: .local("suggestion-box", Bundle.main), worker: worker)
+  }
+}
+
+struct SuggestionBoxArt: View {
+  let sent: Bool
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.scenePhase) private var scenePhase
+  @State private var player: Rive?
+  @State private var unavailable = false
+
+  var body: some View {
+    Group {
+      if let player, !reduceMotion {
+        RiveUIViewRepresentable(rive: player)
+          .frameRate(.fps(60)).paused(scenePhase != .active)
+      } else {
+        Image(sent && (reduceMotion || unavailable) ? "suggestion-deliver" : "suggestion-idle")
+          .resizable().scaledToFit()
+      }
+    }
+    .aspectRatio(320 / 194, contentMode: .fit)
+    .allowsHitTesting(false)
+    .accessibilityHidden(true)
+    .task(id: reduceMotion) {
+      guard !reduceMotion else {
+        player = nil
+        return
+      }
+      do {
+        let file = try await SuggestionMotionSource.file.value
+        let artboard = try await file.createArtboard("SuggestionBox")
+        let machine = try await artboard.createStateMachine(sent ? "Deliver" : "Idle")
+        let animation = try await Rive(
+          file: file, artboard: artboard, stateMachine: machine, dataBind: .none)
+        try Task.checkCancellation()
+        player = animation
+      } catch {
+        if !Task.isCancelled { unavailable = true }
+      }
+    }
+  }
+}

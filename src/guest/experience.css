@@ -117,7 +117,8 @@
 .venue-front .venue-action[data-destination="card"] {
   color: #fff8e9;
   background: var(--guest-green);
-  padding: 0 0 0 20px;
+  padding: 0;
+  padding-inline-start: 20px;
   min-height: 125px;
 }
 .venue-action[data-destination="card"] .venue-action-copy {
@@ -125,7 +126,7 @@
 }
 .venue-tail.papu-ticket-stub {
   align-self: stretch;
-  border-left: 1px dashed #fff8e970;
+  border-inline-start: 1px dashed #fff8e970;
   width: 65px;
   touch-action: pan-y;
   transform: translateX(calc(var(--ticket-pull, 0) * 5px));
@@ -217,7 +218,7 @@
   margin-top: auto;
 }
 .venue-footer > span {
-  margin-left: auto;
+  margin-inline-start: auto;
 }
 .guest-note,
 .guest-note form,
@@ -241,48 +242,73 @@
   color: var(--muted);
   white-space: pre-line;
 }
+.guest-note,
+.guest-note form {
+  gap: 24px;
+}
+.guest-note [role="status"] {
+  text-align: center;
+  padding-inline: 8px;
+}
+.guest-note p {
+  margin-bottom: 0;
+}
 .note-art {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 28px;
-  overflow: hidden;
-  padding: 44px;
-  background: var(--guest-green);
-  color: var(--guest-cream);
-  border-radius: 28px;
+  position: relative;
+  width: min(100%, 300px);
+  aspect-ratio: 320 / 194;
+  margin-inline: auto;
+  pointer-events: none;
 }
-.note-art span {
+.note-field {
   display: grid;
-  place-items: center;
-  width: 82px;
-  height: 82px;
-  background: var(--guest-orange);
-  color: var(--guest-green);
-  border-radius: 50%;
+  gap: 12px;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--surface);
 }
-.note-art span svg {
-  width: 40px;
-  height: 40px;
-  stroke-width: 3px;
+.note-field:focus-within {
+  outline: 2px solid var(--guest-orange);
 }
 .guest-note textarea {
-  width: 100%;
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 20px;
+  min-width: 0;
+  padding: 0;
   resize: vertical;
   font: inherit;
-  background: var(--surface);
   color: var(--ink);
+  line-height: 1.5;
+  background: transparent;
+  border: 0;
+  outline: none;
 }
 .guest-note small {
   text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
 }
-.guest-note button {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
+.sweeto-guest .guest-note .sweeto-button {
+  justify-content: space-between;
+  min-height: 60px;
+  padding: 11px 12px 11px 20px;
+  border-radius: 20px;
+  font:
+    900 1.05rem/1.2 "Nunito",
+    sans-serif;
+  color: var(--guest-green);
+  background: var(--guest-orange);
+  text-decoration: none;
+}
+.guest-note .sweeto-button svg {
+  box-sizing: content-box;
+  flex: none;
+  border-radius: 50%;
+  color: var(--paper);
+  background: var(--guest-green);
+  padding: 9px;
+}
+.guest-note[data-state="sent"] {
+  margin-top: 40px;
 }
 .photo-menu article {
   border-radius: 24px;
@@ -300,24 +326,8 @@
   font-size: 23px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .guest-note[data-state="sending"] .note-art span svg {
-    animation: note-fly 0.45s ease-in both;
-  }
-  .guest-note[data-state="sent"] .note-art span,
-  .guest-note[data-state="sent"] .note-art > svg {
-    animation: note-spring 0.55s cubic-bezier(0.2, 1.8, 0.44, 1) both;
-  }
   .venue-front[data-arrival] .cover-stars {
     animation: note-spring 0.65s 0.22s both;
-  }
-}
-@keyframes note-fly {
-  30% {
-    transform: translate(-5px, 5px) rotate(-8deg);
-  }
-  100% {
-    transform: translate(155px, -125px) scale(0.5);
-    opacity: 0;
   }
 }
 @keyframes note-spring {
@@ -364,4 +374,24 @@
 .venue-services[data-compact] .venue-symbol svg {
   width: 22px;
   height: 22px;
+}
+
+:lang(ar):is(.venue-arrow, .guest-destination-back) svg {
+  transform: scaleX(-1);
+}
+.venue-action-copy:lang(ar) {
+  text-align: start;
+}
+:lang(ar):is(.venue-action-label, .venue-action-detail, .guest-note h2, .photo-menu h3) {
+  line-height: 1.4;
+  letter-spacing: normal;
+}
+
+.sweeto-guest:lang(ar)
+  :is(h1, h2, h3, p, label, dt, textarea, .venue-action-copy, .sweeto-card-brand) {
+  font-family: system-ui, Tahoma, sans-serif;
+  letter-spacing: normal;
+}
+.papu-dessert-catalog:lang(ar) .lucide-chevron-right {
+  transform: scaleX(-1);
 }

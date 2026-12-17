@@ -49,8 +49,8 @@ struct VenueWalletRecoveryView: View {
   @State private var attempt = 0
   @State private var approved: String?
   private var api: VenueGuestAPI { VenueGuestAPI(venue: link.venue) }
-  private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String) -> String {
-    palette.language.text(pl, en, ru, uk)
+  private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String, _ ar: String) -> String {
+    palette.language.text(pl, en, ru, uk, ar)
   }
 
   var body: some View {
@@ -59,12 +59,14 @@ struct VenueWalletRecoveryView: View {
         switch phase {
         case .loading:
           ProgressView(
-            t("Otwieramy kartę…", "Opening your card…", "Открываем карту…", "Відкриваємо картку…"))
+            t(
+              "Otwieramy kartę…", "Opening your card…", "Открываем карту…", "Відкриваємо картку…",
+              "جارٍ فتح بطاقتك…"))
         case .invalid:
           Text(
             t(
               "Ten link jest nieaktualny", "This link has expired",
-              "Эта ссылка больше не действует", "Термін дії посилання минув")
+              "Эта ссылка больше не действует", "Термін дії посилання минув", "انتهت صلاحية الرابط")
           )
           .font(palette.display(.title)).accessibilityAddTraits(.isHeader)
           Text(
@@ -72,13 +74,16 @@ struct VenueWalletRecoveryView: View {
               "Otwórz najnowszą kartę w Wallet lub poproś o pomoc w lokalu.",
               "Open your latest Wallet pass or ask the venue for help.",
               "Откройте последнюю карту в Wallet или обратитесь в заведение.",
-              "Відкрийте останню версію картки у Wallet або зверніться до персоналу закладу."))
+              "Відкрийте останню версію картки у Wallet або зверніться до персоналу закладу.",
+              "افتح أحدث بطاقة في المحفظة أو اطلب المساعدة من الموظفين."))
         case .unavailable:
           Text(
             t(
               "Nie udało się połączyć.", "Couldn’t connect.", "Не удалось подключиться.",
-              "Не вдалося підключитися."))
-          Button(t("Spróbuj ponownie", "Try again", "Повторить", "Спробувати ще раз")) {
+              "Не вдалося підключитися.", "تعذّر الاتصال."))
+          Button(
+            t("Spróbuj ponownie", "Try again", "Повторить", "Спробувати ще раз", "حاول مرة أخرى")
+          ) {
             approved = nil
             attempt += 1
           }
@@ -87,7 +92,7 @@ struct VenueWalletRecoveryView: View {
           Text(
             t(
               "Otworzyć inną kartę?", "Switch cards?", "Открыть другую карту?",
-              "Відкрити іншу картку?")
+              "Відкрити іншу картку?", "تبديل البطاقة؟")
           )
           .font(palette.display(.title)).accessibilityAddTraits(.isHeader)
           Text(
@@ -95,13 +100,14 @@ struct VenueWalletRecoveryView: View {
               "Na tym urządzeniu masz inną kartę. Karta z Wallet ma numer \(target.code) i saldo \(target.stamps)/\(target.goal).",
               "This device has a different card. The Wallet card is \(target.code) with \(target.stamps)/\(target.goal) stamps.",
               "На устройстве другая карта. Карта из Wallet: \(target.code), отметок: \(target.stamps)/\(target.goal).",
-              "На пристрої є інша картка. Номер картки з Wallet: \(target.code). Штампи: \(target.stamps)/\(target.goal)."
+              "На пристрої є інша картка. Номер картки з Wallet: \(target.code). Штампи: \(target.stamps)/\(target.goal).",
+              "توجد بطاقة أخرى على هذا الجهاز. رقم بطاقة المحفظة \(target.code) ورصيدها \(target.stamps) من \(target.goal) أختام."
             ))
           VenueNativeButton(
             title: t(
               "Otwórz kartę z Wallet", "Open Wallet card", "Открыть карту из Wallet",
-              "Відкрити картку з Wallet"),
-            systemImage: "arrow.right", palette: palette
+              "Відкрити картку з Wallet", "افتح بطاقة المحفظة"),
+            systemImage: "arrow.forward", palette: palette
           ) {
             approved = current
             attempt += 1
@@ -109,7 +115,7 @@ struct VenueWalletRecoveryView: View {
           Button(
             t(
               "Zachowaj obecną kartę", "Keep current card", "Оставить текущую карту",
-              "Залишити поточну картку"), action: onOpen
+              "Залишити поточну картку", "احتفظ بالبطاقة الحالية"), action: onOpen
           )
           .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
         }

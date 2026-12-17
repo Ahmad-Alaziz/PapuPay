@@ -44,13 +44,17 @@ export const IPhoneDemo = ({ locale, image, label, className }: IPhoneProps) => 
     };
   }, [manual, locale, image]);
   const control =
-    locale === "pl"
+    locale === "ar"
       ? playing
-        ? "Wstrzymaj pokaz"
-        : "Odtwórz pokaz"
-      : playing
-        ? "Pause demo"
-        : "Play demo";
+        ? "إيقاف العرض مؤقتًا"
+        : "تشغيل العرض"
+      : locale === "pl"
+        ? playing
+          ? "Wstrzymaj pokaz"
+          : "Odtwórz pokaz"
+        : playing
+          ? "Pause demo"
+          : "Play demo";
   return (
     <div
       className={cn(
@@ -119,13 +123,17 @@ export const PreviewMode = ({
   children: ReactNode;
 }) => {
   const [movie, setMovie] = useState(false);
-  const label = { pl: "Twój lokal", en: "Your venue", uk: "Ваш заклад", ru: "Ваше заведение" }[
-    language
-  ];
+  const label = {
+    pl: "Twój lokal",
+    ar: "مكانك",
+    en: "Your venue",
+    uk: "Ваш заклад",
+    ru: "Ваше заведение",
+  }[language];
   return (
     <div>
       <div className="mb-4 grid grid-cols-2 rounded-full bg-muted p-1 text-xs font-semibold">
-        {[label, "iPhone demo"].map((item, i) => (
+        {[label, language === "ar" ? "عرض آيفون" : "iPhone demo"].map((item, i) => (
           <button
             type="button"
             key={item}
@@ -138,7 +146,10 @@ export const PreviewMode = ({
         ))}
       </div>
       {movie ? (
-        <IPhoneDemo label="Sweeto · PapuPay" locale={language === "pl" ? "pl" : "en"} />
+        <IPhoneDemo
+          label="Sweeto · PapuPay"
+          locale={language === "pl" || language === "ar" ? language : "en"}
+        />
       ) : (
         children
       )}

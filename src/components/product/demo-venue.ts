@@ -15,6 +15,7 @@ export const demoTheme: VenueTheme = {
 };
 
 const programme: Record<Locale, { programName: string; reward: string }> = {
+  ar: { programName: "نادي بابايا", reward: "قهوة مجانية" },
   en: { programName: "Papaya Club", reward: "A free coffee" },
   pl: { programName: "Klub Papaya", reward: "Darmowa kawa" },
 };
@@ -52,13 +53,14 @@ export interface DemoCard {
 
 /** One guest's cards from three PapuPay venues, each in its venue's own colours. */
 export const demoCards = (locale: Locale): DemoCard[] => {
+  const ar = locale === "ar";
   const pl = locale === "pl";
   return [
     {
       venueName: "Pizzeria Verde",
       logoUrl: "/assets/demo/pizzeria-verde.svg",
-      programName: pl ? "Stali goście Verde" : "Verde Regulars",
-      reward: pl ? "Darmowy deser" : "A free dessert",
+      programName: ar ? "روّاد فيردي" : pl ? "Stali goście Verde" : "Verde Regulars",
+      reward: ar ? "حلوى مجانية" : pl ? "Darmowy deser" : "A free dessert",
       goal: 6,
       stamps: 5,
       theme: {
@@ -73,8 +75,8 @@ export const demoCards = (locale: Locale): DemoCard[] => {
     {
       venueName: "Lime Bar",
       logoUrl: "/assets/demo/lime-bar.svg",
-      programName: pl ? "Klub Lime" : "Lime Club",
-      reward: pl ? "Darmowy koktajl" : "A free cocktail",
+      programName: ar ? "نادي لايم" : pl ? "Klub Lime" : "Lime Club",
+      reward: ar ? "كوكتيل مجاني" : pl ? "Darmowy koktajl" : "A free cocktail",
       goal: 8,
       stamps: 3,
       theme: {

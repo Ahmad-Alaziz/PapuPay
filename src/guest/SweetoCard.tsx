@@ -19,6 +19,23 @@ const words = {
     remaining: (n: number, unit: string) => `${n} ${unit} do nagrody`,
     units: ["pieczątka", "pieczątki", "pieczątek"],
   },
+  ar: {
+    title: "بطاقة الأختام",
+    stamps: "الأختام",
+    ready: "مكافأتك جاهزة للاستلام",
+    empty: "اجمع أختامك",
+    saved: "آخر رصيد محفوظ",
+    back: "اعرض الرمز عند الدفع",
+    front: "اعرض الأختام",
+    code: "رقم البطاقة",
+    remaining: (n: number, unit: string) =>
+      n === 1
+        ? "بقي ختم واحد للمكافأة"
+        : n === 2
+          ? "بقي ختمان للمكافأة"
+          : `بقي للمكافأة ${n} ${unit}`,
+    units: ["ختم", "أختام", "ختمًا"],
+  },
   en: {
     title: "Stamp card",
     stamps: "Stamps",
@@ -102,40 +119,30 @@ export const SweetoCardFace = ({
           <span>{summary}</span>
         </div>
       </div>
-      {goal === 6 && !earnedKey ? (
-        <img
-          className="sweeto-card-stamp-row"
-          width={750}
-          height={144}
-          src={`/assets/sweeto/pass-strips/${Math.max(0, Math.min(6, stamps))}.png`}
-          alt=""
-        />
-      ) : (
-        <ol className="sweeto-card-impressions" aria-hidden="true">
-          {Array.from({ length: goal }, (_, i) => (
-            <li
-              key={i}
-              data-earned={i < stamps || undefined}
-              data-final={i === goal - 1 || undefined}
-            >
-              {i < stamps ? (
-                <GuestMotion playKey={i === stamps - 1 ? earnedKey : undefined} />
-              ) : i === goal - 1 ? (
-                <Gift strokeWidth={1.7} />
-              ) : (
-                i + 1
-              )}
-              {i === goal - 1 && stamps === goal && !stale && (
-                <span
-                  key={earnedKey}
-                  className="sweeto-reward-foil"
-                  data-arrived={earnedKey ? true : undefined}
-                />
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
+      <ol className="sweeto-card-impressions" aria-hidden="true">
+        {Array.from({ length: goal }, (_, i) => (
+          <li
+            key={i}
+            data-earned={i < stamps || undefined}
+            data-final={i === goal - 1 || undefined}
+          >
+            {i < stamps ? (
+              <GuestMotion playKey={i === stamps - 1 ? earnedKey : undefined} />
+            ) : i === goal - 1 ? (
+              <Gift strokeWidth={1.7} />
+            ) : (
+              i + 1
+            )}
+            {i === goal - 1 && stamps === goal && !stale && (
+              <span
+                key={earnedKey}
+                className="sweeto-reward-foil"
+                data-arrived={earnedKey ? true : undefined}
+              />
+            )}
+          </li>
+        ))}
+      </ol>
     </div>
   );
 };

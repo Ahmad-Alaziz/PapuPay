@@ -42,7 +42,7 @@ export const LanguageMenu = ({ locale, label, pendingLabel }: LanguageMenuProps)
 
   return (
     <>
-      <DropdownMenu>
+      <DropdownMenu dir={locale === "ar" ? "rtl" : "ltr"}>
         <DropdownMenuTrigger
           aria-label={`${label}: ${dashboardLocaleNames[locale]}`}
           disabled={pending}

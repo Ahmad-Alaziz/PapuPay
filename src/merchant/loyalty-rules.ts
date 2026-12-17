@@ -8,7 +8,7 @@ export type WizardStep = (typeof wizardSteps)[number];
 export const earnMethods = ["PER_PURCHASE", "PER_ITEM", "PER_AMOUNT"] as const;
 export type EarnMethod = (typeof earnMethods)[number];
 
-export const programLanguages = ["pl", "en", "ru", "uk"] as const;
+export const programLanguages = ["pl", "en", "ru", "uk", "ar"] as const;
 export type ProgramLanguage = (typeof programLanguages)[number];
 
 // Stored as JSON (Prisma's InputJsonValue): a `type` alias keeps the implicit index

@@ -171,6 +171,7 @@ interface VenueApiOptions {
   polishMenu?: string | null;
   russianMenu?: string | null;
   ukrainianMenu?: string | null;
+  arabicMenu?: string | null;
   wifiSsid?: string;
   wifiPassword?: string;
   wifiSecurity?: string;
@@ -198,6 +199,7 @@ const createVenueApi = ({
   polishMenu,
   russianMenu,
   ukrainianMenu,
+  arabicMenu,
   wifiSsid,
   wifiPassword,
   wifiSecurity,
@@ -225,12 +227,13 @@ const createVenueApi = ({
     respond,
   });
   const reviewUrl = brand.features.reviews ? configuredReviewLink(reviewLink) : null;
-  const menuPdf: Partial<Record<"en" | "pl" | "ru" | "uk", string | null>> = {
+  const menuPdf: Partial<Record<"en" | "pl" | "ru" | "uk" | "ar", string | null>> = {
     en: configuredMenuPdf(englishMenu),
     pl: configuredMenuPdf(polishMenu),
     ru: configuredMenuPdf(russianMenu),
   };
   if (ukrainianMenu) menuPdf.uk = configuredMenuPdf(ukrainianMenu);
+  if (arabicMenu) menuPdf.ar = configuredMenuPdf(arabicMenu);
   const wifi = brand.features.wifi
     ? configuredWifi(wifiSsid, wifiPassword, wifiSecurity, wifiHidden)
     : null;
@@ -420,6 +423,7 @@ export const createPapupayApi = (options: GuestApiOptions) => {
       englishMenu: settings.menuPdf?.en,
       polishMenu: settings.menuPdf?.pl,
       ukrainianMenu: settings.menuPdf?.uk,
+      arabicMenu: settings.menuPdf?.ar,
       russianMenu: settings.menuPdf?.ru,
       wifiSsid: live.wifi?.ssid,
       wifiPassword: live.wifi?.password,

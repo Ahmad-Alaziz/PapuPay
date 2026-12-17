@@ -45,6 +45,9 @@
 		58D7B44686FCE0399D888F6E /* motion-berry-loyalty.webp in Resources */ = {isa = PBXBuildFile; fileRef = 7107961E05ABC3A83E806DE1 /* motion-berry-loyalty.webp */; };
 		58EFB9908F9B7AA04A1244AF /* Manrope.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 268882007EAD26EA12718A76 /* Manrope.ttf */; };
 		59651A802C26082334B9E168 /* sweeto-pass.riv in Resources */ = {isa = PBXBuildFile; fileRef = F017BF93C8E965BB7B6A0D5F /* sweeto-pass.riv */; };
+		E374D0512FF44203A7725550 /* suggestion-box.riv in Resources */ = {isa = PBXBuildFile; fileRef = 52816F256D484A33A611F326 /* suggestion-box.riv */; };
+		303CE4EABCEE468F95B94507 /* suggestion-idle.png in Resources */ = {isa = PBXBuildFile; fileRef = 7C0B44588BAB401492C31531 /* suggestion-idle.png */; };
+		08F9BDF41D9B4E7CB7AB18F8 /* suggestion-deliver.png in Resources */ = {isa = PBXBuildFile; fileRef = DAC9610DDD3A44AF9B3120AB /* suggestion-deliver.png */; };
 		59BA0615373041FDFF262273 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7A6D7EE759ECB8A9F907CCAE /* DesignSystem.swift */; };
 		652C06367F6CA8DBA3C92444 /* sweeto-actions.riv in Resources */ = {isa = PBXBuildFile; fileRef = E6CAE3BC9748504D41E15EB5 /* sweeto-actions.riv */; };
 		669CAF13029F00557D7D6843 /* motion-forest-menu.webp in Resources */ = {isa = PBXBuildFile; fileRef = 07478BA6E7896CDAA6A1A6B2 /* motion-forest-menu.webp */; };
@@ -73,6 +76,9 @@
 		AE61BAFC194A53698D727F39 /* motion-berry-wifi.webp in Resources */ = {isa = PBXBuildFile; fileRef = DBC0C2B1DECC9176D313F448 /* motion-berry-wifi.webp */; };
 		B3175D61B2C23D5A36AF5C90 /* desserts.json in Resources */ = {isa = PBXBuildFile; fileRef = B2759FF72886933D65A5F8FF /* desserts.json */; };
 		B4382BA4440482166609441A /* sweeto-pass.riv in Resources */ = {isa = PBXBuildFile; fileRef = F017BF93C8E965BB7B6A0D5F /* sweeto-pass.riv */; };
+		913756BD0C1D42C08213A4D0 /* suggestion-box.riv in Resources */ = {isa = PBXBuildFile; fileRef = 52816F256D484A33A611F326 /* suggestion-box.riv */; };
+		F50206830B784AABA3C71706 /* suggestion-idle.png in Resources */ = {isa = PBXBuildFile; fileRef = 7C0B44588BAB401492C31531 /* suggestion-idle.png */; };
+		96E9F716024B40FBA91993F7 /* suggestion-deliver.png in Resources */ = {isa = PBXBuildFile; fileRef = DAC9610DDD3A44AF9B3120AB /* suggestion-deliver.png */; };
 		B867EFDDB33F4D27F012E7C8 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 113CE4C99CE0C6EBE9570B7E /* Assets.xcassets */; };
 		BD71433CA240DC5CAD35E5D4 /* motion-forest-review.webp in Resources */ = {isa = PBXBuildFile; fileRef = D77A3259BAD7D7D7921390DB /* motion-forest-review.webp */; };
 		C2804F3A4A5940EB5510FC9A /* SweetoGuestView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F6D7AF3C5230F5FD0BBE8C4 /* SweetoGuestView.swift */; };
@@ -166,6 +172,9 @@
 		E6CAE3BC9748504D41E15EB5 /* sweeto-actions.riv */ = {isa = PBXFileReference; includeInIndex = 1; name = "sweeto-actions.riv"; path = "../../../packages/motion/sweeto-actions/runtime/sweeto-actions.riv"; sourceTree = "<group>"; };
 		EF1A97B18E612668B10480EF /* ClimateCrisis-1990.ttf */ = {isa = PBXFileReference; includeInIndex = 1; name = "ClimateCrisis-1990.ttf"; path = "../../../packages/brand/fonts/ClimateCrisis-1990.ttf"; sourceTree = "<group>"; };
 		F017BF93C8E965BB7B6A0D5F /* sweeto-pass.riv */ = {isa = PBXFileReference; includeInIndex = 1; name = "sweeto-pass.riv"; path = "../../../packages/motion/sweeto-pass/runtime/sweeto-pass.riv"; sourceTree = "<group>"; };
+		52816F256D484A33A611F326 /* suggestion-box.riv */ = {isa = PBXFileReference; includeInIndex = 1; name = "suggestion-box.riv"; path = "../../../packages/motion/suggestion-box/runtime/suggestion-box.riv"; sourceTree = "<group>"; };
+		7C0B44588BAB401492C31531 /* suggestion-idle.png */ = {isa = PBXFileReference; includeInIndex = 1; name = "suggestion-idle.png"; path = "../../../packages/motion/suggestion-box/runtime/suggestion-idle.png"; sourceTree = "<group>"; };
+		DAC9610DDD3A44AF9B3120AB /* suggestion-deliver.png */ = {isa = PBXFileReference; includeInIndex = 1; name = "suggestion-deliver.png"; path = "../../../packages/motion/suggestion-box/runtime/suggestion-deliver.png"; sourceTree = "<group>"; };
 		F341534FA0943982B143A9CF /* VenueGuestFeatures.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VenueGuestFeatures.swift; sourceTree = "<group>"; };
 		F8934B8083F68F25A6172736 /* VenueHome.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VenueHome.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -276,6 +285,9 @@
 				DBC0C2B1DECC9176D313F448 /* motion-berry-wifi.webp */,
 				4829E8B4CDDFDB5DB650EE56 /* motion-forest-wifi.webp */,
 				F017BF93C8E965BB7B6A0D5F /* sweeto-pass.riv */,
+				52816F256D484A33A611F326 /* suggestion-box.riv */,
+				7C0B44588BAB401492C31531 /* suggestion-idle.png */,
+				DAC9610DDD3A44AF9B3120AB /* suggestion-deliver.png */,
 				D13E3A31E41D0A6B834BFE5C /* sweeto-reward-foil.png */,
 				E604F30E31FB192C70BD0A0E /* sweeto-reward-foil-strip.png */,
 				268882007EAD26EA12718A76 /* Manrope.ttf */,
@@ -398,6 +410,9 @@
 				AE61BAFC194A53698D727F39 /* motion-berry-wifi.webp in Resources */,
 				04A4C9516410F29E9E689258 /* motion-forest-wifi.webp in Resources */,
 				B4382BA4440482166609441A /* sweeto-pass.riv in Resources */,
+				913756BD0C1D42C08213A4D0 /* suggestion-box.riv in Resources */,
+				F50206830B784AABA3C71706 /* suggestion-idle.png in Resources */,
+				96E9F716024B40FBA91993F7 /* suggestion-deliver.png in Resources */,
 				676DF8D0B0391BD8D0C11A4A /* sweeto-reward-foil.png in Resources */,
 				2A77FFA44635BD359A2C2939 /* sweeto-reward-foil-strip.png in Resources */,
 				1F19A01EE5309C3ED092D19A /* Manrope.ttf in Resources */,
@@ -439,6 +454,9 @@
 				DA99FAA6CA59D78F89A64E2E /* motion-berry-wifi.webp in Resources */,
 				313D00D0F999976130A7085A /* motion-forest-wifi.webp in Resources */,
 				59651A802C26082334B9E168 /* sweeto-pass.riv in Resources */,
+				E374D0512FF44203A7725550 /* suggestion-box.riv in Resources */,
+				303CE4EABCEE468F95B94507 /* suggestion-idle.png in Resources */,
+				08F9BDF41D9B4E7CB7AB18F8 /* suggestion-deliver.png in Resources */,
 				E85A6DB09397B571F65E96D6 /* sweeto-reward-foil.png in Resources */,
 				4959BEECE7D6998638E388BC /* sweeto-reward-foil-strip.png in Resources */,
 				58EFB9908F9B7AA04A1244AF /* Manrope.ttf in Resources */,

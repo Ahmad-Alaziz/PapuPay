@@ -7,6 +7,7 @@ const issuerPattern = /^[1-9]\d{0,29}$/;
 const walletApi = "https://walletobjects.googleapis.com/walletobjects/v1";
 const tokenUrl = "https://oauth2.googleapis.com/token";
 const programNames: Record<string, string> = {
+  ar: "بطاقة الولاء",
   pl: "Karta lojalnościowa",
   ru: "Карта лояльности",
   uk: "Картка лояльності",

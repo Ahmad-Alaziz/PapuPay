@@ -3,6 +3,20 @@ import type { DashboardLocale as Locale } from "@/merchant/i18n/config";
 import { escapeHtml, sendTransactionalEmail, transactionalEmailConfigured } from "@/lib/mailjet";
 
 const copy = {
+  ar: {
+    loginSubject: (code: string) => `رمز الدخول إلى PapuPay هو ${code}`,
+    loginIntro:
+      "أدخل الرمز في صفحة تسجيل الدخول أو استخدم الزر للدخول على هذا الجهاز. يُستخدم الرمز أو الرابط مرة واحدة خلال 15 دقيقة.",
+    loginCodeLabel: "رمز الدخول",
+    loginButton: "تسجيل الدخول إلى PapuPay",
+    loginIgnore: "إن لم تطلب تسجيل الدخول، يمكنك تجاهل الرسالة.",
+    inviteSubject: (org: string) => `دعوة لإدارة ${org} على PapuPay`,
+    inviteIntro: (org: string, role: string) =>
+      `تلقّيت دعوة للانضمام إلى ${org} على PapuPay بصفتك ${role}. من هنا يمكنك إعداد القائمة وشبكة الواي فاي وتقييمات Google وبطاقة الولاء التي يفتحها زوارك بلمسة واحدة.`,
+    inviteButton: "قبول الدعوة",
+    inviteExpiry: "تنتهي صلاحية الدعوة بعد 7 أيام.",
+    roles: { OWNER: "مالكًا", MANAGER: "مديرًا", STAFF: "موظفًا" },
+  },
   en: {
     loginSubject: (code: string) => `Your PapuPay sign-in code: ${code}`,
     loginIntro:
@@ -66,13 +80,20 @@ interface LayoutCode {
   value: string;
 }
 
-const layout = (intro: string, button: string, url: string, footer: string, code?: LayoutCode) => {
+const layout = (
+  locale: Locale,
+  intro: string,
+  button: string,
+  url: string,
+  footer: string,
+  code?: LayoutCode,
+) => {
   const text = `${intro}\n\n${code ? `${code.label}: ${code.value}\n\n` : ""}${url}\n\n${footer}\n\nPapuPay`;
   const codeBlock = code
     ? `<p style="margin:0 0 6px;font-size:13px;color:#46594e">${escapeHtml(code.label)}</p>
-<p style="margin:0 0 28px;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:34px;font-weight:700;letter-spacing:8px">${escapeHtml(code.value)}</p>`
+<p dir="ltr" style="margin:0 0 28px;font-family:'SFMono-Regular',Menlo,Consolas,monospace;font-size:34px;font-weight:700;letter-spacing:8px">${escapeHtml(code.value)}</p>`
     : "";
-  const html = `<!doctype html><html><body style="margin:0;background:#fff5e7;font-family:Arial,Helvetica,sans-serif;color:#173d2b">
+  const html = `<!doctype html><html lang="${locale}" dir="${locale === "ar" ? "rtl" : "ltr"}"><body style="margin:0;background:#fff5e7;font-family:Arial,Helvetica,sans-serif;color:#173d2b">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:32px 16px">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:520px;background:#fffbf5;border:1px solid #efd6b8;border-radius:24px">
 <tr><td style="padding:32px">
@@ -80,7 +101,7 @@ const layout = (intro: string, button: string, url: string, footer: string, code
 <p style="margin:0 0 28px;font-size:16px;line-height:1.55">${escapeHtml(intro)}</p>
 ${codeBlock}<p style="margin:0 0 28px"><a href="${escapeHtml(url)}" style="display:inline-block;background:#ff762f;color:#173d2b;font-weight:700;text-decoration:none;padding:14px 26px;border-radius:999px">${escapeHtml(button)}</a></p>
 <p style="margin:0 0 8px;font-size:13px;line-height:1.5;color:#46594e">${escapeHtml(footer)}</p>
-<p style="margin:0;font-size:12px;line-height:1.5;color:#46594e;word-break:break-all">${escapeHtml(url)}</p>
+<p dir="ltr" style="margin:0;font-size:12px;line-height:1.5;color:#46594e;word-break:break-all">${escapeHtml(url)}</p>
 </td></tr></table></td></tr></table></body></html>`;
   return { text, html };
 };
@@ -111,7 +132,7 @@ export const sendLoginEmail = (to: string, locale: Locale, url: string, code: st
   return deliver(
     to,
     t.loginSubject(code),
-    layout(t.loginIntro, t.loginButton, url, t.loginIgnore, {
+    layout(locale, t.loginIntro, t.loginButton, url, t.loginIgnore, {
       label: t.loginCodeLabel,
       value: code,
     }),
@@ -131,7 +152,7 @@ export const sendInvitationEmail = (
   return deliver(
     to,
     t.inviteSubject(organization),
-    layout(t.inviteIntro(organization, t.roles[role]), t.inviteButton, url, t.inviteExpiry),
+    layout(locale, t.inviteIntro(organization, t.roles[role]), t.inviteButton, url, t.inviteExpiry),
     url,
     "papupay_invitation",
   );

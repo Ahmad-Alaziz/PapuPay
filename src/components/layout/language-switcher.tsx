@@ -25,7 +25,7 @@ const rememberLocale = (locale: Locale) => {
 
 /**
  * The same picker as the dashboard: each language in its own script, no flags.
- * The landing page is in Polish and English; the language is in the address.
+ * The address includes the language of the landing page.
  */
 export const LanguageSwitcher = ({ locale, label, className }: Props) => {
   const router = useRouter();
@@ -38,7 +38,7 @@ export const LanguageSwitcher = ({ locale, label, className }: Props) => {
   };
 
   return (
-    <DropdownMenu>
+    <DropdownMenu dir={locale === "ar" ? "rtl" : "ltr"}>
       <DropdownMenuTrigger
         aria-label={`${label}: ${localeNames[locale]}`}
         disabled={pending}

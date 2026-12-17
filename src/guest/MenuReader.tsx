@@ -23,6 +23,22 @@ const text = {
     pdfHelp: "Otwórz plik PDF, aby przejrzeć wszystkie strony menu.",
     retry: "Spróbuj ponownie",
   },
+  ar: {
+    title: "قائمة الطعام",
+    originalTitle: "القائمة الأصلية",
+    catalog: "العودة إلى قائمة الحلويات",
+    zoom: "تكبير القائمة",
+    fit: "ملاءمة عرض الشاشة",
+    language: "القائمة بالبولندية",
+    unavailable: "القائمة غير متاحة مؤقتاً",
+    open: "افتح القائمة بصيغة PDF",
+    newTab: "يفتح في علامة تبويب جديدة",
+    loading: "جارٍ تحميل القائمة…",
+    pdfLoading: "جارٍ تحميل معاينة PDF…",
+    pdfUnavailable: "تعذّر تحميل معاينة PDF",
+    pdfHelp: "افتح ملف PDF لتصفح جميع صفحات القائمة.",
+    retry: "حاول مجدداً",
+  },
   en: {
     title: "Menu",
     originalTitle: "Original menu",
@@ -419,7 +435,15 @@ export const MenuReader = ({ language }: { language: Language }) => {
             {item.allergens && (
               <p>
                 <b>
-                  {{ en: "Allergens", pl: "Alergeny", uk: "Алергени", ru: "Аллергены" }[language]}
+                  {
+                    {
+                      ar: "مسببات الحساسية",
+                      en: "Allergens",
+                      pl: "Alergeny",
+                      uk: "Алергени",
+                      ru: "Аллергены",
+                    }[language]
+                  }
                 </b>{" "}
                 · {item.allergens}
               </p>

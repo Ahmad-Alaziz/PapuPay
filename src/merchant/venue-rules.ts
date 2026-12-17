@@ -34,7 +34,7 @@ export const themePresetNames = Object.keys(themePresets) as ThemePreset[];
 export const fonts = ["bricolage", "dm-sans", "manrope", "serif", "system"] as const;
 export type Font = (typeof fonts)[number];
 
-export const menuLanguages = ["pl", "en", "ru", "uk"] as const;
+export const menuLanguages = ["pl", "en", "ru", "uk", "ar"] as const;
 export type MenuLanguage = (typeof menuLanguages)[number];
 
 export const uploadRules = {

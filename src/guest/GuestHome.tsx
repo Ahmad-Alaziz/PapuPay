@@ -65,6 +65,7 @@ export const guestAppearance = (theme: GuestHomeVenue["theme"]) => {
       "--muted": theme.muted,
       "--line": `color-mix(in srgb, ${theme.ink} 20%, ${theme.background})`,
       "--guest-green": theme.ink,
+      "--card-highlight": `color-mix(in srgb, ${theme.ink} 70%, ${theme.accent})`,
       "--guest-orange": theme.motionTheme === "berry" ? "#ffa4bc" : "#aedc99",
     }),
     ...(fontFamily && {
@@ -230,8 +231,12 @@ export const GuestHome = ({
   const goal = balance?.goal ?? venue.loyalty?.stampsRequired;
   const feedback = feedbackCopy(language);
   const compact = Boolean(wifi && venue.features?.feedback && reviewUrl);
-  const feedbackLabel = { en: "Feedback", pl: "Sugestie", ru: "Идеи", uk: "Ідеї" }[language];
-  const reviewLabel = { en: "Rate us", pl: "Oceń nas", ru: "Оценить", uk: "Оцінити" }[language];
+  const feedbackLabel = { ar: "اقتراحات", en: "Feedback", pl: "Sugestie", ru: "Идеи", uk: "Ідеї" }[
+    language
+  ];
+  const reviewLabel = { ar: "قيّمنا", en: "Rate us", pl: "Oceń nas", ru: "Оценить", uk: "Оцінити" }[
+    language
+  ];
   const Main = path ? "main" : "div";
   const menuAction = wrapPart(
     "menu",
@@ -372,6 +377,7 @@ export const GuestHome = ({
               )}
             <div className="venue-services" data-compact={compact || undefined}>
               {wifi && wifiAction}
+              {reviewUrl && reviewAction}
               {venue.features?.feedback && (
                 <HomeAction
                   icon={Send}
@@ -382,7 +388,6 @@ export const GuestHome = ({
                   onClick={(event) => onRoute?.(event, "feedback")}
                 />
               )}
-              {reviewUrl && reviewAction}
             </div>
           </nav>
         </Main>

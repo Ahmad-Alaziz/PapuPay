@@ -41,6 +41,7 @@ export const VenuePreviewScreen = ({ venue, balance, language }: VenuePreviewScr
         data-home-layout="tickets"
         data-preview
         lang={language}
+        dir={language === "ar" ? "rtl" : "ltr"}
         style={guestAppearance(venue.theme)}
         inert
       >

@@ -1,5 +1,6 @@
 export const guestLanguages = {
   pl: "Polski",
+  ar: "العربية",
   en: "English",
   ru: "Русский",
   uk: "Українська",

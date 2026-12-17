@@ -8,7 +8,7 @@ interface GuestAnimationProps {
   src: string;
   artboard: string;
   stateMachine: string;
-  durationMs: number;
+  durationMs: number | null;
   allowVerticalOverflow?: boolean;
   readyToStart?: boolean;
   onStart: () => void;
@@ -52,7 +52,7 @@ export const GuestAnimation = ({
       rive.drawFrame();
       setStarted(true);
       onStart();
-      end = window.setTimeout(onFinish, durationMs);
+      if (durationMs !== null) end = window.setTimeout(onFinish, durationMs);
     });
     const finishWhenHidden = () => {
       if (document.hidden) onFinish();

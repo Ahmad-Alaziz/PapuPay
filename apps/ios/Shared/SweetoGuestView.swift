@@ -36,6 +36,7 @@ struct VenueGuestPalette {
       case .title2: 24
       default: 18
       }
+    if language == .ar { return .system(style, weight: .heavy) }
     if isSweeto {
       return .custom("Nunito-Black", size: size, relativeTo: style)
     }
@@ -46,7 +47,8 @@ struct VenueGuestPalette {
 }
 
 struct PapupayGuestView: View {
-  @AppStorage("papupay-native-language") private var language: GuestLanguage = .pl
+  @AppStorage("papupay-native-language") private var language: GuestLanguage =
+    Locale.preferredLanguages.first?.hasPrefix("ar") == true ? .ar : .pl
   @Namespace private var paperTransition
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.scenePhase) private var scenePhase
@@ -151,8 +153,8 @@ struct PapupayGuestView: View {
       && (image == nil || image == "/assets/sweeto/menu-original.jpg")
   }
 
-  private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String) -> String {
-    language.text(pl, en, ru, uk)
+  private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String, _ ar: String) -> String {
+    language.text(pl, en, ru, uk, ar)
   }
 
   var body: some View {
@@ -175,10 +177,12 @@ struct PapupayGuestView: View {
       // Only a cold launch gets the intro. Loading the venue happens concurrently.
       if showLaunchHandoff {
         PapuLaunchHandoff()
+          .environment(\.layoutDirection, .leftToRight)
           .transition(.opacity)
       }
     }
     .environment(\.locale, Locale(identifier: language.rawValue))
+    .environment(\.layoutDirection, language == .ar ? .rightToLeft : .leftToRight)
     .onChange(of: path) { _, screens in
       if screens.isEmpty { walletRecovery = nil }
     }
@@ -200,7 +204,9 @@ struct PapupayGuestView: View {
     }
     .task(id: path.isEmpty && scenePhase == .active ? link : nil) { await refreshHomeStamps() }
     .alert(
-      t("Sprawdź kod", "Check your QR code", "Проверьте QR-код", "Перевірте QR-код"),
+      t(
+        "Sprawdź kod", "Check your QR code", "Проверьте QR-код", "Перевірте QR-код",
+        "تحقّق من رمز QR"),
       isPresented: $badLink
     ) {
       Button("OK", role: .cancel) {}
@@ -208,12 +214,13 @@ struct PapupayGuestView: View {
       Text(
         t(
           "Zeskanuj ponownie kod lokalu.", "Scan the venue’s QR code again.",
-          "Отсканируйте QR-код заведения ещё раз.", "Відскануйте QR-код закладу ще раз."))
+          "Отсканируйте QR-код заведения ещё раз.", "Відскануйте QR-код закладу ще раз.",
+          "امسح رمز QR الخاص بالمكان مرة أخرى."))
     }
     .alert(
       t(
         "Ustawienia Wi-Fi zapisane", "Wi-Fi settings added", "Настройки Wi-Fi добавлены",
-        "Параметри Wi-Fi додано"), isPresented: $wifiAccepted
+        "Параметри Wi-Fi додано", "تمت إضافة إعدادات الواي فاي"), isPresented: $wifiAccepted
     ) {
       Button("OK", role: .cancel) {}
     } message: {
@@ -289,7 +296,7 @@ struct PapupayGuestView: View {
 
   private var destinationBack: some View {
     Button(action: popGuestScreen) {
-      Image(systemName: "chevron.left")
+      Image(systemName: "chevron.backward")
         .font(.system(size: 16, weight: .semibold))
         .frame(width: 44, height: 44)
         .foregroundStyle(palette.ink)
@@ -300,7 +307,7 @@ struct PapupayGuestView: View {
         .contentShape(.circle)
     }
     .buttonStyle(.plain)
-    .accessibilityLabel(t("Wstecz", "Back", "Назад", "Назад"))
+    .accessibilityLabel(t("Wstecz", "Back", "Назад", "Назад", "رجوع"))
     .accessibilitySortPriority(1)
   }
 
@@ -308,7 +315,7 @@ struct PapupayGuestView: View {
     -> some View
   {
     Menu {
-      Picker(t("Język", "Language", "Язык", "Мова"), selection: $language) {
+      Picker(t("Język", "Language", "Язык", "Мова", "اللغة"), selection: $language) {
         ForEach(GuestLanguage.allCases, id: \.self) { value in Text(value.label).tag(value) }
       }
     } label: {
@@ -332,7 +339,7 @@ struct PapupayGuestView: View {
       }
       .contentShape(.capsule)
     }
-    .accessibilityLabel(t("Język", "Language", "Язык", "Мова"))
+    .accessibilityLabel(t("Język", "Language", "Язык", "Мова", "اللغة"))
     .accessibilityValue(language.label)
   }
 
@@ -413,24 +420,26 @@ struct PapupayGuestView: View {
             Text(
               t(
                 "Lokal niedostępny", "Venue unavailable", "Заведение недоступно",
-                "Заклад недоступний")
+                "Заклад недоступний", "المكان غير متاح")
             )
             .font(palette.display(.title)).accessibilityAddTraits(.isHeader)
             Text(
               t(
                 "Sprawdź połączenie lub kod QR.", "Check your connection or the venue’s QR code.",
-                "Проверьте подключение или QR-код.", "Перевірте з’єднання або QR-код.")
+                "Проверьте подключение или QR-код.", "Перевірте з’єднання або QR-код.",
+                "تحقّق من اتصالك أو من رمز QR الخاص بالمكان.")
             )
             .foregroundStyle(palette.muted)
             VenueNativeButton(
-              title: t("Spróbuj ponownie", "Try again", "Повторить", "Спробувати ще раз"),
+              title: t(
+                "Spróbuj ponownie", "Try again", "Повторить", "Спробувати ще раз", "حاول مرة أخرى"),
               systemImage: "arrow.clockwise", palette: palette
             ) { Task { await load() } }
           } else if link != nil || Self.isAppClip {
             ProgressView(
               t(
                 "Wczytywanie lokalu…", "Loading venue…", "Загрузка заведения…",
-                "Завантажуємо заклад…")
+                "Завантажуємо заклад…", "جارٍ تحميل بيانات المكان…")
             )
             .tint(palette.ink)
           }
@@ -441,7 +450,7 @@ struct PapupayGuestView: View {
               Text(
                 t(
                   "Zeskanuj kod lokalu", "Scan the venue code", "Сканируйте код заведения",
-                  "Скануйте код закладу")
+                  "Скануйте код закладу", "امسح رمز المكان")
               )
               .font(palette.display(.title)).accessibilityAddTraits(.isHeader)
               Text(
@@ -449,8 +458,8 @@ struct PapupayGuestView: View {
                   "Otwórz Aparat i zeskanuj kod QR lokalu, aby zobaczyć menu i kartę na pieczątki.",
                   "Use your iPhone camera to scan a venue’s QR code for its menu and stamp card.",
                   "Откройте Камеру и отсканируйте QR-код заведения, чтобы увидеть меню и карту отметок.",
-                  "Відкрийте Камеру й відскануйте QR-код закладу, щоб побачити меню та картку зі штампами."
-                )
+                  "Відкрийте Камеру й відскануйте QR-код закладу, щоб побачити меню та картку зі штампами.",
+                  "امسح رمز QR بكاميرا الآيفون لعرض قائمة الطعام وبطاقة الأختام.")
               )
               .foregroundStyle(palette.muted)
             }
@@ -475,24 +484,25 @@ struct PapupayGuestView: View {
     guard let card = homeStamps else {
       return t(
         "Zbieraj pieczątki za wizyty", "Collect stamps when you visit",
-        "Собирайте отметки за визиты", "Збирайте штампи за відвідування")
+        "Собирайте отметки за визиты", "Збирайте штампи за відвідування", "اجمع الأختام مع كل زيارة"
+      )
     }
     if homeStampsAreSaved {
       return t(
         "Zapisana karta dostępna offline", "Saved card available offline", "Карта доступна офлайн",
-        "Картка доступна офлайн")
+        "Картка доступна офлайн", "بطاقتك المحفوظة متاحة دون اتصال")
     }
     if card.rewardAvailable {
       return t(
-        "Nagroda do odbioru", "Your reward is ready", "Награда доступна", "Можна забрати винагороду"
-      )
+        "Nagroda do odbioru", "Your reward is ready", "Награда доступна",
+        "Можна забрати винагороду", "مكافأتك جاهزة")
     }
     let count = min(max(0, card.stamps), card.goal)
     return t(
       "\(count) z \(card.goal) " + (card.goal == 1 ? "pieczątki" : "pieczątek"),
       "\(count) of \(card.goal) " + (card.goal == 1 ? "stamp" : "stamps"),
       "\(count) из \(card.goal) " + (card.goal == 1 ? "отметки" : "отметок"),
-      "Штампи: \(count) із \(card.goal)")
+      "Штампи: \(count) із \(card.goal)", "الأختام \(count) من \(card.goal)")
   }
 
   private func openTicket() {
@@ -527,8 +537,10 @@ struct PapupayGuestView: View {
     Link(
       t(
         "Polityka prywatności", "Privacy policy", "Политика конфиденциальности",
-        "Політика конфіденційності"),
-      destination: URL(string: "https://papupay.com/\(language == .pl ? "pl" : "en")/privacy")!
+        "Політика конфіденційності", "سياسة الخصوصية"),
+      destination: URL(
+        string:
+          "https://papupay.com/\(language == .ar ? "ar" : language == .pl ? "pl" : "en")/privacy")!
     )
     .font(.caption)
     .foregroundStyle(palette.muted)
@@ -620,24 +632,31 @@ struct PapupayGuestView: View {
       ScrollView {
         VStack(alignment: .leading, spacing: 14) {
           GuestFeatureIcon(symbol: "star", palette: palette)
-          Text(t("Opinie Google", "Google reviews", "Отзывы Google", "Відгуки в Google"))
-            .font(palette.display(.largeTitle)).accessibilityAddTraits(.isHeader)
+          Text(
+            t(
+              "Opinie Google", "Google reviews", "Отзывы Google", "Відгуки в Google",
+              "تقييمات Google")
+          )
+          .font(palette.display(.largeTitle)).accessibilityAddTraits(.isHeader)
           if let reviewURL {
             Text(
               t(
                 "Podziel się opinią po wizycie.", "Share how your visit went.",
-                "Поделитесь впечатлениями.", "Поділіться враженнями.")
+                "Поделитесь впечатлениями.", "Поділіться враженнями.", "أخبرنا عن زيارتك.")
             )
             .font(.subheadline).foregroundStyle(palette.muted)
             VenueNativeButton(
-              title: t("Dodaj opinię", "Leave a review", "Оставить отзыв", "Залишити відгук"),
+              title: t(
+                "Dodaj opinię", "Leave a review", "Оставить отзыв", "Залишити відгук", "اكتب تقييماً"
+              ),
               systemImage: "arrow.up.right", palette: palette
             ) { review(reviewURL) }
           } else {
             Text(
               t(
                 "Link do opinii jest niedostępny.", "The review link is unavailable.",
-                "Ссылка на отзывы недоступна.", "Посилання на відгуки недоступне.")
+                "Ссылка на отзывы недоступна.", "Посилання на відгуки недоступне.",
+                "رابط التقييم غير متاح.")
             )
             .font(.subheadline).foregroundStyle(palette.muted)
           }

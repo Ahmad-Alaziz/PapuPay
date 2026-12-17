@@ -221,7 +221,7 @@ export const pl: DashboardDictionary = {
     menu: {
       title: "Menu",
       body: "Prześlij menu jako PDF. Goście zobaczą wersję w języku telefonu, a jeśli jej nie ma, polską.",
-      languages: { pl: "Polski", en: "Angielski", ru: "Rosyjski", uk: "Ukraiński" },
+      languages: { ar: "Arabski", pl: "Polski", en: "Angielski", ru: "Rosyjski", uk: "Ukraiński" },
       requiredNote: "Wersja polska jest domyślna dla wszystkich gości.",
     },
     upload: {

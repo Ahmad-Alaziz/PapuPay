@@ -17,6 +17,23 @@ import "./wallet.css";
 const QRCode = lazy(() => import("./QRCode").then(({ QRCode }) => ({ default: QRCode })));
 
 const copy = {
+  ar: {
+    title: "احفظ بطاقتك",
+    preview: "معاينة البطاقة",
+    stamps: "الأختام",
+    reward: "مكافأتك جاهزة",
+    qr: "رمز QR لبطاقة الولاء عند الدفع",
+    appleOtherDevice: "افتح البطاقة التي نزّلتها على آيفون أو ماك لإضافتها إلى محفظة Apple.",
+    unavailable: "بطاقات المحفظة غير متاحة هنا. يمكنك عرض بطاقتك من المتصفح عند الصندوق.",
+    browserOnly: "يمكنك جمع الأختام والمكافآت ببطاقتك في المتصفح.",
+    requiresCard: "احصل على بطاقة الولاء أولاً ثم عُد لحفظها في محفظتك.",
+    openCard: "افتح بطاقة الولاء",
+    getCard: "احصل على بطاقتي",
+    loading: "جارٍ التحقق من توفر المحفظة…",
+    error: "تعذّر التحقق من توفر المحفظة. حاول بعد قليل.",
+    serviceUnavailable: "بطاقات المحفظة غير متاحة مؤقتاً هنا.",
+    retry: "حاول مجدداً",
+  },
   en: {
     title: "Save your pass",
     preview: "Pass preview",

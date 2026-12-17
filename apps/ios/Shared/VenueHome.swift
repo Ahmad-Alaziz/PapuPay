@@ -33,8 +33,8 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
     palette.display(typeSize > .large && !typeSize.isAccessibilitySize ? .headline : .title2)
   }
 
-  private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String) -> String {
-    palette.language.text(pl, en, ru, uk)
+  private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String, _ ar: String) -> String {
+    palette.language.text(pl, en, ru, uk, ar)
   }
 
   var body: some View {
@@ -122,7 +122,7 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
         Image(systemName: "book.pages")
           .font(.system(size: 24, weight: .semibold))
           .accessibilityHidden(true)
-        Text(t("Zobacz menu", "View menu", "Открыть меню", "Відкрити меню"))
+        Text(t("Zobacz menu", "View menu", "Открыть меню", "Відкрити меню", "اعرض القائمة"))
           .font(actionFont)
           .multilineTextAlignment(.leading)
           .fixedSize(horizontal: false, vertical: true)
@@ -146,8 +146,8 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
   private var loyaltyButton: some View {
     let title =
       stamps == nil
-      ? t("Otwórz kartę", "Open your card", "Открыть карту", "Відкрити картку")
-      : t("Twoja karta", "Your stamp card", "Ваша карта", "Ваша картка")
+      ? t("Otwórz kartę", "Open your card", "Открыть карту", "Відкрити картку", "افتح بطاقتك")
+      : t("Twoja karta", "Your stamp card", "Ваша карта", "Ваша картка", "بطاقة الأختام")
     return Button(action: openCard) {
       HStack(spacing: 0) {
         VStack(alignment: .leading, spacing: 3) {
@@ -193,22 +193,28 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
   }
 
   private var arrow: some View {
-    Image(systemName: "arrow.right")
+    Image(systemName: "arrow.forward")
       .font(.system(size: 20, weight: .bold)).frame(width: 42, height: 42)
       .accessibilityHidden(true)
   }
 
   private var wifiTile: some View {
     tile(
-      t("Wi-Fi dla gości", "Guest Wi-Fi", "Wi-Fi", "Wi-Fi"), short: "Wi-Fi", symbol: "wifi",
-      detail: t("Połącz się", "Connect", "Подключиться", "Під’єднатися"), external: portal != nil)
+      t("Wi-Fi dla gości", "Guest Wi-Fi", "Wi-Fi", "Wi-Fi", "واي فاي للضيوف"), short: "Wi-Fi",
+      symbol: "wifi",
+      detail: t("Połącz się", "Connect", "Подключиться", "Під’єднатися", "اتصل"),
+      external: portal != nil)
   }
-  private var feedbackTitle: String { t("Masz pomysł?", "Any ideas?", "Есть идея?", "Маєте ідею?") }
+  private var feedbackTitle: String {
+    t("Masz pomysł?", "Any ideas?", "Есть идея?", "Маєте ідею?", "لديك اقتراح؟")
+  }
   private var feedbackTile: some View {
     NavigationLink(value: VenueGuestScreen.feedback) {
       tile(
-        feedbackTitle, short: t("Sugestie", "Feedback", "Идеи", "Ідеї"), symbol: "paperplane.fill",
-        detail: t("Wyślij sugestię", "Send feedback", "Напишите нам", "Напишіть нам"))
+        feedbackTitle, short: t("Sugestie", "Feedback", "Идеи", "Ідеї", "اقتراحات"),
+        symbol: "paperplane.fill",
+        detail: t(
+          "Wyślij sugestię", "Send feedback", "Напишите нам", "Напишіть нам", "أرسل اقتراحك"))
     }
   }
   private var services: some View {
@@ -224,18 +230,20 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
           NavigationLink(value: VenueGuestScreen.wifi) { wifiTile }
         }
       }
-      if hasFeedback { feedbackTile }
       if let openReview {
         Button(action: openReview) {
           tile(
-            t("Oceń w Google", "Rate us", "Оценить", "Оцінити"),
-            short: t("Oceń nas", "Rate us", "Оценить", "Оцінити"), symbol: "star.fill",
-            detail: t("Dodaj opinię", "Google Reviews", "Отзывы Google", "Відгуки Google"),
+            t("Oceń w Google", "Rate us", "Оценить", "Оцінити", "قيّمنا"),
+            short: t("Oceń nas", "Rate us", "Оценить", "Оцінити", "قيّمنا"), symbol: "star.fill",
+            detail: t(
+              "Dodaj opinię", "Google Reviews", "Отзывы Google", "Відгуки Google", "تقييمات Google"),
             external: true)
         }
         .accessibilityHint(
-          t("Otwiera Google", "Opens Google", "Открывает Google", "Відкриває Google"))
+          t("Otwiera Google", "Opens Google", "Открывает Google", "Відкриває Google", "يفتح Google")
+        )
       }
+      if hasFeedback { feedbackTile }
     }
     .fixedSize(horizontal: false, vertical: true)
     .buttonStyle(GuestActionPress(palette: palette, cornerRadius: 22, tactileEdge: true))
@@ -251,7 +259,7 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
           .font(.system(size: compactTiles ? 23 : 26, weight: .bold))
           .rotationEffect(.degrees(symbol == "wifi" ? -8 : 10))
         Spacer(minLength: 0)
-        Image(systemName: external ? "arrow.up.right" : "arrow.right")
+        Image(systemName: external ? "arrow.up.right" : "arrow.forward")
           .font(.system(size: compactTiles ? 12 : 14, weight: .bold))
           .frame(width: compactTiles ? 26 : 31, height: compactTiles ? 26 : 31)
           .background(palette.primary, in: .circle)
@@ -482,20 +490,20 @@ struct VenueCardInstructions: View {
           "Pokaż kod przy kasie, żeby zebrać pieczątkę.",
           "Show your code at checkout to collect a stamp.",
           "Покажите код на кассе, чтобы получить отметку.",
-          "Покажіть код на касі, щоб отримати штамп."))
+          "Покажіть код на касі, щоб отримати штамп.", "اعرض الرمز عند الدفع للحصول على ختم."))
       step(
         "gift.fill", palette.peach,
         reward.flatMap { value in
           guard !value.isEmpty else { return nil }
           return palette.language.text(
             "Nagroda za komplet", "Reward for a full card", "Награда за полную карту",
-            "Винагорода за повну картку") + " · " + value
+            "Винагорода за повну картку", "مكافأة عند اكتمال البطاقة") + " · " + value
         }
           ?? palette.language.text(
             "Zbierz komplet i odbierz nagrodę.",
             "Fill your card and claim your reward.",
             "Соберите все отметки и получите награду.",
-            "Зберіть усі штампи й отримайте винагороду."))
+            "Зберіть усі штампи й отримайте винагороду.", "أكمل الأختام واستلم مكافأتك."))
     }
     .padding(.vertical, 12)
   }

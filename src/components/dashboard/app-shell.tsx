@@ -54,11 +54,12 @@ export const AppShell = ({ user, merchants, locale, t, collapsed, children }: Ap
         {/* --strip-height is 0 until the admin strip shows; the sidebars and preview stick below it. */}
         <div
           lang={locale}
+          dir={locale === "ar" ? "rtl" : "ltr"}
           className="flex min-h-dvh flex-col [--strip-height:0px] has-data-admin-strip:[--strip-height:2.25rem]"
         >
           <a
             href="#content"
-            className="sr-only z-50 rounded-full bg-leaf px-5 py-3 font-semibold text-cream focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
+            className="sr-only z-50 rounded-full bg-leaf focus:px-5 focus:py-3 font-semibold text-cream focus:not-sr-only focus:fixed focus:top-4 focus:left-4"
           >
             {t.shell.skip}
           </a>

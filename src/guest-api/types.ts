@@ -157,5 +157,5 @@ export interface VenueSettings {
     Record<"background" | "ink" | "accent" | "muted" | "surface", string>
   >;
   reviewUrl?: string | null;
-  menuPdf?: Partial<Record<"pl" | "en" | "ru" | "uk", string | null>>;
+  menuPdf?: Partial<Record<"pl" | "en" | "ru" | "uk" | "ar", string | null>>;
 }

@@ -55,6 +55,9 @@ export const VenueBootstrap = ({ screen, venue }: VenueBootstrapProps) => {
             Włącz JavaScript, aby korzystać z karty lojalnościowej, menu i pozostałych funkcji
             PapuPay.
           </p>
+          <p lang="ar" dir="rtl">
+            فعّل JavaScript لاستخدام بطاقة الولاء والقائمة وبقية مزايا PapuPay.
+          </p>
         </noscript>
       </div>
     </main>

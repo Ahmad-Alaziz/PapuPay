@@ -3,7 +3,7 @@ import Foundation
 import Security
 
 enum GuestLanguage: String, CaseIterable {
-  case pl, en, ru, uk
+  case pl, en, ru, uk, ar
 
   var usesCyrillic: Bool { self == .ru || self == .uk }
 
@@ -13,15 +13,19 @@ enum GuestLanguage: String, CaseIterable {
     case .en: "English"
     case .ru: "Русский"
     case .uk: "Українська"
+    case .ar: "العربية"
     }
   }
 
-  func text(_ polish: String, _ english: String, _ russian: String, _ ukrainian: String) -> String {
+  func text(
+    _ polish: String, _ english: String, _ russian: String, _ ukrainian: String, _ arabic: String
+  ) -> String {
     switch self {
     case .pl: polish
     case .en: english
     case .ru: russian
     case .uk: ukrainian
+    case .ar: arabic
     }
   }
 }

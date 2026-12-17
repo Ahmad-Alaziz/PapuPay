@@ -109,7 +109,12 @@ const SweetoImprint = () => {
   );
 };
 
-const MotionPlayback = ({ animation }: { animation: typeof sweetoStamp }) => {
+type Playback = Omit<typeof sweetoStamp, "durationMs"> & {
+  durationMs: number | null;
+  loadingPoster?: string;
+};
+
+const MotionPlayback = ({ animation }: { animation: Playback }) => {
   const reducedMotion = useSyncExternalStore(
     subscribeToMotionPreference,
     prefersReducedMotion,
@@ -118,7 +123,7 @@ const MotionPlayback = ({ animation }: { animation: typeof sweetoStamp }) => {
   const [phase, setPhase] = useState<"loading" | "playing" | "done">("loading");
   const start = useCallback(() => setPhase("playing"), []);
   const finish = useCallback(() => setPhase("done"), []);
-  const { poster, ...runtime } = animation;
+  const { poster, loadingPoster, ...runtime } = animation;
   const still = <MotionStill src={poster} />;
 
   useEffect(() => {
@@ -136,13 +141,29 @@ const MotionPlayback = ({ animation }: { animation: typeof sweetoStamp }) => {
 
   return (
     <>
-      {phase === "loading" && still}
+      {phase === "loading" && <MotionStill src={loadingPoster ?? poster} />}
       <Suspense fallback={null}>
         <GuestAnimation {...runtime} onStart={start} onFinish={finish} />
       </Suspense>
     </>
   );
 };
+
+export const SuggestionBox = ({ sent }: { sent: boolean }) => (
+  <div className="note-art" aria-hidden="true">
+    <MotionPlayback
+      key={sent ? "sent" : "ready"}
+      animation={{
+        src: "/assets/suggestion-box.riv",
+        artboard: "SuggestionBox",
+        stateMachine: sent ? "Deliver" : "Idle",
+        durationMs: sent ? 1700 : null,
+        loadingPoster: "/assets/suggestion-idle.png",
+        poster: sent ? "/assets/suggestion-deliver.png" : "/assets/suggestion-idle.png",
+      }}
+    />
+  </div>
+);
 
 export const GuestMotion = ({ playKey }: { playKey?: string }) => {
   const { venue } = useVenue();

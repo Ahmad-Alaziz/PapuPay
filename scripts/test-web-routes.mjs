@@ -17,10 +17,14 @@ test("marketing locale detection still works", async () => {
   assert.equal(english.status, 307);
   assert.equal(new URL(english.headers.get("location"), origin).pathname, "/en");
 
-  for (const locale of ["en", "pl"]) {
+  const arabic = await request("/", { headers: { "Accept-Language": "ar-SA, en;q=0.5" } });
+  assert.equal(new URL(arabic.headers.get("location"), origin).pathname, "/ar");
+  for (const locale of ["en", "pl", "ar"]) {
     const landing = await request(`/${locale}`);
     assert.equal(landing.status, 200);
-    assert.match(await landing.text(), new RegExp(`<html[^>]+lang="${locale}"`));
+    const html = await landing.text();
+    if (locale === "ar") assert.match(html, /<html[^>]+dir="rtl"/);
+    assert.match(html, new RegExp(`<html[^>]+lang="${locale}"`));
   }
 });
 

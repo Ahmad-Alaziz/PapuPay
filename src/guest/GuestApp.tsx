@@ -40,7 +40,7 @@ const initialLanguage = (): Language => {
   } catch {
     /* Optional storage. */
   }
-  return "pl";
+  return navigator.language?.split("-")[0] === "ar" ? "ar" : "pl";
 };
 const reviewClick = (apiBase: string) => {
   void fetch(`${apiBase}/venue/review-click`, {
@@ -224,6 +224,7 @@ export const GuestApp = () => {
   }, [apiBase]);
   useEffect(() => {
     document.documentElement.lang = language;
+    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
     document.title = view === "home" ? venueName : `${screenTitle} · ${venueName}`;
     try {
       localStorage.setItem("papupay-language", language);

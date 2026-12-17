@@ -272,7 +272,7 @@ export const storePassDocument = (
     // The venue is the issuer guests see; PapuPay stays on the back as support.
     organizationName: brand.name,
     description: passTitle(brand),
-    ...(isSweeto ? { userInfo: { artworkRevision: 10, stamps: card.stamps } } : {}),
+    ...(isSweeto ? { userInfo: { artworkRevision: 11, stamps: card.stamps } } : {}),
     // With a logo the venue's name is already on the card; without one, it's the header text.
     ...(hasLogo || isSweeto ? {} : { logoText: brand.name }),
     foregroundColor: isSweeto ? rgb(sweetoPalette.foreground) : css(colors.foreground),
@@ -340,7 +340,7 @@ export const storePassDocument = (
     },
   };
   if (usePoster) {
-    // iOS 27 shows the full-face poster; earlier Wallet versions use storeCard.
+    // Only the iOS 27 poster has a separate light green QR area.
     pass.footerBackgroundColor = rgb(sweetoCheckoutStock);
     pass.suppressHeaderDarkening = true;
     pass.posterGeneric = {
@@ -354,6 +354,40 @@ export const storePassDocument = (
 
 const translations: Record<string, Record<string, string>> = {
   en: {},
+  ar: {
+    "Open my card": "فتح بطاقتي",
+    "Your loyalty card": "بطاقة ولائك",
+    "How stamps work": "طريقة جمع الأختام",
+    "Staff add stamps at checkout. When your card is full, you can redeem a reward at the counter.":
+      "يضيف الموظف الأختام عند الدفع. عندما تكتمل بطاقتك يمكنك استلام مكافأة عند نقطة البيع.",
+    "Visit us": "زرنا",
+    "Venue page": "صفحة المكان",
+    "You can collect stamps here.": "يمكنك جمع الأختام هنا.",
+    "Loyalty card": "بطاقة الولاء",
+    "Use this card to try the checkout flow.": "استخدم هذه البطاقة لتجربة خطوات الدفع.",
+    "Collect at": "اجمع الأختام في",
+    "At checkout": "عند الدفع",
+    "Show QR code": "عرض رمز QR",
+    "Card code": "رمز البطاقة",
+    "Reward in": "المتبقي للمكافأة",
+    Reward: "المكافأة",
+    Ready: "جاهزة",
+    "Stamp balance": "رصيد الأختام",
+    "Stamp balance: %@.": "رصيد الأختام %@.",
+    "Live balance": "الرصيد الحالي",
+    "Balance when saved": "الرصيد عند الحفظ",
+    "Stamp progress updates automatically in Wallet.": "يتحدّث رصيد الأختام تلقائيًا في المحفظة.",
+    "Add this pass again after collecting a stamp or claiming a reward to update it.":
+      "لتحديث البطاقة، أضفها من جديد بعد الحصول على ختم أو استلام مكافأة.",
+    "Open your browser card for the latest progress or download an updated pass.":
+      "افتح بطاقتك في المتصفح للاطّلاع على الرصيد الحالي أو نزّل بطاقة محدّثة.",
+    "Show this QR code to collect stamps or redeem your reward.":
+      "اعرض رمز QR لجمع الأختام أو استلام مكافأتك.",
+    "Browser card": "البطاقة في المتصفّح",
+    "Restore your card": "استعادة بطاقتك",
+    "Open loyalty card": "فتح بطاقة الولاء",
+    "Papupay support": "دعم PapuPay",
+  },
   pl: {
     "Open my card": "Otwórz moją kartę",
     "Your loyalty card": "Twoja karta lojalnościowa",
@@ -466,6 +500,7 @@ const translations: Record<string, Record<string, string>> = {
 
 const stampWords: Record<string, Partial<Record<Intl.LDMLPluralRule, string>> & { other: string }> =
   {
+    ar: { few: "أختام", many: "ختمًا", other: "ختم" },
     en: { one: "stamp", other: "stamps" },
     pl: { one: "pieczątka", few: "pieczątki", other: "pieczątek" },
     ru: { one: "отметка", few: "отметки", other: "отметок" },
@@ -473,6 +508,8 @@ const stampWords: Record<string, Partial<Record<Intl.LDMLPluralRule, string>> & 
   };
 
 const stampCount = (count: number, language = "en") => {
+  if (language === "ar" && count === 1) return "ختم واحد";
+  if (language === "ar" && count === 2) return "ختمان";
   const words = stampWords[language];
   const form = new Intl.PluralRules(language).select(count);
   return `${count} ${words[form] ?? words.other}`;

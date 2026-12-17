@@ -7,6 +7,13 @@ import { readGoogleSaveURL } from "./walletAvailability";
 const appleBadgeLanguages = (process.env.NEXT_PUBLIC_APPLE_WALLET_BADGES ?? "").split(",");
 
 const copy = {
+  ar: {
+    apple: "أضف إلى محفظة Apple",
+    appleDownload: "نزّل بطاقة محفظة Apple",
+    google: "أضف إلى محفظة Google",
+    preparing: "جارٍ فتح محفظة Google…",
+    failed: "تعذّر فتح محفظة Google. حاول مجدداً.",
+  },
   en: {
     apple: "Add to Apple Wallet",
     appleDownload: "Download Apple Wallet pass",

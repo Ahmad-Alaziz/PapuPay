@@ -66,6 +66,7 @@ export const getVenueDraft = cache(async (venueId: string) => {
     settings?.menuPdfEnAssetId,
     settings?.menuPdfRuAssetId,
     settings?.menuPdfUkAssetId,
+    settings?.menuPdfArAssetId,
   ].filter((id): id is string => Boolean(id));
   const rows = await db.asset.findMany({
     where: { id: { in: assetIds }, venueId },
@@ -93,6 +94,7 @@ export const getVenueDraft = cache(async (venueId: string) => {
           en: settings?.menuPdfEnAssetId,
           ru: settings?.menuPdfRuAssetId,
           uk: settings?.menuPdfUkAssetId,
+          ar: settings?.menuPdfArAssetId,
         }[language],
       ),
     ]),

@@ -23,6 +23,7 @@ enum VenueStatus {
 
 /// Dashboard and email languages.
 enum Locale {
+  ar
   pl
   en
   uk
@@ -55,6 +56,7 @@ enum EarnMethod {
 
 /// Languages the guest apps show menus in.
 enum MenuLanguage {
+  ar
   pl
   en
   ru
@@ -240,6 +242,7 @@ model VenueSettings {
   menuPdfEnAssetId      String?       @map("menu_pdf_en_asset_id") @db.Uuid
   menuPdfRuAssetId      String?       @map("menu_pdf_ru_asset_id") @db.Uuid
   menuPdfUkAssetId      String?       @map("menu_pdf_uk_asset_id") @db.Uuid
+  menuPdfArAssetId      String?       @map("menu_pdf_ar_asset_id") @db.Uuid
   updatedAt             DateTime      @updatedAt @map("updated_at") @db.Timestamptz(3)
   updatedById           String?       @map("updated_by_id") @db.Uuid
   venue                 Venue         @relation(fields: [venueId], references: [id], onDelete: Cascade)

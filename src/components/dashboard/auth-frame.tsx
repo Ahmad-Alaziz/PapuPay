@@ -13,7 +13,11 @@ export interface AuthFrameProps {
 /** Centered card for signed-out pages: sign-in, link confirmation, invitations. */
 export const AuthFrame = ({ locale, languageLabel, pendingLabel, children }: AuthFrameProps) => {
   return (
-    <div lang={locale} className="flex min-h-dvh flex-col px-4 py-6 sm:px-8">
+    <div
+      lang={locale}
+      dir={locale === "ar" ? "rtl" : "ltr"}
+      className="flex min-h-dvh flex-col px-4 py-6 sm:px-8"
+    >
       <div className="mx-auto flex w-full max-w-md items-center justify-between">
         <Logo size={32} />
         <LanguageMenu locale={locale} label={languageLabel} pendingLabel={pendingLabel} />

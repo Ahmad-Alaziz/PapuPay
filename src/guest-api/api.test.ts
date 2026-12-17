@@ -20,7 +20,13 @@ const live = (overrides: Partial<Omit<LiveVenue, "stamp">> = {}): LiveVenue => {
       photoUrl: "https://example.supabase.co/storage/v1/object/public/venue-assets/banner.jpg",
       theme: { motionTheme: "berry" },
       reviewUrl: "https://g.page/r/CQAexample123/review",
-      menuPdf: { pl: "https://example.supabase.co/menu-pl.pdf", en: null, ru: null, uk: null },
+      menuPdf: {
+        pl: "https://example.supabase.co/menu-pl.pdf",
+        ar: "https://example.supabase.co/menu-ar.pdf",
+        en: null,
+        ru: null,
+        uk: null,
+      },
     },
     wifi: { ssid: "Lumi Guests", security: "WPA", password: "coffee-please", hidden: "false" },
     loyalty: { version: 2, stampsRequired: 8, reward: { pl: "darmowa kawa" } },
@@ -72,6 +78,7 @@ test("a live dashboard venue is served from the catalog", async () => {
   assert.equal(body.theme.motionTheme, "berry");
   assert.equal(body.theme.ink, "#64344e");
   assert.equal(body.reviewUrl, "https://g.page/r/CQAexample123/review");
+  assert.equal(body.menuPdf.ar, "https://example.supabase.co/menu-ar.pdf");
   assert.equal(body.menuPdf.pl, "https://example.supabase.co/menu-pl.pdf");
   assert.deepEqual(body.wifi, { ssid: "Lumi Guests", security: "WPA", hidden: false });
   assert.equal(body.wifi.password, undefined, "the password only comes from /venue/wifi");
