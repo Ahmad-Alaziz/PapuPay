@@ -18,9 +18,8 @@ shared_refs = Dir.glob(File.join(ios, 'Shared/*.swift')).map { |p| shared.new_fi
 entry_group = project.main_group.new_group('PapuPay', 'PapuPay')
 entry = entry_group.new_file('PapuPayApp.swift')
 resources = project.main_group.new_group('Resources', 'Resources')
-resource_refs = Dir.glob(File.join(ios, 'Resources/*')).reject { |p| p.end_with?('.txt') }.map { |p| resources.new_file(File.basename(p)) }
+resource_refs = Dir.glob(File.join(ios, 'Resources/*')).reject { |p| p.end_with?('.txt', 'sweeto-crunch.jpg') }.map { |p| resources.new_file(File.basename(p)) }
 # Web media lives under public/. Motion runtimes have a single canonical source.
-%w[menu.pdf desserts.json].each { |file| resource_refs << resources.new_file("../../../public/assets/sweeto/#{file}") }
 action_runtime = 'sweeto-actions/runtime'
 motion_posters = %w[menu loyalty review wifi].flat_map do |kind|
   %W[motion-#{kind}.webp motion-berry-#{kind}.webp motion-forest-#{kind}.webp]
@@ -84,7 +83,7 @@ ids.each do |target,bundle|
       'PRODUCT_BUNDLE_IDENTIFIER'=>bundle,'INFOPLIST_FILE'=>info_path,'CODE_SIGN_ENTITLEMENTS'=>entitlements_path,
       'CODE_SIGN_STYLE'=>'Automatic','DEVELOPMENT_TEAM'=>ENV.fetch('PAPUPAY_DEVELOPMENT_TEAM','5W4JVD497D'),
       'SWIFT_VERSION'=>'5.0','IPHONEOS_DEPLOYMENT_TARGET'=>'17.0','TARGETED_DEVICE_FAMILY'=>'1',
-      'MARKETING_VERSION'=>'1.0','CURRENT_PROJECT_VERSION'=>'1',
+      'MARKETING_VERSION'=>'1.1','CURRENT_PROJECT_VERSION'=>'1',
       'ENABLE_BITCODE'=>'NO','GENERATE_INFOPLIST_FILE'=>'NO',
       'LD_RUNPATH_SEARCH_PATHS'=>['$(inherited)','@executable_path/Frameworks', '@executable_path/../../Frameworks'],
       'ASSETCATALOG_COMPILER_APPICON_NAME'=>'AppIcon',

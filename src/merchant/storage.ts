@@ -75,6 +75,8 @@ export const deleteStoredObject = async (path: string) => {
 };
 
 export const publicUrl = (path: string) => {
+  // Imported media is already public. The database controls which asset is attached.
+  if (/^\/assets\/[a-z0-9-]+\/[a-z0-9-]+\.(png|jpg|webp|pdf)$/.test(path)) return path;
   const { url, bucket } = config();
   return `${url}/storage/v1/object/public/${bucket}/${encodePath(path)}`;
 };

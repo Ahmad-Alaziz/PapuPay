@@ -9,7 +9,8 @@ import {
 } from "@/guest/GuestHome";
 import type { Language } from "@/guest/catalog";
 import { phoneScreen } from "@/components/product/product-phone";
-import { SwapTarget } from "./preview-swap";
+import { themePresets, type ThemePreset } from "@/merchant/venue-rules";
+import { SwapTarget, useGuestDraft } from "./preview-swap";
 
 interface VenuePreviewScreenProps {
   venue: GuestHomeVenue;
@@ -24,38 +25,62 @@ const viewport = {
 } as CSSProperties;
 
 /** Use a phone-width viewport for the same responsive layout guests see. */
-export const VenuePreviewScreen = ({ venue, balance, language }: VenuePreviewScreenProps) => (
-  <SwapTarget
-    part="theme"
-    value={JSON.stringify(venue.theme)}
-    frameClassName="h-full"
-    className="h-full"
-  >
-    <div
-      className="papu-guest-viewport h-full overflow-y-auto [scrollbar-width:none]"
-      style={viewport}
+export const VenuePreviewScreen = ({
+  venue: saved,
+  balance,
+  language,
+}: VenuePreviewScreenProps) => {
+  const { draft } = useGuestDraft();
+  const preset = draft.themePreset as ThemePreset | undefined;
+  const venue: GuestHomeVenue = {
+    ...saved,
+    name: draft.venueName ?? saved.name,
+    address: draft.address ?? saved.address,
+    features: draft.features ?? saved.features,
+    bannerMode: draft.bannerMode ?? saved.bannerMode,
+    wifiUrl: draft.wifiUrl ?? saved.wifiUrl,
+    theme: preset
+      ? {
+          ...themePresets[preset],
+          ...draft.colors,
+          motionTheme: preset,
+          customFont: draft.font && draft.font !== "theme" ? draft.font : undefined,
+        }
+      : saved.theme,
+  };
+  return (
+    <SwapTarget
+      part="theme"
+      value={JSON.stringify(saved.theme)}
+      frameClassName="h-full"
+      className="h-full"
     >
       <div
-        className="sweeto-guest"
-        data-venue={venue.id}
-        data-home-layout="tickets"
-        data-preview
-        lang={language}
-        dir={language === "ar" ? "rtl" : "ltr"}
-        style={guestAppearance(venue.theme)}
-        inert
+        className="papu-guest-viewport h-full overflow-y-auto [scrollbar-width:none]"
+        style={viewport}
       >
-        <GuestHome
-          venue={venue}
-          language={language}
-          balance={balance}
-          wrapPart={(part, value, node) => (
-            <SwapTarget part={part} value={value}>
-              {node}
-            </SwapTarget>
-          )}
-        />
+        <div
+          className="sweeto-guest"
+          data-venue={venue.id}
+          data-home-layout="tickets"
+          data-preview
+          lang={language}
+          dir={language === "ar" ? "rtl" : "ltr"}
+          style={guestAppearance(venue.theme)}
+          inert
+        >
+          <GuestHome
+            venue={venue}
+            language={language}
+            balance={balance}
+            wrapPart={(part, value, node) => (
+              <SwapTarget part={part} value={value}>
+                {node}
+              </SwapTarget>
+            )}
+          />
+        </div>
       </div>
-    </div>
-  </SwapTarget>
-);
+    </SwapTarget>
+  );
+};

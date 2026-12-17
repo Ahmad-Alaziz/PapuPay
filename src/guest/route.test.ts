@@ -3,6 +3,7 @@ import { guestPath, guestRoute, venueId } from "./route";
 
 describe("Venue signage", () => {
   it("opens the right guest surface for every printed placement", () => {
+    expect(guestRoute("/go/cafe-lumi")).toEqual({ view: "home" });
     expect(guestRoute("/go/cafe-lumi/table")).toEqual({
       view: "home",
       placement: "table",

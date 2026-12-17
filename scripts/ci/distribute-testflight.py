@@ -62,12 +62,12 @@ def build_record(number, include):
         "filter[app]": APP,
         "filter[version]": number,
         "filter[preReleaseVersion.platform]": "IOS",
-        "filter[preReleaseVersion.version]": "1.0",
+        "filter[preReleaseVersion.version]": "1.1",
         "include": include,
     }
     result = request("GET", "/builds", params)
     if len(result["data"]) > 1:
-        raise ValueError(f"Ambiguous iOS 1.0 ({number}) build")
+        raise ValueError(f"Ambiguous iOS 1.1 ({number}) build")
     return result
 
 
@@ -302,7 +302,7 @@ def main():
     build_id, expected = distribute(args.build_number, time.monotonic() + 30 * 60, args.clip_venue)
     link = f"https://appstoreconnect.apple.com/apps/{APP}/testflight/ios/{build_id}"
     summary = (
-        f"## PapuPay 1.0 ({args.build_number}) is testing\n\n"
+        f"## PapuPay 1.1 ({args.build_number}) is testing\n\n"
         f"The **{GROUP}** internal group has access. Apple reports `IN_BETA_TESTING`. "
         f"[Open this build]({link})\n\n"
     )

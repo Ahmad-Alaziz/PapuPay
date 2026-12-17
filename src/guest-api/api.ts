@@ -3,7 +3,7 @@ import { isIP } from "node:net";
 import { ApiError } from "./api-error.ts";
 import { createGoogleWalletSigner } from "./google-wallet.ts";
 import type { GuestStore, LiveVenue } from "./types.ts";
-import { fallbackReviewUrl, guestBrand, venueIdPattern, type Brand } from "./venues.ts";
+import { guestBrand, venueIdPattern, type Brand } from "./venues.ts";
 import { createWalletSigner } from "./wallet.ts";
 import { createWalletProtocol } from "./wallet-protocol.ts";
 import { createWalletRecovery } from "./wallet-recovery.ts";
@@ -49,6 +49,8 @@ export const configuredReviewLink = (value: unknown) => {
 };
 
 const configuredMenuPdf = (value: unknown) => {
+  if (typeof value === "string" && /^\/assets\/[a-z0-9-]+\/[a-z0-9-]+\.pdf$/.test(value))
+    return value;
   if (typeof value !== "string") return null;
   try {
     const url = new URL(value);
@@ -419,7 +421,7 @@ export const createPapupayApi = (options: GuestApiOptions) => {
       env,
       recoveryClock: options.recoveryClock,
       secureCookies: options.secureCookies ?? env.NODE_ENV === "production",
-      reviewLink: settings.reviewUrl || fallbackReviewUrl(settings),
+      reviewLink: settings.reviewUrl || null,
       englishMenu: settings.menuPdf?.en,
       polishMenu: settings.menuPdf?.pl,
       ukrainianMenu: settings.menuPdf?.uk,

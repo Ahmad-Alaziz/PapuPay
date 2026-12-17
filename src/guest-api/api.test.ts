@@ -206,7 +206,7 @@ test("only Google review links and valid Wi-Fi settings reach guests", async () 
   );
 });
 
-test("Sweeto's own artwork fills only the fields its dashboard leaves empty", async () => {
+test("removing Sweeto content in the dashboard never restores bundled defaults", async () => {
   const empty = {
     ...live().settings,
     id: "sweeto",
@@ -220,16 +220,14 @@ test("Sweeto's own artwork fills only the fields its dashboard leaves empty", as
   const bare = live({ settings: empty });
   const service = api(async (id) => (id === "sweeto" ? bare : null));
   const { body } = await get(service, "/api/v/sweeto/venue");
-  assert.equal(body.logoUrl, "/assets/sweeto/logo-blue.png");
-  assert.equal(body.logoWhiteUrl, "/assets/sweeto/logo-white.png");
-  assert.equal(body.photoUrl, "/assets/sweeto/matylda-puddle.webp");
-  assert.equal(body.photoMotion, "sauce-drip");
-  assert.equal(body.address, "Puławska 246 / 8, Warszawa");
-  assert.ok(body.walletLocation);
-  assert.equal(body.menuFallback, "/assets/sweeto/menu.pdf");
-  assert.match(body.reviewUrl, /^https:\/\/search\.google\.com\/local\/writereview/);
-
-  // What the dashboard sets wins, and the cake's sauce animation stays with its own photo.
+  assert.equal(body.logoUrl, null);
+  assert.equal(body.logoWhiteUrl, null);
+  assert.equal(body.photoUrl, null);
+  assert.equal(body.address, "");
+  assert.equal(body.walletLocation, undefined);
+  assert.equal(body.menuFallback, undefined);
+  assert.equal(body.reviewUrl, null);
+  assert.deepEqual(body.menuItems, []);
   const custom = live({
     settings: {
       ...empty,

@@ -100,7 +100,7 @@ struct VenueGuestLink: Hashable {
     let slug = path[1]
     let screen: VenueGuestScreen?
     switch (path[0], path.count == 3 ? path[2] : nil) {
-    case ("go", "table"), ("v", nil): screen = nil
+    case ("go", nil), ("go", "table"), ("v", nil): screen = nil
     case ("go", "counter"): screen = .checkout
     case ("v", "wallet"): screen = .card
     case ("go", "menu"): screen = .menu
@@ -175,6 +175,7 @@ struct VenueGuestTheme: Decodable {
   let muted: String?
   let surface: String?
   let font: String?
+  let customFont: String?
   let motionTheme: String?
 }
 
@@ -226,9 +227,28 @@ struct GuestFeatures: Decodable {
 }
 
 struct GuestMenuDish: Decodable, Identifiable {
+  struct Copy: Decodable {
+    let name, summary, description: String
+  }
+  let summary: String?
+  let translations: [String: Copy]?
+  func text(for language: GuestLanguage) -> Copy {
+    let translated = translations?[language.rawValue]
+    let detail = translated?.description.nonempty ?? description
+    return Copy(
+      name: translated?.name.nonempty ?? name,
+      summary: translated?.summary.nonempty ?? translated?.description.nonempty ?? summary?.nonempty
+        ?? detail,
+      description: detail)
+  }
+
   let id, name, description, allergens: String
   let photoUrl: String?
   let kcal: Int?
+}
+
+extension String {
+  fileprivate var nonempty: String? { isEmpty ? nil : self }
 }
 
 struct VenueGuestConfig: Decodable {

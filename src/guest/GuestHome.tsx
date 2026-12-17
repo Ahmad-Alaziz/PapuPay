@@ -24,10 +24,6 @@ import { attachTicketPull } from "./ticketPull";
 import "./guest.css";
 import "./experience.css";
 
-export const sweetoLogo = "/assets/sweeto/logo-blue.png";
-const sweetoPhoto = "/assets/sweeto/matylda-puddle.webp";
-const sweetoFeaturedPhoto = "/assets/sweeto/sweeto-crunch.jpg";
-
 export interface GuestHomeVenue extends Pick<
   VenueStatus,
   | "id"
@@ -51,23 +47,37 @@ export interface GuestHomeVenue extends Pick<
   wifi?: { ssid: string };
 }
 
-/** Keep the standard and Sweeto palettes when a merchant uses the default theme. */
+const luminance = (hex: string) => {
+  const values = [1, 3, 5]
+    .map((i) => parseInt(hex.slice(i, i + 2), 16) / 255)
+    .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return values[0] * 0.2126 + values[1] * 0.7152 + values[2] * 0.0722;
+};
+const readableInk = (bg: string, preferred: string) => {
+  const a = luminance(bg),
+    b = luminance(preferred);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) >= 4.5
+    ? preferred
+    : a > 0.179
+      ? "#000000"
+      : "#ffffff";
+};
 export const guestAppearance = (theme: GuestHomeVenue["theme"]) => {
   const themed = theme.motionTheme && theme.motionTheme !== "default";
   const font = theme.customFont ?? (themed ? theme.font : null);
   const fontFamily = font ? venueFontStack(font) : undefined;
   return {
-    ...(themed && {
-      "--ink": theme.ink,
-      "--paper": theme.background,
-      "--surface": theme.surface,
-      "--accent": theme.accent,
-      "--muted": theme.muted,
-      "--line": `color-mix(in srgb, ${theme.ink} 20%, ${theme.background})`,
-      "--guest-green": theme.ink,
-      "--card-highlight": `color-mix(in srgb, ${theme.ink} 70%, ${theme.accent})`,
-      "--guest-orange": theme.motionTheme === "berry" ? "#ffa4bc" : "#aedc99",
-    }),
+    "--ink": theme.ink,
+    "--paper": theme.background,
+    "--surface": theme.surface,
+    "--accent": theme.accent,
+    "--muted": theme.muted,
+    "--line": `color-mix(in srgb, ${theme.ink} 20%, ${theme.background})`,
+    "--guest-green": theme.ink,
+    "--card-highlight": `color-mix(in srgb, ${theme.ink} 70%, ${theme.accent})`,
+    "--guest-orange": theme.accent,
+    "--on-accent": readableInk(theme.accent, theme.ink),
+    "--on-ink": readableInk(theme.ink, "#fff8e9"),
     ...(fontFamily && {
       "--headline": fontFamily,
       "--display": fontFamily,
@@ -130,13 +140,10 @@ interface VenueMarkProps {
 export const VenueMark = ({ venue, onPhoto = false }: VenueMarkProps) => {
   const [unavailable, setUnavailable] = useState<string>();
   const logo = onPhoto ? venue.logoWhiteUrl || venue.logoUrl : venue.logoUrl;
-  const sweetoIdentity = venue.id === "sweeto" && venue.logoUrl === sweetoLogo;
-  return logo &&
-    unavailable !== logo &&
-    (!sweetoIdentity || venue.name.toLowerCase() === "sweeto") ? (
+  return logo && unavailable !== logo ? (
     <img
       className="sweeto-venue-mark"
-      data-custom-logo={!sweetoIdentity || undefined}
+      data-custom-logo
       src={logo}
       alt={venue.name}
       width="398"
@@ -216,14 +223,11 @@ export const GuestHome = ({
 }: GuestHomeProps) => {
   const t = copy[language];
   const headingId = useId();
-  const isSweeto = venue.id === "sweeto";
-  const defaultSweetoCover = isSweeto && (!venue.photoUrl || venue.photoUrl === sweetoPhoto);
-  const photo = defaultSweetoCover ? sweetoFeaturedPhoto : venue.photoUrl;
+  const photo = venue.photoUrl;
   const reviewUrl = venue.features?.reviews === false ? null : venue.reviewUrl;
   const showMenu =
     venue.features?.menu !== false &&
-    (isSweeto ||
-      venue.menuItems?.length ||
+    (venue.menuItems?.length ||
       venue.menuImageUrl ||
       venue.menuFallback ||
       Object.values(venue.menuPdf ?? {}).some(Boolean));
@@ -300,9 +304,8 @@ export const GuestHome = ({
             photo ?? "",
             <section
               className="venue-photo"
-              data-mode={defaultSweetoCover ? "sweeto" : venue.bannerMode}
+              data-mode={venue.bannerMode ?? "full"}
               aria-labelledby={headingId}
-              data-custom-cover={!defaultSweetoCover || undefined}
             >
               {photo && (
                 <img
@@ -310,29 +313,17 @@ export const GuestHome = ({
                   key={photo}
                   src={photo}
                   alt=""
-                  width={defaultSweetoCover ? 1170 : 1296}
-                  height={defaultSweetoCover ? 1170 : 864}
+                  width="1200"
+                  height="1200"
                   fetchPriority="high"
                   draggable={false}
-                  onError={
-                    isSweeto
-                      ? (event) => {
-                          const image = event.currentTarget;
-                          if (image.dataset.fallback) return;
-                          image.dataset.fallback = "true";
-                          image.src = defaultSweetoCover
-                            ? "/assets/sweeto/matylda.webp"
-                            : sweetoFeaturedPhoto;
-                        }
-                      : undefined
-                  }
                 />
               )}
               <h1 id={headingId} className="sweeto-sr-only">
                 {venue.name}
               </h1>
               {!photo && <PapupayLogo variant="mark" size={138} />}
-              {defaultSweetoCover && (
+              {photo && venue.bannerMode !== "cutout" && (
                 <span aria-hidden className="cover-stars">
                   ✦
                 </span>

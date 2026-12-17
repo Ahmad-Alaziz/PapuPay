@@ -372,44 +372,27 @@ const MenuDocument = ({
 export const venueMenu = (venue: VenueStatus, language: Language) => {
   const preferred = venue.menuPdf?.[language];
   const polish = venue.menuPdf?.pl;
-  const custom = preferred || polish;
-  const pdf =
-    custom || venue.menuFallback || (venue.id === "sweeto" ? "/assets/sweeto/menu.pdf" : undefined);
-  const image = custom ? undefined : (venue.menuImageUrl ?? undefined);
-  const polishOnly =
-    language !== "pl" &&
-    !preferred &&
-    (Boolean(polish) || venue.id === "sweeto") &&
-    Boolean(image || pdf);
-  return { pdf, image, polishOnly };
-};
-
-const usesSweetoCatalog = (venue: VenueStatus, language: Language) => {
-  const { pdf, image } = venueMenu(venue, language);
-  return (
-    venue.id === "sweeto" &&
-    image === "/assets/sweeto/menu-original.jpg" &&
-    pdf === "/assets/sweeto/menu.pdf"
-  );
+  const pdf = preferred || polish || Object.values(venue.menuPdf ?? {}).find(Boolean) || undefined;
+  return { pdf, image: undefined, polishOnly: language !== "pl" && !preferred && Boolean(polish) };
 };
 
 export const MenuReader = ({ language }: { language: Language }) => {
   const { venue } = useVenue();
   const strings = text[language];
   const { pdf, image, polishOnly } = venueMenu(venue, language);
-  const bundledDesserts = usesSweetoCatalog(venue, language);
+  const hasDishes = Boolean(venue.menuItems?.length);
   const [original, setOriginal] = useState(false);
   const focusHeading = useRef(false);
-  const catalog = bundledDesserts && !original;
+  const catalog = hasDishes && !original;
 
   useEffect(() => {
-    if (!bundledDesserts) return;
+    if (!hasDishes) return;
     const restoreOverlay = () => {
       if (history.state?.[dessertOverlayHistoryKey]) setOriginal(false);
     };
     window.addEventListener("popstate", restoreOverlay);
     return () => window.removeEventListener("popstate", restoreOverlay);
-  }, [bundledDesserts]);
+  }, [hasDishes]);
 
   const switchMenu = (showOriginal: boolean) => {
     focusHeading.current = true;
@@ -422,43 +405,10 @@ export const MenuReader = ({ language }: { language: Language }) => {
     document.getElementById(catalog ? "papu-dessert-title" : "sweeto-reader-title")?.focus();
   }, [catalog]);
 
-  if (venue.menuItems?.length)
-    return (
-      <section className="photo-menu">
-        <h2>{strings.title}</h2>
-        {venue.menuItems.map((item) => (
-          <article key={item.id}>
-            {item.photoUrl && <img src={item.photoUrl} alt="" loading="lazy" />}
-            <h3>{item.name}</h3>
-            {item.description && <p>{item.description}</p>}
-            {item.kcal !== null && <strong>{item.kcal} kcal</strong>}
-            {item.allergens && (
-              <p>
-                <b>
-                  {
-                    {
-                      ar: "مسببات الحساسية",
-                      en: "Allergens",
-                      pl: "Alergeny",
-                      uk: "Алергени",
-                      ru: "Аллергены",
-                    }[language]
-                  }
-                </b>{" "}
-                · {item.allergens}
-              </p>
-            )}
-          </article>
-        ))}
-        {(venue.menuPdf?.[language] || venue.menuPdf?.pl) && pdf && (
-          <a className="sweeto-button" href={pdf} target="_blank" rel="noopener noreferrer">
-            {strings.open}
-          </a>
-        )}
-      </section>
-    );
   if (catalog) {
-    return <DessertCatalog language={language} onOriginal={() => switchMenu(true)} />;
+    return (
+      <DessertCatalog language={language} onOriginal={pdf ? () => switchMenu(true) : undefined} />
+    );
   }
   return (
     <MenuDocument
@@ -469,7 +419,7 @@ export const MenuReader = ({ language }: { language: Language }) => {
       strings={strings}
       venueName={venue.name}
       polishOnly={polishOnly}
-      onCatalog={bundledDesserts ? () => switchMenu(false) : undefined}
+      onCatalog={hasDishes ? () => switchMenu(false) : undefined}
     />
   );
 };

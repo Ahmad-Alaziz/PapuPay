@@ -7,25 +7,32 @@ struct VenueGuestPalette {
   var isSweeto = false
 
   var theme: VenueGuestTheme?
-  private var preset: VenueGuestTheme? {
-    guard let theme, theme.motionTheme == "berry" || theme.motionTheme == "forest" else {
-      return nil
-    }
-    return theme
-  }
-  var paper: Color { preset?.background.map(Color.init(hex:)) ?? Papu.cream }
-  var surface: Color { Color(hex: isSweeto ? "FFFCF6" : "FFF9EE") }
-  var frosting: Color { isSweeto ? Papu.cream : Color(hex: "FFF6E6") }
-  var ink: Color { preset?.ink.map(Color.init(hex:)) ?? Papu.ink }
+  var paper: Color { theme?.background.map(Color.init(hex:)) ?? Papu.cream }
+  var surface: Color { theme?.surface.map(Color.init(hex:)) ?? Color(hex: "FFF9EE") }
+  var frosting: Color { readable(theme?.ink, preferred: "FFF8E9", fallback: Papu.cream) }
+  var ink: Color { theme?.ink.map(Color.init(hex:)) ?? Papu.ink }
   var forest: Color { ink }
-  var primary: Color {
-    preset?.motionTheme == "berry"
-      ? Color(hex: "FFA4BC") : preset != nil ? Color(hex: "AEDC99") : Papu.orange
+  var primary: Color { theme?.accent.map(Color.init(hex:)) ?? Papu.orange }
+
+  private func readable(_ background: String?, preferred: String?, fallback: Color) -> Color {
+    func luminance(_ hex: String?) -> Double? {
+      guard let hex,
+        let rgb = Int(hex.trimmingCharacters(in: CharacterSet(charactersIn: "#")), radix: 16)
+      else { return nil }
+      func channel(_ shift: Int) -> Double {
+        let c = Double((rgb >> shift) & 255) / 255
+        return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)
+      }
+      return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0)
+    }
+    guard let a = luminance(background), let b = luminance(preferred) else { return fallback }
+    if (max(a, b) + 0.05) / (min(a, b) + 0.05) >= 4.5 { return fallback }
+    return a > 0.179 ? .black : .white
   }
   var peach: Color { isSweeto ? Papu.butter : Color(hex: "FFB78D") }
-  var muted: Color { isSweeto ? Papu.muted : Color(hex: "486253") }
+  var muted: Color { theme?.muted.map(Color.init(hex:)) ?? Papu.muted }
   var line: Color { isSweeto ? Papu.line : Color(hex: "E6D8C1") }
-  var onAccent: Color { ink }
+  var onAccent: Color { readable(theme?.accent, preferred: theme?.ink, fallback: ink) }
   var actionCorner: CGFloat { isSweeto ? 24 : 16 }
 
   func display(_ style: Font.TextStyle) -> Font {
@@ -37,6 +44,9 @@ struct VenueGuestPalette {
       default: 18
       }
     if language == .ar { return .system(style, weight: .heavy) }
+    let face = theme?.customFont ?? (theme?.motionTheme == "default" ? nil : theme?.font)
+    if face == "serif" { return .system(style, design: .serif, weight: .heavy) }
+    if face == "system" { return .system(style, weight: .heavy) }
     if isSweeto {
       return .custom("Nunito-Black", size: size, relativeTo: style)
     }
@@ -82,38 +92,16 @@ struct PapupayGuestView: View {
   }
   private var venue: VenueGuestLink { link ?? .unset }
   private var api: VenueGuestAPI { VenueGuestAPI(venue: venue) }
-  // Sweeto has its own look; every other venue gets the standard design. Everything
-  // shown comes from the merchant dashboard; Sweeto's own artwork fills what its
-  // dashboard leaves empty (also offline, before the venue has loaded).
   private var isSweeto: Bool { venue.slug == "sweeto" }
-  private var venueName: String { config?.name ?? (isSweeto ? "Sweeto" : "") }
-  private var address: String { config?.address ?? (isSweeto ? "Puławska 246/8, Warszawa" : "") }
-  private var venueCover: URL? {
-    let value = config?.photoUrl
-    // The bundled poster is the offline version of Sweeto's default identity.
-    if isSweeto && value == "/assets/sweeto/matylda-puddle.webp" { return nil }
-    return venue.imageURL(value)
-  }
+  private var venueName: String { config?.name ?? "" }
+  private var address: String { config?.address ?? "" }
+  private var venueCover: URL? { venue.imageURL(config?.photoUrl) }
   private func venueLogo(onPhoto: Bool) -> URL? {
-    let logo = config?.logoUrl
-    let photographLogo = config?.logoWhiteUrl
-    if isSweeto && (logo == nil || logo == "/assets/sweeto/logo-blue.png")
-      && (photographLogo == nil || photographLogo == "/assets/sweeto/logo-white.png")
-    {
-      return nil
-    }
-    return venue.imageURL(onPhoto ? (photographLogo ?? logo) : logo)
+    venue.imageURL(onPhoto ? (config?.logoWhiteUrl ?? config?.logoUrl) : config?.logoUrl)
   }
-  private var maps: URL? {
-    venue.googleMapsURL(config?.mapUrl)
-      ?? (isSweeto ? URL(string: "https://www.google.com/maps?cid=12629433022150019195") : nil)
-  }
+  private var maps: URL? { venue.googleMapsURL(config?.mapUrl) }
   private var reviewURL: URL? {
-    if config?.features?.reviews == false { return nil }
-    if let config { return venue.googleReviewURL(config.reviewUrl) }
-    guard isSweeto else { return nil }
-    return URL(
-      string: "https://search.google.com/local/writereview?placeid=ChIJZSkE8-IzGUcRewjXh2vCRK8")
+    config?.features?.reviews == false ? nil : venue.googleReviewURL(config?.reviewUrl)
   }
   private var programUnavailable: Bool { config != nil && config?.loyalty == nil }
   private var guestWiFiDetails: VenueGuestWiFi? { wifiDetails ?? config?.wifi }
@@ -133,24 +121,16 @@ struct PapupayGuestView: View {
     case .card, .checkout: hasLoyalty
     }
   }
-  private var standardSweetoMenu: Bool {
-    let fallback = config?.menuFallback
-    return isSweeto && (fallback == nil || fallback == "/assets/sweeto/menu.pdf")
-  }
   private var translatedMenuURL: URL? { venue.imageURL(config?.menuPdf?[language.rawValue] ?? nil) }
   private var venueMenuPDF: URL? {
-    translatedMenuURL ?? venue.imageURL(config?.menuPdf?["pl"] ?? nil)
-      ?? (standardSweetoMenu ? nil : venue.imageURL(config?.menuFallback))
+    if let translatedMenuURL { return translatedMenuURL }
+    for key in ["pl", "en", "ru", "uk", "ar"] {
+      if let url = venue.imageURL(config?.menuPdf?[key] ?? nil) { return url }
+    }
+    return nil
   }
   private var hasMenu: Bool {
-    config?.features?.menu != false
-      && (config?.menuItems?.isEmpty == false || standardSweetoMenu || venueMenuPDF != nil
-        || venue.imageURL(config?.menuImageUrl) != nil)
-  }
-  private var showsDessertCatalog: Bool {
-    let image = config?.menuImageUrl
-    return standardSweetoMenu && venueMenuPDF == nil
-      && (image == nil || image == "/assets/sweeto/menu-original.jpg")
+    config?.features?.menu != false && (config?.menuItems?.isEmpty == false || venueMenuPDF != nil)
   }
 
   private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String, _ ar: String) -> String {
@@ -344,11 +324,11 @@ struct PapupayGuestView: View {
   }
 
   @ViewBuilder private var home: some View {
-    if isSweeto || config != nil {
+    if config != nil {
       VenueHome(
-        palette: palette, showBowl: isSweeto && venueCover == nil, hasMenu: hasMenu,
+        palette: palette, hasPhoto: venueCover != nil, hasMenu: hasMenu,
         stamps: homeStamps,
-        goal: config?.loyalty?.stampsRequired ?? (isSweeto ? 6 : nil),
+        goal: config?.loyalty?.stampsRequired,
         programUnavailable: programUnavailable, caption: ticketCaption,
         hasLoyalty: hasLoyalty, hasWifi: hasWifi, portal: portal, hasFeedback: hasFeedback,
         ticketPull: ticketPull, pull: { ticketPull = $0 },
@@ -379,7 +359,7 @@ struct PapupayGuestView: View {
   private var venuePhotograph: some View {
     GeometryReader { frame in
       GuestCoverArt(
-        palette: palette, isSweeto: isSweeto, remotePhoto: venueCover,
+        palette: palette, remotePhoto: venueCover,
         cutout: config?.bannerMode == "cutout"
       )
       .frame(width: frame.size.width, height: frame.size.height)
@@ -596,20 +576,14 @@ struct PapupayGuestView: View {
   @ViewBuilder private func destination(_ screen: VenueGuestScreen) -> some View {
     switch screen {
     case .menu:
-      let backup =
-        standardSweetoMenu ? Bundle.main.url(forResource: "menu", withExtension: "pdf") : nil
+      let polish = translatedMenuURL == nil && (config?.menuPdf?["pl"] ?? nil) != nil
       if let items = config?.menuItems, !items.isEmpty {
-        GuestPhotoMenu(items: items, venue: venue, palette: palette, pdf: venueMenuPDF)
-      } else if showsDessertCatalog {
         VenueDessertMenu(
-          original: backup, language: language, palette: palette,
-          kcalPerServing: config?.dessertKcalPerServing ?? [:])
-      } else if venueMenuPDF == nil, let imageURL = venue.imageURL(config?.menuImageUrl) {
-        VenueImageMenu(image: imageURL, language: language, palette: palette)
+          original: venueMenuPDF, language: language, palette: palette,
+          venue: venue, desserts: items, isPolish: polish)
       } else {
         VenuePDFMenu(
-          url: venueMenuPDF, fallback: backup, language: language,
-          isPolish: translatedMenuURL == nil, palette: palette)
+          url: venueMenuPDF, fallback: nil, language: language, isPolish: polish, palette: palette)
       }
     case .card, .checkout:
       if let recovery = walletRecovery, recovery.venue == link {
@@ -832,18 +806,7 @@ struct VenueIdentityMark: View {
     .accessibilityLabel(name)
   }
 
-  @ViewBuilder private var fallbackMark: some View {
-    if isSweeto && name.caseInsensitiveCompare("Sweeto") == .orderedSame {
-      Image("SweetoWordmark")
-        .renderingMode(.template)
-        .resizable()
-        .scaledToFit()
-        .frame(width: width)
-        .foregroundStyle(ink)
-    } else {
-      venueName
-    }
-  }
+  private var fallbackMark: some View { venueName }
 
   private var venueName: some View {
     Text(name)
@@ -1230,7 +1193,6 @@ struct GuestPaperNavigation: ViewModifier {
 
 private struct GuestCoverArt: View {
   let palette: VenueGuestPalette
-  let isSweeto: Bool
   let remotePhoto: URL?
   var cutout = false
 
@@ -1247,7 +1209,7 @@ private struct GuestCoverArt: View {
                 .padding(.top, 95).padding(.bottom, 46)
             }
           } else {
-            image.resizable().scaledToFill()
+            VenuePhotoCover(palette: palette, photo: image)
           }
         } else {
           fallback
@@ -1259,9 +1221,7 @@ private struct GuestCoverArt: View {
   }
 
   @ViewBuilder private var fallback: some View {
-    if isSweeto, let art = UIImage(named: "sweeto-table-cover") ?? UIImage(named: "menu-matylda") {
-      Image(uiImage: art).resizable().scaledToFill()
-    } else {
+    Group {
       ZStack {
         RadialGradient(
           colors: [Papu.green, palette.forest], center: .center, startRadius: 8, endRadius: 250)

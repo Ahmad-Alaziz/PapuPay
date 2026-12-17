@@ -13,6 +13,7 @@ import { usePreviewUpdate, type PreviewPart } from "./preview-swap";
 /** The part of the phone preview each kind of file appears in. */
 const previewPart: Record<UploadKind, PreviewPart> = {
   BANNER: "banner",
+  LOGO_WHITE: "identity",
   LOGO: "identity",
   MENU_PDF: "menu",
   MENU_IMAGE: "menu",
@@ -32,6 +33,7 @@ interface Cropping {
 const cropping: Partial<Record<UploadKind, Cropping>> = {
   BANNER: { aspect: 1, maxWidth: 1280, thumbnail: "aspect-square", keepTransparency: true },
   MENU_IMAGE: { aspect: 1, maxWidth: 900, thumbnail: "aspect-square", keepTransparency: true },
+  LOGO_WHITE: { aspect: 1, maxWidth: 512, thumbnail: "aspect-square", keepTransparency: true },
   LOGO: { aspect: 1, maxWidth: 512, thumbnail: "aspect-square", keepTransparency: true },
 };
 /** Originals can be large; what's uploaded is the re-encoded crop, well under the limit. */
@@ -169,10 +171,9 @@ export const AssetUpload = ({
               src={current.url}
               alt={title}
               className={cn(
-                crop
+                crop && kind === "BANNER"
                   ? `${crop.thumbnail} h-24 rounded-2xl border border-border object-cover`
                   : "h-24 max-w-56 rounded-2xl border border-border object-contain p-2",
-                onPhoto,
                 surface === "dark"
                   ? "bg-leaf"
                   : "bg-[repeating-conic-gradient(#f3e4d0_0_25%,#fffbf5_0_50%)] bg-[length:16px_16px]",

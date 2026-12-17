@@ -15,10 +15,12 @@ import { fonts, themePresetNames, validMapLink, validReviewLink, wifiProblem } f
 
 const text = z.string().trim();
 
+import { colorsSchema } from "./guest-options";
 export const brandingSchema = z.object({
   venueName: text.min(2, "name").max(80, "name"),
   address: text.max(160, "address"),
   mapUrl: text.refine((value) => !value || Boolean(validMapLink(value)), "map"),
+  colors: colorsSchema.optional(),
   themePreset: z.enum(themePresetNames as [string, ...string[]], "invalid"),
   /** "theme" (or "") means the preset's own font. */
   font: z.union([z.literal(""), z.literal("theme"), z.enum(fonts)], "invalid"),

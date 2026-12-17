@@ -18,6 +18,15 @@ import { cn } from "@/lib/utils";
 /** Parts of the phone preview that a save or upload can change. */
 export type PreviewPart = "theme" | "banner" | "identity" | "menu" | "loyalty" | "reviews" | "wifi";
 
+import type { BrandingValues } from "@/merchant/forms";
+import type { GuestOptions } from "@/merchant/guest-options";
+type Draft = Partial<BrandingValues & GuestOptions>;
+const DraftContext = createContext<{ draft: Draft; update: (next: Draft) => void }>({
+  draft: {},
+  update: () => {},
+});
+export const useGuestDraft = () => useContext(DraftContext);
+
 interface PendingContextValue {
   pending: ReadonlySet<PreviewPart>;
   begin: (parts: PreviewPart[]) => () => void;
@@ -39,6 +48,7 @@ export interface PreviewProviderProps {
  * each other's spinner.
  */
 export const PreviewProvider = ({ children }: PreviewProviderProps) => {
+  const [draft, update] = useState<Draft>({});
   const [counts, setCounts] = useState<Partial<Record<PreviewPart, number>>>({});
 
   const begin = useCallback((parts: PreviewPart[]) => {
@@ -66,7 +76,11 @@ export const PreviewProvider = ({ children }: PreviewProviderProps) => {
     }),
     [counts, begin],
   );
-  return <PendingContext value={value}>{children}</PendingContext>;
+  return (
+    <DraftContext value={{ draft, update }}>
+      <PendingContext value={value}>{children}</PendingContext>
+    </DraftContext>
+  );
 };
 
 /**

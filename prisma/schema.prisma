@@ -229,6 +229,8 @@ model VenueSettings {
   wifiUrl               String?       @map("wifi_url")
   bannerAssetId         String?       @map("banner_asset_id") @db.Uuid
   /// One of the guest apps' theme presets: default, berry or forest.
+  colors                Json          @default("{}")
+  walletLocation        Json?         @map("wallet_location")
   themePreset           String        @default("default") @map("theme_preset")
   /// Overrides the preset's font: bricolage, dm-sans, manrope, serif or system.
   font                  String?

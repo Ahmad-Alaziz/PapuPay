@@ -22,11 +22,29 @@ export const guestOptionsSchema = z.object({
     }),
 });
 
+export const colorKeys = ["ink", "accent", "background", "surface", "muted"] as const;
+export const colorsSchema = z.partialRecord(z.enum(colorKeys), z.string().regex(/^#[0-9a-f]{6}$/i));
+export const pinSchema = z.object({
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+});
+
 export const menuItemsSchema = z
   .array(
     z.object({
       id: z.uuid(),
       name: z.string().trim().min(1).max(100),
+      summary: z.string().trim().max(180).optional(),
+      translations: z
+        .partialRecord(
+          z.enum(["en", "ar", "uk", "ru"]),
+          z.object({
+            name: z.string().trim().max(100),
+            summary: z.string().trim().max(180),
+            description: z.string().trim().max(700),
+          }),
+        )
+        .optional(),
       description: z.string().trim().max(700),
       kcal: z.number().int().min(0).max(99999).nullable(),
       allergens: z.string().trim().max(300),

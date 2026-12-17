@@ -10,32 +10,11 @@ struct VenueDessertMenu: View {
   let language: GuestLanguage
   let palette: VenueGuestPalette
   @Environment(\.dynamicTypeSize) private var typeSize
-  let kcalPerServing: [String: Int]
+  let venue: VenueGuestLink
+  let desserts: [GuestMenuDish]
+  let isPolish: Bool
   @State private var presentation: Presentation?
-
-  private struct Dessert: Identifiable, Decodable {
-    struct Copy: Decodable {
-      let name: String
-      let summary: String
-      let description: String
-    }
-    let id: String
-    let pl: Copy
-    let en: Copy
-    let ru: Copy
-    let uk: Copy
-    let ar: Copy
-
-    func text(for language: GuestLanguage) -> Copy {
-      switch language {
-      case .pl: pl
-      case .en: en
-      case .ru: ru
-      case .uk: uk
-      case .ar: ar
-      }
-    }
-  }
+  private typealias Dessert = GuestMenuDish
 
   private enum Presentation: Identifiable {
     case original
@@ -49,13 +28,6 @@ struct VenueDessertMenu: View {
     }
   }
 
-  private static let desserts: [Dessert] = {
-    guard let url = Bundle.main.url(forResource: "desserts", withExtension: "json"),
-      let data = try? Data(contentsOf: url)
-    else { return [] }
-    return (try? JSONDecoder().decode([Dessert].self, from: data)) ?? []
-  }()
-
   private func t(_ pl: String, _ en: String, _ ru: String, _ uk: String, _ ar: String) -> String {
     language.text(pl, en, ru, uk, ar)
   }
@@ -63,11 +35,8 @@ struct VenueDessertMenu: View {
     ScrollView {
       LazyVStack(alignment: .leading, spacing: 0) {
         VenueHeading(
-          title: t(
-            "Menu deserów", "Dessert menu", "Меню десертов", "Меню десертів", "قائمة الحلويات"),
-          subtitle: t(
-            "Zamów przy ladzie", "Order at the counter", "Закажите у стойки",
-            "Замовляйте біля стійки", "اطلب عند الصندوق"),
+          title: t("Menu", "Menu", "Меню", "Меню", "قائمة الطعام"),
+          subtitle: nil,
           palette: palette
         )
         .padding(.bottom, 18)
@@ -75,21 +44,18 @@ struct VenueDessertMenu: View {
           repeating: GridItem(.flexible(), spacing: 12, alignment: .top),
           count: typeSize.isAccessibilitySize ? 1 : 2)
         LazyVGrid(columns: columns, spacing: 14) {
-          ForEach(Self.desserts) { dessert in
+          ForEach(desserts) { dessert in
             let words = dessert.text(for: language)
             Button {
               presentation = .dessert(dessert)
             } label: {
               VenueDessertTile(
-                id: dessert.id, title: words.name, summary: words.summary, palette: palette)
+                photo: venue.imageURL(dessert.photoUrl), title: words.name, summary: words.summary,
+                palette: palette)
             }
             .buttonStyle(GuestActionPress(prominent: true, cornerRadius: 22))
             .accessibilityLabel(words.name)
             .accessibilityValue(words.summary)
-            .accessibilityHint(
-              t(
-                "Otwiera szczegóły deseru", "Opens dessert details", "Открывает описание десерта",
-                "Відкриває опис десерту", "يفتح تفاصيل الحلوى"))
           }
         }
         VStack(alignment: .leading, spacing: 9) {
@@ -98,10 +64,7 @@ struct VenueDessertMenu: View {
               presentation = .original
             } label: {
               Label(
-                t(
-                  "Oryginalne menu (PDF)", "Original Polish menu (PDF)",
-                  "Оригинальное меню по-польски (PDF)", "Оригінальне меню польською (PDF)",
-                  "القائمة الأصلية بالبولندية (PDF)"),
+                t("Menu (PDF)", "Menu (PDF)", "Меню (PDF)", "Меню (PDF)", "قائمة الطعام (PDF)"),
                 systemImage: "doc.text"
               )
               .font(.footnote.weight(.semibold))
@@ -131,7 +94,7 @@ struct VenueDessertMenu: View {
       case .original:
         NavigationStack {
           VenuePDFMenu(
-            url: nil, fallback: original, language: language, isPolish: true, palette: palette
+            url: original, fallback: nil, language: language, isPolish: isPolish, palette: palette
           )
           .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -147,12 +110,20 @@ struct VenueDessertMenu: View {
 
   private func dessertDetail(_ dessert: Dessert) -> some View {
     let words = dessert.text(for: language)
-    let hasFacts = language != .pl || kcalPerServing[dessert.id] != nil
+    let hasFacts = language != .pl || dessert.kcal != nil
     return ScrollView {
       VStack(alignment: .leading, spacing: 10) {
         Color(hex: "F5F4F9")
-          .frame(height: 227)
-          .overlay { Image(dessert.id).resizable().scaledToFill() }
+          .frame(height: dessert.photoUrl == nil ? 48 : 227)
+          .overlay {
+            if let url = venue.imageURL(dessert.photoUrl) {
+              AsyncImage(url: url) { image in
+                image.resizable().scaledToFit()
+              } placeholder: {
+                ProgressView()
+              }
+            }
+          }
           .clipShape(.rect(cornerRadius: 24))
           .accessibilityHidden(true)
           .overlay(alignment: .topTrailing) {
@@ -177,9 +148,14 @@ struct VenueDessertMenu: View {
             t(
               "W polskim menu", "On the Polish menu", "В польском меню", "У польському меню",
               "الاسم في القائمة البولندية"),
-            value: dessert.pl.name)
+            value: dessert.name)
         }
-        if let kcal = kcalPerServing[dessert.id] {
+        if !dessert.allergens.isEmpty {
+          menuFact(
+            t("Alergeny", "Allergens", "Аллергены", "Алергени", "مسببات الحساسية"),
+            value: dessert.allergens)
+        }
+        if let kcal = dessert.kcal {
           menuFact(
             t(
               "Wartość energetyczna porcji", "Energy per serving", "Энергетическая ценность порции",
@@ -764,7 +740,7 @@ struct VenueLoyaltyView: View {
   private func stampFace(_ card: VenueLoyaltyCard?) -> some View {
     let fruitWidth: CGFloat = typeSize.isAccessibilitySize ? 72 : (typeSize >= .xxLarge ? 100 : 116)
     let balance = card?.stamps ?? 0
-    let goal = card?.goal ?? program?.stampsRequired ?? (isSweeto ? 6 : 0)
+    let goal = card?.goal ?? program?.stampsRequired ?? 0
     let summary =
       if let card {
         showingSavedBalance
@@ -1868,64 +1844,6 @@ struct VenueWiFiHelp: View {
     )
     .accessibilityValue(
       copied ? t("Skopiowano", "Copied", "Скопировано", "Скопійовано", "تم النسخ") : "")
-  }
-}
-
-struct GuestPhotoMenu: View {
-  let items: [GuestMenuDish]
-  let venue: VenueGuestLink
-  let palette: VenueGuestPalette
-  let pdf: URL?
-  @State private var document = false
-  var body: some View {
-    ScrollView {
-      LazyVStack(alignment: .leading, spacing: 18) {
-        VenueHeading(
-          title: palette.language.text("Menu", "Menu", "Меню", "Меню", "قائمة الطعام"),
-          subtitle: nil,
-          palette: palette)
-        ForEach(items) { dish in
-          VStack(alignment: .leading, spacing: 0) {
-            if let url = venue.imageURL(dish.photoUrl) {
-              AsyncImage(url: url) { phase in
-                if let image = phase.image {
-                  image.resizable().scaledToFit()
-                } else if phase.error == nil {
-                  ProgressView().frame(maxWidth: .infinity, minHeight: 140)
-                }
-              }.frame(maxWidth: .infinity).background(palette.peach.opacity(0.26))
-                .accessibilityHidden(true)
-            }
-            VStack(alignment: .leading, spacing: 8) {
-              Text(dish.name).font(palette.display(.title2)).accessibilityAddTraits(.isHeader)
-              if !dish.description.isEmpty { Text(dish.description).foregroundStyle(palette.muted) }
-              if let kcal = dish.kcal {
-                Text(String(kcal) + " kcal").font(.footnote.bold()).padding(.horizontal, 12)
-                  .padding(.vertical, 6).background(palette.peach, in: .capsule)
-              }
-              if !dish.allergens.isEmpty {
-                Text(
-                  palette.language.text(
-                    "Alergeny", "Allergens", "Аллергены", "Алергени", "مسببات الحساسية") + ": "
-                    + dish.allergens
-                ).font(.subheadline.weight(.medium))
-              }
-            }.padding(18)
-          }.frame(maxWidth: .infinity, alignment: .leading).background(palette.surface).clipShape(
-            .rect(cornerRadius: 24)
-          ).overlay { RoundedRectangle(cornerRadius: 24).strokeBorder(palette.line) }
-        }
-        if pdf != nil {
-          VenueNativeButton(title: "Menu (PDF)", systemImage: "doc.text", palette: palette) {
-            document = true
-          }
-        }
-      }.padding(20).frame(maxWidth: 560)
-    }.foregroundStyle(palette.ink).background(palette.paper.ignoresSafeArea())
-      .sheet(isPresented: $document) {
-        VenuePDFMenu(
-          url: pdf, fallback: nil, language: palette.language, isPolish: false, palette: palette)
-      }
   }
 }
 

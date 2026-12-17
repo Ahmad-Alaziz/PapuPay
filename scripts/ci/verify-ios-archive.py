@@ -29,7 +29,7 @@ for bundle, identifier in bundles.items():
     assert launch.get("UIColorName") == "GuestLaunchPaper", f"Missing launch paper: {bundle}"
     assert info["CFBundleIdentifier"] == identifier, f"Wrong identifier: {bundle}"
     assert info["CFBundleVersion"] == expected_version, f"Wrong build number: {bundle}"
-    assert info["CFBundleShortVersionString"] == "1.0", f"Wrong marketing version: {bundle}"
+    assert info["CFBundleShortVersionString"] == "1.1", f"Wrong marketing version: {bundle}"
     assert (bundle / info["CFBundleExecutable"]).is_file(), f"Missing executable: {bundle}"
     assert (bundle / "PrivacyInfo.xcprivacy").is_file(), f"Missing privacy manifest: {bundle}"
     assert (bundle / "Frameworks/RiveRuntime.framework/RiveRuntime").is_file(), (
@@ -39,7 +39,6 @@ for bundle, identifier in bundles.items():
         "Assets.car",
         "PapuDisplay-ExtraBold.ttf",
         "PapuPoster.ttf",
-        "sweeto-crunch.jpg",
         "sweeto-pass.riv",
         "suggestion-box.riv",
         "suggestion-idle.png",

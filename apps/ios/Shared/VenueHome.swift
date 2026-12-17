@@ -3,7 +3,7 @@ import SwiftUI
 /// One venue experience for the installed app and its App Clip.
 struct VenueHome<Header: View, Cover: View, Footer: View>: View {
   let palette: VenueGuestPalette
-  let showBowl: Bool
+  let hasPhoto: Bool
   let hasMenu: Bool
   let stamps: VenueLoyaltyCard?
   let goal: Int?
@@ -51,11 +51,7 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
         VStack(spacing: 0) {
           ZStack(alignment: .top) {
             Group {
-              if showBowl {
-                CrunchCover(palette: palette)
-              } else {
-                cover()
-              }
+              cover()
             }
             .frame(height: heroHeight)
             .clipShape(VenueWave())
@@ -66,7 +62,7 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
               .frame(maxWidth: 560)
           }
           .overlay {
-            if showBowl && hasMenu {
+            if hasPhoto && hasMenu {
               NavigationLink(value: VenueGuestScreen.menu) {
                 Color.clear.contentShape(.rect)
               }
@@ -346,10 +342,9 @@ private struct VenueWave: Shape {
   }
 }
 
-private struct CrunchCover: View {
-  private static let photo = Bundle.main.path(forResource: "sweeto-crunch", ofType: "jpg")
-    .flatMap(UIImage.init(contentsOfFile:))
+struct VenuePhotoCover: View {
   let palette: VenueGuestPalette
+  let photo: Image
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @State private var arrived = false
 
@@ -358,25 +353,19 @@ private struct CrunchCover: View {
       let size = frame.size
       ZStack {
         palette.forest
-        Group {
-          if let photo = Self.photo {
-            Image(uiImage: photo).resizable().scaledToFill()
-          } else {
-            Image("menu-crunch-bowl").resizable().scaledToFill()
-          }
-        }
-        .frame(width: size.width, height: size.width)
-        .mask(
-          LinearGradient(
-            stops: [
-              .init(color: .clear, location: 0.19),
-              .init(color: .black, location: 0.285),
-              .init(color: .black, location: 0.94),
-              .init(color: .clear, location: 1),
-            ],
-            startPoint: .top, endPoint: .bottom)
-        )
-        .offset(y: (size.height - size.width) / 2 - 12)
+        photo.resizable().scaledToFill()
+          .frame(width: size.width, height: size.width)
+          .mask(
+            LinearGradient(
+              stops: [
+                .init(color: .clear, location: 0.19),
+                .init(color: .black, location: 0.285),
+                .init(color: .black, location: 0.94),
+                .init(color: .clear, location: 1),
+              ],
+              startPoint: .top, endPoint: .bottom)
+          )
+          .offset(y: (size.height - size.width) / 2 - 12)
         ForEach(0..<3) { index in
           Image(systemName: "sparkle")
             .font(.system(size: [24, 13, 23][index], weight: .black))
@@ -425,37 +414,32 @@ struct VenueHeading: View {
 }
 
 struct VenueDessertTile: View {
-  let id: String
+  let photo: URL?
   let title: String
   let summary: String
   let palette: VenueGuestPalette
   @Environment(\.dynamicTypeSize) private var typeSize
 
-  private var backdrop: Color {
-    switch id {
-    case "menu-matylda": Color(hex: "FFE2CC")
-    case "menu-crunch-bowl": palette.line
-    case "menu-san-sebastian": palette.peach
-    default: palette.paper
-    }
-  }
-
   var body: some View {
     VStack(alignment: .leading, spacing: 0) {
-      backdrop
-        .frame(height: typeSize.isAccessibilitySize ? 210 : 124)
-        .overlay {
-          Image(id).resizable().scaledToFit()
-            .scaleEffect(id == "menu-crunch-bowl" ? 1.05 : 1.24)
-            .blendMode(.darken)
-        }
-        .clipped()
-        .overlay(alignment: .bottomTrailing) {
-          Image(systemName: "arrow.up.right")
-            .font(.system(size: 13, weight: .bold)).frame(width: 31, height: 31)
-            .background(palette.surface, in: .circle).padding(9)
-        }
-        .accessibilityHidden(true)
+      if let photo {
+        palette.peach.opacity(0.23)
+          .frame(height: typeSize.isAccessibilitySize ? 210 : 124)
+          .overlay {
+            AsyncImage(url: photo) { image in
+              image.resizable().scaledToFit()
+            } placeholder: {
+              ProgressView()
+            }
+          }
+          .clipped()
+          .overlay(alignment: .bottomTrailing) {
+            Image(systemName: "arrow.up.right")
+              .font(.system(size: 13, weight: .bold)).frame(width: 31, height: 31)
+              .background(palette.surface, in: .circle).padding(9)
+          }
+          .accessibilityHidden(true)
+      }
       VStack(alignment: .leading, spacing: 5) {
         Text(title)
           .font(

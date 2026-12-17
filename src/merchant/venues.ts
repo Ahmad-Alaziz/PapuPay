@@ -1,5 +1,5 @@
 import "server-only";
-import { featuresSchema, menuItemsSchema } from "./guest-options";
+import { colorsSchema, pinSchema, featuresSchema, menuItemsSchema } from "./guest-options";
 import { cache } from "react";
 import { notFound } from "next/navigation";
 import { canEditSettings, requireOrganization, requireOrganizationById } from "./auth/organization";
@@ -60,6 +60,7 @@ export const getVenueDraft = cache(async (venueId: string) => {
   const features = featuresSchema.partial().parse(settings?.guestFeatures ?? {});
   const assetIds = [
     ...items.map((item) => item.photoId),
+    settings?.logoWhiteAssetId,
     settings?.logoAssetId,
     settings?.bannerAssetId,
     settings?.menuPdfPlAssetId,
@@ -107,6 +108,9 @@ export const getVenueDraft = cache(async (venueId: string) => {
     wifiUrl: settings?.wifiUrl ?? "",
     address: settings?.address ?? "",
     mapUrl: settings?.mapUrl ?? "",
+    colors: colorsSchema.catch({}).parse(settings?.colors),
+    walletLocation: pinSchema.safeParse(settings?.walletLocation).data,
+    logoWhite: asset(settings?.logoWhiteAssetId),
     logo: asset(settings?.logoAssetId),
     banner: asset(settings?.bannerAssetId),
     themePreset: preset,

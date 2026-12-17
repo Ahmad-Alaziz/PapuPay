@@ -13,7 +13,6 @@ import {
   VenueLanguage,
   VenueMark,
   guestAppearance,
-  sweetoLogo,
   type GuestHomeBalance,
 } from "./GuestHome";
 import { isGuestLanguage, type Language } from "./catalog";
@@ -200,9 +199,6 @@ export const GuestApp = () => {
     wallet: t.walletTitle,
   };
   const screenTitle = titles[view];
-  const isSweeto = id === "sweeto";
-  const defaultSweetoLogo =
-    isSweeto && venue?.logoUrl === sweetoLogo && venue.name.toLowerCase() === "sweeto";
   const parentView: View | undefined = history.state?.papupayParentView;
   const path = (next: Exclude<View, "missing">) => {
     const base = id ? guestPath(next, id) : location.pathname;
@@ -352,17 +348,9 @@ export const GuestApp = () => {
                         >
                           <ArrowLeft size={19} aria-hidden="true" />
                         </button>
-                        {defaultSweetoLogo ? (
-                          <span
-                            className="guest-destination-venue"
-                            role="img"
-                            aria-label={venue.name}
-                          />
-                        ) : (
-                          <span className="guest-destination-venue guest-destination-custom-venue">
-                            <VenueMark venue={venue} />
-                          </span>
-                        )}
+                        <span className="guest-destination-venue guest-destination-custom-venue">
+                          <VenueMark venue={venue} />
+                        </span>
                         <VenueLanguage language={language} onChange={changeLanguage} />
                       </header>
                     ) : undefined

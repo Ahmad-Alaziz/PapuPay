@@ -1,11 +1,13 @@
 "use client";
-import { useState, useTransition, type ReactNode } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { BookOpen, Heart, MessageSquareText, Wifi, Star, Plus, Trash2 } from "lucide-react";
 import { saveGuestOptions, saveMenuItems } from "@/merchant/actions/venue-settings";
 import type { GuestOptions, MenuEntry } from "@/merchant/guest-options";
 import type { DashboardDictionary, DashboardLocale } from "@/merchant/i18n";
 import { experienceCopy } from "./experience-copy";
 import { Panel, Field, Notice } from "./form";
+import { useGuestDraft } from "./preview-swap";
+import { menuLanguages, type MenuLanguage } from "@/merchant/venue-rules";
 import { AssetUpload } from "./asset-upload";
 
 interface Props {
@@ -70,6 +72,8 @@ export const GuestOptionsForm = ({
 }: { initial: GuestOptions; labels: DashboardDictionary["nav"] } & Props) => {
   const t = experienceCopy(locale);
   const [value, setValue] = useState(initial);
+  const { update } = useGuestDraft();
+  useEffect(() => update(value), [update, value]);
   const icons = {
     menu: BookOpen,
     loyalty: Heart,
@@ -157,6 +161,14 @@ export const MenuEditor = ({
 }: { initial: Row[]; upload: DashboardDictionary["venue"]["upload"] } & Props) => {
   const t = experienceCopy(locale);
   const [rows, setRows] = useState(initial);
+  const [language, setLanguage] = useState<MenuLanguage>("pl");
+  const shortLabel = {
+    en: "Short description",
+    pl: "Krótki opis",
+    ar: "وصف قصير",
+    uk: "Короткий опис",
+    ru: "Краткое описание",
+  }[locale];
   const change = (id: string, fields: Partial<Row>) =>
     setRows((previous) => previous.map((row) => (row.id === id ? { ...row, ...fields } : row)));
   return (
@@ -166,86 +178,132 @@ export const MenuEditor = ({
         save={() =>
           saveMenuItems(
             venueId,
-            rows.map(({ id, name, description, kcal, allergens, photoId }) => ({
-              id,
-              name,
-              description,
-              kcal,
-              allergens,
-              photoId,
-            })),
+            rows.map(
+              ({ id, name, summary, translations, description, kcal, allergens, photoId }) => ({
+                summary,
+                translations,
+                id,
+                name,
+                description,
+                kcal,
+                allergens,
+                photoId,
+              }),
+            ),
           )
         }
       >
-        {rows.map((row, index) => (
-          <div key={row.id} className="grid gap-4 rounded-3xl border border-border p-4">
-            <div className="flex items-center justify-between">
-              <strong>
-                {index + 1}. {row.name}
-              </strong>
-              <button
-                type="button"
-                className="rounded-full p-3 text-destructive hover:bg-destructive/10"
-                aria-label={upload.remove + " " + row.name}
-                onClick={() => setRows(rows.filter((r) => r.id !== row.id))}
-              >
-                <Trash2 size={18} />
-              </button>
-            </div>
-            <AssetUpload
-              kind="MENU_IMAGE"
-              venueId={venueId}
-              labels={upload}
-              title={row.name || t.dishes}
-              current={row.photo}
-              onPhoto={(photo) => change(row.id, { photo, photoId: photo?.id ?? null })}
-              hint="PNG, JPEG, WebP · 5 MB"
-              accept="image/png,image/jpeg,image/webp"
-            />
-            <Field
-              id={row.id}
-              label={t.name}
-              required
-              maxLength={100}
-              value={row.name}
-              onChange={(e) => change(row.id, { name: e.target.value })}
-            />
-            <label className="grid gap-2 text-sm font-semibold">
-              {t.description}
-              <textarea
-                className="min-h-24 rounded-2xl border border-border bg-white/70 p-4 text-base font-normal"
-                maxLength={700}
-                value={row.description}
-                onChange={(e) => change(row.id, { description: e.target.value })}
+        <div className="flex flex-wrap gap-1 rounded-2xl bg-secondary p-1.5">
+          {menuLanguages.map((code) => (
+            <button
+              type="button"
+              key={code}
+              aria-pressed={language === code}
+              className="flex-1 rounded-xl px-2 py-2 text-sm font-bold uppercase text-leaf aria-pressed:bg-white aria-pressed:shadow-sm"
+              onClick={() => setLanguage(code)}
+            >
+              {code}
+            </button>
+          ))}
+        </div>
+        {rows.map((row, index) => {
+          const translation = language === "pl" ? row : row.translations?.[language];
+          const updateText = (key: "name" | "summary" | "description", value: string) => {
+            if (language === "pl") {
+              change(row.id, { [key]: value });
+              return;
+            }
+            change(row.id, {
+              translations: {
+                ...row.translations,
+                [language]: {
+                  name: translation?.name ?? "",
+                  summary: translation?.summary ?? "",
+                  description: translation?.description ?? "",
+                  [key]: value,
+                },
+              },
+            });
+          };
+          return (
+            <div key={row.id} className="grid gap-4 rounded-3xl border border-border p-4">
+              <div className="flex items-center justify-between">
+                <strong>
+                  {index + 1}. {translation?.name || row.name}
+                </strong>
+                <button
+                  type="button"
+                  className="rounded-full p-3 text-destructive hover:bg-destructive/10"
+                  aria-label={upload.remove + " " + row.name}
+                  onClick={() => setRows(rows.filter((r) => r.id !== row.id))}
+                >
+                  <Trash2 size={18} />
+                </button>
+              </div>
+              <AssetUpload
+                kind="MENU_IMAGE"
+                venueId={venueId}
+                labels={upload}
+                title={row.name || t.dishes}
+                current={row.photo}
+                onPhoto={(photo) => change(row.id, { photo, photoId: photo?.id ?? null })}
+                hint="PNG, JPEG, WebP · 5 MB"
+                accept="image/png,image/jpeg,image/webp"
               />
-            </label>
-            <div className="grid gap-3 sm:grid-cols-[7rem_1fr]">
               <Field
-                id={row.id + "-kcal"}
-                label="kcal"
-                type="number"
-                min={0}
-                max={99999}
-                value={row.kcal ?? ""}
-                onChange={(e) =>
-                  change(row.id, { kcal: e.target.value === "" ? null : Number(e.target.value) })
-                }
+                id={row.id}
+                label={t.name}
+                required={language === "pl"}
+                maxLength={100}
+                value={translation?.name ?? ""}
+                onChange={(e) => updateText("name", e.target.value)}
               />
               <Field
-                id={row.id + "-allergens"}
-                label={t.allergens}
-                maxLength={300}
-                value={row.allergens}
-                onChange={(e) => change(row.id, { allergens: e.target.value })}
+                id={row.id + "-summary"}
+                label={shortLabel}
+                maxLength={180}
+                value={translation?.summary ?? ""}
+                onChange={(e) => updateText("summary", e.target.value)}
               />
+              <label className="grid gap-2 text-sm font-semibold">
+                {t.description}
+                <textarea
+                  className="min-h-24 rounded-2xl border border-border bg-white/70 p-4 text-base font-normal"
+                  maxLength={700}
+                  dir="auto"
+                  value={translation?.description ?? ""}
+                  onChange={(e) => updateText("description", e.target.value)}
+                />
+              </label>
+              <div className="grid gap-3 sm:grid-cols-[7rem_1fr]">
+                <Field
+                  id={row.id + "-kcal"}
+                  label="kcal"
+                  type="number"
+                  min={0}
+                  max={99999}
+                  value={row.kcal ?? ""}
+                  onChange={(e) =>
+                    change(row.id, { kcal: e.target.value === "" ? null : Number(e.target.value) })
+                  }
+                />
+                <Field
+                  id={row.id + "-allergens"}
+                  label={t.allergens}
+                  maxLength={300}
+                  value={row.allergens}
+                  onChange={(e) => change(row.id, { allergens: e.target.value })}
+                />
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
         <button
           type="button"
           className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-leaf/40 p-4 font-semibold text-leaf hover:bg-secondary"
           disabled={rows.length >= 80}
-          onClick={() =>
+          onClick={() => {
+            setLanguage("pl");
             setRows([
               ...rows,
               {
@@ -257,8 +315,8 @@ export const MenuEditor = ({
                 allergens: "",
                 kcal: null,
               },
-            ])
-          }
+            ]);
+          }}
         >
           <Plus size={18} />
           {t.add}

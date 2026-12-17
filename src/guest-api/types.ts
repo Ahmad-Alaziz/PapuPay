@@ -133,6 +133,10 @@ export interface GuestFeatures {
 }
 
 export interface MenuItem {
+  summary?: string;
+  translations?: Partial<
+    Record<"en" | "ru" | "uk" | "ar", { name: string; summary: string; description: string }>
+  >;
   id: string;
   name: string;
   description: string;
@@ -150,6 +154,7 @@ export interface VenueSettings {
   name: string;
   address?: string;
   mapUrl?: string | null;
+  logoWhiteUrl?: string | null;
   logoUrl?: string | null;
   photoUrl?: string | null;
   walletLocation?: { latitude: number; longitude: number } | null;

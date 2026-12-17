@@ -7,7 +7,7 @@ struct GuestChecks {
     let origin = URL(string: "https://papupay.com")!
     let venue = VenueGuestLink(origin: origin, slug: "cafe-lumi")
     let links: [(String, VenueGuestScreen?)] = [
-      ("go/cafe-lumi/table", nil), ("go/cafe-lumi/menu", .menu),
+      ("go/cafe-lumi", nil), ("go/cafe-lumi/table", nil), ("go/cafe-lumi/menu", .menu),
       ("go/cafe-lumi/counter", .checkout), ("v/cafe-lumi", nil),
       ("v/cafe-lumi/menu", .menu), ("v/cafe-lumi/card", .card),
       ("v/cafe-lumi/wallet", .card), ("v/cafe-lumi/wifi", .wifi),
@@ -23,7 +23,7 @@ struct GuestChecks {
     }
     for path in [
       "go/cafe-lumi/kitchen", "v/cafe-lumi/checkout", "go/invalid_slug/table",
-      "v/cafe-lumi/restore", "go/cafe-lumi",
+      "v/cafe-lumi/restore",
     ] {
       precondition(VenueGuestLink.parse(origin.appending(path: path)) == nil, path)
     }

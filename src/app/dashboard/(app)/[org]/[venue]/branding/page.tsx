@@ -70,6 +70,29 @@ const Branding = async ({
         />
       </Panel>
 
+      <Panel
+        id="logo-dark-title"
+        title={
+          {
+            en: "Logo on dark backgrounds",
+            pl: "Logo na ciemnym tle",
+            uk: "Логотип на темному тлі",
+            ru: "Логотип на тёмном фоне",
+            ar: "الشعار على الخلفيات الداكنة",
+          }[locale]
+        }
+      >
+        <AssetUpload
+          venueId={venue.id}
+          kind="LOGO_WHITE"
+          current={draft.logoWhite}
+          surface="dark"
+          accept={imageTypes}
+          hint={t.venue.upload.imageHint}
+          labels={t.venue.upload}
+          title={copy.logoTitle}
+        />
+      </Panel>
       <BrandingForm
         venueId={venue.id}
         defaults={{
@@ -77,6 +100,7 @@ const Branding = async ({
           address: draft.address,
           mapUrl: draft.mapUrl,
           themePreset: draft.themePreset,
+          colors: draft.colors,
           font: (draft.font ?? "theme") as BrandingValues["font"],
         }}
       />

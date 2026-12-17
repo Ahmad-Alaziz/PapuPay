@@ -18,6 +18,7 @@ export const guestRoute = (pathname: string): GuestRoute => {
     /^\/v\/([a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?)(?:\/(menu|card|reviews|feedback|wifi|wallet|restore))?$/,
   );
   if (venue) return { view: (venue[2] || "home") as View };
+  if (/^\/go\/[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/.test(path)) return { view: "home" };
   const placement = path.match(
     /^\/go\/[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?\/(table|counter|menu)$/,
   );

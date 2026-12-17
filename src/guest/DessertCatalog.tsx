@@ -1,10 +1,17 @@
 import { ChevronRight, FileText, X } from "papu-guest-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import desserts from "../../public/assets/sweeto/desserts.json";
+import type { MenuItem as Dessert } from "@/guest-api/types";
 import type { Language } from "./catalog";
 import { useVenue } from "./VenueContext";
 
-type Dessert = (typeof desserts)[number];
+const localized = (dish: Dessert, language: Language) => {
+  const text = language === "pl" ? null : dish.translations?.[language];
+  return {
+    name: text?.name || dish.name,
+    description: text?.description || dish.description,
+    summary: text?.summary || text?.description || dish.summary || dish.description,
+  };
+};
 const copy = {
   pl: {
     title: "Menu deserów",
@@ -60,7 +67,7 @@ interface Presentation {
   origin?: DOMRect;
 }
 
-const dessertFromHistory = () => {
+const dessertFromHistory = (desserts: Dessert[]) => {
   const marker = history.state?.[dessertOverlayHistoryKey];
   return marker?.kind === "photo"
     ? desserts.find((dessert) => dessert.id === marker.id)
@@ -125,7 +132,7 @@ const DessertDetail = ({
   returnFocus: () => void;
 }) => {
   const t = copy[language];
-  const { name, description } = dessert[language];
+  const { name, description } = localized(dessert, language);
   const host = useRef<HTMLDialogElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const focus = useRef(returnFocus);
@@ -178,23 +185,41 @@ const DessertDetail = ({
             <X size={20} aria-hidden="true" />
           </button>
         </div>
-        <img
-          className="papu-menu-detail-photo"
-          src={dessert.photo}
-          alt=""
-          width={589}
-          height={440}
-        />
+        {dessert.photoUrl && (
+          <img
+            className="papu-menu-detail-photo"
+            src={dessert.photoUrl ?? undefined}
+            alt=""
+            width={589}
+            height={440}
+          />
+        )}
         <h2 id="papu-menu-detail-title" className="papu-menu-detail-title">
           {name}
         </h2>
         <p className="papu-menu-detail-description">{description}</p>
+        {dessert.allergens && (
+          <p className="papu-menu-detail-description">
+            <strong>
+              {
+                {
+                  en: "Allergens",
+                  pl: "Alergeny",
+                  ar: "مسببات الحساسية",
+                  ru: "Аллергены",
+                  uk: "Алергени",
+                }[language]
+              }
+            </strong>{" "}
+            · {dessert.allergens}
+          </p>
+        )}
         {(language !== "pl" || kcal !== undefined) && (
           <dl className="papu-menu-facts">
             {language !== "pl" && (
               <div>
                 <dt>{t.polish}</dt>
-                <dd lang="pl">{dessert.pl.name}</dd>
+                <dd lang="pl">{dessert.name}</dd>
               </div>
             )}
             {kcal !== undefined && (
@@ -217,22 +242,23 @@ export const DessertCatalog = ({
   onOriginal,
 }: {
   language: Language;
-  onOriginal: () => void;
+  onOriginal?: () => void;
 }) => {
   const { venue } = useVenue();
+  const desserts = venue.menuItems!;
   const t = copy[language];
   const heading = useRef<HTMLHeadingElement>(null);
   const triggers = useRef(new Map<string, HTMLButtonElement>());
   const closing = useRef(false);
   const [presentation, setPresentation] = useState<Presentation | null>(() => {
-    const dessert = dessertFromHistory();
+    const dessert = dessertFromHistory(desserts);
     return dessert ? { dessert } : null;
   });
 
   useEffect(() => {
     const restore = () => {
       closing.current = false;
-      const dessert = dessertFromHistory();
+      const dessert = dessertFromHistory(desserts);
       setPresentation(
         dessert
           ? {
@@ -247,7 +273,7 @@ export const DessertCatalog = ({
     };
     window.addEventListener("popstate", restore);
     return () => window.removeEventListener("popstate", restore);
-  }, []);
+  }, [desserts]);
 
   const open = (dessert: Dessert, trigger: HTMLButtonElement) => {
     history.pushState(
@@ -265,7 +291,7 @@ export const DessertCatalog = ({
 
   const close = () => {
     if (closing.current) return;
-    if (dessertFromHistory()) {
+    if (dessertFromHistory(desserts)) {
       closing.current = true;
       history.back();
     } else setPresentation(null);
@@ -279,13 +305,12 @@ export const DessertCatalog = ({
     >
       <header className="papu-dessert-heading">
         <h2 id="papu-dessert-title" ref={heading} tabIndex={-1}>
-          {t.title}
+          {{ ar: "قائمة الطعام", en: "Menu", pl: "Menu", ru: "Меню", uk: "Меню" }[language]}
         </h2>
-        <p>{t.intro}</p>
       </header>
       <ul className="papu-dessert-list" role="list">
         {desserts.map((dessert) => {
-          const { name, summary } = dessert[language];
+          const { name, summary } = localized(dessert, language);
           return (
             <li className="papu-dessert-item" key={dessert.id}>
               <button
@@ -300,9 +325,17 @@ export const DessertCatalog = ({
                 aria-describedby={dessert.id + "-summary"}
                 onClick={(event) => open(dessert, event.currentTarget)}
               >
-                <span className="papu-menu-thumbnail">
-                  <img src={dessert.photo} alt="" width={589} height={440} decoding="async" />
-                </span>
+                {dessert.photoUrl && (
+                  <span className="papu-menu-thumbnail">
+                    <img
+                      src={dessert.photoUrl ?? undefined}
+                      alt=""
+                      width={589}
+                      height={440}
+                      decoding="async"
+                    />
+                  </span>
+                )}
                 <span className="papu-dessert-info">
                   <strong>{name}</strong>
                   <span id={dessert.id + "-summary"}>{summary}</span>
@@ -313,18 +346,20 @@ export const DessertCatalog = ({
           );
         })}
       </ul>
-      <footer className="papu-dessert-footer">
-        <button className="papu-dessert-archive" type="button" onClick={onOriginal}>
-          <FileText size={16} aria-hidden="true" />
-          {t.original}
-        </button>
-      </footer>
+      {onOriginal && (
+        <footer className="papu-dessert-footer">
+          <button className="papu-dessert-archive" type="button" onClick={onOriginal}>
+            <FileText size={16} aria-hidden="true" />
+            Menu (PDF)
+          </button>
+        </footer>
+      )}
       {presentation && (
         <DessertDetail
           key={presentation.dessert.id}
           dessert={presentation.dessert}
           language={language}
-          kcal={venue.dessertKcalPerServing?.[presentation.dessert.id]}
+          kcal={presentation.dessert.kcal ?? undefined}
           origin={presentation.origin}
           onClose={close}
           returnFocus={() => {

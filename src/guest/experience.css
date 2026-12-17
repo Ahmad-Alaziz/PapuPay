@@ -24,10 +24,15 @@
   display: grid;
   place-items: center;
   height: clamp(315px, 53.5svh, 510px);
-  height: clamp(315px, calc(var(--guest-viewport-height) * 0.535), 510px);
+  height: clamp(280px, calc(var(--guest-viewport-height) * 0.535), 510px);
   overflow: hidden;
   background: var(--guest-green);
   border-radius: 0 0 46% 46% / 0 0 8% 8%;
+}
+@media (max-height: 800px) {
+  .venue-photo {
+    height: clamp(265px, calc(var(--guest-viewport-height) - 390px), 405px);
+  }
 }
 .venue-photo::after {
   content: "";
@@ -43,9 +48,14 @@
   position: absolute;
   object-fit: cover;
 }
-.venue-photo[data-mode="sweeto"] .venue-image {
-  object-fit: contain;
-  mask-image: linear-gradient(transparent 6%, black 29%, black 91%, transparent);
+/* Match the native square cover, anchored above the overlapping menu.
+   Fade past the baked-in top edge, even on a widescreen viewport. */
+.venue-photo[data-mode="full"] .venue-image {
+  inset: auto 0 12px;
+  height: auto;
+  aspect-ratio: 1;
+  max-width: none;
+  mask-image: linear-gradient(transparent 19%, black 29%, black 94%, transparent);
 }
 .venue-photo[data-mode="cutout"] .venue-image {
   object-fit: contain;
@@ -74,7 +84,7 @@
   padding: 14px 16px 14px 20px;
   border-radius: 24px;
   background: var(--guest-orange);
-  color: var(--guest-green);
+  color: var(--on-accent, var(--guest-green));
   transition: transform 0.18s;
   box-shadow: 0 5px 9px #102e2410;
 }
@@ -115,7 +125,7 @@
   stroke-width: 2.6px;
 }
 .venue-front .venue-action[data-destination="card"] {
-  color: #fff8e9;
+  color: var(--on-ink, #fff8e9);
   background: var(--guest-green);
   padding: 0;
   padding-inline-start: 20px;
@@ -154,7 +164,7 @@
 .venue-progress > span[data-earned],
 .venue-progress > span:last-child {
   background: var(--guest-orange);
-  color: var(--guest-green);
+  color: var(--on-accent, var(--guest-green));
   border: none;
 }
 .venue-services {
@@ -166,9 +176,10 @@
   display: none;
 }
 .venue-services .venue-action {
+  color: var(--guest-green);
   height: 100%;
   min-height: 120px;
-  background: #fffcf6;
+  background: var(--surface, #fffcf6);
   border: 1px solid #163c2d27;
   box-shadow: 0 3px #163c2d29;
   display: grid;
@@ -188,6 +199,7 @@
   stroke-width: 2.9px;
   transform: rotate(9deg);
 }
+.venue-services [data-destination="feedback"] .venue-symbol svg,
 .venue-services [data-destination="reviews"] .venue-symbol svg {
   fill: currentColor;
 }
@@ -195,13 +207,14 @@
   font-size: 17px;
 }
 .venue-services .venue-action-detail {
+  color: var(--muted);
   font-size: 13px;
 }
 .venue-services .venue-arrow {
   width: 33px;
   height: 33px;
   background: var(--guest-orange);
-  color: var(--guest-green);
+  color: var(--on-accent, var(--guest-green));
 }
 .venue-services .venue-arrow svg {
   width: 16px;

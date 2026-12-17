@@ -11,21 +11,31 @@ export const guestVenueSettings = (venue: { slug: string; name: string }, draft:
   bannerMode: draft.bannerMode,
   wifiUrl: draft.features.wifi ? draft.wifiUrl : null,
   menuItems: draft.features.menu
-    ? draft.menuItems.map(({ id, name, description, kcal, allergens, photo }) => ({
-        id,
-        name,
-        description,
-        kcal,
-        allergens,
-        photoUrl: photo?.url ?? null,
-      }))
+    ? draft.menuItems.map(
+        ({ id, name, summary, translations, description, kcal, allergens, photo }) => ({
+          summary,
+          translations,
+          id,
+          name,
+          description,
+          kcal,
+          allergens,
+          photoUrl: photo?.url ?? null,
+        }),
+      )
     : [],
   name: venue.name,
   address: draft.address,
   mapUrl: draft.mapUrl || null,
+  walletLocation: draft.walletLocation,
+  logoWhiteUrl: draft.logoWhite?.url ?? null,
   logoUrl: draft.logo?.url ?? null,
   photoUrl: draft.banner?.url ?? null,
-  theme: { motionTheme: draft.themePreset, ...(draft.font ? { font: draft.font } : {}) },
+  theme: {
+    ...draft.colors,
+    motionTheme: draft.themePreset,
+    ...(draft.font ? { font: draft.font } : {}),
+  },
   reviewUrl: draft.reviewUrl || null,
   menuPdf: Object.fromEntries(
     Object.entries(draft.menuPdf).map(([language, pdf]) => [language, pdf?.url ?? null]),

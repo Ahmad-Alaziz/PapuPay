@@ -2,7 +2,7 @@
 
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import type { Prisma } from "@/generated/prisma/client";
+import { Prisma } from "@/generated/prisma/client";
 import { audit } from "@/merchant/audit";
 import { db } from "@/merchant/db";
 import { encryptSecret } from "@/merchant/secrets";
@@ -89,7 +89,12 @@ export const saveBranding = async (
   if (!access) return forbidden;
   const parsed = brandingSchema.safeParse(values);
   if (!parsed.success) return firstIssue(parsed.error);
-  const { venueName, address, mapUrl, themePreset, font } = parsed.data;
+  const { venueName, address, mapUrl, themePreset, font, colors } = parsed.data;
+  const previous = await db.venueSettings.findUnique({
+    where: { venueId },
+    select: { address: true, mapUrl: true },
+  });
+  const moved = (previous?.address ?? "") !== address || (previous?.mapUrl ?? "") !== mapUrl;
   const { context, venue } = access;
 
   await saveDraft(
@@ -100,6 +105,8 @@ export const saveBranding = async (
     {
       address: address || null,
       mapUrl: mapUrl ? validMapLink(mapUrl) : null,
+      colors,
+      ...(moved ? { walletLocation: Prisma.DbNull } : {}),
       themePreset,
       font: font && font !== "theme" ? font : null,
     },
@@ -234,7 +241,7 @@ export type UploadResult =
   | { ok: true; asset?: { id: string; url: string; contentType: string; byteSize: number } }
   | { ok: false; error: UploadError };
 
-const uploadKind = z.enum(["LOGO", "BANNER", "MENU_PDF", "MENU_IMAGE"]);
+const uploadKind = z.enum(["LOGO", "LOGO_WHITE", "BANNER", "MENU_PDF", "MENU_IMAGE"]);
 const menuLanguage = z.enum(menuLanguages);
 
 const column = (kind: UploadKind, language?: MenuLanguage) => {
@@ -250,7 +257,9 @@ const column = (kind: UploadKind, language?: MenuLanguage) => {
       } as const
     )[language ?? "pl"];
   }
-  return ({ LOGO: "logoAssetId", BANNER: "bannerAssetId" } as const)[kind];
+  return (
+    { LOGO_WHITE: "logoWhiteAssetId", LOGO: "logoAssetId", BANNER: "bannerAssetId" } as const
+  )[kind];
 };
 
 const pathPattern = (venueId: string, kind: UploadKind) => {

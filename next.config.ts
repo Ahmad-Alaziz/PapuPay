@@ -35,6 +35,7 @@ const nextConfig: NextConfig = {
   },
   async rewrites() {
     return [
+      { source: "/go/:venue", destination: "/v/:venue" },
       { source: "/go/:venue/table", destination: "/v/:venue" },
       { source: "/go/:venue/menu", destination: "/v/:venue/menu" },
       { source: "/go/:venue/counter", destination: "/v/:venue/card" },

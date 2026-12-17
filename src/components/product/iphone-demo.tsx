@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
-import type { DashboardLocale } from "@/merchant/i18n/config";
 
 interface IPhoneProps {
   locale: Locale;
@@ -110,48 +109,6 @@ export const IPhoneDemo = ({ locale, image, label, className }: IPhoneProps) => 
             <Play size={17} fill="currentColor" />
           )}
         </button>
-      )}
-    </div>
-  );
-};
-
-export const PreviewMode = ({
-  language,
-  children,
-}: {
-  language: DashboardLocale;
-  children: ReactNode;
-}) => {
-  const [movie, setMovie] = useState(false);
-  const label = {
-    pl: "Twój lokal",
-    ar: "مكانك",
-    en: "Your venue",
-    uk: "Ваш заклад",
-    ru: "Ваше заведение",
-  }[language];
-  return (
-    <div>
-      <div className="mb-4 grid grid-cols-2 rounded-full bg-muted p-1 text-xs font-semibold">
-        {[label, language === "ar" ? "عرض آيفون" : "iPhone demo"].map((item, i) => (
-          <button
-            type="button"
-            key={item}
-            aria-pressed={movie === Boolean(i)}
-            onClick={() => setMovie(Boolean(i))}
-            className="rounded-full py-2 aria-pressed:bg-white aria-pressed:shadow-sm"
-          >
-            {item}
-          </button>
-        ))}
-      </div>
-      {movie ? (
-        <IPhoneDemo
-          label="Sweeto · PapuPay"
-          locale={language === "pl" || language === "ar" ? language : "en"}
-        />
-      ) : (
-        children
       )}
     </div>
   );

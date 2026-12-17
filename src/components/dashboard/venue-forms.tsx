@@ -1,6 +1,6 @@
 "use client";
 
-import { useTransition } from "react";
+import { useTransition, useEffect, useState } from "react";
 import {
   Controller,
   useForm,
@@ -30,11 +30,12 @@ import {
   type ReviewsValues,
   type WifiValues,
 } from "@/merchant/forms";
-import { fonts, themePresetNames, themePresets } from "@/merchant/venue-rules";
+import { colorKeys } from "@/merchant/guest-options";
+import { fonts, themePresetNames, themePresets, type ThemePreset } from "@/merchant/venue-rules";
 import { useDictionary } from "./dictionary-context";
 import { Panel } from "./form";
 import { SelectField, SubmitButton, TextField } from "./form-fields";
-import { usePreviewUpdate, type PreviewPart } from "./preview-swap";
+import { useGuestDraft, usePreviewUpdate, type PreviewPart } from "./preview-swap";
 
 /**
  * Runs a save without leaving the page: field errors land under their field,
@@ -71,6 +72,58 @@ const useSave = <T extends FieldValues>(
   return { pending, run };
 };
 
+const ColorField = ({
+  label,
+  value,
+  change,
+}: {
+  label: string;
+  value: string;
+  change: (value: string) => void;
+}) => {
+  const [input, setInput] = useState<string>();
+  const valid = input === undefined || /^#?[a-f0-9]{6}$/i.test(input);
+  return (
+    <div className="flex min-w-0 items-center gap-3 rounded-2xl border border-border bg-white/70 p-3 focus-within:ring-2 focus-within:ring-leaf/30">
+      <label
+        className="relative size-11 shrink-0 cursor-pointer overflow-hidden rounded-xl border border-black/10"
+        style={{ backgroundColor: value }}
+      >
+        <input
+          aria-label={label}
+          type="color"
+          value={value}
+          onChange={(event) => {
+            setInput(undefined);
+            change(event.currentTarget.value);
+          }}
+          className="absolute inset-0 size-full cursor-pointer opacity-0"
+        />
+      </label>
+      <label className="grid min-w-0 flex-1 gap-1">
+        <span className="text-xs font-semibold text-muted-foreground">{label}</span>
+        <input
+          type="text"
+          dir="ltr"
+          aria-label={label + " HEX"}
+          aria-invalid={!valid}
+          spellCheck={false}
+          autoComplete="off"
+          maxLength={7}
+          value={input ?? value.toUpperCase()}
+          onBlur={() => setInput(undefined)}
+          onChange={(event) => {
+            const next = event.currentTarget.value.trim();
+            setInput(next);
+            if (/^#?[a-f0-9]{6}$/i.test(next)) change("#" + next.replace("#", "").toLowerCase());
+          }}
+          className="min-w-0 bg-transparent font-mono text-sm font-bold uppercase text-leaf outline-none aria-invalid:text-destructive"
+        />
+      </label>
+    </div>
+  );
+};
+
 export interface BrandingFormProps {
   venueId: string;
   defaults: BrandingValues;
@@ -79,12 +132,26 @@ export interface BrandingFormProps {
 export const BrandingForm = ({ venueId, defaults }: BrandingFormProps) => {
   const { t } = useDictionary();
   const copy = t.venue.branding;
+  const { locale } = useDictionary();
+  const { update } = useGuestDraft();
+  const colorLabels = {
+    en: ["Brand", "Actions", "Background", "Tiles", "Secondary text"],
+    pl: ["Marka", "Przyciski", "Tło", "Kafelki", "Tekst pomocniczy"],
+    uk: ["Бренд", "Кнопки", "Фон", "Картки", "Другорядний текст"],
+    ru: ["Бренд", "Кнопки", "Фон", "Карточки", "Вторичный текст"],
+    ar: ["العلامة", "الأزرار", "الخلفية", "البطاقات", "النص الثانوي"],
+  }[locale];
   const form = useForm<BrandingValues>({
     resolver: zodResolver(brandingSchema),
     defaultValues: defaults,
     mode: "onTouched",
   });
   const { pending, run } = useSave(form, copy.errors);
+  const preset = useWatch({ control: form.control, name: "themePreset" }) as ThemePreset;
+  useEffect(() => {
+    const subscription = form.watch(() => update({ ...form.getValues() }));
+    return () => subscription.unsubscribe();
+  }, [form, update]);
 
   return (
     <form
@@ -97,7 +164,7 @@ export const BrandingForm = ({ venueId, defaults }: BrandingFormProps) => {
           keys.some((key) => values[key] !== saved[key]);
         const parts: PreviewPart[] = [
           ...(changed(["venueName", "address"]) ? (["identity"] as const) : []),
-          ...(changed(["themePreset", "font"]) ? (["theme"] as const) : []),
+          ...(changed(["themePreset", "font", "colors"]) ? (["theme"] as const) : []),
         ];
         run(
           parts,
@@ -145,18 +212,21 @@ export const BrandingForm = ({ venueId, defaults }: BrandingFormProps) => {
               <FieldLabel className="text-sm font-semibold text-leaf">{copy.themeLabel}</FieldLabel>
               <RadioGroup
                 value={field.value}
-                onValueChange={field.onChange}
-                className="grid grid-cols-[repeat(auto-fill,minmax(11rem,1fr))] gap-3"
+                onValueChange={(value) => {
+                  form.setValue("colors", {}, { shouldDirty: true });
+                  field.onChange(value);
+                }}
+                className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-3"
               >
                 {themePresetNames.map((preset) => {
                   const colours = themePresets[preset];
                   return (
                     <label
                       key={preset}
-                      className="flex cursor-pointer items-center gap-3 rounded-2xl border border-border bg-white/60 p-4 has-data-[state=checked]:border-leaf has-data-[state=checked]:ring-3 has-data-[state=checked]:ring-leaf/15"
+                      className="flex min-w-0 cursor-pointer flex-col items-start gap-2 rounded-2xl border border-border bg-white/60 p-4 has-focus-visible:ring-2 has-data-[state=checked]:border-leaf has-data-[state=checked]:ring-3 has-data-[state=checked]:ring-leaf/15"
                     >
                       <RadioGroupItem value={preset} className="sr-only" />
-                      <span aria-hidden="true" className="flex -space-x-1.5">
+                      <span aria-hidden="true" className="flex -space-x-1.5 rtl:space-x-reverse">
                         {[colours.background, colours.surface, colours.accent, colours.ink].map(
                           (colour) => (
                             <span
@@ -173,6 +243,39 @@ export const BrandingForm = ({ venueId, defaults }: BrandingFormProps) => {
                 })}
               </RadioGroup>
             </Field>
+          )}
+        />
+        <Controller
+          name="colors"
+          control={form.control}
+          render={({ field }) => (
+            <div className="mt-5 grid grid-cols-[repeat(auto-fit,minmax(min(100%,11rem),1fr))] gap-3">
+              {colorKeys.map((key, index) => (
+                <ColorField
+                  key={preset + key}
+                  label={colorLabels[index]}
+                  value={field.value?.[key] ?? themePresets[preset][key]}
+                  change={(value) => field.onChange({ ...field.value, [key]: value })}
+                />
+              ))}
+              {Object.keys(field.value ?? {}).length > 0 && (
+                <button
+                  type="button"
+                  className="rounded-2xl border border-dashed border-leaf/30 p-3 text-sm font-semibold text-leaf hover:bg-secondary"
+                  onClick={() => field.onChange({})}
+                >
+                  {
+                    {
+                      en: "Reset colours",
+                      pl: "Przywróć kolory",
+                      uk: "Скинути кольори",
+                      ru: "Сбросить цвета",
+                      ar: "إعادة ضبط الألوان",
+                    }[locale]
+                  }
+                </button>
+              )}
+            </div>
           )}
         />
         <SelectField

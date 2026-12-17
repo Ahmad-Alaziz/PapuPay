@@ -390,7 +390,12 @@ test("the Wallet signature independently verifies as detached DER against its ma
 });
 
 test("Sweeto keeps a full-width poster and a seamless dark store card at every balance", async () => {
-  const sweeto = { id: "sweeto", name: "Sweeto" };
+  const sweeto = {
+    id: "sweeto",
+    name: "Sweeto",
+    logoUrl: "/assets/sweeto/logo-blue.png",
+    logoWhiteUrl: "/assets/sweeto/logo-white.png",
+  };
   for (let stamps = 0; stamps <= 6; stamps++) {
     const files = await passFiles(sweeto, { ...card, stamps }, config);
     const pass = JSON.parse(files.get("pass.json").toString());
@@ -444,7 +449,13 @@ test("Sweeto keeps a full-width poster and a seamless dark store card at every b
 });
 
 test("Sweeto keeps its illustrated pass: the poster for six stamps, its own strip otherwise", async () => {
-  const sweeto = guestBrand({ id: "sweeto", name: "Sweeto" } as VenueSettings);
+  const sweeto = guestBrand({
+    id: "sweeto",
+    name: "Sweeto",
+    logoUrl: "/assets/sweeto/logo-blue.png",
+    logoWhiteUrl: "/assets/sweeto/logo-white.png",
+  } as VenueSettings);
+  assert.equal(passDocument({ ...sweeto, logoUrl: null }, card, config).posterGeneric, undefined);
   const poster = passDocument(sweeto, { ...card, goal: 6 }, config);
   assert.equal(poster.description, "Sweeto · Loyalty card");
   assert.deepEqual(poster.posterGeneric.primaryFields[0], {

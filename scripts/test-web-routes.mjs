@@ -30,6 +30,7 @@ test("marketing locale detection still works", async () => {
 
 test("venue QR and page links render the browser fallback while the app loads", async () => {
   for (const [path, title] of [
+    ["/go/cafe-lumi", "PapuPay"],
     ["/go/cafe-lumi/table", "PapuPay"],
     ["/go/cafe-lumi/menu", "PapuPay"],
     ["/go/cafe-lumi/counter", "PapuPay"],

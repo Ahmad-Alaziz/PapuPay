@@ -26,6 +26,7 @@ export interface PassBrand {
   mapUrl?: string | null;
   photoUrl?: string | null;
   logoUrl?: string | null;
+  logoWhiteUrl?: string | null;
   theme?: VenueTheme;
   walletLocation?: { latitude: number; longitude: number };
 }
@@ -100,7 +101,13 @@ const posterFiles = ["artwork", "primaryLogo"].flatMap((slot) =>
 const sweetoPalette = { foreground: "#fff6e6", body: "#123c2d", label: "#ffd3a4" };
 const sweetoCheckoutStock = "#527a63";
 const sweetoPosterGoal = 6;
-const isSweetoPass = (brand: Pick<PassBrand, "id">) => brand.id === "sweeto";
+// This illustration includes the original logo and colours. Never reinsert
+// it when the merchant has removed a logo or replaced their visual identity.
+const isSweetoPass = (brand: PassBrand) =>
+  brand.id === "sweeto" &&
+  brand.logoUrl === "/assets/sweeto/logo-blue.png" &&
+  brand.logoWhiteUrl === "/assets/sweeto/logo-white.png" &&
+  (!brand.theme || (brand.theme.ink === "#123c2d" && brand.theme.accent === "#ff7938"));
 /** "#rrggbb" as the rgb() Wallet expects. */
 const rgb = (hex: string) => {
   const value = Number.parseInt(hex.slice(1), 16);
