@@ -298,7 +298,21 @@ export const GuestHome = ({
               <VenueMark venue={venue} onPhoto />
             </a>,
           )}
-          <VenueLanguage language={language} onChange={onLanguageChange} />
+          <div className="venue-tools">
+            {venue.instagram && (
+              <a
+                className="venue-instagram"
+                href={path ? `https://www.instagram.com/${venue.instagram}/` : undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={`@${venue.instagram}`}
+                aria-label={`Instagram @${venue.instagram}`}
+              >
+                <Instagram size={22} strokeWidth={2} aria-hidden />
+              </a>
+            )}
+            <VenueLanguage language={language} onChange={onLanguageChange} />
+          </div>
         </header>
         <Main className="venue-main">
           {wrapPart(
@@ -409,19 +423,6 @@ export const GuestHome = ({
                   )}
                 </div>
               ),
-            )}
-            {venue.instagram && (
-              <a
-                className="venue-instagram"
-                href={path ? `https://www.instagram.com/${venue.instagram}/` : undefined}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Instagram @${venue.instagram}`}
-              >
-                <Instagram size={16} aria-hidden />
-                <bdi dir="ltr">@{venue.instagram}</bdi>
-                <ArrowUpRight size={13} aria-hidden />
-              </a>
             )}
           </div>
           <PapupayLogo size={20} />

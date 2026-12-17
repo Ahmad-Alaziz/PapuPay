@@ -14,7 +14,7 @@
 }
 .venue-front .papu-header .sweeto-venue-mark[data-custom-logo] {
   width: auto;
-  max-width: 145px;
+  max-width: min(100%, 145px);
   height: 58px;
   object-fit: contain;
   filter: drop-shadow(0 1px 5px #0003);
@@ -27,7 +27,9 @@
   height: clamp(265px, calc(var(--guest-viewport-height) * 0.44), 495px);
   overflow: hidden;
   background: var(--guest-green);
-  border-radius: 0 0 50% 50% / 0 0 4% 4%;
+  /* Same cubic curve as VenueWave in the native guest app. */
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath d='M0 0V956C290 1078 680 855 1000 972V0Z'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
 }
 @media (max-height: 800px) {
   .venue-photo {
@@ -55,10 +57,10 @@
 /* Match the native square cover, anchored to the curved bottom edge.
    Fade past the baked-in top edge, even on a widescreen viewport. */
 .venue-photo[data-mode="full"] .venue-image {
-  inset: auto 0 -17px;
+  inset: auto 0 -11px;
   margin-inline: auto;
   width: auto;
-  height: 96%;
+  height: 94%;
   max-height: 100cqw;
   aspect-ratio: 1;
   max-width: 100%;
@@ -97,7 +99,7 @@
   display: grid;
   gap: 14px;
   padding-inline: 5%;
-  margin-top: 9px;
+  margin-top: 6px;
 }
 .venue-front .venue-action {
   display: flex;
@@ -258,17 +260,24 @@
   display: grid;
   justify-items: start;
 }
-.venue-instagram {
-  display: inline-flex;
-  gap: 6px;
-  min-height: 44px;
+.venue-tools {
+  display: flex;
   align-items: center;
-  font-weight: 800;
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-.venue-instagram svg {
+  gap: 8px;
   flex: none;
+}
+.venue-instagram {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid #fff3dc66;
+  background: color-mix(in srgb, var(--guest-green) 83%, transparent);
+  color: var(--on-ink);
+}
+.venue-instagram:active {
+  transform: scale(0.96);
 }
 .venue-instagram:focus-visible {
   outline: 2px solid var(--accent);

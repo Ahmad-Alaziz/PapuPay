@@ -43,7 +43,7 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
       let height = viewport.size.height + inset
       // Measure the actual actions and footer, including translations and Dynamic Type.
       // Let the photograph give up space before pushing controls below the safe area.
-      let menuGap: CGFloat = 9
+      let menuGap: CGFloat = 6
       let heroHeight = min(
         viewport.size.width + inset, height * 0.44,
         max(inset + 202, height - contentHeight - menuGap))
@@ -331,11 +331,11 @@ private struct VenueWave: Shape {
   func path(in rect: CGRect) -> Path {
     var path = Path()
     path.move(to: .zero)
-    path.addLine(to: CGPoint(x: 0, y: rect.maxY - 15))
+    path.addLine(to: CGPoint(x: 0, y: rect.height * 0.956))
     path.addCurve(
-      to: CGPoint(x: rect.maxX, y: rect.maxY - 15),
-      control1: CGPoint(x: rect.width * 0.33, y: rect.maxY + 5),
-      control2: CGPoint(x: rect.width * 0.7, y: rect.maxY + 5))
+      to: CGPoint(x: rect.maxX, y: rect.height * 0.972),
+      control1: CGPoint(x: rect.width * 0.29, y: rect.height * 1.078),
+      control2: CGPoint(x: rect.width * 0.68, y: rect.height * 0.855))
     path.addLine(to: CGPoint(x: rect.maxX, y: 0))
     path.closeSubpath()
     return path
@@ -351,7 +351,7 @@ struct VenuePhotoCover: View {
   var body: some View {
     GeometryReader { frame in
       let size = frame.size
-      let side = min(size.width, size.height * 0.96)
+      let side = min(size.width, size.height * 0.94)
       ZStack {
         palette.forest
         photo.resizable().scaledToFill()
@@ -373,14 +373,14 @@ struct VenuePhotoCover: View {
           .mask(
             LinearGradient(
               stops: [
-                .init(color: .clear, location: 0.19),
-                .init(color: .black, location: 0.285),
+                .init(color: .clear, location: 0.194),
+                .init(color: .black, location: 0.28),
                 .init(color: .black, location: 0.94),
                 .init(color: .clear, location: 1),
               ],
               startPoint: .top, endPoint: .bottom)
           )
-          .offset(y: (size.height - side) / 2 + 17)
+          .offset(y: (size.height - side) / 2 + 11)
         ForEach(0..<3) { index in
           Image(systemName: "sparkle")
             .font(.system(size: [24, 13, 23][index], weight: .black))

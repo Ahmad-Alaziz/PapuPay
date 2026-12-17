@@ -356,6 +356,23 @@ struct PapupayGuestView: View {
     HStack(spacing: 8) {
       homeVenueIdentity
       Spacer(minLength: 0)
+      if let url = config?.instagramURL, let handle = config?.instagram {
+        Link(destination: url) {
+          ZStack {
+            RoundedRectangle(cornerRadius: 5.5).stroke(lineWidth: 1.9)
+            Circle().stroke(lineWidth: 1.9).frame(width: 8.5, height: 8.5)
+            Circle().fill().frame(width: 2.4, height: 2.4).offset(x: 5, y: -5)
+          }
+          .frame(width: 19, height: 19)
+          .foregroundStyle(palette.frosting)
+          .frame(width: 44, height: 44)
+          .background(palette.forest.opacity(0.74), in: .circle)
+          .overlay { Circle().strokeBorder(palette.frosting.opacity(0.42)) }
+          .contentShape(.circle)
+        }
+        .accessibilityLabel("Instagram @" + handle)
+        .layoutPriority(1)
+      }
       languagePicker(ink: palette.frosting, onPhoto: true)
     }
   }
@@ -504,7 +521,7 @@ struct PapupayGuestView: View {
   private var homeVenueIdentity: some View {
     VenueIdentityMark(
       name: venueName, isSweeto: isSweeto, logo: venueLogo(onPhoto: true),
-      ink: palette.frosting, width: isSweeto ? 156 : 145
+      ink: palette.frosting, width: config?.instagramURL != nil ? 135 : isSweeto ? 156 : 145
     )
     .accessibilityAddTraits(.isHeader)
   }
@@ -533,28 +550,10 @@ struct PapupayGuestView: View {
   }
 
   private var venueDetails: some View {
-    VStack(alignment: .leading, spacing: 0) {
-      addressLink
-      if let url = config?.instagramURL, let handle = config?.instagram {
-        Link(destination: url) {
-          HStack(spacing: 6) {
-            ZStack {
-              RoundedRectangle(cornerRadius: 4).stroke(lineWidth: 1.55)
-              Circle().stroke(lineWidth: 1.5).frame(width: 7, height: 7)
-              Circle().fill().frame(width: 2, height: 2).offset(x: 4, y: -4)
-            }.frame(width: 15, height: 15).accessibilityHidden(true)
-            Text(verbatim: "@" + handle).fontWeight(.bold).environment(
-              \.layoutDirection, .leftToRight
-            )
-            .fixedSize(horizontal: false, vertical: true)
-            Image(systemName: "arrow.up.right").font(.caption2).accessibilityHidden(true)
-          }.frame(minHeight: 44).accessibilityLabel("Instagram @" + handle)
-        }
-      }
-    }
-    .font((isSweeto ? Font.caption : .footnote).weight(.medium))
-    .foregroundStyle(palette.muted)
-    .frame(maxWidth: .infinity, alignment: .leading)
+    addressLink
+      .font((isSweeto ? Font.caption : .footnote).weight(.medium))
+      .foregroundStyle(palette.muted)
+      .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   @ViewBuilder private var addressLink: some View {
