@@ -362,65 +362,83 @@
 }
 
 .papu-dessert-list {
+  display: grid;
+  gap: 14px;
   padding: 0 var(--menu-gutter);
   margin: 0;
   list-style: none;
 }
 
-.papu-dessert-item {
-  min-width: 0;
-  margin: 0;
-  padding-block: 9px;
-  border-top: 1px solid var(--line);
+@container dessert-catalog (min-width: 20rem) {
+  .papu-dessert-list:has(.papu-menu-thumbnail) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
-.papu-dessert-item:last-child {
-  border-bottom: 1px solid var(--line);
+.papu-dessert-item {
+  display: grid;
+  min-width: 0;
+  margin: 0;
 }
 
 .sweeto-guest .papu-menu-open-detail {
   display: grid;
-  grid-template-columns: clamp(68px, 25%, 100px) minmax(0, 1fr) auto;
-  width: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
   align-items: center;
-  gap: 10px;
   min-width: 0;
   min-height: 44px;
   padding: 0;
-  border: 0;
-  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
   color: var(--ink);
-  background: transparent;
+  background: var(--surface);
   text-align: start;
 }
 
+.papu-menu-open-detail:is(:hover, :focus-visible) {
+  border-color: var(--ink);
+}
+
 .papu-menu-open-detail > svg {
-  color: var(--muted);
+  margin-inline-end: 12px;
 }
 
 .papu-menu-thumbnail {
   display: block;
   position: relative;
-  width: 100%;
+  grid-column: 1 / -1;
 }
 
 .papu-menu-thumbnail > img {
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 100 / 88;
+  aspect-ratio: 1.4;
   object-fit: cover;
-  border-radius: 12px;
+}
+
+.papu-menu-thumbnail > svg {
+  position: absolute;
+  inset-inline-end: 8px;
+  bottom: 8px;
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 50%;
+  background: var(--surface);
 }
 
 .papu-dessert-info {
   display: grid;
-  gap: 4px;
+  gap: 5px;
   min-width: 0;
+  padding: 12px;
 }
 
 .papu-dessert-info strong {
   color: var(--ink);
+  font-family: var(--headline);
   font-size: 0.9375rem;
   font-weight: 800;
   line-height: 1.24;
@@ -429,16 +447,20 @@
 
 .papu-dessert-info > span {
   color: var(--muted);
-  font-size: 0.875rem;
-  line-height: 1.45;
+  font-size: 0.8125rem;
+  line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
 .papu-dessert-footer {
   display: grid;
-  justify-items: start;
-  gap: 12px;
   padding: 14px var(--menu-gutter) 24px;
+}
+
+.sweeto-guest .papu-dessert-footer .papu-dessert-archive {
+  justify-content: center;
+  border-radius: 20px;
+  min-height: 54px;
 }
 
 .sweeto-guest .papu-dessert-archive {

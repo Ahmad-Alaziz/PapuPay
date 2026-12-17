@@ -1,4 +1,4 @@
-import { ChevronRight, FileText, X } from "papu-guest-icons";
+import { ArrowUpRight, FileText, X } from "papu-guest-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MenuItem as Dessert } from "@/guest-api/types";
 import type { Language } from "./catalog";
@@ -246,7 +246,9 @@ export const DessertCatalog = ({
 }) => {
   const { venue } = useVenue();
   const desserts = venue.menuItems!;
-  const t = copy[language];
+  const menuTitle = { ar: "قائمة الطعام", en: "Menu", pl: "Menu", ru: "Меню", uk: "Меню" }[
+    language
+  ];
   const heading = useRef<HTMLHeadingElement>(null);
   const triggers = useRef(new Map<string, HTMLButtonElement>());
   const closing = useRef(false);
@@ -305,7 +307,7 @@ export const DessertCatalog = ({
     >
       <header className="papu-dessert-heading">
         <h2 id="papu-dessert-title" ref={heading} tabIndex={-1}>
-          {{ ar: "قائمة الطعام", en: "Menu", pl: "Menu", ru: "Меню", uk: "Меню" }[language]}
+          {menuTitle}
         </h2>
       </header>
       <ul className="papu-dessert-list" role="list">
@@ -334,13 +336,14 @@ export const DessertCatalog = ({
                       height={440}
                       decoding="async"
                     />
+                    <ArrowUpRight size={16} aria-hidden="true" />
                   </span>
                 )}
                 <span className="papu-dessert-info">
                   <strong>{name}</strong>
                   <span id={dessert.id + "-summary"}>{summary}</span>
                 </span>
-                <ChevronRight size={18} aria-hidden="true" />
+                {!dessert.photoUrl && <ArrowUpRight size={16} aria-hidden="true" />}
               </button>
             </li>
           );
@@ -350,7 +353,7 @@ export const DessertCatalog = ({
         <footer className="papu-dessert-footer">
           <button className="papu-dessert-archive" type="button" onClick={onOriginal}>
             <FileText size={16} aria-hidden="true" />
-            Menu (PDF)
+            {menuTitle} (PDF)
           </button>
         </footer>
       )}

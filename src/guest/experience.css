@@ -458,6 +458,6 @@
   font-family: system-ui, Tahoma, sans-serif;
   letter-spacing: normal;
 }
-.papu-dessert-catalog:lang(ar) .lucide-chevron-right {
+.papu-dessert-catalog:lang(ar) .lucide-arrow-up-right {
   transform: scaleX(-1);
 }
