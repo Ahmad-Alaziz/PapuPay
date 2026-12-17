@@ -6,7 +6,7 @@ import { supabaseRootCa } from "../src/merchant/supabase-ca.ts";
 // This release adds columns used by Prisma's default SELECT. Never promote the new
 // server unless the live schema is ready. Preview builds must never migrate a DB.
 if (process.env.VERCEL_ENV === "production") {
-  const migration = "20261217220000_venue_content";
+  const migration = "20261217223000_instagram";
   const runtime = new URL(process.env.DATABASE_URL);
   const local = ["127.0.0.1", "localhost", "[::1]"].includes(runtime.hostname);
   const direct = new URL(process.env.DIRECT_URL || runtime.href);
@@ -43,7 +43,7 @@ if (process.env.VERCEL_ENV === "production") {
       });
     }
     await db.query(
-      "SELECT colors, wallet_location, guest_features, menu_items, wifi_url, banner_mode, menu_pdf_ar_asset_id FROM venue_settings LIMIT 0",
+      "SELECT instagram_handle, colors, wallet_location, guest_features, menu_items, wifi_url, banner_mode, menu_pdf_ar_asset_id FROM venue_settings LIMIT 0",
     );
     await db.query("SELECT id, venue_id, message, created_at FROM venue_feedback LIMIT 0");
     console.log("Guest experience schema verified.");

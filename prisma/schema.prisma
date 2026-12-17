@@ -226,6 +226,7 @@ model VenueSettings {
   guestFeatures         Json          @default("{}") @map("guest_features")
   menuItems             Json          @default("[]") @map("menu_items")
   bannerMode            String        @default("full") @map("banner_mode")
+  instagramHandle       String?       @map("instagram_handle")
   wifiUrl               String?       @map("wifi_url")
   bannerAssetId         String?       @map("banner_asset_id") @db.Uuid
   /// One of the guest apps' theme presets: default, berry or forest.

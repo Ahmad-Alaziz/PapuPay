@@ -43,10 +43,10 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
       let height = viewport.size.height + inset
       // Measure the actual actions and footer, including translations and Dynamic Type.
       // Let the photograph give up space before pushing controls below the safe area.
-      let overlap: CGFloat = 44
+      let menuGap: CGFloat = 9
       let heroHeight = min(
-        viewport.size.width + inset, height * 0.52,
-        max(inset + 206, height - contentHeight + overlap))
+        viewport.size.width + inset, height * 0.44,
+        max(inset + 202, height - contentHeight - menuGap))
       ScrollView {
         VStack(spacing: 0) {
           ZStack(alignment: .top) {
@@ -73,7 +73,7 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
             }
           }
           VStack(spacing: 10) {
-            VStack(spacing: 12) {
+            VStack(spacing: 14) {
               if hasMenu { menuButton }
               if hasLoyalty && (stamps != nil || !programUnavailable) { loyaltyButton }
               if hasWifi || hasFeedback || openReview != nil { services }
@@ -90,7 +90,7 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
           } action: {
             contentHeight = $0
           }
-          .padding(.top, -overlap)
+          .padding(.top, menuGap)
         }
         .frame(minHeight: height, alignment: .top)
       }
@@ -331,11 +331,11 @@ private struct VenueWave: Shape {
   func path(in rect: CGRect) -> Path {
     var path = Path()
     path.move(to: .zero)
-    path.addLine(to: CGPoint(x: 0, y: rect.maxY - 30))
+    path.addLine(to: CGPoint(x: 0, y: rect.maxY - 15))
     path.addCurve(
-      to: CGPoint(x: rect.maxX, y: rect.maxY - 22),
-      control1: CGPoint(x: rect.width * 0.33, y: rect.maxY + 36),
-      control2: CGPoint(x: rect.width * 0.7, y: rect.maxY - 72))
+      to: CGPoint(x: rect.maxX, y: rect.maxY - 15),
+      control1: CGPoint(x: rect.width * 0.33, y: rect.maxY + 5),
+      control2: CGPoint(x: rect.width * 0.7, y: rect.maxY + 5))
     path.addLine(to: CGPoint(x: rect.maxX, y: 0))
     path.closeSubpath()
     return path
@@ -351,10 +351,25 @@ struct VenuePhotoCover: View {
   var body: some View {
     GeometryReader { frame in
       let size = frame.size
+      let side = min(size.width, size.height * 0.96)
       ZStack {
         palette.forest
         photo.resizable().scaledToFill()
-          .frame(width: size.width, height: size.width)
+          .frame(width: size.width, height: size.height)
+          .blur(radius: 19).opacity(0.65)
+          .mask(
+            LinearGradient(
+              stops: [.init(color: .clear, location: 0.22), .init(color: .black, location: 0.6)],
+              startPoint: .top, endPoint: .bottom))
+        photo.resizable().scaledToFill()
+          .frame(width: side, height: side)
+          .mask(
+            LinearGradient(
+              stops: [
+                .init(color: .clear, location: 0), .init(color: .black, location: 0.07),
+                .init(color: .black, location: 0.93), .init(color: .clear, location: 1),
+              ], startPoint: .leading, endPoint: .trailing)
+          )
           .mask(
             LinearGradient(
               stops: [
@@ -365,7 +380,7 @@ struct VenuePhotoCover: View {
               ],
               startPoint: .top, endPoint: .bottom)
           )
-          .offset(y: (size.height - size.width) / 2 - 12)
+          .offset(y: (size.height - side) / 2 + 17)
         ForEach(0..<3) { index in
           Image(systemName: "sparkle")
             .font(.system(size: [24, 13, 23][index], weight: .black))
@@ -373,7 +388,7 @@ struct VenuePhotoCover: View {
             .scaleEffect(arrived || reduceMotion ? 1 : 0.4)
             .position(
               x: size.width * [0.124, 0.075, 0.91][index],
-              y: size.height * [0.286, 0.32, 0.575][index])
+              y: size.height * [0.39, 0.425, 0.625][index])
         }
       }
       .frame(width: size.width, height: size.height)

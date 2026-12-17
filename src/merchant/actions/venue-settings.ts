@@ -40,6 +40,7 @@ import {
   type GuestOptions,
   type MenuEntry,
 } from "@/merchant/guest-options";
+import { instagramHandle } from "@/merchant/instagram";
 import { refreshDashboard } from "@/merchant/refresh";
 
 type SettingsColumns = Omit<Prisma.VenueSettingsUncheckedCreateInput, "venueId" | "updatedAt">;
@@ -199,10 +200,11 @@ export const saveGuestOptions = async (
   if (!access) return forbidden;
   const parsed = guestOptionsSchema.safeParse(values);
   if (!parsed.success) return firstIssue(parsed.error);
-  const { features, bannerMode, wifiUrl } = parsed.data;
+  const { features, bannerMode, wifiUrl, instagram } = parsed.data;
   const { context } = access;
   await saveDraft(venueId, context.organization.id, context.user.id, "venue.features_updated", {
     guestFeatures: features,
+    instagramHandle: instagramHandle(instagram),
     bannerMode,
     wifiUrl: wifiUrl || null,
   });

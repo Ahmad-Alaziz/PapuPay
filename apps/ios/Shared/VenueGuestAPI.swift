@@ -264,13 +264,20 @@ struct VenueGuestConfig: Decodable {
 
   let features: GuestFeatures?
   let menuItems: [GuestMenuDish]?
+  let instagram: String?
+  var instagramURL: URL? {
+    guard let instagram,
+      instagram.range(of: "^[a-z0-9._]{1,30}$", options: .regularExpression) != nil
+    else { return nil }
+    return URL(string: "https://www.instagram.com/\(instagram)/")
+  }
   let wifiUrl: String?
   let bannerMode: String?
   let id: String?
   let name: String?
   let address: String?
   let logoUrl: String?
-  /// Sweeto's own artwork, sent while its dashboard leaves these empty (src/guest-api/venues.ts).
+  /// Optional alternate logo for dark backgrounds.
   let logoWhiteUrl: String?
   let photoUrl: String?
   let photoMotion: String?

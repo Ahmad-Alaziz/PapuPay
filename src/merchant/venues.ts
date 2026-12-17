@@ -102,9 +102,18 @@ export const getVenueDraft = cache(async (venueId: string) => {
   ) as Record<MenuLanguage, ReturnType<typeof asset>>;
 
   return {
-    features: { menu: true, loyalty: true, wifi: true, feedback: true, reviews: true, ...features },
+    features: {
+      menu: true,
+      loyalty: true,
+      wifi: true,
+      feedback: true,
+      reviews: true,
+      instagram: true,
+      ...features,
+    },
     menuItems: items.map((item) => ({ ...item, photo: asset(item.photoId) })),
     bannerMode: settings?.bannerMode === "cutout" ? ("cutout" as const) : ("full" as const),
+    instagram: settings?.instagramHandle ?? "",
     wifiUrl: settings?.wifiUrl ?? "",
     address: settings?.address ?? "",
     mapUrl: settings?.mapUrl ?? "",

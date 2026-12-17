@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
-import { BookOpen, Heart, MessageSquareText, Wifi, Star, Plus, Trash2 } from "lucide-react";
+import { instagramHandle } from "@/merchant/instagram";
+import { BookOpen, Heart, Send, Camera, Wifi, Star, Plus, Trash2 } from "lucide-react";
 import { saveGuestOptions, saveMenuItems } from "@/merchant/actions/venue-settings";
 import type { GuestOptions, MenuEntry } from "@/merchant/guest-options";
 import type { DashboardDictionary, DashboardLocale } from "@/merchant/i18n";
@@ -77,7 +78,8 @@ export const GuestOptionsForm = ({
   const icons = {
     menu: BookOpen,
     loyalty: Heart,
-    feedback: MessageSquareText,
+    instagram: Camera,
+    feedback: Send,
     wifi: Wifi,
     reviews: Star,
   };
@@ -93,7 +95,7 @@ export const GuestOptionsForm = ({
                 className="flex cursor-pointer items-center gap-3 py-3 font-semibold text-leaf"
               >
                 <Icon size={20} aria-hidden />
-                {key === "feedback" ? t.inbox : labels[key]}
+                {key === "instagram" ? "Instagram" : key === "feedback" ? t.inbox : labels[key]}
                 <input
                   type="checkbox"
                   className="peer sr-only"
@@ -116,6 +118,38 @@ export const GuestOptionsForm = ({
             );
           })}
         </div>
+        <Field
+          id="instagram"
+          label="Instagram"
+          dir="ltr"
+          maxLength={512}
+          placeholder="@username"
+          value={value.instagram}
+          hint={
+            {
+              en: "Enter a handle or profile URL. Leave empty to hide it.",
+              pl: "Wpisz nazwę użytkownika lub link do profilu. Puste pole ukrywa link.",
+              uk: "Введіть ім’я користувача або посилання на профіль. Порожнє поле приховує його.",
+              ru: "Введите имя пользователя или ссылку на профиль. Оставьте поле пустым, чтобы скрыть ссылку.",
+              ar: "أدخل اسم الحساب أو رابط الملف الشخصي. اتركه فارغًا لإخفائه.",
+            }[locale]
+          }
+          onChange={(event) => setValue({ ...value, instagram: event.target.value })}
+          aria-invalid={Boolean(value.instagram && !instagramHandle(value.instagram))}
+        />
+        {value.instagram && !instagramHandle(value.instagram) && (
+          <p role="alert" className="text-sm text-destructive">
+            {
+              {
+                en: "Use an Instagram profile, such as @username.",
+                pl: "Wpisz profil, np. @username.",
+                ru: "Укажите профиль, например @username.",
+                uk: "Вкажіть профіль, наприклад @username.",
+                ar: "أدخل حساب إنستغرام مثل ‎@username.",
+              }[locale]
+            }
+          </p>
+        )}
         <fieldset>
           <legend className="mb-2 text-sm font-semibold">{t.photo}</legend>
           <div className="flex flex-wrap gap-2">

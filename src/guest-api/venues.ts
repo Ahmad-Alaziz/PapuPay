@@ -1,3 +1,4 @@
+import { instagramHandle } from "../merchant/instagram.ts";
 import type { VenueSettings } from "./types.ts";
 
 export const venueIdPattern = /^[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?$/;
@@ -53,6 +54,7 @@ const cleanBrand = (venue: VenueSettings) => {
     id: venue.id,
     features,
     bannerMode: venue.bannerMode ?? "full",
+    instagram: features.instagram ? instagramHandle(venue.instagram ?? "") : null,
     wifiUrl: features.wifi ? publicAsset(venue.wifiUrl) : null,
     menuItems: features.menu ? (venue.menuItems ?? []) : [],
     name: venue.name,

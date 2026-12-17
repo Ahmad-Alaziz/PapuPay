@@ -1661,20 +1661,6 @@ struct VenueWiFiHelp: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 16) {
         VStack(alignment: .leading, spacing: 0) {
-          VStack(spacing: 12) {
-            VenueActionArt(kind: .wifi, theme: "forest", animated: !reduceMotion)
-              .frame(width: 148, height: 148)
-            Text(
-              t(
-                "Wi-Fi dla gości", "Guest Wi-Fi", "Гостевой Wi-Fi", "Гостьовий Wi-Fi",
-                "واي فاي للضيوف")
-            )
-            .font(palette.display(.title)).multilineTextAlignment(.center)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
-          }
-          .padding(24).frame(maxWidth: .infinity)
-          .background(palette.peach)
           if preview {
             networkTicket(
               VenueGuestWiFi(
@@ -1687,35 +1673,14 @@ struct VenueWiFiHelp: View {
         .background(palette.surface)
         .clipShape(.rect(cornerRadius: 26))
         .overlay { RoundedRectangle(cornerRadius: 26).strokeBorder(palette.line) }
-        if preview {
+        if failed && !preview {
           Label(
-            t(
-              "Podgląd Wi-Fi. Telefon nie połączy się z siecią.",
-              "Wi-Fi preview. Your phone won’t join a network.",
-              "Предпросмотр Wi-Fi. Телефон не подключится к сети.",
-              "Попередній перегляд Wi-Fi. Телефон не під’єднається до мережі.",
-              "هذه معاينة فقط. لن يتصل هاتفك بالشبكة."),
-            systemImage: "info.circle"
-          ).font(.subheadline).foregroundStyle(palette.muted)
-        } else if failed && details != nil {
-          Text(
             t(
               "Wybierz tę sieć w ustawieniach Wi-Fi.", "Choose this network in Wi-Fi settings.",
               "Выберите эту сеть в настройках Wi-Fi.", "Виберіть цю мережу в параметрах Wi-Fi.",
-              "اختر هذه الشبكة في إعدادات الواي فاي.")
+              "اختر هذه الشبكة في إعدادات الواي فاي."), systemImage: "info.circle"
           )
-          .font(.footnote).foregroundStyle(palette.muted)
-        }
-        if !preview && (failed || details != nil) {
-          VenueNativeButton(
-            title: busy
-              ? t("Łączenie…", "Connecting…", "Подключение…", "Підключаємося…", "جارٍ الاتصال…")
-              : t(
-                "Połącz z Wi-Fi", "Connect to Wi-Fi", "Подключиться к Wi-Fi",
-                "Підключитися до Wi-Fi", "اتصل بالواي فاي"),
-            systemImage: "wifi", palette: palette, action: connect
-          )
-          .disabled(busy)
+          .font(.subheadline).foregroundStyle(palette.muted)
         }
       }
       .padding(20)
@@ -1737,18 +1702,30 @@ struct VenueWiFiHelp: View {
   }
 
   private func networkTicket(_ details: VenueGuestWiFi) -> some View {
-    VStack(alignment: .leading, spacing: 0) {
-      Rectangle().fill(palette.forest).frame(height: 1).overlay {
-        Path { path in
-          path.move(to: .zero)
-          path.addLine(to: CGPoint(x: 600, y: 0))
-        }.stroke(palette.surface.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [3, 4]))
-      }.clipped().accessibilityHidden(true)
-      VStack(alignment: .leading, spacing: 6) {
-        Text(t("Nazwa sieci", "Network name", "Название сети", "Назва мережі", "اسم الشبكة"))
-          .font(.system(.caption, design: .monospaced, weight: .semibold))
-          .textCase(.uppercase).foregroundStyle(Color(hex: "FFBD8C"))
-        Text(details.ssid).font(.subheadline.weight(.bold)).textSelection(.enabled)
+    VStack(spacing: 0) {
+      VStack(spacing: 8) {
+        Image(systemName: "wifi")
+          .font(.system(size: 32, weight: .bold))
+          .symbolEffect(
+            .variableColor.iterative, options: .repeating, isActive: busy && !reduceMotion
+          )
+          .foregroundStyle(palette.onAccent)
+          .frame(width: 72, height: 72)
+          .background(palette.primary, in: .circle)
+          .background {
+            ForEach(1...3, id: \.self) { ring in
+              Circle().stroke(palette.frosting.opacity(0.18 / Double(ring)), lineWidth: 1.5)
+                .frame(width: 72 + 34 * CGFloat(ring), height: 72 + 34 * CGFloat(ring))
+            }
+          }
+          .padding(.bottom, 24)
+          .accessibilityHidden(true)
+        Text(
+          t("Wi-Fi dla gości", "Guest Wi-Fi", "Гостевой Wi-Fi", "Гостьовий Wi-Fi", "واي فاي للضيوف")
+        )
+        .font(.subheadline.weight(.semibold)).opacity(0.82)
+        Text(details.ssid)
+          .font(palette.display(.title)).textSelection(.enabled).accessibilityAddTraits(.isHeader)
           .fixedSize(horizontal: false, vertical: true)
         if details.security == .nopass {
           Text(
@@ -1758,13 +1735,34 @@ struct VenueWiFiHelp: View {
           )
           .font(.footnote)
         }
+        if preview {
+          Label(
+            t(
+              "Podgląd Wi-Fi", "Wi-Fi preview", "Предпросмотр Wi-Fi", "Попередній перегляд Wi-Fi",
+              "معاينة الواي فاي"),
+            systemImage: "info.circle"
+          )
+          .font(.footnote.bold()).padding(.horizontal, 16).padding(.vertical, 10)
+          .background(palette.frosting.opacity(0.13), in: .capsule).padding(.top, 10)
+        } else {
+          VenueNativeButton(
+            title: busy
+              ? t("Łączenie…", "Connecting…", "Подключение…", "Підключаємося…", "جارٍ الاتصال…")
+              : t(
+                "Połącz z Wi-Fi", "Connect to Wi-Fi", "Подключиться к Wi-Fi",
+                "Підключитися до Wi-Fi", "اتصل بالواي فاي"),
+            systemImage: busy ? "wifi" : "arrow.forward", palette: palette, action: connect
+          )
+          .disabled(busy).padding(.top, 14)
+        }
       }
-      .padding(.horizontal, 20).padding(.vertical, 16)
-      .frame(maxWidth: .infinity, alignment: .leading)
-      .foregroundStyle(.white).background(palette.forest)
+      .multilineTextAlignment(.center)
+      .padding(.horizontal, 20).padding(.top, 40).padding(.bottom, 22)
+      .frame(maxWidth: .infinity).foregroundStyle(palette.frosting)
+      .background(palette.forest)
       if let password = details.password, details.security != .nopass {
-        GuestPerforation(color: palette.forest.opacity(0.36), cutout: palette.paper)
         passwordSection(password)
+          .frame(maxWidth: .infinity, alignment: .leading)
       }
     }
   }
@@ -1789,7 +1787,7 @@ struct VenueWiFiHelp: View {
       }
       .font(.caption.weight(.semibold))
       .buttonStyle(.bordered)
-      .buttonBorderShape(.roundedRectangle(radius: 8))
+      .buttonBorderShape(.capsule)
       .tint(palette.forest)
     }
     .padding(.horizontal, 20).padding(.vertical, 14)
@@ -1805,7 +1803,7 @@ struct VenueWiFiHelp: View {
           : t("Pokaż", "Show", "Показать", "Показати", "إظهار"),
         systemImage: revealed ? "eye.slash" : "eye"
       )
-      .frame(minWidth: 44, minHeight: 44)
+      .frame(minWidth: 65, minHeight: 34)
     }
     .accessibilityLabel(
       revealed
@@ -1833,7 +1831,7 @@ struct VenueWiFiHelp: View {
           : t("Kopiuj", "Copy", "Копировать", "Копіювати", "نسخ"),
         systemImage: copied ? "checkmark" : "doc.on.doc"
       )
-      .frame(minWidth: 44, minHeight: 44)
+      .frame(minWidth: 65, minHeight: 34)
       .contentTransition(reduceMotion ? .identity : .symbolEffect(.replace))
       .animation(reduceMotion ? nil : .easeInOut(duration: 0.18), value: copied)
     }

@@ -16,6 +16,7 @@ export interface VenueStatus {
   features?: import("@/guest-api/types").GuestFeatures;
   menuItems?: import("@/guest-api/types").MenuItem[];
   bannerMode?: "full" | "cutout";
+  instagram?: string | null;
   wifiUrl?: string | null;
   id: string;
   name: string;

@@ -1,5 +1,6 @@
 "use client";
 
+import { instagramHandle } from "@/merchant/instagram";
 import type { CSSProperties } from "react";
 import {
   GuestHome,
@@ -38,6 +39,12 @@ export const VenuePreviewScreen = ({
     address: draft.address ?? saved.address,
     features: draft.features ?? saved.features,
     bannerMode: draft.bannerMode ?? saved.bannerMode,
+    instagram:
+      draft.instagram === undefined
+        ? saved.instagram
+        : draft.features?.instagram
+          ? instagramHandle(draft.instagram)
+          : null,
     wifiUrl: draft.wifiUrl ?? saved.wifiUrl,
     theme: preset
       ? {

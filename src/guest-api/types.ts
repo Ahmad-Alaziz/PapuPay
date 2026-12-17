@@ -128,6 +128,7 @@ export interface GuestFeatures {
   menu: boolean;
   loyalty: boolean;
   wifi: boolean;
+  instagram?: boolean;
   feedback: boolean;
   reviews: boolean;
 }
@@ -149,6 +150,7 @@ export interface VenueSettings {
   features?: GuestFeatures;
   menuItems?: MenuItem[];
   bannerMode?: "full" | "cutout";
+  instagram?: string | null;
   wifiUrl?: string | null;
   id: string;
   name: string;

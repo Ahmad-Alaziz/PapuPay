@@ -9,6 +9,7 @@ export const guestVenueSettings = (venue: { slug: string; name: string }, draft:
   id: venue.slug,
   features: draft.features,
   bannerMode: draft.bannerMode,
+  instagram: draft.features.instagram ? draft.instagram : null,
   wifiUrl: draft.features.wifi ? draft.wifiUrl : null,
   menuItems: draft.features.menu
     ? draft.menuItems.map(

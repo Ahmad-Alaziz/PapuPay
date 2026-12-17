@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ContentSkeleton } from "@/components/dashboard/app-shell";
 import { Panel } from "@/components/dashboard/form";
+import { VenueCodes } from "@/components/dashboard/venue-codes";
 import { GuestOptionsForm } from "@/components/dashboard/experience-forms";
 import { experienceCopy } from "@/components/dashboard/experience-copy";
 import { VenueSettingsPage } from "@/components/dashboard/venue-settings-page";
@@ -14,8 +15,14 @@ const Experience = async ({ params, searchParams }: Props) => {
   const { org, venue: slug } = await params;
   const { venue } = await requireVenue(org, slug);
   const page = Math.max(1, Math.min(100000, Math.trunc(Number((await searchParams).page) || 1)));
-  const [{ timezone }, { locale, t }, draft, notes] = await Promise.all([
-    db.venue.findUniqueOrThrow({ where: { id: venue.id }, select: { timezone: true } }),
+  const [{ timezone, loyalty }, { locale, t }, draft, notes] = await Promise.all([
+    db.venue.findUniqueOrThrow({
+      where: { id: venue.id },
+      select: {
+        timezone: true,
+        loyalty: { select: { versions: { select: { version: true }, take: 1 } } },
+      },
+    }),
     getDashboardDictionary(),
     getVenueDraft(venue.id),
     db.venueFeedback.findMany({
@@ -40,9 +47,20 @@ const Experience = async ({ params, searchParams }: Props) => {
         key={venue.id}
         venueId={venue.id}
         locale={locale}
-        initial={{ features, bannerMode, wifiUrl }}
+        initial={{ features, bannerMode, wifiUrl, instagram: draft.instagram }}
         labels={t.nav}
       />
+      {venue.status === "LIVE" && (
+        <VenueCodes
+          slug={venue.slug}
+          locale={locale}
+          menu={
+            features.menu &&
+            (draft.menuItems.length > 0 || Object.values(draft.menuPdf).some(Boolean))
+          }
+          card={features.loyalty && Boolean(loyalty?.versions.length)}
+        />
+      )}
       <Panel id="inbox" title={text.inbox}>
         {!notes.length && <p className="text-muted-foreground">{text.empty}</p>}
         <ul className="grid gap-3">

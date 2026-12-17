@@ -1,5 +1,6 @@
 import { useId, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import {
+  Instagram,
   ArrowRight,
   ArrowUpRight,
   Send,
@@ -35,6 +36,7 @@ export interface GuestHomeVenue extends Pick<
   | "menuPdf"
   | "menuItems"
   | "features"
+  | "instagram"
   | "wifiUrl"
   | "bannerMode"
   | "loyalty"
@@ -307,6 +309,9 @@ export const GuestHome = ({
               data-mode={venue.bannerMode ?? "full"}
               aria-labelledby={headingId}
             >
+              {photo && venue.bannerMode !== "cutout" && (
+                <img className="venue-blur" alt="" src={photo} aria-hidden="true" />
+              )}
               {photo && (
                 <img
                   className="venue-image"
@@ -383,27 +388,42 @@ export const GuestHome = ({
           </nav>
         </Main>
         <footer className="venue-footer">
-          {wrapPart(
-            "identity",
-            JSON.stringify([venue.address, venue.mapUrl]),
-            venue.address && (
-              <div className="papu-footer-location">
-                <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
-                {venue.mapUrl ? (
-                  <a
-                    href={path ? venue.mapUrl : undefined}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    {venue.address}
-                    <ArrowUpRight size={13} aria-hidden="true" />
-                  </a>
-                ) : (
-                  <span>{venue.address}</span>
-                )}
-              </div>
-            ),
-          )}
+          <div className="venue-contact">
+            {wrapPart(
+              "identity",
+              JSON.stringify([venue.address, venue.mapUrl]),
+              venue.address && (
+                <div className="papu-footer-location">
+                  <MapPin size={15} strokeWidth={1.8} aria-hidden="true" />
+                  {venue.mapUrl ? (
+                    <a
+                      href={path ? venue.mapUrl : undefined}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {venue.address}
+                      <ArrowUpRight size={13} aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <span>{venue.address}</span>
+                  )}
+                </div>
+              ),
+            )}
+            {venue.instagram && (
+              <a
+                className="venue-instagram"
+                href={path ? `https://www.instagram.com/${venue.instagram}/` : undefined}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Instagram @${venue.instagram}`}
+              >
+                <Instagram size={16} aria-hidden />
+                <bdi dir="ltr">@{venue.instagram}</bdi>
+                <ArrowUpRight size={13} aria-hidden />
+              </a>
+            )}
+          </div>
           <PapupayLogo size={20} />
         </footer>
       </div>

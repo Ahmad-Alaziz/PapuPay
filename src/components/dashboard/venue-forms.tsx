@@ -149,8 +149,10 @@ export const BrandingForm = ({ venueId, defaults }: BrandingFormProps) => {
   const { pending, run } = useSave(form, copy.errors);
   const preset = useWatch({ control: form.control, name: "themePreset" }) as ThemePreset;
   useEffect(() => {
-    const subscription = form.watch(() => update({ ...form.getValues() }));
-    return () => subscription.unsubscribe();
+    return form.subscribe({
+      formState: { values: true },
+      callback: ({ values }) => update({ ...values }),
+    });
   }, [form, update]);
 
   return (

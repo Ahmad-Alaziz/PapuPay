@@ -165,6 +165,10 @@ struct PapupayGuestView: View {
     .environment(\.layoutDirection, language == .ar ? .rightToLeft : .leftToRight)
     .onChange(of: path) { _, screens in
       if screens.isEmpty { walletRecovery = nil }
+      if screens.last != .wifi {
+        wifiDetails = nil
+        wifiFailed = false
+      }
     }
     .onOpenURL(perform: follow)
     .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
@@ -529,10 +533,28 @@ struct PapupayGuestView: View {
   }
 
   private var venueDetails: some View {
-    addressLink
-      .font((isSweeto ? Font.caption : .footnote).weight(.medium))
-      .foregroundStyle(palette.muted)
-      .frame(maxWidth: .infinity, alignment: .leading)
+    VStack(alignment: .leading, spacing: 0) {
+      addressLink
+      if let url = config?.instagramURL, let handle = config?.instagram {
+        Link(destination: url) {
+          HStack(spacing: 6) {
+            ZStack {
+              RoundedRectangle(cornerRadius: 4).stroke(lineWidth: 1.55)
+              Circle().stroke(lineWidth: 1.5).frame(width: 7, height: 7)
+              Circle().fill().frame(width: 2, height: 2).offset(x: 4, y: -4)
+            }.frame(width: 15, height: 15).accessibilityHidden(true)
+            Text(verbatim: "@" + handle).fontWeight(.bold).environment(
+              \.layoutDirection, .leftToRight
+            )
+            .fixedSize(horizontal: false, vertical: true)
+            Image(systemName: "arrow.up.right").font(.caption2).accessibilityHidden(true)
+          }.frame(minHeight: 44).accessibilityLabel("Instagram @" + handle)
+        }
+      }
+    }
+    .font((isSweeto ? Font.caption : .footnote).weight(.medium))
+    .foregroundStyle(palette.muted)
+    .frame(maxWidth: .infinity, alignment: .leading)
   }
 
   @ViewBuilder private var addressLink: some View {
@@ -655,6 +677,18 @@ struct PapupayGuestView: View {
         ) {
           Task { await connectWiFi() }
         }
+        .task(id: config?.wifi?.ssid) {
+          // Fetch credentials only on the network screen, for manual connection too.
+          guard !previewWiFi, let network = config?.wifi, network.security != .nopass else {
+            return
+          }
+          let current = link
+          let loaded = try? await api.wifi()
+          guard !Task.isCancelled, link == current, path.last == .wifi,
+            loaded?.ssid == network.ssid, !wifiBusy
+          else { return }
+          wifiDetails = loaded
+        }
       }
     }
   }
@@ -749,13 +783,19 @@ struct PapupayGuestView: View {
   }
 
   @MainActor private func connectWiFi() async {
-    guard !previewWiFi, !wifiBusy else { return }
+    guard !previewWiFi, !wifiBusy, let selected = config?.wifi else { return }
     let current = link
     wifiBusy = true
     defer { wifiBusy = false }
     do {
       guard let details = try await api.wifi() else { throw VenueWiFiJoinError.unavailable }
-      guard current == link else { return }
+      guard current == link, path.last == .wifi else { return }
+      guard details.ssid == selected.ssid, details.security == selected.security,
+        details.hidden == selected.hidden
+      else {
+        await load()
+        return
+      }
       wifiDetails = details
       try await VenueWiFiJoin.apply(details)
       guard current == link else { return }
@@ -768,9 +808,8 @@ struct PapupayGuestView: View {
       guard current == link else { return }
       wifiFailed = false
     } catch {
-      guard current == link else { return }
+      guard current == link, path.last == .wifi else { return }
       wifiFailed = true
-      if path.last != .wifi { path.append(.wifi) }
     }
   }
 }

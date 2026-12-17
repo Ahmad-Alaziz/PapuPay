@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { instagramHandle } from "./instagram.ts";
 
 export const featuresSchema = z.object({
   menu: z.boolean(),
@@ -6,10 +7,16 @@ export const featuresSchema = z.object({
   wifi: z.boolean(),
   feedback: z.boolean(),
   reviews: z.boolean(),
+  instagram: z.boolean(),
 });
 
 export const guestOptionsSchema = z.object({
   features: featuresSchema,
+  instagram: z
+    .string()
+    .trim()
+    .max(512)
+    .refine((value) => !value || Boolean(instagramHandle(value))),
   bannerMode: z.enum(["cutout", "full"]),
   wifiUrl: z
     .string()

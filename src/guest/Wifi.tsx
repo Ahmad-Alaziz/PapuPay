@@ -209,7 +209,7 @@ export const Wifi = ({ language }: { language: Language }) => {
         ) : (
           <dl className="papu-wifi-credentials">
             <div className="papu-wifi-network">
-              <dt>{t.network}</dt>
+              <dt className="sweeto-sr-only">{t.network}</dt>
               <dd>
                 <bdi>{result.ssid}</bdi>
               </dd>
