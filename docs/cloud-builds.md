@@ -55,13 +55,13 @@ GitHub encrypts secrets at rest. The signing step removes its temporary keychain
 
 Testers are the App Store Connect users in the **PapuPay Internal** internal TestFlight group (the workflow finds it by that exact name; renaming it in App Store Connect means renaming `GROUP` in `scripts/ci/distribute-testflight.py` too). Automatic group distribution is off, so each build is assigned by the workflow's **Distribute internal** option or by hand. No external beta group or public invitation link is enabled.
 
-One app build contains the full app and its App Clip. Enter a live venue’s slug as **clip_venue** to register the three [guest shortcuts](architecture/02-guest-flows.md#open-a-venue) in TestFlight. The titles describe what a guest can do. Older builds may show Table, Menu and Counter.
+One app build contains the full app and its App Clip. Enable **distribute_internal** or supply **existing_build** and enter a live venue’s slug as **clip_venue** to register the three [guest shortcuts](architecture/02-guest-flows.md#open-a-venue) in TestFlight. An upload alone skips this step. Titles stay under 15 characters. Long venue names are omitted from titles and the URLs always keep the full slug.
 
-| Title                            | Invocation URL                              |
-| -------------------------------- | ------------------------------------------- |
-| `<slug>` · Venue home            | https://papupay.com/go/&lt;slug&gt;/table   |
-| `<slug>` · View menu             | https://papupay.com/go/&lt;slug&gt;/menu    |
-| `<slug>` · Show card at checkout | https://papupay.com/go/&lt;slug&gt;/counter |
+| Example Polish title | Invocation URL                        |
+| -------------------- | ------------------------------------- |
+| Sweeto Start         | https://papupay.com/go/sweeto/table   |
+| Sweeto Menu          | https://papupay.com/go/sweeto/menu    |
+| Sweeto Karta         | https://papupay.com/go/sweeto/counter |
 
 On the iPhone, install TestFlight and accept the invitation to the personal App Store Connect account. Choose the full app or the Clip, then select an invocation. Apple permits one of the full app and Clip on a device at a time. See the [guest-flow guide](architecture/02-guest-flows.md) for the current product paths to exercise.
 

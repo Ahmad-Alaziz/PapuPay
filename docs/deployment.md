@@ -43,7 +43,7 @@ Run `npm run test:routes` against a running local build. Set `PAPUPAY_BASE_URL=h
 
 The printed cards and marketing QR encode [papupay.com/showcase](https://papupay.com/showcase). This standalone browser page uses [sample data](../src/guest/showcase-data.ts) and local stamp, redemption, rating and feedback simulations. The booking button links to the marketing contact form. Keep this route outside the App Clip and marketing locale redirects.
 
-**Verify the page on a preview deployment first.** The existing Vercel project rule **Business card showcase** redirects the printed address to Sweeto and takes precedence over the local page. Once the new page is deployed, disable that rule and publish the routing change. Verify the printed URL returns HTTP 200 with Café Papaya, no redirect to a live venue, and no requests to `/api/v/` when trying the demo. Check the legacy `/go/cafe-papaya/table` redirect separately.
+Keep the Vercel **Business card showcase** rule disabled. Enabling it sends visitors to Sweeto before the demo can load. Keep the separate **Previous business card QR** rule enabled. Verify the printed URL returns HTTP 200 with Café Papaya and that the legacy `/go/cafe-papaya/table` reaches the same demo. The simulation should never contact `/api/v/`.
 
 ## Skipped deploys
 

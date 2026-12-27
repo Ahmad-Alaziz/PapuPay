@@ -45,7 +45,7 @@ The TestFlight workflow is manually dispatched on `main`; it uses the `apple-sig
 
 The app and Clip share [MarketingVersion.txt](../../apps/ios/MarketingVersion.txt). Use the manual [Apple review workflow](../../.github/workflows/apple-review-status.yml) to read app and Clip status. Check EU trader verification and territory availability in App Store Connect independently. For production, confirm every printed URL falls under a [registered App Clip experience](https://developer.apple.com/documentation/appclip/configuring-the-launch-experience-of-your-app-clip) such as `https://papupay.com/go/sweeto`. Creating a dashboard location alone cannot register the URL with Apple.
 
-Every venue uses the same three printed links; replace `<slug>` with a live venue's slug. Enter that slug as **clip_venue** when you start the TestFlight workflow and it registers these as the build's App Clip test links.
+Every venue uses the same three printed links. Replace `<slug>` with a live venue's slug. Enter that slug as **clip_venue** when running the [internal distribution step](../cloud-builds.md). For an upload alone, the three App Clip test links can be added manually in TestFlight.
 
 | TestFlight invocation | URL                                     |
 | --------------------- | --------------------------------------- |

@@ -15,7 +15,10 @@ MARKETING_VERSION = (
 GROUP = "PapuPay Internal"
 ORIGIN = "https://papupay.com"
 # The printed links every venue has; the App Clip is the same for all of them.
-ROUTES = {"table": "Venue home", "menu": "View menu", "counter": "Show card at checkout"}
+ROUTES = {
+    "pl": {"table": "Start", "menu": "Menu", "counter": "Karta"},
+    "en": {"table": "Home", "menu": "Menu", "counter": "Card"},
+}
 SLUG = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?")
 
 
@@ -74,9 +77,15 @@ def expected_invocations(primary_locale, venue):
     """TestFlight App Clip test links for one live venue, or none when no venue is given."""
     if not venue:
         return {}
+    labels = ROUTES.get(primary_locale.split("-")[0], ROUTES["en"])
+    # App Store Connect asks for fewer than 15 characters. Keep the action
+    # distinct for long venue names and preserve the original slug in the URL.
+    prefix = venue.replace("-", " ").title()
+    if len(prefix) + 1 + max(map(len, labels.values())) >= 15:
+        prefix = ""
     return {
-        f"{ORIGIN}/go/{venue}/{route}": {primary_locale: f"{venue} · {title}"}
-        for route, title in ROUTES.items()
+        f"{ORIGIN}/go/{venue}/{route}": {primary_locale: f"{prefix} {title}".strip()}
+        for route, title in labels.items()
     }
 
 
