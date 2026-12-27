@@ -82,9 +82,13 @@ export const googleClassFor = (issuer: string, brand: PassBrand, origin: string)
 };
 
 const outdated = (current: Partial<GoogleClass>, wanted: GoogleClass) => {
+  // Google can return only the localized default when it matches programName.
+  const defaultName = current.localizedProgramName?.defaultValue;
   return (
     current.issuerName !== wanted.issuerName ||
-    current.programName !== wanted.programName ||
+    (current.programName ?? defaultName?.value) !== wanted.programName ||
+    defaultName?.language !== wanted.localizedProgramName.defaultValue.language ||
+    defaultName.value !== wanted.localizedProgramName.defaultValue.value ||
     current.programLogo?.sourceUri?.uri !== wanted.programLogo.sourceUri.uri ||
     current.hexBackgroundColor?.toLowerCase() !== wanted.hexBackgroundColor ||
     JSON.stringify(

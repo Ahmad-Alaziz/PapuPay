@@ -114,6 +114,53 @@ test("saving a card creates the venue's class once, then only updates it when th
   assert.equal(google.calls.at(-1)!.method, "PATCH");
 });
 
+test("fresh signers accept Google's localized-only program name and correct real drift", async () => {
+  const google = fakeGoogle();
+  const { programName, localizedProgramName, ...rest } = googleClassFor(
+    env.PAPUPAY_GOOGLE_WALLET_ISSUER_ID,
+    venue,
+    "https://papupay.com",
+  );
+  const localized = {
+    defaultValue: { kind: "walletobjects#translatedString", language: "en", value: programName },
+    translatedValues: localizedProgramName.translatedValues.map((entry) => ({
+      ...entry,
+      kind: "walletobjects#translatedString",
+    })),
+  };
+  const current = { ...rest, localizedProgramName: localized, reviewStatus: "APPROVED" };
+  const save = () => createGoogleWalletSigner(env, google.fetchImpl).issue(venue, card);
+  google.classes.set(rest.id, current);
+  assert.ok(await save());
+  assert.ok(await save());
+  assert.deepEqual(
+    google.calls.map(({ method }) => method),
+    ["POST", "GET", "POST", "GET"],
+  );
+  for (const changed of [
+    { ...current, programName: "Old name" },
+    {
+      ...current,
+      localizedProgramName: {
+        ...localized,
+        defaultValue: { ...localized.defaultValue, value: "Old name" },
+      },
+    },
+    {
+      ...current,
+      localizedProgramName: {
+        ...localized,
+        defaultValue: { ...localized.defaultValue, language: "de" },
+      },
+    },
+  ]) {
+    google.classes.set(rest.id, changed);
+    assert.ok(await save());
+    assert.equal(google.calls.at(-1)!.method, "PATCH");
+    assert.deepEqual(google.classes.get(rest.id)!.localizedProgramName, localizedProgramName);
+  }
+});
+
 test("Google Wallet is offered only with an issuer ID and a service account", async () => {
   assert.equal(
     createGoogleWalletSigner({ PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_JSON: account }).available(),
