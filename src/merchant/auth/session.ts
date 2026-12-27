@@ -3,6 +3,7 @@ import { cache } from "react";
 import { cookies, headers } from "next/headers";
 import { after } from "next/server";
 import { redirect } from "next/navigation";
+import { counterPath } from "@/merchant/counter";
 import { db } from "@/merchant/db";
 import { days, hashToken, isWellFormedToken, newToken } from "./tokens";
 
@@ -69,7 +70,11 @@ export const getCurrentUser = cache(async () => {
           locale: true,
           isPlatformAdmin: true,
           memberships: {
-            select: { role: true, organization: { select: { id: true, name: true, slug: true } } },
+            select: {
+              role: true,
+              venueId: true,
+              organization: { select: { id: true, name: true, slug: true } },
+            },
             orderBy: { createdAt: "asc" },
           },
         },
@@ -101,6 +106,9 @@ export type CurrentUser = NonNullable<Awaited<ReturnType<typeof getCurrentUser>>
 
 export const requireUser = async (): Promise<CurrentUser> => {
   const user = await getCurrentUser();
-  if (!user) redirect("/dashboard/login");
+  if (!user) {
+    const next = counterPath((await headers()).get("x-papupay-counter"));
+    redirect(next ? `/dashboard/login?next=${encodeURIComponent(next)}` : "/dashboard/login");
+  }
   return user;
 };

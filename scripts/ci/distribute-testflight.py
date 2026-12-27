@@ -6,11 +6,12 @@ import re
 import time
 from pathlib import Path
 
-import jwt
 import requests
+from app_store_connect import APP, AppleError, request
 
-API = "https://api.appstoreconnect.apple.com/v1"
-APP = "6826778125"
+MARKETING_VERSION = (
+    Path(__file__).resolve().parents[2] / "apps/ios/MarketingVersion.txt"
+).read_text().strip()
 GROUP = "PapuPay Internal"
 ORIGIN = "https://papupay.com"
 # The printed links every venue has; the App Clip is the same for all of them.
@@ -18,56 +19,17 @@ ROUTES = {"table": "Venue home", "menu": "View menu", "counter": "Show card at c
 SLUG = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?")
 
 
-class AppleError(Exception):
-    def __init__(self, status, detail):
-        self.status = status
-        super().__init__(f"App Store Connect returned {status}: {detail}")
-
-
-def request(method, path, params=None, data=None):
-    now = int(time.time())
-    token = jwt.encode(
-        {
-            "iss": os.environ["APP_STORE_CONNECT_ISSUER_ID"],
-            "iat": now,
-            "exp": now + 600,
-            "aud": "appstoreconnect-v1",
-        },
-        os.environ["APP_STORE_CONNECT_PRIVATE_KEY"],
-        algorithm="ES256",
-        headers={"kid": os.environ["APP_STORE_CONNECT_KEY_IDENTIFIER"], "typ": "JWT"},
-    )
-    response = requests.request(
-        method,
-        API + path,
-        params=params,
-        json=data,
-        headers={"Authorization": "Bearer " + token},
-        timeout=30,
-        allow_redirects=False,
-    )
-    if not 200 <= response.status_code < 300:
-        try:
-            detail = "; ".join(
-                f"{err['code']}: {err['detail']}" for err in response.json()["errors"]
-            )
-        except (KeyError, ValueError):
-            detail = response.reason
-        raise AppleError(response.status_code, detail)
-    return response.json() if response.content else {}
-
-
 def build_record(number, include):
     params = {
         "filter[app]": APP,
         "filter[version]": number,
         "filter[preReleaseVersion.platform]": "IOS",
-        "filter[preReleaseVersion.version]": "1.1",
+        "filter[preReleaseVersion.version]": MARKETING_VERSION,
         "include": include,
     }
     result = request("GET", "/builds", params)
     if len(result["data"]) > 1:
-        raise ValueError(f"Ambiguous iOS 1.1 ({number}) build")
+        raise ValueError(f"Ambiguous iOS {MARKETING_VERSION} ({number}) build")
     return result
 
 
@@ -302,7 +264,7 @@ def main():
     build_id, expected = distribute(args.build_number, time.monotonic() + 30 * 60, args.clip_venue)
     link = f"https://appstoreconnect.apple.com/apps/{APP}/testflight/ios/{build_id}"
     summary = (
-        f"## PapuPay 1.1 ({args.build_number}) is testing\n\n"
+        f"## PapuPay {MARKETING_VERSION} ({args.build_number}) is testing\n\n"
         f"The **{GROUP}** internal group has access. Apple reports `IN_BETA_TESTING`. "
         f"[Open this build]({link})\n\n"
     )

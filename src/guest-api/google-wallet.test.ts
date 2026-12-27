@@ -170,3 +170,50 @@ test("pass labels stay readable on the venue's card colour", () => {
   }
   assert.deepEqual(rgbOf("#ff9b66"), [255, 155, 102]);
 });
+
+test("Google demo credentials cannot issue a public card before publishing approval", async () => {
+  const google = fakeGoogle();
+  const production = { ...env, VERCEL_ENV: "production" };
+  for (const published of [undefined, "false", "1"]) {
+    const signer = createGoogleWalletSigner(
+      { ...production, PAPUPAY_GOOGLE_WALLET_PUBLISHED: published },
+      google.fetchImpl,
+    );
+    assert.deepEqual(signer.configurationProblems(), ["PAPUPAY_GOOGLE_WALLET_PUBLISHED"]);
+    assert.equal(signer.available(), false);
+    assert.equal(await signer.issue(venue, card), null);
+  }
+  assert.equal(google.calls.length, 0);
+  const approved = createGoogleWalletSigner(
+    { ...production, PAPUPAY_GOOGLE_WALLET_PUBLISHED: "true" },
+    google.fetchImpl,
+  );
+  assert.equal(approved.available(), true);
+  assert.ok(await approved.issue(venue, card));
+});
+
+test("issuer preflight reports only setting names and reads classes without creating one", async () => {
+  const missing = createGoogleWalletSigner({
+    PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_JSON: "invalid-secret",
+  });
+  assert.equal(await missing.checkAccess(), "configuration");
+  assert.deepEqual(missing.configurationProblems(), [
+    "PAPUPAY_GOOGLE_WALLET_ISSUER_ID",
+    "PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_JSON",
+  ]);
+  const { fetchImpl } = fakeGoogle();
+  for (const status of [200, 403]) {
+    const calls: string[] = [];
+    const signer = createGoogleWalletSigner(env, async (url, params) => {
+      if (String(url).includes("oauth2.googleapis.com")) return fetchImpl(url, params);
+      calls.push((params?.method ?? "GET") + " " + String(url));
+      return new Response("{}", { status });
+    });
+    assert.equal(await signer.checkAccess(), status === 200 ? "connected" : "permission");
+    assert.deepEqual(calls, [
+      "GET https://walletobjects.googleapis.com/walletobjects/v1/loyaltyClass?issuerId=" +
+        env.PAPUPAY_GOOGLE_WALLET_ISSUER_ID +
+        "&maxResults=1",
+    ]);
+  }
+});

@@ -43,20 +43,25 @@ struct VenueDessertMenu: View {
         let columns = Array(
           repeating: GridItem(.flexible(), spacing: 12, alignment: .top),
           count: typeSize.isAccessibilitySize ? 1 : 2)
-        LazyVGrid(columns: columns, spacing: 14) {
-          ForEach(desserts) { dessert in
-            let words = dessert.text(for: language)
-            Button {
-              presentation = .dessert(dessert)
-            } label: {
-              VenueDessertTile(
-                photo: venue.imageURL(dessert.photoUrl), title: words.name, summary: words.summary,
-                palette: palette)
-            }
-            .buttonStyle(GuestActionPress(prominent: true, cornerRadius: 22))
-            .accessibilityLabel(words.name)
-            .accessibilityValue(words.summary)
+        ForEach(GuestMenuSection.group(desserts, language: language)) { section in
+          if let title = section.title {
+            Text(title)
+              .font(palette.display(.title2))
+              .accessibilityAddTraits(.isHeader)
+              .padding(.bottom, 10)
           }
+          LazyVGrid(columns: columns, spacing: 14) {
+            ForEach(section.items) { dessert in
+              Button {
+                presentation = .dessert(dessert)
+              } label: {
+                VenueDessertTile(
+                  photo: venue.imageURL(dessert.photoUrl), dish: dessert, palette: palette)
+              }
+              .buttonStyle(GuestActionPress(prominent: true, cornerRadius: 22))
+            }
+          }
+          .padding(.bottom, section.title == nil ? 0 : 20)
         }
         VStack(alignment: .leading, spacing: 9) {
           if original != nil {
@@ -110,7 +115,9 @@ struct VenueDessertMenu: View {
 
   private func dessertDetail(_ dessert: Dessert) -> some View {
     let words = dessert.text(for: language)
-    let hasFacts = language != .pl || dessert.kcal != nil
+    let hasFacts =
+      language != .pl || dessert.kcal != nil || !dessert.allergens.isEmpty
+      || dessert.priceMinor != nil || dessert.soldOut == true
     return ScrollView {
       VStack(alignment: .leading, spacing: 10) {
         Color(hex: "F5F4F9")
@@ -142,7 +149,10 @@ struct VenueDessertMenu: View {
         Text(words.name)
           .font(palette.display(.title))
           .accessibilityAddTraits(.isHeader)
-        Text(words.description).font(.subheadline).foregroundStyle(palette.muted)
+        VenueMenuPrice(dish: dessert, palette: palette)
+        if !words.description.isEmpty {
+          Text(words.description).font(.subheadline).foregroundStyle(palette.muted)
+        }
         if language != .pl {
           menuFact(
             t(
@@ -374,6 +384,8 @@ struct VenueLoyaltyView: View {
   /// A new member sees the current programme. Existing cards keep their own goal.
   var program: VenueGuestLoyalty?
   var programUnavailable: Bool
+  let programLoadFailed: Bool
+  let reloadProgram: () async -> Void
   @State var showingCheckout = false
   @Environment(\.scenePhase) private var scenePhase
   @Environment(\.openURL) private var openURL
@@ -385,6 +397,7 @@ struct VenueLoyaltyView: View {
   @State private var ready = false
   @State private var creating = false
   @State private var issuanceFailed = false
+  @State private var replacedVersion: Int?
   @State private var readGeneration = 0
   @State private var failed = false
   @State private var balanceConfirmed = false
@@ -438,7 +451,7 @@ struct VenueLoyaltyView: View {
           }
           .transition(reduceMotion ? .identity : .offset(y: 12).combined(with: .opacity))
         } else if ready {
-          if failed {
+          if failed || (programLoadFailed && program == nil) {
             Text(t("Twoja karta", "Your card", "Ваша карта", "Ваша картка", "بطاقتك"))
               .font(palette.display(.title)).accessibilityAddTraits(.isHeader)
             Text(
@@ -455,7 +468,10 @@ struct VenueLoyaltyView: View {
                 "Spróbuj ponownie", "Try again", "Повторить", "Спробувати ще раз", "حاول مرة أخرى"),
               systemImage: "arrow.clockwise", palette: palette
             ) {
-              Task { await refresh() }
+              Task {
+                if programLoadFailed { await reloadProgram() }
+                await refresh()
+              }
             }
           } else if programUnavailable {
             ContentUnavailableView(
@@ -470,6 +486,8 @@ struct VenueLoyaltyView: View {
                   "Это заведение сейчас не выдаёт новые карты.",
                   "Цей заклад зараз не видає нових карток.",
                   "هذا المكان لا يصدر بطاقات جديدة حالياً.")))
+          } else if program == nil {
+            ProgressView()
           } else {
             Group {
               membership(nil)
@@ -510,7 +528,7 @@ struct VenueLoyaltyView: View {
       isSweeto && !rewardArrival ? .impact(weight: .light) : .success
     }
     .task(id: reduceMotion) {
-      if isSweeto && !reduceMotion { await SweetoStampMotionSource.prepare() }
+      if palette.usesSweetoSeal && !reduceMotion { await SweetoStampMotionSource.prepare() }
     }
     .task(id: scenePhase) {
       guard scenePhase == .active else { return }
@@ -695,31 +713,90 @@ struct VenueLoyaltyView: View {
           }
         }
         if card.rewardAvailable && !showingSavedBalance {
-          Text(
-            t(
-              "Pokaż kod obsłudze, aby odebrać nagrodę.",
-              "Show your code to staff to claim your reward.",
-              "Покажите код сотрудникам, чтобы получить награду.",
-              "Покажіть код на касі, щоб отримати винагороду.", "أرِ الموظف الرمز لاستلام مكافأتك.")
-          )
-          .font(.subheadline)
+          VStack(alignment: .leading, spacing: 4) {
+            if let reward = card.terms?.rewardName(language) {
+              Label(reward, systemImage: "gift.fill").font(.headline)
+            }
+            Text(
+              t(
+                "Pokaż kod obsłudze, aby odebrać nagrodę.",
+                "Show your code to staff to claim your reward.",
+                "Покажите код сотрудникам, чтобы получить награду.",
+                "Покажіть код на касі, щоб отримати винагороду.", "أرِ الموظف الرمز لاستلام مكافأتك."
+              )
+            )
+            .font(.subheadline)
+          }
         }
         if balanceConfirmed { cardDetails(card) }
         walletSection
       } else {
-        VenueCardInstructions(palette: palette, reward: program?.wording?.reward)
-        cardEntryButton(
-          title: creating
-            ? t(
-              "Tworzenie karty…", "Creating your card…", "Создаём карту…", "Створюємо картку…",
-              "جارٍ إنشاء بطاقتك…")
-            : t(
-              "Utwórz kartę", "Create my card", "Создать карту", "Створити картку", "أنشئ بطاقتي"),
-          systemImage: "arrow.forward"
-        ) { Task { await createCard() } }
-        .disabled(creating)
+        if let replacedVersion {
+          let stale = program?.version == replacedVersion
+          Label(
+            stale
+              ? t(
+                "Zasady się zmieniły. Odśwież kartę.", "The rules changed. Reload the card.",
+                "Условия изменились. Обновите карту.", "Умови змінилися. Оновіть картку.",
+                "تغيّرت الشروط. أعد تحميل البطاقة.")
+              : t(
+                "Zasady się zmieniły. Sprawdź je przed dołączeniem.",
+                "The rules changed. Review them before joining.",
+                "Условия изменились. Ознакомьтесь с ними перед регистрацией.",
+                "Умови змінилися. Перегляньте їх перед приєднанням.",
+                "تغيّرت الشروط. راجعها قبل الانضمام."),
+            systemImage: "arrow.triangle.2.circlepath"
+          )
+          .font(.subheadline.weight(.semibold))
+        }
+        if let replacedVersion, program?.version == replacedVersion {
+          cardEntryButton(
+            title: t("Odśwież", "Reload", "Обновить", "Оновити", "إعادة التحميل"),
+            systemImage: "arrow.clockwise"
+          ) { Task { await reloadProgram() } }
+          .disabled(creating)
+        } else {
+          joinOffer
+        }
       }
     }
+  }
+
+  @ViewBuilder private var joinOffer: some View {
+    VenueCardInstructions(palette: palette, rules: program)
+    DisclosureGroup {
+      Text(
+        t(
+          "Pokaż kod z Portfela lub z przeglądarki, w której powstała karta. Pieczątki z różnych kart nie łączą się.",
+          "Show the code in Wallet or in the browser you used to join. Separate cards have separate balances.",
+          "Покажите код из Wallet или из браузера, где создали карту. Отметки разных карт не суммируются.",
+          "Покажіть код у Wallet або в браузері, де ви створили картку. Штампи різних карток не додаються.",
+          "اعرض الرمز من المحفظة أو المتصفح الذي استخدمته عند الانضمام. لكل بطاقة رصيد مستقل."
+        )
+      )
+      .font(.subheadline)
+      .fixedSize(horizontal: false, vertical: true)
+      .padding(.bottom, 8)
+    } label: {
+      Label(
+        t(
+          "Masz już kartę?", "Already have a card?", "Уже есть карта?", "Уже маєте картку?",
+          "لديك بطاقة بالفعل؟"), systemImage: "wallet.pass"
+      )
+      .font(.subheadline.weight(.semibold))
+      .frame(minHeight: 44)
+    }
+    .tint(palette.ink)
+    cardEntryButton(
+      title: creating
+        ? t(
+          "Tworzenie karty…", "Creating your card…", "Создаём карту…", "Створюємо картку…",
+          "جارٍ إنشاء بطاقتك…")
+        : t(
+          "Utwórz kartę", "Create my card", "Создать карту", "Створити картку", "أنشئ بطاقتي"),
+      systemImage: "arrow.forward"
+    ) { Task { await createCard() } }
+    .disabled(creating)
   }
 
   private func turnCard() {
@@ -833,7 +910,7 @@ struct VenueLoyaltyView: View {
 
   @ViewBuilder private func cardDetails(_ card: VenueLoyaltyCard) -> some View {
     let rewards = card.rewardsAvailable ?? (card.rewardAvailable ? 1 : 0)
-    if card.visits != nil || rewards > 0 {
+    if card.visits != nil || rewards > 0 || card.terms != nil || card.nextStampExpiry != nil {
       VStack(alignment: .leading, spacing: 12) {
         if let visits = card.visits {
           detailRow(
@@ -845,6 +922,31 @@ struct VenueLoyaltyView: View {
             "Nagrody do odbioru", "Rewards ready", "Доступно наград", "Доступні винагороди",
             "مكافآت جاهزة"),
           String(rewards))
+        if let date = card.nextStampExpiry {
+          detailRow(
+            "calendar",
+            t(
+              "Najbliższy termin ważności pieczątek", "Next stamp expiry",
+              "Ближайшее сгорание отметок", "Найближче закінчення дії штампів",
+              "أقرب انتهاء لصلاحية الأختام"),
+            date.formatted(
+              .dateTime.day().month(.abbreviated).year().locale(
+                Locale(identifier: language.rawValue))))
+        }
+        if let terms = card.terms {
+          Divider()
+          DisclosureGroup {
+            VenueCardInstructions(palette: palette, rules: terms)
+          } label: {
+            Text(
+              t(
+                "Zasady i nagroda", "Rules and reward", "Условия и награда",
+                "Умови та винагорода", "الشروط والمكافأة")
+            )
+            .font(.subheadline.weight(.semibold)).frame(minHeight: 44)
+          }
+          .tint(palette.ink)
+        }
       }
       .padding(18)
       .background(palette.surface, in: .rect(cornerRadius: 22))
@@ -999,7 +1101,7 @@ struct VenueLoyaltyView: View {
   ) -> some View {
     let fallback = GuestPrintedSeal(
       palette: palette, fill: isSweeto ? palette.primary : palette.peach, ink: palette.ink)
-    if isSweeto {
+    if palette.usesSweetoSeal {
       SweetoStampImprint(playback: playback, guideInk: receiptInk, isReward: isReward) {
         fallback.rotationEffect(.degrees(-11))
       }
@@ -1267,7 +1369,8 @@ struct VenueLoyaltyView: View {
       }
       if case .earned(let count) = change, let found {
         receivedStamps = count
-        rewardArrival = found.rewardAvailable
+        let priorRewards = card?.rewardsAvailable ?? (card?.rewardAvailable == true ? 1 : 0)
+        rewardArrival = found.rewardAvailable && (found.rewardsAvailable ?? 1) > priorRewards
         // A Counter link should show the QR even if a stamp arrived while the app was closed.
         if ready && balanceConfirmed { showingCheckout = false }
         confirmStampMotion()
@@ -1277,7 +1380,7 @@ struct VenueLoyaltyView: View {
         AccessibilityNotification.Announcement(
           stampReceipt(count) + (rewardArrival ? " " + reward : "")
         ).post()
-      } else if card?.checkout != found?.checkout || card?.stamps != found?.stamps {
+      } else if card != found {
         receivedStamps = 0
         rewardArrival = false
       }
@@ -1302,7 +1405,7 @@ struct VenueLoyaltyView: View {
     creating = true
     defer { creating = false }
     do {
-      guard let created = try await api.card(create: true) else {
+      guard let created = try await api.card(create: true, version: program?.version) else {
         throw URLError(.badServerResponse)
       }
       _ = VenueStampObservation.record(created, venue: api.venue)
@@ -1313,12 +1416,15 @@ struct VenueLoyaltyView: View {
         cardMotion += 1
         failed = false
       }
+    } catch VenueGuestAPI.CardFailure.offerChanged {
+      replacedVersion = program?.version
+      await reloadProgram()
     } catch { issuanceFailed = true }
   }
 
   @MainActor private func confirmStampMotion() {
     stampPlayback =
-      isSweeto && !reduceMotion && scenePhase == .active
+      palette.usesSweetoSeal && !reduceMotion && scenePhase == .active
       ? SweetoStampPlayback(celebratesReward: rewardArrival) : nil
     stampMotion += 1
   }
@@ -1467,9 +1573,14 @@ private struct GuestPrintedSeal: View {
         }
         Circle().strokeBorder(ink, lineWidth: max(0.75, side / 80))
           .padding(side * 0.10)
-        GuestPapayaMark(palette: palette)
-          .frame(width: side * 0.57, height: side * 0.64)
-          .rotationEffect(.degrees(11))
+        if let stamp = palette.stamp {
+          stamp.resizable().scaledToFit().foregroundStyle(ink)
+            .frame(width: side * 0.53, height: side * 0.53)
+        } else {
+          GuestPapayaMark(palette: palette)
+            .frame(width: side * 0.57, height: side * 0.64)
+            .rotationEffect(.degrees(11))
+        }
       }
       .frame(width: side, height: side)
     }

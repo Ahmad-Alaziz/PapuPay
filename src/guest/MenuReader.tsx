@@ -10,7 +10,7 @@ const text = {
   pl: {
     title: "Menu",
     originalTitle: "Oryginalne menu",
-    catalog: "Wróć do menu deserów",
+    catalog: "Wróć do menu",
     zoom: "Powiększ menu",
     fit: "Dopasuj do szerokości ekranu",
     language: "Menu w języku polskim",
@@ -26,7 +26,7 @@ const text = {
   ar: {
     title: "قائمة الطعام",
     originalTitle: "القائمة الأصلية",
-    catalog: "العودة إلى قائمة الحلويات",
+    catalog: "العودة إلى قائمة الطعام",
     zoom: "تكبير القائمة",
     fit: "ملاءمة عرض الشاشة",
     language: "القائمة بالبولندية",
@@ -42,7 +42,7 @@ const text = {
   en: {
     title: "Menu",
     originalTitle: "Original menu",
-    catalog: "Back to dessert menu",
+    catalog: "Back to menu",
     zoom: "Enlarge menu",
     fit: "Fit to screen width",
     language: "Menu in Polish",
@@ -58,7 +58,7 @@ const text = {
   ru: {
     title: "Меню",
     originalTitle: "Оригинальное меню",
-    catalog: "Вернуться в меню десертов",
+    catalog: "Вернуться в меню",
     zoom: "Увеличить меню",
     fit: "По ширине экрана",
     language: "Меню на польском языке",
@@ -74,7 +74,7 @@ const text = {
   uk: {
     title: "Меню",
     originalTitle: "Оригінальне меню",
-    catalog: "До меню десертів",
+    catalog: "До меню",
     zoom: "Збільшити меню",
     fit: "За шириною екрана",
     language: "Меню польською",
@@ -407,7 +407,11 @@ export const MenuReader = ({ language }: { language: Language }) => {
 
   if (catalog) {
     return (
-      <DessertCatalog language={language} onOriginal={pdf ? () => switchMenu(true) : undefined} />
+      <DessertCatalog
+        items={venue.menuItems ?? []}
+        language={language}
+        onOriginal={pdf ? () => switchMenu(true) : undefined}
+      />
     );
   }
   return (

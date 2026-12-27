@@ -7,6 +7,10 @@ struct VenueGuestPalette {
   var isSweeto = false
 
   var theme: VenueGuestTheme?
+  var stamp: Image?
+  var stampUsesLogo = false
+  // Sweeto's original animated seal is the default until a different icon is chosen.
+  var usesSweetoSeal: Bool { isSweeto && stamp == nil }
   var paper: Color { theme?.background.map(Color.init(hex:)) ?? Papu.cream }
   var surface: Color { theme?.surface.map(Color.init(hex:)) ?? Color(hex: "FFF9EE") }
   var frosting: Color { readable(theme?.ink, preferred: "FFF8E9", fallback: Papu.cream) }
@@ -58,7 +62,7 @@ struct VenueGuestPalette {
 
 struct PapupayGuestView: View {
   @AppStorage("papupay-native-language") private var language: GuestLanguage =
-    Locale.preferredLanguages.first?.hasPrefix("ar") == true ? .ar : .pl
+    GuestLanguage.preferred(Locale.preferredLanguages)
   @Namespace private var paperTransition
   @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.scenePhase) private var scenePhase
@@ -75,6 +79,7 @@ struct PapupayGuestView: View {
   @State private var launchStarted: ContinuousClock.Instant?
   @State private var config: VenueGuestConfig?
   @State private var configFailed = false
+  @State private var stampArtwork: (url: URL, image: Image)?
   @State private var badLink = false
   @State private var walletRecovery: VenueWalletRecovery?
   @State private var membershipRevision = UUID()
@@ -88,7 +93,20 @@ struct PapupayGuestView: View {
   #endif
 
   private var palette: VenueGuestPalette {
-    VenueGuestPalette(language: language, isSweeto: isSweeto, theme: config?.theme)
+    var colors = VenueGuestPalette(language: language, isSweeto: isSweeto, theme: config?.theme)
+    if let stampArtwork, stampArtwork.url == stampLogoURL {
+      colors.stamp = stampArtwork.image
+      colors.stampUsesLogo = true
+    } else if config?.loyalty?.stampIcon == "logo" {
+      colors.stamp = Image(systemName: "checkmark")
+    } else if let symbol = config?.loyalty?.stampSymbol {
+      colors.stamp = Image(systemName: symbol)
+    }
+    return colors
+  }
+  private var stampLogoURL: URL? {
+    guard config?.loyalty?.stampIcon == "logo" else { return nil }
+    return venueLogo(onPhoto: false)
   }
   private var venue: VenueGuestLink { link ?? .unset }
   private var api: VenueGuestAPI { VenueGuestAPI(venue: venue) }
@@ -176,6 +194,14 @@ struct PapupayGuestView: View {
     }
     .task(id: LaunchStage(active: scenePhase == .active, venue: link?.slug)) {
       if scenePhase == .active { await load() }
+    }
+    // Load once per venue, regardless of how many stamps the guest has collected.
+    .task(id: stampLogoURL) {
+      stampArtwork = nil
+      guard let url = stampLogoURL, let (data, _) = try? await URLSession.shared.data(from: url),
+        !Task.isCancelled, stampLogoURL == url, let image = UIImage(data: data)
+      else { return }
+      stampArtwork = (url, Image(uiImage: image))
     }
     .task(id: LaunchStage(active: scenePhase == .active, venue: link?.slug)) {
       guard scenePhase == .active, showLaunchHandoff else { return }
@@ -484,8 +510,8 @@ struct PapupayGuestView: View {
   private var ticketCaption: String {
     guard let card = homeStamps else {
       return t(
-        "Zbieraj pieczątki za wizyty", "Collect stamps when you visit",
-        "Собирайте отметки за визиты", "Збирайте штампи за відвідування", "اجمع الأختام مع كل زيارة"
+        "Zobacz zasady i nagrodę", "See the rules and reward",
+        "Условия и награда", "Умови та винагорода", "اطّلع على الشروط والمكافأة"
       )
     }
     if homeStampsAreSaved {
@@ -618,7 +644,9 @@ struct PapupayGuestView: View {
           api: api, venueName: venueName, language: language,
           palette: palette, showPreview: Self.walletPreviewEnabled,
           logo: venueLogo(onPhoto: true), program: config?.loyalty,
-          programUnavailable: programUnavailable, showingCheckout: screen == .checkout
+          programUnavailable: programUnavailable, programLoadFailed: configFailed,
+          reloadProgram: { await load() },
+          showingCheckout: screen == .checkout
         )
         .id(link)
         .id(membershipRevision)

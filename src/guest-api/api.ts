@@ -287,8 +287,20 @@ const createVenueApi = ({
     if (path === "/api/loyalty/card" && ["GET", "POST"].includes(method)) {
       const current = await guest(request);
       if (current || method === "GET") return respond(200, { card: current });
+      // Clients that showed the offer can pin it. Older App Clips omit this parameter.
+      const version = url.searchParams.get("version");
+      if (version !== null && !/^[1-9]\d{0,9}$/.test(version))
+        throw new ApiError(400, "invalid_version");
+      // Existing cards never consume this allowance. Give guests on one café Wi-Fi network room to join.
+      const limit = clientIP === "unknown" ? 240 : 60;
+      if (!(await store.rateLimit("join", clientIP, false, { limit, windowMs: 600_000 })))
+        throw new ApiError(429, "too_many_requests");
       const token = privateToken();
-      const card = await store.createGuest(token, Date.now() + guestLifetime * 1000);
+      const card = await store.createGuest(
+        token,
+        Date.now() + guestLifetime * 1000,
+        version === null ? undefined : Number(version),
+      );
       return respond(
         201,
         { card },

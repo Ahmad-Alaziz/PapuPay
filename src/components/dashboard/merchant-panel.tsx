@@ -43,6 +43,8 @@ export const MerchantPanel = ({ context, t, collapsed }: MerchantPanelProps) => 
           name: organization.name,
           venues: organization.venues.map(({ slug, name }) => ({ slug, name })),
           canEdit: true,
+          canBill: true,
+          canManageTeam: true,
         }}
         labels={merchantNavLabels(t)}
       />

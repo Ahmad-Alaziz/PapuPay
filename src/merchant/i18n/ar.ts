@@ -1,3 +1,4 @@
+import { loyaltySummary } from "./loyalty-summary";
 import type { DashboardDictionary } from "./en";
 
 export const ar: DashboardDictionary = {
@@ -33,6 +34,7 @@ export const ar: DashboardDictionary = {
     menu: "قائمة الطعام",
     loyalty: "بطاقة الولاء",
     counter: "الصندوق",
+    billing: "الفواتير",
     team: "الفريق",
   },
   roles: {
@@ -85,6 +87,15 @@ export const ar: DashboardDictionary = {
     },
   },
   home: {
+    addVenue: "إضافة فرع",
+    addVenueHint:
+      "يبدأ الفرع مخفيًا وله رابط ضيوف وبطاقات خاصة به. سيتمكن من لديه صلاحية الوصول إلى كل الفروع من الوصول إليه أيضًا.",
+    venueAdded: "تمت إضافة الفرع. اضبط إعداداته قبل نشره.",
+    returns: "زيارات متكررة",
+    redemptions: "مكافآت مستلمة",
+    clicks: "نقرات رابط تقييم Google",
+    activityHint:
+      "منذ البداية. تُحسب زيارة متكررة عند إضافة ختم إلى البطاقة نفسها في يوم آخر. تُحسب النقرات على رابط التقييم.",
     eyebrow: "لوحة تحكم التاجر",
     title: "حدّد ما يراه ضيوفك عند لمس الملصق",
     body: "اضبط صورة الغلاف والواي فاي ورابط تقييم Google وقائمة الطعام وبطاقة الولاء التي تظهر في App Clip وعلى أندرويد.",
@@ -212,7 +223,7 @@ export const ar: DashboardDictionary = {
     },
     menu: {
       title: "قائمة الطعام",
-      body: "ارفع القائمة بصيغة PDF. يرى الضيوف النسخة بلغة الهاتف أو النسخة البولندية إن لم تتوفر لغتهم.",
+      body: "أنشئ القائمة هنا أو ارفع ملف PDF. يرى الضيوف القائمة بلغتهم عند توفرها، وإلا تظهر بالبولندية.",
       languages: {
         ar: "العربية",
         pl: "البولندية",
@@ -339,21 +350,7 @@ export const ar: DashboardDictionary = {
       versionNote: "يحتفظ الأعضاء بالإصدار الذي انضموا إليه ويحصل الأعضاء الجدد على أحدث إصدار.",
       version: (number: number) => `الإصدار ${number}`,
     },
-    summary: {
-      goal: (stamps: number, reward: string) => `اجمع ${stamps} أختام لتحصل على ${reward}`,
-      perPurchase: "ختم لكل عملية شراء",
-      perItem: "ختم لكل منتج مؤهل",
-      perAmount: (amount: string) => `ختم لكل ${amount} تنفقها (تُحتسب المبالغ الكاملة فقط)`,
-      perTransaction: (count: number) =>
-        `حتى ${count} ${count === 1 ? "ختم" : count <= 10 ? "أختام" : "ختمًا"} في المعاملة`,
-      perDay: (count: number) =>
-        `حتى ${count} ${count === 1 ? "ختم" : count <= 10 ? "أختام" : "ختمًا"} يوميًا`,
-      neverExpire: "لا تنتهي صلاحية الأختام",
-      expire: (months: number) =>
-        `تنتهي صلاحية كل ختم بعد ${months} ${months === 1 ? "شهر" : months <= 10 ? "أشهر" : "شهرًا"} من الحصول عليه`,
-      receipt: "يلزم رقم الإيصال لكل ختم",
-      carryOver: "تُرحّل الأختام الإضافية إلى المكافأة التالية",
-    },
+    summary: loyaltySummary.ar,
     card: {
       stamps: (count: number, goal: number) => `${count} من ${goal} أختام`,
       join: "انضم بلمسة واحدة",
@@ -375,6 +372,19 @@ export const ar: DashboardDictionary = {
     title: "الصندوق",
     body: "امسح بطاقة ولاء الزائر لإضافة الأختام وتسليم المكافآت.",
     open: "فتح نقطة البيع",
+    manualMode: "إدخال الرمز",
+    cameraMode: "استخدام الكاميرا",
+    offline: "لا يوجد اتصال. أعد الاتصال قبل المسح أو الحفظ.",
+    wrongQr: "استخدم رمز QR الموجود على بطاقة ولاء الزائر.",
+    heldQr: "أبعد البطاقة السابقة عن الكاميرا.",
+    confirmReward: "تسليم هذه المكافأة الآن؟",
+    recentStamp: "أُضيف ختم للتو. هل هذه عملية شراء أخرى؟",
+    checkPurchase: "تحقّق من البطاقة وعملية الشراء قبل إضافة ختم آخر.",
+    pin: "إضافة الصندوق للشاشة الرئيسية",
+    pinHint:
+      "في Safari اضغط على مشاركة ثم إضافة إلى الشاشة الرئيسية. في Chrome افتح القائمة واختر تثبيت التطبيق أو إضافة إلى الشاشة الرئيسية.",
+    retryAction: "إعادة المحاولة",
+    uncertain: "تعذّر تأكيد الحفظ. أعد المحاولة للتحقق من النتيجة بأمان.",
     scanHint: "وجّه الكاميرا إلى رمز QR على هاتف الزائر.",
     startCamera: "تشغيل الكاميرا",
     cameraDenied:
@@ -438,11 +448,16 @@ export const ar: DashboardDictionary = {
       event_not_found: "لم يعد هذا السجل موجودًا.",
       event_already_reversed: "سبق التراجع عن هذا الإجراء.",
       correction_not_possible: "يتعذّر التراجع لأن هذه الأختام استُبدلت بمكافأة سُلّمت بالفعل.",
+      card_changed: "تغيّرت البطاقة بعد المسح. لم نحفظ العملية. امسح البطاقة مجدداً.",
       action_conflict: "سبق حفظ هذا الإجراء. ابحث عن البطاقة مرة أخرى.",
       failed: "تعذّرت العملية. تحقّق من الاتصال ثم أعد المحاولة.",
     },
   },
   team: {
+    accessLabel: "صلاحية الوصول للفروع",
+    allVenues: "كل الفروع الحالية والمستقبلية",
+    accessUpdated: "تم تحديث صلاحيات الوصول.",
+    accessHint: "للمالكين صلاحية الوصول إلى كل الفروع. لا يستطيع مدير فرع واحد إدارة الفريق.",
     title: "الفريق",
     columns: { member: "العضو", role: "الدور", status: "الحالة", actions: "الإجراءات" },
     status: { active: "نشط", invited: "مدعو", expired: "منتهية" },
@@ -486,6 +501,7 @@ export const ar: DashboardDictionary = {
     },
   },
   admin: {
+    walletSetup: "تحقّق من الإعدادات الناقصة أو غير الصحيحة",
     title: "الأنشطة التجارية",
     body: "كل المقاهي والمطاعم التي تستخدم PapuPay. افتح أي نشاط لإعداده مع مالكه.",
     searchLabel: "البحث عن الأنشطة",

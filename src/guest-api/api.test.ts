@@ -49,11 +49,11 @@ const storeStub = {
   countReviewClick: async () => {},
 } as unknown as GuestStore;
 
-const api = (catalog: (id: string) => Promise<LiveVenue | null>) => {
+const api = (catalog: (id: string) => Promise<LiveVenue | null>, store = storeStub) => {
   return createPapupayApi({
     env: { NODE_ENV: "test" },
     catalog,
-    openStore: () => storeStub,
+    openStore: () => store,
     wallet: {
       passTypeId: undefined,
       updateOrigin: null,
@@ -246,4 +246,23 @@ test("removing Sweeto content in the dashboard never restores bundled defaults",
   assert.equal(own.address, "Nowy Świat 1, Warszawa");
   assert.equal(own.walletLocation, undefined, "the pin belongs to Sweeto's own address");
   assert.equal(own.reviewUrl, live().settings.reviewUrl);
+});
+
+test("join limits use the trusted client address and never block reads", async () => {
+  const calls: unknown[][] = [];
+  const service = api(async () => live(), {
+    ...storeStub,
+    rateLimit: async (...args) => {
+      calls.push(args);
+      return false;
+    },
+  });
+  const url = "https://papupay.com/api/v/cafe-lumi/loyalty/card";
+  const result = await service.handle(
+    new Request(url, { method: "POST", headers: { "x-forwarded-for": "192.0.2.7" } }),
+    { clientIP: "192.0.2.5" },
+  );
+  assert.equal(result.status, 429);
+  assert.equal((await get(service, "/api/v/cafe-lumi/loyalty/card")).status, 200);
+  assert.deepEqual(calls, [["join", "192.0.2.5", false, { limit: 60, windowMs: 600_000 }]]);
 });

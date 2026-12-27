@@ -4,7 +4,7 @@ The database is the shared record of organizations, venue settings, anonymous gu
 
 ## Entity relationships
 
-These diagrams split all 24 Prisma models by domain so table relationships remain readable. Fields shown are primary and foreign keys; the complete column definitions are in the [Prisma schema](../../prisma/schema.prisma).
+These diagrams group the main Prisma models by domain so table relationships remain readable. Fields shown are primary and foreign keys; the complete column definitions are in the [Prisma schema](../../prisma/schema.prisma).
 
 ```mermaid
 erDiagram
@@ -12,6 +12,10 @@ erDiagram
   USERS ||--o{ USERS_MEMBERSHIPS : joins
   ORGANIZATIONS ||--o{ VENUES : owns
   ORGANIZATIONS ||--o{ INVITATIONS : sends
+  VENUES |o--o{ INVITATIONS : scopes
+  VENUES |o--o{ USERS_MEMBERSHIPS : scopes
+  VENUES ||--o| VENUE_BILLING : activates
+  VENUE_BILLING ||--o{ BILLING_EVENTS : processes
   USERS ||--o{ LOGIN_TOKENS : receives
   USERS ||--o{ SESSIONS : owns
   USERS ||--o{ AUDIT_LOGS : acts
@@ -28,6 +32,7 @@ erDiagram
     uuid id PK
     uuid user_id FK
     uuid organization_id FK
+    uuid venue_id FK
   }
   VENUES {
     uuid id PK
@@ -37,6 +42,7 @@ erDiagram
   INVITATIONS {
     uuid id PK
     uuid organization_id FK
+    uuid venue_id FK
     string token_hash UK
   }
   LOGIN_TOKENS {
@@ -56,7 +62,7 @@ erDiagram
   }
 ```
 
-**What to notice:** users belong to organizations through memberships; a venue belongs to one organization. ([schema](../../prisma/schema.prisma))
+A null venue scope grants organization-wide membership. Owners always have this scope. Managers and staff can instead be assigned one venue within the organization. Each billable venue has one [subscription record](../billing.md). Stripe event IDs prevent duplicate processing. ([schema](../../prisma/schema.prisma))
 
 ```mermaid
 erDiagram

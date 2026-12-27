@@ -4,12 +4,11 @@ import { ContentSkeleton } from "@/components/dashboard/app-shell";
 import { LoyaltyWizard, type WizardVersion } from "@/components/dashboard/loyalty-wizard";
 import { VenueSettingsPage } from "@/components/dashboard/venue-settings-page";
 import { getDashboardDictionary } from "@/merchant/i18n";
-import { getLoyalty } from "@/merchant/loyalty";
+import { getLoyalty, rulesOfVersion } from "@/merchant/loyalty";
 import {
   defaultRules,
   programWording,
   wizardSteps,
-  type LoyaltyRules,
   type WizardStep,
 } from "@/merchant/loyalty-rules";
 import { getVenueDraft, requireVenue } from "@/merchant/venues";
@@ -35,7 +34,11 @@ const Loyalty = async ({ params, searchParams }: PageProps<"/dashboard/[org]/[ve
   ]);
 
   // The wizard opens where the merchant left off; ?step= jumps to a step already reached.
-  const completed = wizardSteps.filter((step) => loyalty?.completed.has(step));
+  const completed = wizardSteps.filter((step) =>
+    step === "review"
+      ? Boolean(loyalty?.versions.length && !loyalty.rulesChanged)
+      : loyalty?.completed.has(step),
+  );
   const requested = typeof query.step === "string" ? (query.step as WizardStep) : undefined;
   const firstOpen = wizardSteps.find((step) => !completed.includes(step)) ?? "review";
   const reachable = (step: WizardStep) =>
@@ -46,19 +49,7 @@ const Loyalty = async ({ params, searchParams }: PageProps<"/dashboard/[org]/[ve
   const rules = loyalty?.rules;
   const wording = loyalty ? programWording(loyalty.copy) : null;
   const latest = loyalty?.versions[0];
-  const latestRules: LoyaltyRules | null = latest
-    ? {
-        reward: latest.reward as LoyaltyRules["reward"],
-        stampsRequired: latest.stampsRequired,
-        earnMethod: latest.earnMethod,
-        amountPerStampMinor: latest.amountPerStampMinor,
-        currency: latest.currency,
-        maxPerTransaction: latest.maxPerTransaction,
-        maxPerDay: latest.maxPerDay,
-        expiryMonths: latest.expiryMonths,
-        requireReceipt: latest.requireReceipt,
-      }
-    : null;
+  const latestRules = latest ? rulesOfVersion(latest) : null;
   const versions: WizardVersion[] = (loyalty?.versions ?? []).map((version) => ({
     id: version.id,
     version: version.version,

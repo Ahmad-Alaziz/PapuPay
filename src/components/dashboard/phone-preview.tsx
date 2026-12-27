@@ -12,11 +12,19 @@ interface PhonePreviewProps {
   venue: { slug: string; name: string };
   draft: VenueDraft;
   loyaltyGoal: number | null;
+  stampIcon?: string;
   language: DashboardLocale;
   t: DashboardDictionary["venue"];
 }
 
-export const PhonePreview = ({ venue, draft, loyaltyGoal, language, t }: PhonePreviewProps) => {
+export const PhonePreview = ({
+  venue,
+  draft,
+  loyaltyGoal,
+  stampIcon,
+  language,
+  t,
+}: PhonePreviewProps) => {
   const settings = guestVenueSettings(venue, draft);
   const brand = guestBrand(settings);
   const balance = loyaltyGoal
@@ -31,6 +39,7 @@ export const PhonePreview = ({ venue, draft, loyaltyGoal, language, t }: PhonePr
           balance={balance}
           venue={{
             ...brand,
+            loyalty: loyaltyGoal ? { stampsRequired: loyaltyGoal, stampIcon } : undefined,
             reviewUrl: validReviewLink(settings.reviewUrl ?? ""),
             menuPdf: settings.menuPdf,
             wifi:

@@ -83,7 +83,7 @@ ids.each do |target,bundle|
       'PRODUCT_BUNDLE_IDENTIFIER'=>bundle,'INFOPLIST_FILE'=>info_path,'CODE_SIGN_ENTITLEMENTS'=>entitlements_path,
       'CODE_SIGN_STYLE'=>'Automatic','DEVELOPMENT_TEAM'=>ENV.fetch('PAPUPAY_DEVELOPMENT_TEAM','5W4JVD497D'),
       'SWIFT_VERSION'=>'5.0','IPHONEOS_DEPLOYMENT_TARGET'=>'17.0','TARGETED_DEVICE_FAMILY'=>'1',
-      'MARKETING_VERSION'=>'1.1','CURRENT_PROJECT_VERSION'=>'1',
+      'MARKETING_VERSION'=>File.read(File.join(ios, 'MarketingVersion.txt')).strip,'CURRENT_PROJECT_VERSION'=>'1',
       'ENABLE_BITCODE'=>'NO','GENERATE_INFOPLIST_FILE'=>'NO',
       'LD_RUNPATH_SEARCH_PATHS'=>['$(inherited)','@executable_path/Frameworks', '@executable_path/../../Frameworks'],
       'ASSETCATALOG_COMPILER_APPICON_NAME'=>'AppIcon',

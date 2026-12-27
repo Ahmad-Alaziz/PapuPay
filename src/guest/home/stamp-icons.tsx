@@ -10,6 +10,10 @@ export type StampIcon = (typeof stampIcons)[number];
 export const isStampIcon = (value: unknown): value is StampIcon =>
   typeof value === "string" && (stampIcons as readonly string[]).includes(value);
 
+// Keep the original branded seal and animation until a venue chooses its own icon.
+export const customStampIcon = (value: unknown) =>
+  isStampIcon(value) && value !== "finger-heart" ? value : null;
+
 interface IconProps {
   size?: number;
 }

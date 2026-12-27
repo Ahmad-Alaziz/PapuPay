@@ -159,7 +159,7 @@ export const ReviewsFrame = ({ copy, locale }: ReviewsFrameProps) => {
   );
 };
 
-/* ---------------- Loyalty: tap the tag, the stamp lands ---------------- */
+/* ---------------- Loyalty: open the card for staff to scan ---------------- */
 
 export interface LoyaltyFrameProps {
   copy: Features["loyalty"]["mock"];

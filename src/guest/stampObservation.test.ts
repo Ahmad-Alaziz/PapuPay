@@ -52,6 +52,19 @@ it("observes 2 → 3 on return, 3 → 4 live, and each duplicate quietly", async
   expect([...storage.values()].join("")).not.toMatch(/MANUAL123|counter-secret/);
 });
 
+it("counts a multi-stamp purchase even across a reward and never celebrates redemption or reversal", async () => {
+  const update = (stamps: number, visits: number, sequence: number, stampsEarned: number) =>
+    observeStampBalance(venue, { ...card(stamps, visits, sequence), stampsEarned }, shown);
+  expect(await update(0, 0, 1, 0)).toEqual({ kind: "quiet" });
+  expect(await update(4, 1, 2, 4)).toEqual({ kind: "earned", count: 4 });
+  expect(await update(6, 2, 3, 8)).toEqual({ kind: "earned", count: 4 });
+  expect(await update(6, 3, 4, 10)).toEqual({ kind: "earned", count: 2 });
+  expect(await update(4, 3, 5, 10)).toEqual({ kind: "quiet" });
+  expect(await update(6, 3, 6, 10)).toEqual({ kind: "quiet" });
+  expect(await update(6, 2, 7, 8)).toEqual({ kind: "quiet" });
+  expect(await update(6, 2, 7, 8)).toEqual({ kind: "quiet" });
+});
+
 it("ignores redemption, its reversal and an undone stamp", async () => {
   await observeStampBalance(venue, card(6, 6, 1), shown);
   for (const update of [card(0, 6, 2), card(6, 6, 3), card(5, 5, 4)]) {

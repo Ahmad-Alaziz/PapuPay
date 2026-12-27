@@ -1,5 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { useVenue } from "./VenueContext";
+import { EarnedStamp } from "./home/EarnedStamp";
+import { customStampIcon } from "./home/stamp-icons";
 
 const GuestAnimation = lazy(() =>
   import("./GuestAnimation").then(
@@ -167,10 +169,15 @@ export const SuggestionBox = ({ sent }: { sent: boolean }) => (
 
 export const GuestMotion = ({ playKey }: { playKey?: string }) => {
   const { venue } = useVenue();
+  const icon = customStampIcon(venue.loyalty?.stampIcon);
   const animation = venue.id === "sweeto" ? sweetoStamp : guestStamp;
   return (
     <span className="papu-stamp-motion" aria-hidden="true">
-      {playKey && venue.id === "sweeto" ? (
+      {icon ? (
+        <span className="guest-imprint" key={playKey} data-fresh={playKey ? true : undefined}>
+          <EarnedStamp icon={icon} logoUrl={venue.logoUrl} />
+        </span>
+      ) : playKey && venue.id === "sweeto" ? (
         <SweetoImprint key={playKey} />
       ) : playKey ? (
         <MotionPlayback key={`${venue.id}-${playKey}`} animation={animation} />

@@ -27,6 +27,8 @@ export interface Balance {
   rewardsRedeemed: number;
   /** Stamp events that count (not reversed). */
   visits: number;
+  /** Total stamps awarded, excluding reversals. Expiry and redemption don't change it. */
+  stampsEarned: number;
   /** When the soonest of the current stamps expires, if any do. */
   nextExpiry: Date | null;
   /** False if a reward was given that the history doesn't cover (only possible when testing a reversal). */
@@ -53,6 +55,7 @@ export const cardBalance = (
   let earned = 0;
   let redeemed = 0;
   let visits = 0;
+  let stampsEarned = 0;
   let consistent = true;
   const dropExpired = (at: Date) => {
     for (let index = lots.length - 1; index >= 0; index--) {
@@ -66,6 +69,7 @@ export const cardBalance = (
     dropExpired(event.createdAt);
     if (event.kind === "STAMP") {
       visits++;
+      stampsEarned += event.stamps;
       if (event.stamps > 0) lots.push({ count: event.stamps, expiresAt: event.expiresAt });
       // Oldest stamps first: they're the ones closest to expiring.
       while (held() >= goal) {
@@ -93,6 +97,7 @@ export const cardBalance = (
     rewardsEarned: earned,
     rewardsRedeemed: redeemed,
     visits,
+    stampsEarned,
     nextExpiry: expiries.length
       ? new Date(Math.min(...expiries.map((date) => date.getTime())))
       : null,

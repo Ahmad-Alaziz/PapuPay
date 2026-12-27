@@ -1,58 +1,36 @@
-import { ArrowUpRight, FileText, X } from "papu-guest-icons";
+import { FileText, X } from "papu-guest-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MenuItem as Dessert } from "@/guest-api/types";
 import type { Language } from "./catalog";
-import { useVenue } from "./VenueContext";
+import { localizedDish, MenuList, MenuPrice } from "./MenuList";
+import { copy as guestCopy } from "./copy";
 
-const localized = (dish: Dessert, language: Language) => {
-  const text = language === "pl" ? null : dish.translations?.[language];
-  return {
-    name: text?.name || dish.name,
-    description: text?.description || dish.description,
-    summary: text?.summary || text?.description || dish.summary || dish.description,
-  };
-};
 const copy = {
   pl: {
-    title: "Menu deserów",
-    intro: "Zamów przy ladzie",
-    original: "Oryginalne menu (PDF)",
     done: "Zamknij",
     polish: "W polskim menu",
     energy: "Wartość energetyczna porcji",
     kcal: "kcal",
   },
   ar: {
-    title: "قائمة الحلويات",
-    intro: "اطلب عند الصندوق",
-    original: "القائمة الأصلية بالبولندية (PDF)",
     done: "إغلاق",
     polish: "الاسم في القائمة البولندية",
     energy: "السعرات لكل حصة",
     kcal: "سعرة حرارية",
   },
   en: {
-    title: "Dessert menu",
-    intro: "Order at the counter",
-    original: "Original Polish menu (PDF)",
     done: "Close",
     polish: "On the Polish menu",
     energy: "Energy per serving",
     kcal: "kcal",
   },
   ru: {
-    title: "Меню десертов",
-    intro: "Закажите у стойки",
-    original: "Оригинальное меню по-польски (PDF)",
     done: "Закрыть",
     polish: "В польском меню",
     energy: "Энергетическая ценность порции",
     kcal: "ккал",
   },
   uk: {
-    title: "Меню десертів",
-    intro: "Замовляйте біля стійки",
-    original: "Оригінальне меню польською (PDF)",
     done: "Закрити",
     polish: "У польському меню",
     energy: "Енергетична цінність порції",
@@ -132,7 +110,7 @@ const DessertDetail = ({
   returnFocus: () => void;
 }) => {
   const t = copy[language];
-  const { name, description } = localized(dessert, language);
+  const { name, description } = localizedDish(dessert, language);
   const host = useRef<HTMLDialogElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const focus = useRef(returnFocus);
@@ -197,7 +175,12 @@ const DessertDetail = ({
         <h2 id="papu-menu-detail-title" className="papu-menu-detail-title">
           {name}
         </h2>
-        <p className="papu-menu-detail-description">{description}</p>
+        <MenuPrice dish={dessert} language={language} />
+        {description && (
+          <p className="papu-menu-detail-description" dir="auto">
+            {description}
+          </p>
+        )}
         {dessert.allergens && (
           <p className="papu-menu-detail-description">
             <strong>
@@ -238,17 +221,14 @@ const DessertDetail = ({
 };
 
 export const DessertCatalog = ({
+  items: desserts,
   language,
   onOriginal,
 }: {
   language: Language;
+  items: Dessert[];
   onOriginal?: () => void;
 }) => {
-  const { venue } = useVenue();
-  const desserts = venue.menuItems!;
-  const menuTitle = { ar: "قائمة الطعام", en: "Menu", pl: "Menu", ru: "Меню", uk: "Меню" }[
-    language
-  ];
   const heading = useRef<HTMLHeadingElement>(null);
   const triggers = useRef(new Map<string, HTMLButtonElement>());
   const closing = useRef(false);
@@ -305,55 +285,21 @@ export const DessertCatalog = ({
       aria-labelledby="papu-dessert-title"
       lang={language}
     >
-      <header className="papu-dessert-heading">
-        <h2 id="papu-dessert-title" ref={heading} tabIndex={-1}>
-          {menuTitle}
-        </h2>
-      </header>
-      <ul className="papu-dessert-list" role="list">
-        {desserts.map((dessert) => {
-          const { name, summary } = localized(dessert, language);
-          return (
-            <li className="papu-dessert-item" key={dessert.id}>
-              <button
-                ref={(element) => {
-                  if (element) triggers.current.set(dessert.id, element);
-                  else triggers.current.delete(dessert.id);
-                }}
-                type="button"
-                className="papu-menu-open-detail"
-                aria-haspopup="dialog"
-                aria-label={name}
-                aria-describedby={dessert.id + "-summary"}
-                onClick={(event) => open(dessert, event.currentTarget)}
-              >
-                {dessert.photoUrl && (
-                  <span className="papu-menu-thumbnail">
-                    <img
-                      src={dessert.photoUrl ?? undefined}
-                      alt=""
-                      width={589}
-                      height={440}
-                      decoding="async"
-                    />
-                    <ArrowUpRight size={16} aria-hidden="true" />
-                  </span>
-                )}
-                <span className="papu-dessert-info">
-                  <strong>{name}</strong>
-                  <span id={dessert.id + "-summary"}>{summary}</span>
-                </span>
-                {!dessert.photoUrl && <ArrowUpRight size={16} aria-hidden="true" />}
-              </button>
-            </li>
-          );
-        })}
-      </ul>
+      <MenuList
+        items={desserts}
+        language={language}
+        heading={heading}
+        onOpen={open}
+        register={(id, element) => {
+          if (element) triggers.current.set(id, element);
+          else triggers.current.delete(id);
+        }}
+      />
       {onOriginal && (
         <footer className="papu-dessert-footer">
           <button className="papu-dessert-archive" type="button" onClick={onOriginal}>
             <FileText size={16} aria-hidden="true" />
-            {menuTitle} (PDF)
+            {guestCopy[language].menuTitle} (PDF)
           </button>
         </footer>
       )}

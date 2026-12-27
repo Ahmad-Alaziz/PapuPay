@@ -1,14 +1,14 @@
 /**
  * English copy for the PapuPay landing page.
  * `pl.ts` must match this shape exactly (enforced by the `Dictionary` type).
- * Pricing copy lives in `pricing.ts`, benefit figures in `stats.ts`.
+ * The per-venue offer lives in `pricing.ts`.
  */
 export const en = {
   meta: {
     title:
       "PapuPay: digital menus, Google reviews and loyalty cards for restaurants, bars and cafés",
     description:
-      "One table sticker, one dashboard. With PapuPay your guests open your digital menu, leave a Google review in seconds and collect loyalty stamps with a single tap or scan.",
+      "Put your menu, Google reviews and loyalty card behind one QR code. Staff scan each guest’s card at the counter to add stamps.",
     ogAlt: "PapuPay: menus, reviews and regulars from one tap.",
   },
 
@@ -32,9 +32,9 @@ export const en = {
   hero: {
     title: ["Menus", "Reviews", "Loyalty cards"],
     subtitle:
-      "PapuPay is one sticker on your tables and one dashboard behind it. Guests open your digital menu, leave a Google review in seconds and collect loyalty stamps, all from a single tap or scan.",
+      "Guests scan a QR code or tap an NFC sticker to see your menu, leave a review or open their loyalty card. At checkout, your team scans the card to add a stamp.",
     primaryCta: "Contact us",
-    secondaryCta: "See the features",
+    secondaryCta: "Try the demo",
     highlights: ["Digital menu with dashboard", "Google review link", "Loyalty cards"],
   },
 
@@ -50,7 +50,7 @@ export const en = {
     loyaltySub: "6 of 8 stamps",
     notificationTitle: "Stamp added!",
     notificationBody: "2 more until a free coffee.",
-    sticker: "Tap or scan",
+    sticker: "Scan for demo",
     tagline: "Tap. Scan. Come back",
   },
 
@@ -91,12 +91,12 @@ export const en = {
     menu: {
       tag: "Digital menu",
       title: "A menu you can change in seconds",
-      body: "Build your menu in the dashboard, or simply upload the PDF you already have. Either way every table sees the update straight away. No reprinting, no crossed-out prices.",
+      body: "Build your menu in the dashboard or upload a PDF. Guests see the latest saved version when they open your menu. Keep the same QR code through every change.",
       points: [
+        "Group dishes by category and add prices",
         "Add photos, descriptions, calories and allergens",
-        "Or just upload your menu as a PDF",
-        "Changes go live instantly on every table",
-        "QR code stickers for your tables included",
+        "Mark a dish as sold out",
+        "Download printable QR codes",
       ],
       mock: {
         window: "Menu editor",
@@ -107,15 +107,15 @@ export const en = {
           { name: "Iced latte", price: "16.00" },
         ],
         editing: "15.00",
-        saved: "Saved. Live on all tables",
+        saved: "Saved. Ready for the next scan",
         phoneTitle: "Coffee",
         currency: "PLN",
       },
     },
     reviews: {
       tag: "Google reviews",
-      title: "More Google reviews, without the awkward ask",
-      body: "One tap takes happy guests straight to your Google review form. No searching for your venue, no extra cards on the table.",
+      title: "A direct link to your Google reviews",
+      body: "Every guest can open your Google review form from the same page as the menu. A separate button lets them send a private suggestion to your team.",
       points: [
         "Opens your Google review form directly",
         "Works from the same table sticker",
@@ -131,8 +131,12 @@ export const en = {
     loyalty: {
       tag: "Loyalty cards",
       title: "A loyalty card nobody leaves at home",
-      body: "Guests open their card in an App Clip on iPhone. They show the QR code at checkout and staff add a stamp in the dashboard.",
-      points: ["A QR code for checkout", "Save the card to Apple Wallet", "You choose the rewards"],
+      body: "Guests open a card in their browser and show its QR code at the counter. Staff confirm each stamp or reward in the dashboard.",
+      points: [
+        "A QR code for each guest card",
+        "Staff can scan or enter a code",
+        "You choose the rewards",
+      ],
       mock: {
         title: "Your card",
         cards: [
@@ -154,26 +158,23 @@ export const en = {
 
   benefits: {
     eyebrow: "Benefits",
-    title: ["More regulars", "More reviews", "Less hassle"],
+    title: ["One scan", "One menu", "One card"],
     intro: "What changes when your menu, reviews and loyalty live behind one tap.",
     owners: {
       loyalty: {
         tag: "Loyalty",
-        title: "Guests come back more often",
-        metric: "return visits",
-        body: "A stamp card that's always in their pocket gives guests a reason to choose you again.",
+        title: "Give guests a reason to return",
+        body: "Set a reward, then let your team scan the guest’s card after each eligible purchase.",
       },
       reviews: {
         tag: "Google reviews",
-        title: "More reviews every month",
-        metric: "reviews per month",
-        body: "Asking at the right moment, with one tap, turns happy visits into public reviews.",
+        title: "Invite honest reviews",
+        body: "Let every guest open your public Google review form or send a private note to your team.",
       },
       menus: {
         tag: "Digital menu",
-        title: "Menu updates in seconds",
-        metric: "time spent updating menus",
-        body: "Change a price or sell out a dish from your phone. No designer, no printer.",
+        title: "Keep the menu current",
+        body: "Change an item’s price or mark it sold out. Guests see the update when they next open the menu.",
       },
       allInOne: {
         tag: "All in one",
@@ -182,32 +183,35 @@ export const en = {
         features: ["Digital menu", "Google reviews", "Loyalty cards"],
       },
     },
-    chart: {
-      before: "Before",
-      after: "With PapuPay",
-    },
     guests: {
       tag: "For your guests",
-      title: "Better for the people at the table",
+      title: "At the table",
       items: [
         { title: "Always the current menu", body: "Today's dishes and prices, every time." },
-        {
-          title: "Cards that don't get lost",
-          body: "Stamps live on their phone, not in a drawer.",
-        },
+        { title: "A card on their phone", body: "Guests can reopen the card in the same browser." },
         { title: "Private feedback", body: "Guests can send a suggestion directly to the venue." },
         { title: "Say thanks in seconds", body: "A review is one tap away." },
       ],
     },
-    footnote: "* Example figures for illustration.",
   },
 
   pricing: {
     eyebrow: "Pricing",
-    title: "Start small. Switch on more when you're ready",
-    intro:
-      "Simple plans for restaurants, bars and cafés of any size. We'll help you set everything up.",
-    featured: "Most popular",
+    title: "One plan per venue",
+    intro: "Your trial starts when your venue goes live.",
+    trial: "days free",
+    month: "/ month",
+    or: "or",
+    year: "/ year",
+    terms: "Net prices per venue, before VAT. Pay annually and save two months.",
+    cta: "Request a trial",
+    features: [
+      "Photo menu and optional PDFs",
+      "Google review link and private feedback",
+      "Loyalty cards and staff scanner in early access",
+      "Venue dashboard and printable QR files",
+    ],
+    hardware: "We quote printed stickers and NFC tags separately, based on quantity and finish.",
   },
 
   faq: {
@@ -216,23 +220,23 @@ export const en = {
     items: [
       {
         q: "Do my guests need to download an app?",
-        a: "No. The menu and the review link open straight in the phone's browser. Loyalty cards open through a lightweight App Clip on iPhone, so there's no full app to install. We're finalising the exact experience on every phone and wallet, and we'll walk you through it.",
+        a: "No. The menu, review link and loyalty card work in a browser on iPhone and Android. The iPhone App Clip is still in testing.",
       },
       {
         q: "Can I update the menu myself?",
-        a: "Yes. The dashboard is made for owners and staff. Change dishes, prices and photos, or upload a new PDF of your menu, and the update is live on every table immediately.",
+        a: "Yes. Owners and managers can change items, prices and photos or upload a PDF. Guests see saved changes when they open the menu.",
       },
       {
         q: "How does the Google review link work?",
-        a: "We connect your sticker to your venue's Google review form. A guest taps or scans and lands directly on the form, ready to leave stars and a comment.",
+        a: "After scanning, guests choose the Google review button to open your venue’s review form.",
       },
       {
         q: "Can I start with just one feature?",
-        a: "Yes. Many venues start with the digital menu and add reviews and loyalty later. It's the same sticker and dashboard, so nothing changes for your guests.",
+        a: "Yes. Start with the menu and enable reviews or loyalty later. Your printed QR code stays the same.",
       },
       {
         q: "Is the loyalty programme available now?",
-        a: "Loyalty cards are in early access. Get in touch and we'll tell you where things stand and how to be among the first venues to use it.",
+        a: "We’re inviting cafés to try loyalty during the pilot. Your team scans the guest’s card after a qualifying purchase. The table sticker never grants stamps or takes payment.",
       },
       {
         q: "How do we get started?",

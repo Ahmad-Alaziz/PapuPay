@@ -110,6 +110,9 @@ model Membership {
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  /// Optional scope. Only organization-wide members may manage the team.
+  venueId        String?      @map("venue_id") @db.Uuid
+  venue          Venue?       @relation(fields: [organizationId, venueId], references: [organizationId, id], onDelete: Restrict, onUpdate: Cascade)
 
   @@unique([userId, organizationId])
   @@index([organizationId])
@@ -133,11 +136,46 @@ model Venue {
   feedback       VenueFeedback[]
   assets         Asset[]
   loyalty        LoyaltyProgram?
+  billing        VenueBilling?
   cards          LoyaltyCard[]
   cardEvents     LoyaltyCardEvent[]
+  scopedMemberships Membership[]
+  scopedInvitations Invitation[]
 
+  @@unique([organizationId, id])
   @@index([organizationId])
   @@map("venues")
+}
+
+/// One Stripe customer per location. Company, tax ID and payment details stay at Stripe.
+model VenueBilling {
+  venueId           String         @id @map("venue_id") @db.Uuid
+  activatedAt       DateTime       @default(now()) @map("activated_at") @db.Timestamptz(3)
+  customerId        String?        @unique @map("customer_id")
+  subscriptionId    String?        @unique @map("subscription_id")
+  status            String?
+  interval          String?
+  periodEnd         DateTime?      @map("period_end") @db.Timestamptz(3)
+  cancelAt          DateTime?      @map("cancel_at") @db.Timestamptz(3)
+  pastDueSince      DateTime?      @map("past_due_since") @db.Timestamptz(3)
+  checkoutSessionId String?        @unique @map("checkout_session_id")
+  checkoutAttempt   String         @default(dbgenerated("gen_random_uuid()")) @map("checkout_attempt") @db.Uuid
+  updatedAt         DateTime       @updatedAt @default(now()) @map("updated_at") @db.Timestamptz(3)
+  venue             Venue          @relation(fields: [venueId], references: [id], onDelete: Cascade)
+  events            BillingEvent[]
+
+  @@map("venue_billing")
+}
+
+/// Store only verified Stripe event IDs and processing times, never raw payloads.
+model BillingEvent {
+  id          String       @id
+  venueId     String       @map("venue_id") @db.Uuid
+  processedAt DateTime     @default(now()) @map("processed_at") @db.Timestamptz(3)
+  billing     VenueBilling @relation(fields: [venueId], references: [venueId], onDelete: Cascade)
+
+  @@index([venueId])
+  @@map("billing_events")
 }
 
 /// An emailed invitation to join an organisation. The link carries a random
@@ -157,6 +195,9 @@ model Invitation {
   createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(3)
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   invitedBy      User?        @relation("InvitedBy", fields: [invitedById], references: [id], onDelete: SetNull)
+  /// Optional scope. Only organization-wide members may manage the team.
+  venueId        String?      @map("venue_id") @db.Uuid
+  venue          Venue?       @relation(fields: [organizationId, venueId], references: [organizationId, id], onDelete: Restrict, onUpdate: Cascade)
 
   @@index([organizationId])
   @@index([email])

@@ -18,13 +18,13 @@ export const HeroVisual = ({ copy, locale }: HeroVisualProps) => (
     <div className="relative mx-auto w-[68%] max-w-[18rem]">
       <IPhoneDemo locale={locale} label={copy.label} />
     </div>
-    <div
-      aria-hidden
-      className="absolute bottom-14 -left-3 flex -rotate-12 flex-col items-center gap-1 rounded-2xl bg-white p-3 text-leaf shadow-xl sm:-left-5"
+    <a
+      href={`/showcase?lang=${locale}`}
+      className="absolute bottom-14 -left-2 flex flex-col items-center gap-1 rounded-2xl bg-white p-3 text-leaf shadow-xl sm:-left-5"
     >
       <Nfc className="size-5" />
-      <QrPattern className="size-14" />
+      <QrPattern className="size-[99px]" />
       <span className="text-[11px] font-bold">{copy.sticker}</span>
-    </div>
+    </a>
   </div>
 );

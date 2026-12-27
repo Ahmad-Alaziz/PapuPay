@@ -101,6 +101,20 @@ describe.skipIf(!url)("card store (PostgreSQL)", () => {
     expect(result.card.balance.stamps).toBe(2);
   });
 
+  it("accepts only one action from two tills that saw the same balance, without blocking a safe retry", async () => {
+    const { store, card } = await venueWithCard();
+    const ids = [randomUUID(), randomUUID()];
+    const submit = (id: string) => store.act(card.checkout, id, { kind: "stamp" }, actor, null);
+    const results = await Promise.allSettled(ids.map(submit));
+    const winner = results.findIndex((r) => r.status === "fulfilled");
+    expect(winner).toBeGreaterThanOrEqual(0);
+    expect(results[1 - winner]).toMatchObject({
+      status: "rejected",
+      reason: { message: "card_changed" },
+    });
+    expect((await submit(ids[winner])).card.balance.stamps).toBe(1);
+  });
+
   it("counts every stamp when tills stamp the same card at once", async () => {
     const { store, card } = await venueWithCard({ stampsRequired: 20 });
     await Promise.all(Array.from({ length: 5 }, () => stamp(store, card.checkout)));

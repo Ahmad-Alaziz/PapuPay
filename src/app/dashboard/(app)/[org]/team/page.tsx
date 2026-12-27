@@ -15,7 +15,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import {
-  canEditSettings,
+  canManageTeam,
   canManageMember,
   invitableRoles,
   requireOrganization,
@@ -47,7 +47,7 @@ const statusStyle = {
 } as const;
 
 const Team = async ({ params }: PageProps<"/dashboard/[org]/team">) => {
-  const context = await requireOrganization((await params).org, canEditSettings);
+  const context = await requireOrganization((await params).org, canManageTeam);
   const organizationId = context.organization.id;
   const [{ locale, t }, members, invitations] = await Promise.all([
     getDashboardDictionary(),
@@ -56,6 +56,7 @@ const Team = async ({ params }: PageProps<"/dashboard/[org]/team">) => {
       select: {
         id: true,
         role: true,
+        venueId: true,
         createdAt: true,
         user: { select: { id: true, email: true, name: true } },
       },
@@ -63,7 +64,14 @@ const Team = async ({ params }: PageProps<"/dashboard/[org]/team">) => {
     }),
     db.invitation.findMany({
       where: { organizationId, acceptedAt: null, revokedAt: null },
-      select: { id: true, email: true, role: true, createdAt: true, expiresAt: true },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        venueId: true,
+        createdAt: true,
+        expiresAt: true,
+      },
       orderBy: { createdAt: "desc" },
     }),
   ]);
@@ -78,12 +86,22 @@ const Team = async ({ params }: PageProps<"/dashboard/[org]/team">) => {
   const roleOptions = assignable.map((role) => ({ value: role, label: t.roles[role].name }));
   const memberEmails = new Set(members.map((member) => member.user.email));
 
+  const venueOptions = context.organization.venues.map(({ id, name }) => ({
+    value: id,
+    label: name,
+  }));
+  const scopeLabel = (venueId: string | null) =>
+    venueId === null
+      ? copy.allVenues
+      : venueOptions.find((option) => option.value === venueId)?.label;
+
   const rows = [
     ...members.map((member) => ({
       key: member.id,
       email: member.user.email,
       name: member.user.name,
       role: member.role,
+      scope: scopeLabel(member.venueId),
       status: "active" as const,
       detail: copy.joinedOn(date.format(member.createdAt)),
       self: member.user.id === context.user.id,
@@ -95,6 +113,8 @@ const Team = async ({ params }: PageProps<"/dashboard/[org]/team">) => {
             membershipId={member.id}
             role={member.role}
             roles={roleOptions}
+            venues={venueOptions}
+            venueId={member.venueId}
             who={member.user.email}
           />
         ) : null,
@@ -108,6 +128,7 @@ const Team = async ({ params }: PageProps<"/dashboard/[org]/team">) => {
           email: invitation.email,
           name: null,
           role: invitation.role,
+          scope: scopeLabel(invitation.venueId),
           status: expired ? ("expired" as const) : ("invited" as const),
           detail: expired
             ? copy.expiredOn(date.format(invitation.expiresAt))
@@ -129,6 +150,7 @@ const Team = async ({ params }: PageProps<"/dashboard/[org]/team">) => {
     <InviteMemberDrawer
       organizationId={organizationId}
       roles={roleOptions}
+      venues={venueOptions}
       roleHelp={assignable.map((role) => ({ role: t.roles[role].name, body: t.roles[role].body }))}
       defaultLocale={locale}
     />
@@ -188,6 +210,9 @@ const Team = async ({ params }: PageProps<"/dashboard/[org]/team">) => {
                       <span className="sm:hidden">{t.roles[row.role].name} · </span>
                       {row.name ? `${row.email} · ` : ""}
                       {row.detail}
+                    </p>
+                    <p className="mt-1 truncate text-xs text-muted-foreground">
+                      {copy.accessLabel} · {row.scope}
                     </p>
                   </TableCell>
                   <TableCell className="hidden py-3.5 text-sm sm:table-cell">

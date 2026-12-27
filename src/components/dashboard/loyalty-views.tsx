@@ -1,63 +1,11 @@
-import { intlLocale, type DashboardLocale as Locale } from "@/merchant/i18n/config";
+import type { DashboardLocale as Locale } from "@/merchant/i18n/config";
 import type { DashboardDictionary } from "@/merchant/i18n";
-import type { WizardStep } from "@/merchant/loyalty-rules";
+import { describeRuleItems } from "@/merchant/loyalty-summary";
+export { formatMoney } from "@/merchant/loyalty-summary";
 import type { LoyaltyRules, ProgramCopy } from "@/merchant/loyalty-rules";
 import { themePresets, type ThemePreset } from "@/merchant/venue-rules";
 
 type Copy = DashboardDictionary["loyalty"];
-
-/** "20 zł" / "20,50 zł" in Polish, "20.50 zł" in English: guests see złoty the local way. */
-export const formatMoney = (minor: number, currency: string, locale: Locale) => {
-  const tag = intlLocale[locale];
-  const fractionDigits = minor % 100 === 0 ? 0 : 2;
-  if (currency === "PLN") {
-    const amount = new Intl.NumberFormat(tag, {
-      minimumFractionDigits: fractionDigits,
-      maximumFractionDigits: 2,
-    }).format(minor / 100);
-    return `${amount} zł`;
-  }
-  return new Intl.NumberFormat(tag, {
-    style: "currency",
-    currency,
-    minimumFractionDigits: fractionDigits,
-  }).format(minor / 100);
-};
-
-/** The rules as short sentences, in the order a guest needs them, with the wizard step that sets each. */
-export const describeRuleItems = (
-  rules: LoyaltyRules,
-  copy: ProgramCopy,
-  locale: Locale,
-  t: Copy,
-) => {
-  const reward = copy.pl.reward;
-  const items: { text: string; step: WizardStep | null }[] = [
-    { text: t.summary.goal(rules.stampsRequired, reward), step: "reward" },
-  ];
-  if (rules.earnMethod === "PER_PURCHASE")
-    items.push({ text: t.summary.perPurchase, step: "earning" });
-  if (rules.earnMethod === "PER_ITEM") items.push({ text: t.summary.perItem, step: "earning" });
-  if (rules.earnMethod === "PER_AMOUNT" && rules.amountPerStampMinor) {
-    const amount = formatMoney(rules.amountPerStampMinor, rules.currency, locale);
-    items.push({ text: t.summary.perAmount(amount), step: "earning" });
-  }
-  if (rules.earnMethod !== "PER_PURCHASE" && rules.maxPerTransaction) {
-    items.push({ text: t.summary.perTransaction(rules.maxPerTransaction), step: "limits" });
-  }
-  if (rules.maxPerDay) items.push({ text: t.summary.perDay(rules.maxPerDay), step: "limits" });
-  items.push({
-    text: rules.expiryMonths ? t.summary.expire(rules.expiryMonths) : t.summary.neverExpire,
-    step: "expiry",
-  });
-  if (rules.requireReceipt) items.push({ text: t.summary.receipt, step: "earning" });
-  items.push({ text: t.summary.carryOver, step: null });
-  return items;
-};
-
-export const describeRules = (rules: LoyaltyRules, copy: ProgramCopy, locale: Locale, t: Copy) => {
-  return describeRuleItems(rules, copy, locale, t).map((item) => item.text);
-};
 
 export interface GuestCardPreviewProps {
   copy: ProgramCopy;
@@ -109,7 +57,7 @@ export const GuestCardPreview = ({
         <p className="mt-3 text-xs font-semibold">{t.card.stamps(0, rules.stampsRequired)}</p>
       </div>
       <ul className="mt-4 grid gap-1.5 text-sm">
-        {describeRules(rules, copy, locale, t).map((line) => (
+        {describeRuleItems(rules, locale).map(({ text: line }) => (
           <li key={line} className="flex gap-2">
             <span aria-hidden="true" style={{ color: colours.accent }}>
               •

@@ -3,6 +3,7 @@
 
 export const venueSections = [
   "counter",
+  "billing",
   "experience",
   "branding",
   "wifi",

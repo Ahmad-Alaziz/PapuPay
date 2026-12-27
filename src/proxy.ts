@@ -1,4 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { counterPath } from "@/merchant/counter";
 import { localeCookie, locales } from "@/i18n/config";
 import { negotiateLocale } from "@/i18n/negotiate";
 import { venueScreens } from "@/components/venue/venue-screens";
@@ -12,6 +13,13 @@ const venuePath = new RegExp(
 
 export const proxy = (request: NextRequest) => {
   const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/dashboard/")) {
+    const next = counterPath(pathname);
+    if (!next) return;
+    const headers = new Headers(request.headers);
+    headers.set("x-papupay-counter", next);
+    return NextResponse.next({ request: { headers } });
+  }
   if (pathname === "/v" || pathname.startsWith("/v/")) {
     if (venuePath.test(pathname)) return;
     return new NextResponse(null, { status: 404 });
@@ -33,5 +41,9 @@ export const proxy = (request: NextRequest) => {
 export const config = {
   // Keep the API, venue invocation URLs and the merchant dashboard outside the
   // marketing locales.
-  matcher: ["/((?!(?:api|go|v|dashboard)(?:/|$)|_next/|.*\\..*).*)", "/v/:path*"],
+  matcher: [
+    "/((?!(?:api|go|v|showcase|dashboard)(?:/|$)|_next/|.*\\..*).*)",
+    "/v/:path*",
+    "/dashboard/:org/:venue/counter",
+  ],
 };

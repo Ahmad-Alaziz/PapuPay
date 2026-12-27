@@ -25,11 +25,13 @@ sequenceDiagram
   Action-->>User: Set HttpOnly session cookie
 ```
 
-**What to notice:** opening an email link only presents a confirmation page; the subsequent POST consumes the link, which protects against email scanners consuming it. ([auth actions](../../src/merchant/actions/auth.ts), [login UI](../../src/app/dashboard/login))
+Opening an email link presents a confirmation page. The POST consumes the link. Both code and link sign-in preserve a local `/dashboard/<org>/<venue>/counter` destination. The Counter checks the signed-in user’s access to that venue. ([auth actions](../../src/merchant/actions/auth.ts), [destination validation](../../src/merchant/counter.ts), [venue authorization](../../src/merchant/venues.ts))
 
 ## Invitations and roles
 
-An owner or manager invites an email with a role; the recipient accepts through a POST while signed in as the matching email. Invitation tokens are random, stored as SHA-256 hashes, expire after seven days, and a new invite to the same address replaces a pending one. Authorized dashboard users can revoke or resend invitations; acceptance rejects revoked or expired invites. Owners can manage owners and invite all roles; managers can invite/manage staff; staff have Counter access only. ([invitation actions](../../src/merchant/actions/invitations.ts), [invitation implementation](../../src/merchant/invitations.ts), [organization permissions](../../src/merchant/auth/organization.ts))
+An owner or an organization-wide manager can invite staff to one venue or all current and future venues. Owners can also invite managers and other owners. The invitation form initially selects one venue for staff and managers. People who already had organization-wide access retain it after migration. Review those assignments in **Team** before adding locations.
+
+Invitation links expire after seven days. The server stores only a hash of the token. Sending a replacement withdraws the previous invitation to that address. The recipient confirms the invitation with a POST that signs them in as the invited address. Existing members keep their current role and venue access. ([invitation actions](../../src/merchant/actions/invitations.ts), [invitation implementation](../../src/merchant/invitations.ts), [organization permissions](../../src/merchant/auth/organization.ts))
 
 ```mermaid
 sequenceDiagram
@@ -39,41 +41,43 @@ sequenceDiagram
   participant DB as PostgreSQL
   participant Email as Email provider
   actor Member
-  Owner->>Dash: Invite email and role
+  Owner->>Dash: Select email, role and venue access
   Dash->>Invite: Submit invitation
   Invite->>DB: Save token digest and 7-day expiry
   Invite->>Email: Send one-time URL
   Email-->>Member: Invitation URL
-  Member->>Dash: Open invite and sign in
+  Member->>Dash: Open invitation and confirm
   Dash->>Invite: POST accept
-  Invite->>DB: Verify email/token, add membership
+  Invite->>DB: Claim valid token, add scoped membership
   DB-->>Invite: Membership saved
   Invite-->>Member: Dashboard access
 ```
 
-**What to notice:** the URL alone is insufficient to accept an invitation: acceptance is an explicit POST and the signed-in email must match. ([accept action](../../src/merchant/invitations.ts))
-
-| Role           | Main capabilities                                                                       | Source                                                                                                                                                   |
-| -------------- | --------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Platform admin | Create organizations/first venues; act as an owner when opening an organization.        | [Admin actions](../../src/merchant/actions/admin.ts), [organization access](../../src/merchant/auth/organization.ts)                                     |
-| Owner          | Manage organization membership and venue settings; Counter actions including reversals. | [Organization access](../../src/merchant/auth/organization.ts), [Counter actions](../../src/merchant/actions/counter.ts)                                 |
-| Manager        | Edit venue settings, manage staff and use Counter; may reverse a Counter action.        | [Organization access](../../src/merchant/auth/organization.ts), [Counter actions](../../src/merchant/actions/counter.ts)                                 |
-| Staff          | Use Counter to stamp/redeem; no venue-setting access.                                   | [Organization access](../../src/merchant/auth/organization.ts), [Counter page](../../src/app/dashboard/%28app%29/%5Borg%5D/%5Bvenue%5D/counter/page.tsx) |
+| Role           | Main capabilities                                                                                         | Source                                                                                                                                                   |
+| -------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Platform admin | Create organizations and first venues. Act as owner when supporting a merchant.                           | [Admin actions](../../src/merchant/actions/admin.ts), [organization access](../../src/merchant/auth/organization.ts)                                     |
+| Owner          | Add venues, manage all members and settings, use Counter and reverse mistakes.                            | [Organization access](../../src/merchant/auth/organization.ts), [Counter actions](../../src/merchant/actions/counter.ts)                                 |
+| Manager        | Edit assigned venues, use Counter and reverse mistakes. Only organization-wide managers can manage staff. | [Organization access](../../src/merchant/auth/organization.ts), [Counter actions](../../src/merchant/actions/counter.ts)                                 |
+| Staff          | Stamp and redeem at assigned venues only.                                                                 | [Organization access](../../src/merchant/auth/organization.ts), [Counter page](../../src/app/dashboard/%28app%29/%5Borg%5D/%5Bvenue%5D/counter/page.tsx) |
 
 ## Venue setup and going live
 
-An admin creates an organization and first venue, or an owner/manager edits its settings. Setup covers venue branding/theme, cropped logo/banner images, menu PDFs, Wi-Fi, review URL and loyalty rules; uploaded assets travel through signed Storage uploads and are checked by the server before attachment. A manager or owner switches a venue between `DRAFT` and `LIVE`; subsequent saves to a live venue are visible to the next guest API request. ([venue actions](../../src/merchant/actions/venue-settings.ts), [asset upload and crop](../../src/components/dashboard/asset-upload.tsx), [asset storage](../../src/merchant/storage.ts), [live catalog](../../src/merchant/guest-catalog.ts))
+An admin creates an organization and first venue, or an owner/manager edits its settings. Setup covers venue branding/theme, cropped logo/banner images, menu PDFs, Wi-Fi, review URL and loyalty rules; uploaded assets travel through signed Storage uploads and are checked by the server before attachment. An owner can add a venue from the organization overview. Each starts in `DRAFT` with its own address, cards and settings. Owners and authorized managers can switch a venue between `DRAFT` and `LIVE`. ([venue actions](../../src/merchant/actions/venue-settings.ts), [asset upload and crop](../../src/components/dashboard/asset-upload.tsx), [asset storage](../../src/merchant/storage.ts), [live catalog](../../src/merchant/guest-catalog.ts))
 
 ```mermaid
 flowchart LR
   Draft["Draft venue"] -->|"configure details and assets"| Draft
   Draft -->|"owner / manager sets LIVE"| Live["Live for guests"]
-  Live -->|"settings saved"| Edited["Updated live data"]
+  Live -->|"settings saved or loyalty rules published"| Edited["Updated live data"]
   Edited -->|"guest request"| Guest["Web / iOS / Clip reads current data"]
   Live -->|"set DRAFT"| Draft
 ```
 
-**What to notice:** the flow has no publish queue; the lifecycle switch controls guest access, and a saved live setting is the guest-facing setting. ([set live action](../../src/merchant/actions/venue-settings.ts), [live catalog](../../src/merchant/guest-catalog.ts))
+Settings on a live venue update on the next guest request. Loyalty terms take effect for new members after the wizard’s final review. Existing cards keep their original reward, earning rules, limits and expiry. ([publish action](../../src/merchant/actions/loyalty.ts), [live catalog](../../src/merchant/guest-catalog.ts))
+
+The **QR / NFC** shortcut on a live venue opens its downloadable SVGs. Use `https://papupay.com/go/<slug>/table` for the general sticker and write the identical URL to its NFC tag. The optional `/menu` and `/counter` endings open the menu or the guest’s card. The staff scanner lives in the dashboard. ([codes](../../src/components/dashboard/venue-codes.tsx), [decoding tests](../../src/merchant/venue-codes.test.ts))
+
+The venue overview reports all-time activity. A return visit is a later local calendar day when the same card earns a stamp. Redemptions count rewards given. Both figures exclude reversed events. Google review clicks count taps on the review link and cannot establish how many guests posted reviews. ([aggregation](../../src/merchant/venue-activity.ts), [PostgreSQL rehearsal](../../src/merchant/cards/merchant-flow.db.test.ts))
 
 ## Counter: stamp and redeem
 

@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createRateLimiter } from "@/lib/rate-limit";
+import { counterPath } from "@/merchant/counter";
 import { audit } from "@/merchant/audit";
 import { appOrigin } from "@/merchant/auth/origin";
 import {
@@ -27,6 +28,14 @@ import { getDashboardLocale } from "@/merchant/i18n";
 import { emailSchema } from "@/merchant/validation";
 import { refreshDashboard } from "@/merchant/refresh";
 
+const signInDestination = (formData: FormData) => {
+  const next = counterPath(formData.get("next"));
+  return {
+    destination: next ?? "/dashboard",
+    suffix: next ? `&next=${encodeURIComponent(next)}` : "",
+  };
+};
+
 const linkLifetime = minutes(15);
 const maxCodeAttempts = 5;
 const perAddress = { limit: 3, windowMs: minutes(15) };
@@ -46,9 +55,10 @@ const clientKey = async () => {
  * address has an account, so it can't be used to find out.
  */
 export const requestSignInLink = async (formData: FormData) => {
+  const { suffix } = signInDestination(formData);
   const parsed = emailSchema.safeParse(formData.get("email"));
-  if (!parsed.success) redirect("/dashboard/login?error=email");
-  if (!perClient(await clientKey()).allowed) redirect("/dashboard/login?error=rate");
+  if (!parsed.success) redirect(`/dashboard/login?error=email${suffix}`);
+  if (!perClient(await clientKey()).allowed) redirect(`/dashboard/login?error=rate${suffix}`);
 
   const user = await db.user.findUnique({
     where: { email: parsed.data },
@@ -84,18 +94,18 @@ export const requestSignInLink = async (formData: FormData) => {
         await sendLoginEmail(
           parsed.data,
           locale,
-          `${appOrigin()}/dashboard/login/verify?token=${token}`,
+          `${appOrigin()}/dashboard/login/verify?token=${token}${suffix}`,
           code.code,
         );
       } catch (error) {
         console.error("Sign-in email failed", error instanceof Error ? error.message : error);
         failed = true;
       }
-      if (failed) redirect("/dashboard/login?error=send");
+      if (failed) redirect(`/dashboard/login?error=send${suffix}`);
     }
   }
   await rememberPendingEmail(parsed.data, linkLifetime / 1000);
-  redirect("/dashboard/login?sent=1");
+  redirect(`/dashboard/login?sent=1${suffix}`);
 };
 
 /**
@@ -104,11 +114,13 @@ export const requestSignInLink = async (formData: FormData) => {
  * no realistic chance.
  */
 export const verifySignInCode = async (formData: FormData) => {
+  const { suffix, destination } = signInDestination(formData);
   const code = String(formData.get("code") ?? "").replace(/\D/g, "");
-  if (!isWellFormedCode(code)) redirect("/dashboard/login?sent=1&error=code");
-  if (!perClient(await clientKey()).allowed) redirect("/dashboard/login?sent=1&error=rate");
+  if (!isWellFormedCode(code)) redirect(`/dashboard/login?sent=1&error=code${suffix}`);
+  if (!perClient(await clientKey()).allowed)
+    redirect(`/dashboard/login?sent=1&error=rate${suffix}`);
   const email = await pendingSignInEmail();
-  if (!email) redirect("/dashboard/login?error=code-expired");
+  if (!email) redirect(`/dashboard/login?error=code-expired${suffix}`);
 
   const now = new Date();
   const live = {
@@ -122,7 +134,7 @@ export const verifySignInCode = async (formData: FormData) => {
     select: { id: true, userId: true, tokenHash: true, codeHash: true },
     orderBy: { createdAt: "desc" },
   });
-  if (tokens.length === 0) redirect("/dashboard/login?error=code-expired");
+  if (tokens.length === 0) redirect(`/dashboard/login?error=code-expired${suffix}`);
   // Count the try against every code still open for this address.
   await db.loginToken.updateMany({
     where: { id: { in: tokens.map((token) => token.id) }, ...live },
@@ -132,12 +144,12 @@ export const verifySignInCode = async (formData: FormData) => {
   const match = tokens.find((token) =>
     sameHash(token.codeHash!, hashSignInCode(token.tokenHash, code)),
   );
-  if (!match) redirect("/dashboard/login?sent=1&error=code");
+  if (!match) redirect(`/dashboard/login?sent=1&error=code${suffix}`);
   const { count } = await db.loginToken.updateMany({
     where: { id: match.id, usedAt: null },
     data: { usedAt: now },
   });
-  if (count !== 1) redirect("/dashboard/login?error=code-expired");
+  if (count !== 1) redirect(`/dashboard/login?error=code-expired${suffix}`);
 
   await forgetPendingEmail();
   await startSession(match.userId);
@@ -149,7 +161,7 @@ export const verifySignInCode = async (formData: FormData) => {
     metadata: { method: "code" },
   });
   refreshDashboard();
-  redirect("/dashboard");
+  redirect(destination);
 };
 
 /**
@@ -157,15 +169,16 @@ export const verifySignInCode = async (formData: FormData) => {
  * this POST, so email scanners that prefetch links can't use up the token.
  */
 export const completeSignIn = async (formData: FormData) => {
+  const { suffix, destination } = signInDestination(formData);
   const token = formData.get("token");
-  if (!isWellFormedToken(token)) redirect("/dashboard/login?error=expired");
+  if (!isWellFormedToken(token)) redirect(`/dashboard/login?error=expired${suffix}`);
   const tokenHash = hashToken(token);
 
   const { count } = await db.loginToken.updateMany({
     where: { tokenHash, usedAt: null, expiresAt: { gt: new Date() } },
     data: { usedAt: new Date() },
   });
-  if (count !== 1) redirect("/dashboard/login?error=expired");
+  if (count !== 1) redirect(`/dashboard/login?error=expired${suffix}`);
 
   const { userId } = await db.loginToken.findUniqueOrThrow({
     where: { tokenHash },
@@ -180,7 +193,7 @@ export const completeSignIn = async (formData: FormData) => {
     metadata: { method: "link" },
   });
   refreshDashboard();
-  redirect("/dashboard");
+  redirect(destination);
 };
 
 export const signOut = async () => {

@@ -7,6 +7,8 @@ on:
       - "src/**"
       - "scripts/**"
       - "!scripts/ci/**"
+      - "prisma/**"
+      - "vercel.json"
       - "package*.json"
       - ".nvmrc"
       - "next.config.ts"
@@ -16,6 +18,8 @@ on:
       - "src/**"
       - "scripts/**"
       - "!scripts/ci/**"
+      - "prisma/**"
+      - "vercel.json"
       - "package*.json"
       - ".nvmrc"
       - "next.config.ts"
@@ -62,5 +66,23 @@ jobs:
       - run: npm run lint
       - run: npx prisma migrate deploy
       - run: npm test
+      - name: Restore the disposable database and compare the ledger
+        env:
+          POSTGRES_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          set -euo pipefail
+          docker exec "$POSTGRES_CONTAINER" createdb -U papupay papupay_restored
+          docker exec "$POSTGRES_CONTAINER" pg_dump -U papupay -Fc papupay_ci |
+            docker exec -i "$POSTGRES_CONTAINER" pg_restore -U papupay --exit-on-error -d papupay_restored
+          for db in papupay_ci papupay_restored; do
+            docker exec -i "$POSTGRES_CONTAINER" psql -U papupay -XAt -v ON_ERROR_STOP=1 -d "$db" > "$RUNNER_TEMP/$db" <<'SQL'
+          SELECT count(*) FROM venue_billing;
+          SELECT count(*) FROM wallet_passes;
+          SELECT count(*) FROM loyalty_program_versions;
+          SELECT count(*) FROM loyalty_cards;
+          SELECT id, card_id, kind, stamps, reverses_id FROM loyalty_card_events ORDER BY sequence;
+          SQL
+          test "$(wc -l < "$RUNNER_TEMP/papupay_ci")" -gt 4
+          cmp "$RUNNER_TEMP/papupay_ci" "$RUNNER_TEMP/papupay_restored"
       - run: npm run build
       - run: npm run typecheck

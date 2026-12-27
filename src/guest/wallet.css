@@ -17,6 +17,8 @@
 
 .papu-wallet {
   --pass-forest: #102e24;
+  --pass-accent: var(--pass-orange);
+  --pass-meta: var(--pass-forest);
   --pass-orange: #ff7a38;
   --pass-ink: #102e24;
   --pass-stock: #f5e5d2;

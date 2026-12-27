@@ -131,6 +131,24 @@
   border: 0;
   background: transparent;
 }
+.guest-imprint {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+}
+.guest-imprint img {
+  width: 75%;
+  height: 75%;
+  object-fit: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .guest-imprint[data-fresh] {
+    animation: papu-ink-contact 520ms both;
+  }
+}
 .sweeto-card-impressions li[data-final]:not([data-earned]) {
   border: 0;
   background: var(--guest-orange);

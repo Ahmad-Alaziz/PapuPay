@@ -45,6 +45,22 @@ export interface LoyaltyRules {
   requireReceipt: boolean;
 }
 
+/** The immutable terms used by both the guest and the Counter. */
+export interface PublishedLoyaltyRules extends LoyaltyRules {
+  version: number;
+}
+
+/** A programme name may be edited independently. Its reward may only come from a version. */
+export const publishedWording = (copy: ProgramCopy, reward: LoyaltyRules["reward"]) => {
+  const text: Partial<Record<ProgramLanguage, ProgramText>> = {};
+  for (const language of programLanguages) {
+    const wording = copy[language];
+    const promised = reward[language] || reward.pl;
+    if (wording && promised) text[language] = { ...wording, reward: promised };
+  }
+  return text;
+};
+
 export const limits = {
   stamps: { min: 2, max: 50 },
   perTransaction: { min: 1, max: 50 },

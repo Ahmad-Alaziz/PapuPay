@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { audit } from "@/merchant/audit";
 import {
-  canEditSettings,
+  canManageTeam,
   canManageMember,
   invitableRoles,
   requireOrganizationById,
@@ -29,11 +29,19 @@ const sendInvitation = async (
   context: Awaited<ReturnType<typeof requireOrganizationById>>,
   invitation: InvitationValues,
 ): Promise<ActionResult> => {
+  const venueId = !invitation.venueId || invitation.venueId === "all" ? null : invitation.venueId;
+  if (
+    venueId &&
+    (invitation.role === "OWNER" ||
+      !context.organization.venues.some((venue) => venue.id === venueId))
+  )
+    return { ok: false, error: "forbidden" };
   try {
     await issueInvitation({
       organizationId: context.organization.id,
       organizationName: context.organization.name,
       email: invitation.email,
+      venueId,
       role: invitation.role,
       locale: invitation.locale,
       invitedById: context.user.id,
@@ -51,7 +59,7 @@ export const inviteMember = async (
   organizationId: string,
   values: InvitationValues,
 ): Promise<ActionResult> => {
-  const context = await requireOrganizationById(organizationId, canEditSettings);
+  const context = await requireOrganizationById(organizationId, canManageTeam);
   const parsed = invitationFormSchema.safeParse(values);
   if (!parsed.success) return firstIssue(parsed.error);
   if (!invitableRoles(context.role).includes(parsed.data.role))
@@ -67,7 +75,7 @@ export const inviteMember = async (
 
 /** Pending invitation of this organisation that the user may act on. */
 const manageableInvitation = async (organizationId: string, invitationId: string) => {
-  const context = await requireOrganizationById(organizationId, canEditSettings);
+  const context = await requireOrganizationById(organizationId, canManageTeam);
   const id = idSchema.safeParse(invitationId);
   if (!id.success) return { context, error: "invalid" as const };
   const invitation = await db.invitation.findFirst({
@@ -77,7 +85,7 @@ const manageableInvitation = async (organizationId: string, invitationId: string
       acceptedAt: null,
       revokedAt: null,
     },
-    select: { id: true, email: true, role: true, locale: true },
+    select: { id: true, email: true, role: true, locale: true, venueId: true },
   });
   if (!invitation) return { context, error: "invalid" as const };
   if (!canManageMember(context.role, invitation.role))
@@ -116,7 +124,10 @@ export const resendInvitation = async (
 ): Promise<ActionResult> => {
   const found = await manageableInvitation(organizationId, invitationId);
   if (!found.invitation) return { ok: false, error: found.error };
-  return sendInvitation(found.context, found.invitation);
+  return sendInvitation(found.context, {
+    ...found.invitation,
+    venueId: found.invitation.venueId ?? "all",
+  });
 };
 
 /**
@@ -134,7 +145,7 @@ export const acceptInvitation = async (formData: FormData) => {
 
     // Guard against the link being used twice at the same moment.
     const claimed = await tx.invitation.updateMany({
-      where: { id: invitation.id, acceptedAt: null },
+      where: { id: invitation.id, acceptedAt: null, revokedAt: null },
       data: { acceptedAt: new Date() },
     });
     if (claimed.count !== 1) return null;
@@ -150,7 +161,12 @@ export const acceptInvitation = async (formData: FormData) => {
       where: {
         userId_organizationId: { userId: user.id, organizationId: invitation.organizationId },
       },
-      create: { userId: user.id, organizationId: invitation.organizationId, role: invitation.role },
+      create: {
+        userId: user.id,
+        organizationId: invitation.organizationId,
+        role: invitation.role,
+        venueId: invitation.venueId,
+      },
       update: {},
     });
     await audit(
@@ -160,7 +176,7 @@ export const acceptInvitation = async (formData: FormData) => {
         organizationId: invitation.organizationId,
         targetType: "invitation",
         targetId: invitation.id,
-        metadata: { role: invitation.role },
+        metadata: { role: invitation.role, venueId: invitation.venueId },
       },
       tx,
     );

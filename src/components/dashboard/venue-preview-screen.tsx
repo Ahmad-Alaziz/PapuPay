@@ -9,6 +9,7 @@ import {
   type GuestHomeVenue,
 } from "@/guest/GuestHome";
 import type { Language } from "@/guest/catalog";
+import { MenuList } from "@/guest/MenuList";
 import { phoneScreen } from "@/components/product/product-phone";
 import { themePresets, type ThemePreset } from "@/merchant/venue-rules";
 import { SwapTarget, useGuestDraft } from "./preview-swap";
@@ -32,6 +33,9 @@ export const VenuePreviewScreen = ({
   language,
 }: VenuePreviewScreenProps) => {
   const { draft } = useGuestDraft();
+  const menuLanguage = draft.menuLanguage ?? language;
+  const showMenu = Boolean(draft.menuItems?.length);
+  const previewLanguage = showMenu ? menuLanguage : language;
   const preset = draft.themePreset as ThemePreset | undefined;
   const venue: GuestHomeVenue = {
     ...saved,
@@ -63,6 +67,7 @@ export const VenuePreviewScreen = ({
       className="h-full"
     >
       <div
+        id={showMenu ? "menu-preview" : undefined}
         className="papu-guest-viewport h-full overflow-y-auto [scrollbar-width:none]"
         style={viewport}
       >
@@ -71,21 +76,27 @@ export const VenuePreviewScreen = ({
           data-venue={venue.id}
           data-home-layout="tickets"
           data-preview
-          lang={language}
-          dir={language === "ar" ? "rtl" : "ltr"}
+          lang={previewLanguage}
+          dir={previewLanguage === "ar" ? "rtl" : "ltr"}
           style={guestAppearance(venue.theme)}
           inert
         >
-          <GuestHome
-            venue={venue}
-            language={language}
-            balance={balance}
-            wrapPart={(part, value, node) => (
-              <SwapTarget part={part} value={value}>
-                {node}
-              </SwapTarget>
-            )}
-          />
+          {showMenu && draft.menuItems ? (
+            <section className="sweeto-menu-reader papu-dessert-catalog pt-12 pb-6">
+              <MenuList items={draft.menuItems} language={previewLanguage} />
+            </section>
+          ) : (
+            <GuestHome
+              venue={venue}
+              language={language}
+              balance={balance}
+              wrapPart={(part, value, node) => (
+                <SwapTarget part={part} value={value}>
+                  {node}
+                </SwapTarget>
+              )}
+            />
+          )}
         </div>
       </div>
     </SwapTarget>

@@ -7,6 +7,7 @@ import {
   parseAmountMinor,
   parseCopy,
   parseCount,
+  publishedWording,
   stampsForPurchase,
   type LoyaltyRules,
 } from "./loyalty-rules";
@@ -43,6 +44,16 @@ describe("earning stamps (examples from the business rules)", () => {
 });
 
 describe("versioning", () => {
+  it("uses only frozen reward wording, including translated and legacy fields", () => {
+    const draft = { pl: { name: "Klub", reward: "Herbata" }, en: { name: "Club", reward: "Tea" } };
+    expect(publishedWording(draft, base.reward)).toEqual({
+      pl: { name: "Klub", reward: "Darmowa kawa" },
+      en: { name: "Club", reward: "One free coffee" },
+    });
+    expect(publishedWording(draft, { pl: "Kawa" }).en?.reward).toBe("Kawa");
+    expect(draft.pl.reward).toBe("Herbata");
+  });
+
   it("needs a first version", () => {
     expect(needsNewVersion(base, null)).toBe(true);
   });

@@ -2,7 +2,11 @@ import "server-only";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/merchant/db";
-import { stampsForPurchase, type EarnMethod } from "@/merchant/loyalty-rules";
+import {
+  stampsForPurchase,
+  type EarnMethod,
+  type PublishedLoyaltyRules,
+} from "@/merchant/loyalty-rules";
 import { ApiError } from "@/guest-api/api-error";
 import type {
   GuestStore,
@@ -142,6 +146,20 @@ const cardEvents = async (client: Client, cardId: string): Promise<CardEvent[]> 
   }));
 };
 
+// The version joined by this card, even when the venue has since changed the offer.
+const joinedRules = (card: CardRow): PublishedLoyaltyRules => ({
+  version: card.version,
+  stampsRequired: card.stamps_required,
+  earnMethod: card.earn_method,
+  amountPerStampMinor: card.amount_per_stamp_minor,
+  currency: card.currency,
+  maxPerTransaction: card.max_per_transaction,
+  maxPerDay: card.max_per_day,
+  expiryMonths: card.expiry_months,
+  requireReceipt: card.require_receipt,
+  reward: card.reward,
+});
+
 /**
  * The card as the guest apps and Wallet passes show it. The apps draw at most
  * a full card, and a full card means "reward ready" (the App Clip checks that
@@ -161,6 +179,8 @@ const publicCard = (card: CardRow, events: CardEvent[], now = new Date()) => {
     rewardAvailable: rewardReady,
     rewardsAvailable: balance.rewardsAvailable,
     visits: balance.visits,
+    stampsEarned: balance.stampsEarned,
+    rules: joinedRules(card),
     stampsExpireAt: balance.nextExpiry?.toISOString() ?? null,
     updatedAt: new Date(last).toISOString(),
   };
@@ -180,18 +200,7 @@ const counterView = (card: CardRow, events: CardEvent[], now = new Date()) => {
     joinedAt: new Date(card.created_at).toISOString(),
     balance: { ...balance, nextExpiry: balance.nextExpiry?.toISOString() ?? null },
     stampsToday: stampsToday(events, now, card.timezone),
-    rules: {
-      version: card.version,
-      stampsRequired: card.stamps_required,
-      earnMethod: card.earn_method,
-      amountPerStampMinor: card.amount_per_stamp_minor,
-      currency: card.currency,
-      maxPerTransaction: card.max_per_transaction,
-      maxPerDay: card.max_per_day,
-      expiryMonths: card.expiry_months,
-      requireReceipt: card.require_receipt,
-      reward: card.reward,
-    },
+    rules: joinedRules(card),
     history: events
       .slice(-20)
       .reverse()
@@ -267,15 +276,17 @@ export const openCardStore = (venueId: string) => {
     },
 
     /** A new card on the venue's current loyalty version. */
-    createGuest(token: string, expiresAt: number) {
+    createGuest(token: string, expiresAt: number, expectedVersion?: number) {
       return database.transaction(async (client) => {
         const version = await first(
           client,
-          `SELECT v.id FROM loyalty_program_versions v JOIN loyalty_programs p ON p.id = v.program_id
+          `SELECT v.id, v.version FROM loyalty_program_versions v JOIN loyalty_programs p ON p.id = v.program_id
            WHERE p.venue_id = $1::uuid ORDER BY v.version DESC LIMIT 1`,
           [venueId],
         );
         if (!version) throw new ApiError(409, "loyalty_unavailable");
+        if (expectedVersion !== undefined && expectedVersion !== version.version)
+          throw new ApiError(409, "loyalty_changed");
         const id = randomUUID();
         for (let attempt = 0; attempt < 4; attempt++) {
           const code = Array.from(randomBytes(8), (byte) => alphabet[byte % alphabet.length]).join(
@@ -393,6 +404,7 @@ export const openCardStore = (venueId: string) => {
       actionId: string,
       action: CounterAction,
       actor: CounterActor,
+      expectedEventId?: string | null,
     ): Promise<CounterResult> {
       return database.transaction(async (client) => {
         // Lock the card, then read: a second till waits and sees this one's stamp.
@@ -422,6 +434,10 @@ export const openCardStore = (venueId: string) => {
 
         const now = new Date();
         const events = await cardEvents(client, card.id);
+        // Two tills can scan the same balance before either cashier confirms.
+        // Test the scanned revision under the card lock, after handling retries.
+        if (expectedEventId !== undefined && (events.at(-1)?.id ?? null) !== expectedEventId)
+          throw new ApiError(409, "card_changed");
         const balance = cardBalance(events, card.stamps_required, now);
         let insert: {
           kind: "STAMP" | "REDEEM" | "REVERSAL";

@@ -1,21 +1,23 @@
-import { BookOpen, Layers, Repeat, Stamp, Star, Wallet, type LucideIcon } from "lucide-react";
+import {
+  BookOpen,
+  Layers,
+  Repeat,
+  Stamp,
+  Star,
+  MessageCircle,
+  Gift,
+  type LucideIcon,
+} from "lucide-react";
 import { Container, Eyebrow } from "@/components/section";
 import { Reveal, Stagger, StaggerItem } from "@/components/motion/reveal";
-import {
-  AreaChart,
-  CountUp,
-  FeatureToggles,
-  ProgressRing,
-  RisingBars,
-} from "@/components/charts/charts";
-import { benefitStats, type Stat } from "@/content/stats";
+import { FeatureToggles } from "@/components/charts/charts";
 import { sectionIds } from "@/lib/site";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
 import type { Dictionary } from "@/i18n/dictionaries";
 
-const guestIcons = [BookOpen, Stamp, Wallet, Star];
+const guestIcons = [BookOpen, Stamp, MessageCircle, Star];
 
 interface BentoCardProps {
   tag: string;
@@ -60,34 +62,12 @@ const BentoCard = ({ tag, Icon, tone, className, children }: BentoCardProps) => 
   );
 };
 
-interface MetricProps {
-  stat: Stat;
-  label: string;
-  className?: string;
-}
-
-const Metric = ({ stat, label, className }: MetricProps) => {
-  return (
-    <p className={cn("flex flex-wrap items-baseline gap-x-2", className)}>
-      <CountUp
-        stat={stat}
-        className="font-heading text-5xl leading-none font-extrabold tracking-tight"
-      />
-      <span className="text-sm font-semibold">
-        {label}
-        <span aria-hidden="true">*</span>
-      </span>
-    </p>
-  );
-};
-
 export interface BenefitsProps {
   benefits: Dictionary["benefits"];
 }
 
 export const Benefits = ({ benefits }: BenefitsProps) => {
-  const { owners, chart } = benefits;
-  const chartLabels = { before: chart.before, after: chart.after };
+  const { owners } = benefits;
 
   return (
     <section id={sectionIds.benefits} aria-labelledby="benefits-title" className="py-16 sm:py-24">
@@ -101,17 +81,22 @@ export const Benefits = ({ benefits }: BenefitsProps) => {
             className="lg:col-span-3 lg:row-span-2"
           >
             <h3 className="mt-6 text-2xl font-bold">{owners.loyalty.title}</h3>
-            <Metric
-              stat={benefitStats.loyalty}
-              label={owners.loyalty.metric}
-              className="mt-4 text-lime"
-            />
-            <div className="mt-6 flex flex-1 flex-col text-cream">
-              <AreaChart
-                series={benefitStats.loyalty.series}
-                beforeCount={benefitStats.loyalty.beforeCount}
-                labels={chartLabels}
-              />
+            <div className="my-auto grid grid-cols-3 gap-3 py-6" aria-hidden>
+              {Array.from({ length: 6 }, (_, index) => (
+                <span
+                  key={index}
+                  className={cn(
+                    "grid aspect-square place-items-center rounded-full border border-dashed",
+                    index < 4 ? "border-transparent bg-lime text-leaf" : "border-cream/50",
+                  )}
+                >
+                  {index === 5 ? (
+                    <Gift />
+                  ) : (
+                    <Stamp className={index < 4 ? "-rotate-12" : "opacity-35"} />
+                  )}
+                </span>
+              ))}
             </div>
             <p className="pt-6 leading-relaxed text-cream/85">{owners.loyalty.body}</p>
           </BentoCard>
@@ -119,27 +104,12 @@ export const Benefits = ({ benefits }: BenefitsProps) => {
           {/* Reviews: top middle */}
           <BentoCard tag={owners.reviews.tag} Icon={Star} tone="papaya" className="lg:col-span-3">
             <h3 className="mt-6 text-xl font-bold">{owners.reviews.title}</h3>
-            <Metric stat={benefitStats.reviews} label={owners.reviews.metric} className="mt-3" />
-            <div className="mt-5">
-              <RisingBars
-                bars={benefitStats.reviews.bars}
-                beforeCount={benefitStats.reviews.beforeCount}
-                labels={chartLabels}
-              />
-            </div>
             <p className="mt-4 text-sm leading-relaxed">{owners.reviews.body}</p>
           </BentoCard>
 
           {/* Menus: top middle */}
           <BentoCard tag={owners.menus.tag} Icon={BookOpen} tone="white" className="lg:col-span-3">
             <h3 className="mt-6 text-xl font-bold">{owners.menus.title}</h3>
-            <div className="mt-4 flex flex-col gap-3">
-              <ProgressRing stat={benefitStats.menus} />
-              <p className="text-sm font-semibold">
-                {owners.menus.metric}
-                <span aria-hidden="true">*</span>
-              </p>
-            </div>
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
               {owners.menus.body}
             </p>
@@ -199,8 +169,6 @@ export const Benefits = ({ benefits }: BenefitsProps) => {
             })}
           </ul>
         </Reveal>
-
-        <p className="mt-4 text-sm text-muted-foreground">{benefits.footnote}</p>
       </Container>
     </section>
   );

@@ -26,7 +26,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { resendInvitation, revokeInvitation } from "@/merchant/actions/invitations";
-import { changeMemberRole, removeMember } from "@/merchant/actions/team";
+import { changeMemberRole, changeMemberVenue, removeMember } from "@/merchant/actions/team";
 import type { ActionResult } from "@/merchant/forms";
 import { useDictionary } from "./dictionary-context";
 
@@ -34,6 +34,8 @@ type Props = { organizationId: string; who: string } & (
   | {
       kind: "member";
       membershipId: string;
+      venueId: string | null;
+      venues: { value: string; label: string }[];
       role: string;
       roles: { value: string; label: string }[];
     }
@@ -112,6 +114,33 @@ export const TeamRowActions = (props: Props) => {
                   </DropdownMenuRadioGroup>
                 </DropdownMenuSubContent>
               </DropdownMenuSub>
+              {props.role !== "OWNER" && (
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>{copy.accessLabel}</DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent>
+                    <DropdownMenuRadioGroup
+                      value={props.venueId ?? "all"}
+                      onValueChange={(value) =>
+                        run(
+                          () =>
+                            changeMemberVenue(
+                              props.organizationId,
+                              props.membershipId,
+                              value === "all" ? null : value,
+                            ),
+                          copy.accessUpdated,
+                        )
+                      }
+                    >
+                      {[...props.venues, { value: "all", label: copy.allVenues }].map((option) => (
+                        <DropdownMenuRadioItem key={option.value} value={option.value}>
+                          {option.label}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+              )}
               <DropdownMenuSeparator />
               <DropdownMenuItem variant="destructive" onSelect={() => setConfirming(true)}>
                 {copy.remove}

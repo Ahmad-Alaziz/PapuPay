@@ -1,0 +1,161 @@
+import { pilotOffer } from "@/content/pricing";
+import type { DashboardLocale } from "@/merchant/i18n/config";
+
+export const billingCopy = (locale: DashboardLocale) => {
+  const t = (pl: string, en: string, uk: string, ru: string, ar: string) =>
+    ({ pl, en, uk, ru, ar })[locale];
+  return {
+    state: {
+      demo: t(
+        "Lokal demonstracyjny jest bezpłatny.",
+        "This demo venue is free.",
+        "Демозаклад безкоштовний.",
+        "Демонстрационный филиал бесплатный.",
+        "الموقع التجريبي مجاني.",
+      ),
+      draft: t(
+        `${pilotOffer.trialDays} darmowych dni od pierwszej publikacji`,
+        `${pilotOffer.trialDays} free days from first publication`,
+        `${pilotOffer.trialDays} безкоштовних днів з першої публікації`,
+        `${pilotOffer.trialDays} бесплатных дней с первой публикации`,
+        `${pilotOffer.trialDays} يومًا مجانًا من أول نشر`,
+      ),
+      trial: t(
+        "Bezpłatny okres próbny do",
+        "Free trial until",
+        "Безкоштовний період до",
+        "Бесплатный период до",
+        "الفترة المجانية حتى",
+      ),
+      trialing: t(
+        "Pierwsza płatność",
+        "First payment",
+        "Перший платіж",
+        "Первый платёж",
+        "أول دفعة",
+      ),
+      active: t(
+        "Następna płatność",
+        "Next payment",
+        "Наступний платіж",
+        "Следующий платёж",
+        "الدفعة التالية",
+      ),
+      ending: t(
+        "Subskrypcja zakończy się",
+        "Subscription ends",
+        "Підписка завершиться",
+        "Подписка завершится",
+        "ينتهي الاشتراك في",
+      ),
+      canceled: t(
+        "Subskrypcja zakończona",
+        "Subscription ended",
+        "Підписка завершилася",
+        "Подписка завершена",
+        "انتهى الاشتراك",
+      ),
+      due: t(
+        "Okres próbny zakończony",
+        "Trial ended",
+        "Пробний період завершився",
+        "Пробный период завершён",
+        "انتهت الفترة التجريبية",
+      ),
+      grace: t(
+        "Płatność nieudana. Ureguluj ją do",
+        "Payment failed. Please pay by",
+        "Платіж не пройшов. Сплатіть до",
+        "Платёж не прошёл. Оплатите до",
+        "تعذر الدفع. يرجى السداد قبل",
+      ),
+      overdue: t(
+        "Zaległa płatność",
+        "Payment overdue",
+        "Платіж прострочено",
+        "Платёж просрочен",
+        "دفعة متأخرة",
+      ),
+      attention: t(
+        "Sprawdź płatność w Stripe",
+        "Check your payment in Stripe",
+        "Перевірте платіж у Stripe",
+        "Проверьте платёж в Stripe",
+        "تحقق من الدفع في Stripe",
+      ),
+    },
+    month: t("Miesięcznie", "Monthly", "Щомісяця", "Ежемесячно", "شهريًا"),
+    year: t("Rocznie", "Yearly", "Щороку", "Ежегодно", "سنويًا"),
+    saving: t(
+      "2 miesiące gratis",
+      "2 months free",
+      "2 місяці безкоштовно",
+      "2 месяца бесплатно",
+      "شهران مجانًا",
+    ),
+    choose: t("Wybierz plan", "Choose plan", "Вибрати план", "Выбрать план", "اختر الخطة"),
+    net: t(
+      "Ceny netto za jeden lokal. Stripe doliczy należny VAT.",
+      "Prices per venue, excluding VAT. Stripe adds any applicable tax.",
+      "Ціни за один заклад без ПДВ. Stripe додасть відповідний податок.",
+      "Цены за один филиал без НДС. Stripe добавит применимый налог.",
+      "السعر لكل موقع قبل الضريبة. يُضيف Stripe أي ضريبة مستحقة.",
+    ),
+    invoice: t(
+      "W Stripe podaj nazwę firmy, adres i NIP. Przed potwierdzeniem zobaczysz kwotę i termin płatności.",
+      "Enter your business name, address and tax ID (NIP) in Stripe. Review the amount and payment date before confirming.",
+      "Вкажіть у Stripe назву компанії, адресу та податковий номер (NIP). Перевірте суму й дату оплати перед підтвердженням.",
+      "Укажите в Stripe название компании, адрес и налоговый номер (NIP). Проверьте сумму и дату платежа перед подтверждением.",
+      "أدخل اسم الشركة والعنوان والرقم الضريبي (NIP) في Stripe. راجع المبلغ وتاريخ الدفع قبل التأكيد.",
+    ),
+    manage: t(
+      "Płatności i faktury",
+      "Manage billing and invoices",
+      "Платежі та рахунки",
+      "Платежи и счета",
+      "إدارة الدفع والفواتير",
+    ),
+    portal: t(
+      "W Stripe pobierzesz faktury, zmienisz metodę płatności lub anulujesz subskrypcję.",
+      "Download invoices, update your payment method or cancel your subscription in Stripe.",
+      "Завантажуйте рахунки, змінюйте спосіб оплати або скасовуйте підписку в Stripe.",
+      "Скачивайте счета, меняйте способ оплаты или отменяйте подписку в Stripe.",
+      "حمّل الفواتير أو حدّث وسيلة الدفع أو ألغِ الاشتراك في Stripe.",
+    ),
+    disabled: t(
+      "Płatności online są chwilowo niedostępne.",
+      "Online payments are currently unavailable.",
+      "Онлайн-оплата тимчасово недоступна.",
+      "Онлайн-оплата временно недоступна.",
+      "الدفع عبر الإنترنت غير متاح حاليًا.",
+    ),
+    readonly: t(
+      "Tylko właściciel firmy może zarządzać płatnościami.",
+      "Only the business owner can manage billing.",
+      "Лише власник компанії може керувати оплатою.",
+      "Только владелец компании может управлять оплатой.",
+      "يمكن لمالك الشركة فقط إدارة الدفع.",
+    ),
+    pending: t(
+      "Czekamy na potwierdzenie Stripe. Odśwież stronę za chwilę.",
+      "Waiting for Stripe confirmation. Refresh in a moment.",
+      "Чекаємо на підтвердження Stripe. Оновіть сторінку за мить.",
+      "Ждём подтверждения Stripe. Обновите страницу через минуту.",
+      "بانتظار التأكيد من Stripe. حدّث الصفحة بعد قليل.",
+    ),
+    error: t(
+      "Nie udało się otworzyć Stripe. Odśwież stronę i spróbuj ponownie.",
+      "Couldn’t open Stripe. Refresh and try again.",
+      "Не вдалося відкрити Stripe. Оновіть сторінку й спробуйте ще раз.",
+      "Не удалось открыть Stripe. Обновите страницу и повторите попытку.",
+      "تعذّر فتح Stripe. حدّث الصفحة وحاول مجددًا.",
+    ),
+    test: t(
+      "Tryb testowy Stripe",
+      "Stripe test mode",
+      "Тестовий режим Stripe",
+      "Тестовый режим Stripe",
+      "وضع اختبار Stripe",
+    ),
+  };
+};

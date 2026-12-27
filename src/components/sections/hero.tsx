@@ -51,7 +51,7 @@ export const Hero = ({ locale, hero, mockup }: Props) => {
               </a>
             </Button>
             <Button asChild size="xl" variant="outline">
-              <a href={`#${sectionIds.features}`}>{hero.secondaryCta}</a>
+              <a href={`/showcase?lang=${locale}`}>{hero.secondaryCta}</a>
             </Button>
           </div>
           <ul

@@ -19,6 +19,8 @@ import { guestLanguages } from "./catalog";
 import { copy } from "./copy";
 import type { LoyaltyCard, VenueStatus } from "./api";
 import { venueFontStack } from "./home/theme";
+import { EarnedStamp } from "./home/EarnedStamp";
+import { customStampIcon } from "./home/stamp-icons";
 import { feedbackCopy } from "./Feedback";
 import type { View } from "./route";
 import { attachTicketPull } from "./ticketPull";
@@ -39,10 +41,10 @@ export interface GuestHomeVenue extends Pick<
   | "instagram"
   | "wifiUrl"
   | "bannerMode"
-  | "loyalty"
   | "menuFallback"
   | "menuImageUrl"
 > {
+  loyalty?: Pick<NonNullable<VenueStatus["loyalty"]>, "stampIcon" | "stampsRequired">;
   logoUrl: string | null;
   photoUrl: string | null;
   mapUrl?: string | null;
@@ -100,6 +102,7 @@ interface GuestHomeProps {
   path?: (view: Destination) => string;
   onRoute?: (event: MouseEvent<HTMLAnchorElement>, view: Destination) => void;
   onReview?: () => void;
+  previewReviews?: boolean;
   onLanguageChange?: (language: Language) => void;
   welcome?: boolean;
   wrapPart?: (part: GuestHomePart, value: string, node: ReactNode) => ReactNode;
@@ -219,6 +222,7 @@ export const GuestHome = ({
   path,
   onRoute,
   onReview,
+  previewReviews = false,
   onLanguageChange,
   welcome = false,
   wrapPart = (_part, _value, node) => node,
@@ -235,8 +239,10 @@ export const GuestHome = ({
       Object.values(venue.menuPdf ?? {}).some(Boolean));
   const wifi = venue.features?.wifi !== false && (venue.wifi?.ssid || venue.wifiUrl);
   const goal = balance?.goal ?? venue.loyalty?.stampsRequired;
+  const icon = customStampIcon(venue.loyalty?.stampIcon);
   const feedback = feedbackCopy(language);
-  const compact = Boolean(wifi && venue.features?.feedback && reviewUrl);
+  const showReviews = reviewUrl || previewReviews;
+  const compact = Boolean(wifi && venue.features?.feedback && showReviews);
   const feedbackLabel = { ar: "اقتراحات", en: "Feedback", pl: "Sugestie", ru: "Идеи", uk: "Ідеї" }[
     language
   ];
@@ -355,7 +361,7 @@ export const GuestHome = ({
               Boolean(goal) &&
               wrapPart(
                 "loyalty",
-                JSON.stringify(balance),
+                JSON.stringify([balance, icon, icon === "logo" ? venue.logoUrl : null]),
                 <HomeAction
                   label={!balance ? t.openCard : t.homeCard}
                   destination="card"
@@ -374,10 +380,14 @@ export const GuestHome = ({
                     <span className="venue-progress" aria-hidden>
                       {Array.from({ length: goal }, (_, i) => (
                         <span key={i} data-earned={i < (balance?.stamps ?? 0) || undefined}>
-                          {i === goal - 1 ? (
+                          {i < (balance?.stamps ?? 0) ? (
+                            icon ? (
+                              <EarnedStamp icon={icon} logoUrl={venue.logoUrl} />
+                            ) : (
+                              <PapupayLogo variant="mark" size={18} />
+                            )
+                          ) : i === goal - 1 ? (
                             <Gift size={16} />
-                          ) : i < (balance?.stamps ?? 0) ? (
-                            <PapupayLogo variant="mark" size={18} />
                           ) : null}
                         </span>
                       ))}
@@ -387,7 +397,7 @@ export const GuestHome = ({
               )}
             <div className="venue-services" data-compact={compact || undefined}>
               {wifi && wifiAction}
-              {reviewUrl && reviewAction}
+              {showReviews && reviewAction}
               {venue.features?.feedback && (
                 <HomeAction
                   icon={Send}

@@ -28,6 +28,15 @@ test("marketing locale detection still works", async () => {
   }
 });
 
+test("the business-card QR opens a stand-alone web demo without a live venue redirect", async () => {
+  const response = await request("/showcase", { headers: { "Accept-Language": "en" } });
+  assert.equal(response.status, 200);
+  const html = await response.text();
+  assert.match(html, /Café Papaya/);
+  assert.match(html, /href="\/pl#contact"/);
+  assert.doesNotMatch(html, /app-clip-bundle-id|href="\/(?:go|v|api\/v)\//);
+});
+
 test("venue QR and page links render the browser fallback while the app loads", async () => {
   for (const [path, title] of [
     ["/go/cafe-lumi", "PapuPay"],

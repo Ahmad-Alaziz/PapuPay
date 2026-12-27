@@ -361,6 +361,19 @@
   line-height: 1.45;
 }
 
+.papu-menu-section {
+  padding-block-end: 22px;
+}
+
+.papu-menu-section > h3 {
+  margin: 4px var(--menu-gutter) 12px;
+  padding-block-end: 8px;
+  border-bottom: 1px solid var(--line);
+  font: 800 1.2rem / 1.25 var(--headline);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
 .papu-dessert-list {
   display: grid;
   gap: 14px;
@@ -450,6 +463,42 @@
   font-size: 0.8125rem;
   line-height: 1.35;
   overflow-wrap: anywhere;
+}
+
+.papu-menu-item-heading,
+.papu-menu-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 5px 10px;
+}
+
+.papu-menu-item-heading {
+  justify-content: space-between;
+}
+
+.papu-menu-price {
+  font-variant-numeric: tabular-nums;
+  font-size: 0.9375rem;
+  font-weight: 750;
+  color: var(--ink);
+}
+
+.papu-menu-sold-out {
+  padding: 3px 8px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ink) 9%, var(--surface));
+  color: var(--ink);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.papu-menu-detail-title + .papu-menu-meta {
+  margin-block-start: 10px;
+}
+
+.papu-menu-detail-title + .papu-menu-meta .papu-menu-price {
+  font-size: 1.125rem;
 }
 
 .papu-dessert-footer {

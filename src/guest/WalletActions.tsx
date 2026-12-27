@@ -91,9 +91,15 @@ export interface GoogleWalletButtonProps {
   apiBase: string;
   language: Language;
   onHandoff?: () => void;
+  fallback?: React.ReactNode;
 }
 
-export const GoogleWalletButton = ({ apiBase, language, onHandoff }: GoogleWalletButtonProps) => {
+export const GoogleWalletButton = ({
+  apiBase,
+  language,
+  onHandoff,
+  fallback,
+}: GoogleWalletButtonProps) => {
   const labels = copy[language];
   const [phase, setPhase] = useState<"idle" | "opening" | "error">("idle");
   const active = useRef<AbortController | null>(null);
@@ -152,6 +158,7 @@ export const GoogleWalletButton = ({ apiBase, language, onHandoff }: GoogleWalle
           {labels.failed}
         </p>
       )}
+      {phase === "error" && fallback}
     </div>
   );
 };

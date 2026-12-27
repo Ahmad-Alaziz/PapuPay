@@ -1,3 +1,4 @@
+import { loyaltySummary } from "./loyalty-summary";
 export const en = {
   meta: {
     title: "PapuPay for venues",
@@ -31,6 +32,7 @@ export const en = {
     menu: "Menu",
     loyalty: "Loyalty card",
     counter: "Counter",
+    billing: "Billing",
     team: "Team",
   },
   roles: {
@@ -88,6 +90,15 @@ export const en = {
     },
   },
   home: {
+    addVenue: "Add venue",
+    addVenueHint:
+      "This venue starts hidden with its own guest link and loyalty cards. People with access to all venues will have access here too.",
+    venueAdded: "Venue added. Set it up before going live.",
+    returns: "Return visits",
+    redemptions: "Rewards redeemed",
+    clicks: "Google review clicks",
+    activityHint:
+      "All time. A return is another day with a stamp on the same card. Clicks count taps on the review link.",
     eyebrow: "Merchant dashboard",
     title: "Set up what your guests see when they tap",
     body: "Configure the banner, Wi-Fi, Google review link, menu and loyalty card that open in the App Clip and on Android.",
@@ -215,7 +226,7 @@ export const en = {
     },
     menu: {
       title: "Menu",
-      body: "Upload the menu as a PDF. Guests see the version in their phone's language, or Polish if there isn't one.",
+      body: "Build your menu here or upload a PDF. Guests see their language when available, with Polish as the fallback.",
       languages: { ar: "Arabic", pl: "Polish", en: "English", ru: "Russian", uk: "Ukrainian" },
       requiredNote: "Polish is the fallback for every guest.",
     },
@@ -338,20 +349,7 @@ export const en = {
       versionNote: "Members keep the version they joined with. New members get the latest.",
       version: (number: number) => `Version ${number}`,
     },
-    summary: {
-      goal: (stamps: number, reward: string) => `Collect ${stamps} stamps → ${reward}`,
-      perPurchase: "1 stamp per purchase",
-      perItem: "1 stamp per eligible item",
-      perAmount: (amount: string) => `1 stamp for every ${amount} spent (only full amounts count)`,
-      perTransaction: (count: number) =>
-        `Up to ${count} ${count === 1 ? "stamp" : "stamps"} per transaction`,
-      perDay: (count: number) => `Up to ${count} ${count === 1 ? "stamp" : "stamps"} per day`,
-      neverExpire: "Stamps never expire",
-      expire: (months: number) =>
-        `Each stamp expires ${months} ${months === 1 ? "month" : "months"} after it's earned`,
-      receipt: "A receipt number is needed for each stamp",
-      carryOver: "Extra stamps carry over to the next reward",
-    },
+    summary: loyaltySummary.en,
     card: {
       stamps: (count: number, goal: number) => `${count} of ${goal} stamps`,
       join: "Join with one tap",
@@ -373,6 +371,19 @@ export const en = {
     title: "Counter",
     body: "Scan a guest's loyalty card to add stamps and give rewards.",
     open: "Open the Counter",
+    manualMode: "Manual entry",
+    cameraMode: "Use camera",
+    offline: "Offline. Reconnect before scanning or saving.",
+    wrongQr: "Use the QR on the guest’s loyalty card.",
+    heldQr: "Move the last card out of view.",
+    confirmReward: "Give this reward now?",
+    recentStamp: "A stamp was just added. Is this a separate purchase?",
+    checkPurchase: "Check the card and purchase before adding another stamp.",
+    pin: "Pin the Counter",
+    pinHint:
+      "In Safari, tap Share, then Add to Home Screen. In Chrome, open the menu and choose Install app or Add to Home screen.",
+    retryAction: "Retry the same action",
+    uncertain: "The last save could not be confirmed. Retry to check it safely.",
     scanHint: "Point the camera at the QR code on the guest's phone.",
     startCamera: "Turn on the camera",
     cameraDenied:
@@ -436,11 +447,17 @@ export const en = {
       event_not_found: "That entry no longer exists.",
       event_already_reversed: "That was already undone.",
       correction_not_possible: "Can't undo: these stamps already paid for a reward that was given.",
+      card_changed: "This card changed since you scanned it. Nothing was saved. Scan it again.",
       action_conflict: "That was already saved. Look the card up again.",
       failed: "That didn't go through. Check the connection and try again.",
     },
   },
   team: {
+    accessLabel: "Venue access",
+    allVenues: "All current and future venues",
+    accessUpdated: "Venue access updated.",
+    accessHint:
+      "Owners have access to all venues. Managers assigned to one venue cannot manage the team.",
     title: "Team",
     columns: { member: "Member", role: "Role", status: "Status", actions: "Actions" },
     status: { active: "Active", invited: "Invited", expired: "Expired" },
@@ -485,6 +502,7 @@ export const en = {
     },
   },
   admin: {
+    walletSetup: "Check missing or invalid settings",
     title: "Merchants",
     body: "Every café and restaurant using PapuPay. Open one to set it up with its owner.",
     searchLabel: "Search merchants",

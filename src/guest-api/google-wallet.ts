@@ -119,6 +119,15 @@ export const createGoogleWalletSigner = (
   const issuer = issuerPattern.test(env.PAPUPAY_GOOGLE_WALLET_ISSUER_ID ?? "")
     ? env.PAPUPAY_GOOGLE_WALLET_ISSUER_ID!
     : null;
+  // Server-only diagnostics. Never forward credentials or provider error bodies.
+  const problems: string[] = [];
+  if (!origin) problems.push("PAPUPAY_GOOGLE_WALLET_ORIGIN");
+  if (!issuer) problems.push("PAPUPAY_GOOGLE_WALLET_ISSUER_ID");
+  if (!material) problems.push("PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_JSON");
+  // Demo issuers also have valid credentials. Guard both the public button and
+  // direct issuance until the Google Wallet team approves public distribution.
+  const published =
+    env.VERCEL_ENV !== "production" || env.PAPUPAY_GOOGLE_WALLET_PUBLISHED === "true";
   let token: { value: string; expires: number } | null = null;
   // Classes already in sync, by ID and content, so most saves make no API calls.
   const synced = new Map<string, string>();
@@ -189,11 +198,35 @@ export const createGoogleWalletSigner = (
   };
 
   return {
+    configurationProblems: () =>
+      published ? problems.slice() : [...problems, "PAPUPAY_GOOGLE_WALLET_PUBLISHED"],
+    async checkAccess() {
+      if (problems.length) return "configuration";
+      let bearer: string;
+      try {
+        bearer = await accessToken();
+      } catch {
+        return "authentication";
+      }
+      try {
+        const response = await fetchImpl(
+          `${walletApi}/loyaltyClass?issuerId=${issuer}&maxResults=1`,
+          {
+            headers: { Authorization: `Bearer ${bearer}` },
+            signal: AbortSignal.timeout(8000),
+          },
+        );
+        await response.body?.cancel();
+        return response.ok ? "connected" : response.status === 403 ? "permission" : "issuer";
+      } catch {
+        return "unreachable";
+      }
+    },
     available() {
-      return Boolean(origin && material && issuer);
+      return Boolean(published && origin && material && issuer);
     },
     async issue(brand: PassBrand, card: WalletCard) {
-      if (!origin || !material || !issuer) return null;
+      if (!published || !origin || !material || !issuer) return null;
       const classId = await ensureClass(brand);
 
       const object: Record<string, unknown> = {

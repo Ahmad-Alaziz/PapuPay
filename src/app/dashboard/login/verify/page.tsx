@@ -1,3 +1,4 @@
+import { counterPath } from "@/merchant/counter";
 import { Suspense } from "react";
 import Link from "next/link";
 import { AuthFrame, AuthFrameFallback } from "@/components/dashboard/auth-frame";
@@ -24,7 +25,11 @@ export default VerifyPage;
 const Verify = async ({
   searchParams,
 }: Pick<PageProps<"/dashboard/login/verify">, "searchParams">) => {
-  const [{ locale, t }, { token }] = await Promise.all([getDashboardDictionary(), searchParams]);
+  const [{ locale, t }, { token, next: requested }] = await Promise.all([
+    getDashboardDictionary(),
+    searchParams,
+  ]);
+  const next = counterPath(requested);
 
   return (
     <AuthFrame
@@ -39,6 +44,7 @@ const Verify = async ({
         <>
           <p className="mt-3 leading-relaxed text-muted-foreground">{t.login.verifyBody}</p>
           <form action={completeSignIn} className="mt-7">
+            {next && <input type="hidden" name="next" value={next} />}
             <input type="hidden" name="token" value={token} />
             <FormSubmit className="w-full">{t.login.verifySubmit}</FormSubmit>
           </form>
@@ -47,7 +53,7 @@ const Verify = async ({
         <div className="mt-6 grid gap-5">
           <Notice tone="error">{t.login.errors.expired}</Notice>
           <Link
-            href="/dashboard/login"
+            href={next ? `/dashboard/login?next=${encodeURIComponent(next)}` : "/dashboard/login"}
             className="text-sm font-semibold text-leaf underline underline-offset-4"
           >
             {t.login.title}

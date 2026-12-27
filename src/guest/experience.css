@@ -192,6 +192,14 @@
   color: var(--on-accent, var(--guest-green));
   border: none;
 }
+.venue-progress > span:has(> img) {
+  background: #fff;
+}
+.venue-progress > span > img {
+  width: 75%;
+  height: 75%;
+  object-fit: contain;
+}
 .venue-services {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

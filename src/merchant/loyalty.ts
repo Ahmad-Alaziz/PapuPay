@@ -24,7 +24,7 @@ export const rulesOfProgram = (program: ProgramRow): LoyaltyRules => {
   };
 };
 
-const rulesOfVersion = (version: NonNullable<VersionRow>): LoyaltyRules => {
+export const rulesOfVersion = (version: NonNullable<VersionRow>): LoyaltyRules => {
   return {
     reward: version.reward as LoyaltyRules["reward"],
     stampsRequired: version.stampsRequired,

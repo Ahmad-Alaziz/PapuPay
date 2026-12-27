@@ -1,19 +1,9 @@
-import { ArrowRight, Check, MessageCircle } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Section, SectionHeading } from "@/components/section";
-import { Stagger, StaggerItem } from "@/components/motion/reveal";
-import { pricingTiers } from "@/content/pricing";
+import { Reveal } from "@/components/motion/reveal";
+import { pilotOffer } from "@/content/pricing";
 import { sectionIds } from "@/lib/site";
-import { cn } from "@/lib/utils";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 
@@ -23,6 +13,8 @@ interface Props {
 }
 
 export const Pricing = ({ locale, pricing }: Props) => {
+  const { currency, monthly, annual, trialDays } = pilotOffer;
+  const unit = locale === "pl" ? "zł" : currency;
   return (
     <Section id={sectionIds.pricing} aria-labelledby="pricing-title">
       <SectionHeading
@@ -32,91 +24,48 @@ export const Pricing = ({ locale, pricing }: Props) => {
         intro={pricing.intro}
         align="center"
       />
-      <Stagger className="mt-14 grid items-stretch gap-5 lg:grid-cols-3">
-        {pricingTiers.map((tier) => {
-          const askUs = tier.id === "ask-us";
-          return (
-            <StaggerItem key={tier.id} className={cn("relative", tier.featured && "lg:-my-3")}>
-              <Card
-                className={cn(
-                  "h-full gap-0 overflow-visible rounded-[2rem] ring-0 [--card-spacing:--spacing(7)] sm:[--card-spacing:--spacing(8)]",
-                  tier.featured &&
-                    "bg-papaya text-leaf shadow-[0_30px_60px_-30px_rgb(180_70_14/0.7)] lg:py-11",
-                  askUs && "border-2 border-dashed border-leaf/30 bg-transparent",
-                  !tier.featured && !askUs && "bg-white",
-                )}
-              >
-                {tier.featured ? (
-                  <Badge className="absolute -top-3 left-7 h-6 -rotate-2 rounded-md bg-leaf px-2.5 font-mono tracking-wide text-cream uppercase">
-                    {pricing.featured}
-                  </Badge>
-                ) : null}
-
-                <CardHeader className="gap-3">
-                  <CardTitle className="flex items-center gap-2 text-2xl font-bold text-leaf">
-                    {askUs ? (
-                      <MessageCircle className="size-6 text-papaya-ink" aria-hidden="true" />
-                    ) : null}
-                    <h3>{tier.name[locale]}</h3>
-                  </CardTitle>
-                  <CardDescription
-                    className={cn(
-                      "text-base leading-relaxed",
-                      tier.featured ? "text-leaf" : "text-muted-foreground",
-                    )}
-                  >
-                    {tier.description[locale]}
-                  </CardDescription>
-                </CardHeader>
-
-                <CardContent className="flex-1">
-                  {tier.price ? (
-                    <p className="mt-6 flex items-baseline gap-1.5">
-                      <span className="font-heading text-5xl font-extrabold tracking-tight">
-                        {tier.price.amount}
-                      </span>
-                      <span className="font-semibold">{tier.price.currency}</span>
-                      <span className={cn("text-sm", !tier.featured && "text-muted-foreground")}>
-                        {tier.price.period[locale]}
-                      </span>
-                    </p>
-                  ) : null}
-
-                  <ul className="mt-7 mb-8 space-y-3 text-base">
-                    {tier.features[locale].map((feature) => (
-                      <li key={feature} className="flex gap-3">
-                        <span
-                          className={cn(
-                            "mt-0.5 grid size-5 shrink-0 place-items-center rounded-full",
-                            tier.featured ? "bg-leaf text-cream" : "bg-lime text-leaf",
-                          )}
-                        >
-                          <Check className="size-3" strokeWidth={3} aria-hidden="true" />
-                        </span>
-                        <span>{feature}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </CardContent>
-
-                <CardFooter className="border-0 bg-transparent">
-                  <Button
-                    asChild
-                    size="lg"
-                    variant={tier.featured ? "leaf" : askUs ? "default" : "outline"}
-                    className="w-full"
-                  >
-                    <a href={tier.cta.href}>
-                      {tier.cta.label[locale]}
-                      <ArrowRight data-icon="inline-end" aria-hidden="true" />
-                    </a>
-                  </Button>
-                </CardFooter>
-              </Card>
-            </StaggerItem>
-          );
-        })}
-      </Stagger>
+      <Reveal className="mx-auto mt-10 grid max-w-4xl overflow-hidden rounded-[2rem] bg-white shadow-[0_24px_70px_-44px_#173d2b66] md:grid-cols-[5fr_6fr]">
+        <div className="flex flex-col items-start bg-leaf p-7 text-cream sm:p-10">
+          <h3 className="rounded-lg bg-lime px-3 py-1 text-sm font-bold text-leaf">
+            {trialDays} {pricing.trial}
+          </h3>
+          <p className="mt-7 flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <bdi className="font-heading text-6xl font-extrabold tracking-tight">
+              {monthly} {unit}
+            </bdi>
+            <span className="font-semibold">{pricing.month}</span>
+          </p>
+          <p className="mt-2 text-lg font-bold">
+            {pricing.or}{" "}
+            <bdi>
+              {annual} {unit}
+            </bdi>{" "}
+            {pricing.year}
+          </p>
+          <p className="mt-3 mb-8 text-sm leading-relaxed text-cream/85">{pricing.terms}</p>
+          <Button asChild size="lg" className="mt-auto w-full">
+            <a href={`#${sectionIds.contact}`}>
+              {pricing.cta}
+              <ArrowRight data-icon="inline-end" aria-hidden="true" />
+            </a>
+          </Button>
+        </div>
+        <div className="self-center p-7 sm:p-10">
+          <ul className="space-y-4 font-semibold text-leaf">
+            {pricing.features.map((feature) => (
+              <li key={feature} className="flex items-start gap-3">
+                <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-lime">
+                  <Check className="size-3" strokeWidth={3} aria-hidden="true" />
+                </span>
+                {feature}
+              </li>
+            ))}
+          </ul>
+          <p className="mt-6 border-t border-leaf/15 pt-5 text-sm leading-relaxed text-muted-foreground">
+            {pricing.hardware}
+          </p>
+        </div>
+      </Reveal>
     </Section>
   );
 };

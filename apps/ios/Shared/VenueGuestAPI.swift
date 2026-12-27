@@ -5,6 +5,24 @@ import Security
 enum GuestLanguage: String, CaseIterable {
   case pl, en, ru, uk, ar
 
+  static func preferred(_ languages: [String]) -> Self {
+    for language in languages {
+      if let code = Locale(identifier: language).language.languageCode?.identifier,
+        let value = Self(rawValue: code)
+      {
+        return value
+      }
+    }
+    return .pl
+  }
+
+  func price(minor: Int, currency: String) -> String? {
+    guard minor >= 0, currency.range(of: "^[A-Z]{3}$", options: .regularExpression) != nil
+    else { return nil }
+    return (Decimal(minor) / 100).formatted(
+      .currency(code: currency).locale(Locale(identifier: rawValue)))
+  }
+
   var usesCyrillic: Bool { self == .ru || self == .uk }
 
   var label: String {
@@ -191,9 +209,9 @@ struct VenueGuestWiFi: Decodable {
   let password: String?
 }
 
-/// The venue's loyalty programme as the dashboard set it up.
-struct VenueGuestLoyalty: Decodable {
-  struct Wording: Decodable {
+/// The venue offers the latest programme. A member's own rules stay with their card.
+struct VenueGuestLoyalty: Codable, Equatable {
+  struct Wording: Codable, Equatable {
     let name: String?
     let reward: String?
   }
@@ -202,8 +220,53 @@ struct VenueGuestLoyalty: Decodable {
   let text: [String: Wording]?
   /// What an earned stamp shows: finger-heart, heart, star, coffee, check or logo.
   let stampIcon: String?
+  let version: Int?
+  let reward: [String: String]?
+  let earnMethod: String?
+  let amountPerStampMinor: Int?
+  let currency: String?
+  let maxPerTransaction: Int?
+  let maxPerDay: Int?
+  let expiryMonths: Int?
+  let requireReceipt: Bool?
 
-  var wording: Wording? { text?["pl"] }
+  func rewardName(_ language: GuestLanguage) -> String? {
+    if let reward { return reward[language.rawValue]?.nonempty ?? reward["pl"]?.nonempty }
+    return text?[language.rawValue]?.reward?.nonempty ?? text?["pl"]?.reward?.nonempty
+  }
+
+  var stampSymbol: String? {
+    switch stampIcon {
+    case "heart": "heart.fill"
+    case "star": "star.fill"
+    case "coffee": "cup.and.saucer.fill"
+    case "check": "checkmark"
+    default: nil
+    }
+  }
+
+  func earningDescription(_ language: GuestLanguage) -> String? {
+    switch earnMethod {
+    case "PER_PURCHASE":
+      return language.text(
+        "1 pieczątka za zakup", "1 stamp per purchase", "1 отметка за покупку",
+        "1 штамп за покупку", "ختم واحد لكل عملية شراء")
+    case "PER_ITEM":
+      return language.text(
+        "1 pieczątka za każdy produkt objęty programem", "1 stamp per eligible item",
+        "1 отметка за каждый товар по программе", "1 штамп за кожен товар у програмі",
+        "ختم واحد لكل صنف مشمول بالبرنامج")
+    case "PER_AMOUNT":
+      guard let minor = amountPerStampMinor, minor > 0, let currency,
+        let amount = language.price(minor: minor, currency: currency)
+      else { return nil }
+      return language.text(
+        "1 pieczątka za każde wydane \(amount)", "1 stamp per \(amount) spent",
+        "1 отметка за каждые \(amount) покупки", "1 штамп за кожні витрачені \(amount)",
+        "ختم واحد مقابل كل \(amount) تنفقها")
+    default: return nil
+    }
+  }
 }
 
 struct VenueGuestPhotoDrip: Decodable, Sendable {
@@ -229,6 +292,7 @@ struct GuestFeatures: Decodable {
 struct GuestMenuDish: Decodable, Identifiable {
   struct Copy: Decodable {
     let name, summary, description: String
+    var category: String?
   }
   let summary: String?
   let translations: [String: Copy]?
@@ -239,12 +303,53 @@ struct GuestMenuDish: Decodable, Identifiable {
       name: translated?.name.nonempty ?? name,
       summary: translated?.summary.nonempty ?? translated?.description.nonempty ?? summary?.nonempty
         ?? detail,
-      description: detail)
+      description: detail,
+      category: translated?.category?.nonempty ?? category)
   }
 
   let id, name, description, allergens: String
   let photoUrl: String?
   let kcal: Int?
+  let priceMinor: Int?
+  let currency: String?
+  let soldOut: Bool?
+  let category: String?
+
+  func price(_ language: GuestLanguage) -> String? {
+    priceMinor.flatMap { language.price(minor: $0, currency: currency ?? "PLN") }
+  }
+}
+
+struct GuestMenuSection: Identifiable {
+  let id: String
+  let title: String?
+  let items: [GuestMenuDish]
+
+  /// Preserve the venue's order, even when only some dishes have a translated heading.
+  static func group(_ dishes: [GuestMenuDish], language: GuestLanguage) -> [Self] {
+    var order: [String] = []
+    var sections: [String: [GuestMenuDish]] = [:]
+    for dish in dishes {
+      let key = dish.category?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+      if sections[key] == nil { order.append(key) }
+      sections[key, default: []].append(dish)
+    }
+    return order.map { key in
+      let items = sections[key] ?? []
+      let title: String?
+      if key.isEmpty {
+        title = order.count > 1 ? language.text("Inne", "Other", "Другое", "Інше", "أخرى") : nil
+      } else {
+        title =
+          items.lazy.compactMap {
+            $0.translations?[language.rawValue]?.category?.trimmingCharacters(
+              in: .whitespacesAndNewlines
+            ).nonempty
+          }.first ?? key
+      }
+      return Self(id: key, title: title, items: items)
+    }
+  }
 }
 
 extension String {
@@ -307,6 +412,13 @@ struct VenueLoyaltyCard: Codable, Equatable {
   var stampsExpireAt: String?
   var visits: Int?
   var updatedAt: String?
+  var stampsEarned: Int?
+  var rules: VenueGuestLoyalty?
+
+  var terms: VenueGuestLoyalty? {
+    guard let rules, rules.stampsRequired == goal else { return nil }
+    return rules
+  }
 
   var nextStampExpiry: Date? { stampsExpireAt.flatMap(Self.timestamp) }
   var revisionDate: Date? { updatedAt.flatMap(Self.timestamp) }
@@ -330,10 +442,40 @@ struct VenueStampObservation: Codable, Equatable {
   let stamps: Int
   let goal: Int
   let updated: Date
+  let stampsEarned: Int?
 
   enum Change: Equatable {
     case quiet, stale
     case earned(Int)
+  }
+
+  static func checkpoint(_ card: VenueLoyaltyCard, venue: VenueGuestLink) -> Self? {
+    guard let visits = card.visits, let updated = card.revisionDate,
+      visits >= 0, !card.checkout.isEmpty, card.goal > 0, (0...card.goal).contains(card.stamps),
+      card.stampsEarned.map({ $0 >= max(card.stamps, visits) }) ?? true,
+      card.rewardAvailable == (card.stamps == card.goal)
+    else { return nil }
+    return Self(
+      membership: card.fingerprint(in: venue),
+      visits: visits, stamps: card.stamps, goal: card.goal, updated: updated,
+      stampsEarned: card.stampsEarned)
+  }
+
+  func change(since previous: Self?) -> Change {
+    guard let previous, previous.membership == membership else { return .quiet }
+    if updated < previous.updated { return .stale }
+    guard previous.goal == goal else { return .quiet }
+    // A single purchase can earn multiple stamps, including extras beyond a full card.
+    // Old servers only report the visible balance, which can stop at the reward threshold.
+    let gained: Int
+    if let stampsEarned, let before = previous.stampsEarned {
+      guard before >= 0 else { return .quiet }
+      gained = stampsEarned - before
+    } else {
+      guard visits > previous.visits else { return .quiet }
+      gained = stamps - previous.stamps
+    }
+    return gained > 0 ? .earned(gained) : .quiet
   }
 
   @MainActor static func record(
@@ -344,29 +486,16 @@ struct VenueStampObservation: Codable, Equatable {
       defaults.removeObject(forKey: key)
       return .quiet
     }
-    guard let visits = card.visits, let updated = card.revisionDate,
-      visits >= 0, !card.checkout.isEmpty, card.goal > 0, (0...card.goal).contains(card.stamps),
-      card.stamps <= visits,
-      card.rewardAvailable == (card.stamps == card.goal)
-    else { return .quiet }
-    let current = Self(
-      membership: card.fingerprint(in: venue),
-      visits: visits, stamps: card.stamps, goal: card.goal, updated: updated)
+    guard let current = checkpoint(card, venue: venue) else { return .quiet }
     let previous = defaults.data(forKey: key).flatMap {
       try? JSONDecoder().decode(Self.self, from: $0)
     }
     if previous == current { return .quiet }
-    if let previous, previous.membership == current.membership, current.updated < previous.updated {
-      return .stale
-    }
+    let change = current.change(since: previous)
+    if change == .stale { return .stale }
     guard let data = try? JSONEncoder().encode(current) else { return .quiet }
     defaults.set(data, forKey: key)
-    guard let previous, previous.membership == current.membership, previous.goal == current.goal
-    else { return .quiet }
-    let gained = current.stamps - previous.stamps
-    // Redemptions and reversed redemptions can move the displayed balance without a new stamp.
-    guard gained > 0, current.visits - previous.visits == gained else { return .quiet }
-    return .earned(gained)
+    return change
   }
 }
 
@@ -400,6 +529,11 @@ struct VenueGuestAPI {
     _ request: URLRequest, contentType: String? = "application/json", session: URLSession = .shared
   ) async throws -> Data {
     let (data, response) = try await session.data(for: request)
+    if let http = response as? HTTPURLResponse, http.statusCode == 409, http.url == request.url,
+      request.httpMethod == "POST", request.url?.path == "/\(loyaltyPath)"
+    {
+      throw CardFailure.offerChanged
+    }
     guard let http = response as? HTTPURLResponse, (200..<300).contains(http.statusCode),
       http.url?.scheme == "https", http.url?.host == venue.origin.host
     else { throw URLError(.badServerResponse) }
@@ -425,7 +559,17 @@ struct VenueGuestAPI {
     return VenueMembership(venue: venue, requestURL: url).cachedCard()
   }
 
-  func card(create: Bool = false) async throws -> VenueLoyaltyCard? {
+  enum CardFailure: Error { case offerChanged }
+
+  func joinRequest(version: Int?) -> URLRequest {
+    var join = request(loyaltyPath, method: "POST")
+    if let version {
+      join.url = join.url?.appending(queryItems: [.init(name: "version", value: String(version))])
+    }
+    return join
+  }
+
+  func card(create: Bool = false, version: Int? = nil) async throws -> VenueLoyaltyCard? {
     let cardRequest = request(loyaltyPath)
     guard let url = cardRequest.url else { throw URLError(.badURL) }
     let membership = VenueMembership(venue: venue, requestURL: url)
@@ -450,7 +594,8 @@ struct VenueGuestAPI {
         throw CancellationError()
       }
     }
-    let result: CardResponse = try await json(loyaltyPath, create ? "POST" : "GET")
+    let response = try await transport(create ? joinRequest(version: version) : cardRequest)
+    let result = try JSONDecoder().decode(CardResponse.self, from: response)
     try Task.checkCancellation()
     if let card = result.card, let credential = membership.nativeCredential() {
       guard await membership.accept(credential, card: card, startedAt: startedAt) else {

@@ -14,18 +14,18 @@ The repository is connected to the `papupay` project in the existing `ahmadalazi
 | Root directory        | repository root (`./`)                                                                                |
 | Framework             | Next.js                                                                                               |
 | Install command       | `npm ci`                                                                                              |
-| Build command         | `node scripts/prepare-vercel-assets.mjs && npm run build`                                             |
+| Build command         | `node scripts/prepare-vercel-assets.mjs && npm run build && node scripts/deploy-guest-schema.mjs`     |
 | Output directory      | `.next`                                                                                               |
 | Node                  | 24.x                                                                                                  |
 | Environment variables | `DATABASE_URL`, `MAILJET_API_KEY`, `MAILJET_SECRET_KEY`, `MAILJET_SENDER_EMAIL`, `CONTACT_RECIPIENTS` |
 
 Pushes to `main` deploy production at https://papupay.com/. Other branches get preview deployments.
 
-Project dashboard: https://vercel.com/ahmadalazizs-projects/papupay
+Use [project settings](https://vercel.com/ahmadalazizs-projects/papupay) to separate Preview database, storage, email and test credentials from Production before any preview tests. Move the commercial pilot onto a [commercially permitted plan](https://vercel.com/legal/terms). Rehearse the [database upgrade](architecture/08-build-deploy-operate.md#web-deployment-and-migrations) and [Stripe sandbox](billing.md) before release.
 
 ## How the site is served
 
-This is a standard Next.js deployment. `src/proxy.ts` sends `/` to `/en` or `/pl` (by the `NEXT_LOCALE` cookie, then `Accept-Language`, else English). The contact form posts to the `/api/contact` route, which sends mail through Mailjet. Set the four variables above for Production (and Preview to test the form there); without them the form answers with a generic error. Recipients are only read on the server. See `README.md` and `.env.example`.
+This is a standard Next.js deployment. `src/proxy.ts` sends `/` to `/en`, `/pl` or `/ar` (by the `NEXT_LOCALE` cookie, then `Accept-Language`, else English). The contact form posts to the `/api/contact` route, which sends mail through Mailjet. Set the four variables above for Production (and Preview to test the form there); without them the form answers with a generic error. Recipients are only read on the server. See `README.md` and `.env.example`.
 
 `www.papupay.com` redirects permanently to the same path on `papupay.com`.
 
@@ -33,17 +33,17 @@ This is a standard Next.js deployment. `src/proxy.ts` sends `/` to `/en` or `/pl
 
 `public/.well-known/apple-app-site-association` associates `papupay.com` with the App Clip (`5W4JVD497D.com.papupay.app.Clip`) and lists `/go/*` and `/v/*` for the installed full app. `next.config.ts` serves it as `application/json`. These URLs bypass the marketing locale redirect.
 
-Each venue's printed table, menu and counter links (`/go/<slug>/table|menu|counter`) open its guest app. Next.js handles guest, staff and Wallet requests under `/api/v/<id>`. Set `DATABASE_URL` for the deployment and apply migrations with `npm run db:deploy`. There is no separate Wallet worker in the repository; the post-response drain is triggered by Counter actions. [Architecture and Wallet setup](architecture/README.md) · [Database and Wallet setup](venues-and-wallet.md)
+Each venue's printed table, menu and counter links (`/go/<slug>/table|menu|counter`) open its guest app. Next.js handles guest, staff and Wallet requests under `/api/v/<id>`. Set `DATABASE_URL` for the deployment and apply migrations with `npm run db:deploy`. The Counter sends pending Apple Wallet pushes after each response. The daily Vercel retry needs `CRON_SECRET`. [Architecture and Wallet setup](architecture/README.md) · [Database and Wallet setup](venues-and-wallet.md)
 
-The Vercel build copies shared motion assets and Wallet badges into its temporary public directory before packaging. Venue images and menus come from each venue's dashboard uploads; nothing venue-specific is bundled.
+The Vercel build copies shared motion assets and Wallet badges into its temporary public directory before packaging. Live menus come from each venue’s dashboard uploads and saved items. The sales demo uses bundled artwork.
 
 Run `npm run test:routes` against a running local build. Set `PAPUPAY_BASE_URL=https://papupay.com` to run the same checks against production.
 
 ### Business card demo
 
-The cards encode [papupay.com/go/cafe-papaya/table](https://papupay.com/go/cafe-papaya/table). Update Café Papaya in the [PapuPay Demo dashboard](https://papupay.com/dashboard/papupay-demo) and keep the `cafe-papaya` slug live. The sample Google action opens the Warsaw map.
+The printed cards and marketing QR encode [papupay.com/showcase](https://papupay.com/showcase). This standalone browser page uses [sample data](../src/guest/showcase-data.ts) and local stamp, redemption, rating and feedback simulations. The booking button links to the marketing contact form. Keep this route outside the App Clip and marketing locale redirects.
 
-The web guest app serves the demo on Android and in iPhone browsers. Use the same URL for the public [App Clip experience](https://developer.apple.com/help/app-store-connect/offer-app-clip-experiences/offer-an-advanced-app-clip-experience/) after Apple approves the app.
+**Verify the page on a preview deployment first.** The existing Vercel project rule **Business card showcase** redirects the printed address to Sweeto and takes precedence over the local page. Once the new page is deployed, disable that rule and publish the routing change. Verify the printed URL returns HTTP 200 with Café Papaya, no redirect to a live venue, and no requests to `/api/v/` when trying the demo. Check the legacy `/go/cafe-papaya/table` redirect separately.
 
 ## Skipped deploys
 

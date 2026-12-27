@@ -37,15 +37,25 @@ sequenceDiagram
 
 ## Notification queue and APNs
 
-The `wallet_card_changed` database trigger increments the relevant revision and upserts one notification per device, coalescing multiple changes. A drain claims jobs under a lease, processes up to 16 in one drain, retries transient failures with exponential backoff (up to six hours, honoring `Retry-After`), and removes invalid device tokens. `pushWalletUpdates()` runs the drain in Next.js `after()` after Counter responses. There is no separate scheduled worker in the repository. ([trigger migration](../../prisma/migrations/20261130200000_guest_activity/migration.sql), [APNs queue](../../src/guest-api/wallet-apns.ts), [push integration](../../src/merchant/cards/wallet-push.ts))
+The `wallet_card_changed` database trigger increments the relevant revision and upserts one notification per device, coalescing multiple changes. A drain claims jobs under a lease, processes up to 16 in one drain, retries transient failures with exponential backoff (up to six hours, honoring `Retry-After`), and removes invalid device tokens. `pushWalletUpdates()` runs the drain in Next.js `after()` after Counter responses. Vercel also calls [the retry endpoint](../../src/app/api/cron/wallet/route.ts) daily at 04:15 UTC. Set a random production-only `CRON_SECRET` to authorize it. ([trigger migration](../../prisma/migrations/20261130200000_guest_activity/migration.sql), [APNs queue](../../src/guest-api/wallet-apns.ts), [push integration](../../src/merchant/cards/wallet-push.ts))
 
-APNs delivery uses the production HTTP/2 endpoint and the Wallet pass certificate; it is not the Apple development push channel. A failed queue item can remain due until a subsequent Counter response triggers another drain, which is an operational follow-up item. ([APNs sender](../../src/guest-api/wallet-apns.ts), [Counter integration](../../src/merchant/cards/wallet-push.ts))
+APNs delivery uses the production HTTP/2 endpoint and the Wallet pass certificate; it is not the Apple development push channel. Failed notifications are eligible for the next Counter response or [daily retry](../../vercel.json). Monitor queue age. Each scheduled run checks up to 64 venues with due jobs and stops starting work after 42 seconds. ([APNs sender](../../src/guest-api/wallet-apns.ts), [Counter integration](../../src/merchant/cards/wallet-push.ts))
 
 ## Google Wallet
 
 One PapuPay issuer account serves every venue: set `PAPUPAY_GOOGLE_WALLET_ISSUER_ID` and the service account, nothing per venue. When a guest saves a card, the server first makes sure the venue's loyalty class exists and is current through the Google Wallet API (class ID `<issuer>.papupay-venue-<slug>`, the venue's name as issuer, its logo and its card colour), creating or updating it as needed; classes already in sync cost no API calls. It then signs an RS256 JWT save URL with the card's loyalty object, which carries the checkout identifier; the live balance is looked up at the Counter. ([Google signer](../../src/guest-api/google-wallet.ts), [API handler](../../src/guest-api/api.ts))
 
+### Enabling Google Wallet
+
+1. Use a PapuPay-controlled [Google Pay & Wallet Console](https://pay.google.com/business/console/) account. Select or create the issuer. Enable the Google Wallet API and [grant the service account Developer access](https://developers.google.com/wallet/retail/loyalty-cards/getting-started/auth/rest) to that issuer.
+2. Use an isolated test deployment with the numeric issuer ID and `PAPUPAY_GOOGLE_WALLET_SERVICE_ACCOUNT_JSON` in server secrets. Run `npm run wallet:check` to check the configuration and `npm run wallet:check -- --online` for a read-only access check. Neither command establishes public approval.
+3. Save a test card with an authorized account, scan it at the Counter and capture screenshots. [Request publishing access](https://developers.google.com/wallet/retail/loyalty-cards/test-and-go-live/request-publishing-access) before enabling production credentials. Once approved, set `PAPUPAY_GOOGLE_WALLET_PUBLISHED=true` alongside the production credentials, redeploy and test with a regular customer account. This protects both the save button and the API from demo-only issuance.
+
+When Google Wallet is unavailable, Android guests can save a private image of their QR and short code. Anyone with a copy can present that card. Only the guest page and staff lookup show the current balance.
+
 ## Recovery links
+
+Set `PAPUPAY_WALLET_RECOVERY_ORIGIN` to the guest HTTPS origin and configure a dedicated `PAPUPAY_RECOVERY_SECRET`. Download a fresh pass, then confirm recovery in a clean browser before advertising this feature.
 
 When recovery is configured, an Apple pass includes a signed link. Its token identifies a reference, version and expiry; the server verifies its HMAC, applies invalid-attempt limits and requires an explicit confirmation to create a new guest session. The default issuance window is one year; revocation increments a version and prevents future restoration without removing sessions already issued. ([recovery implementation](../../src/guest-api/wallet-recovery.ts), [API handler](../../src/guest-api/api.ts), [recovery UI](../../src/guest/RestoreCard.tsx))
 

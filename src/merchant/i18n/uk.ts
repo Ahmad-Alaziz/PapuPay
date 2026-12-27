@@ -1,10 +1,5 @@
+import { loyaltySummary, ukStamps as stamps } from "./loyalty-summary";
 import type { DashboardDictionary } from "./en";
-import { pluralCount } from "./plural";
-
-/** "1 штамп", "3 штампи", "5 штампів", "22 штампи", "12 штампів". */
-const stamps = pluralCount("uk", { one: "штамп", few: "штампи", many: "штампів" });
-
-const months = pluralCount("uk", { one: "місяць", few: "місяці", many: "місяців" });
 
 export const uk: DashboardDictionary = {
   meta: {
@@ -39,6 +34,7 @@ export const uk: DashboardDictionary = {
     menu: "Меню",
     loyalty: "Картка лояльності",
     counter: "Каса",
+    billing: "Оплата",
     team: "Команда",
   },
   roles: {
@@ -94,6 +90,15 @@ export const uk: DashboardDictionary = {
     },
   },
   home: {
+    addVenue: "Додати заклад",
+    addVenueHint:
+      "Новий заклад спочатку приховано. Він має власне посилання для гостей і власні картки. Працівники з доступом до всіх закладів матимуть доступ і сюди.",
+    venueAdded: "Заклад додано. Налаштуйте його перед публікацією.",
+    returns: "Повторні візити",
+    redemptions: "Видані винагороди",
+    clicks: "Переходи до відгуків Google",
+    activityHint:
+      "За весь час. Повторний візит — це ще один день зі штампом на тій самій картці. Переходи враховують натискання на посилання для відгуку.",
     eyebrow: "Панель закладу",
     title: "Налаштуйте, що побачать гості після дотику телефоном",
     body: "Налаштуйте банер, Wi-Fi, посилання на відгуки Google, меню та картку лояльності, які відкриваються в App Clip і на Android.",
@@ -222,7 +227,7 @@ export const uk: DashboardDictionary = {
     },
     menu: {
       title: "Меню",
-      body: "Завантажте меню у форматі PDF. Гості бачать версію мовою свого телефона, а якщо її немає — польську.",
+      body: "Створіть меню тут або завантажте PDF. Гості бачать меню своєю мовою, а за відсутності перекладу — польською.",
       languages: {
         ar: "Арабська",
         pl: "Польська",
@@ -350,18 +355,7 @@ export const uk: DashboardDictionary = {
       versionNote: "Учасники зберігають версію, з якою приєдналися. Нові отримують найновішу.",
       version: (number: number) => `Версія ${number}`,
     },
-    summary: {
-      goal: (count: number, reward: string) => `Зберіть ${stamps(count)} → ${reward}`,
-      perPurchase: "1 штамп за покупку",
-      perItem: "1 штамп за товар",
-      perAmount: (amount: string) => `1 штамп за кожні ${amount} (рахуються лише повні суми)`,
-      perTransaction: (count: number) => `Максимум ${stamps(count)} за покупку`,
-      perDay: (count: number) => `Максимум ${stamps(count)} на день`,
-      neverExpire: "Штампи не мають терміну дії",
-      expire: (count: number) => `Кожен штамп діє ${months(count)} від дня отримання`,
-      receipt: "Для кожного штампа потрібен номер чека",
-      carryOver: "Зайві штампи переходять на наступну нагороду",
-    },
+    summary: loyaltySummary.uk,
     card: {
       stamps: (count: number, goal: number) => `${count} з ${stamps(goal)}`,
       join: "Приєднатися одним дотиком",
@@ -383,6 +377,19 @@ export const uk: DashboardDictionary = {
     title: "Каса",
     body: "Відскануйте картку лояльності гостя, щоб додати штампи й видати нагороди.",
     open: "Відкрити Касу",
+    manualMode: "Ввести код",
+    cameraMode: "Увімкнути камеру",
+    offline: "Немає зв’язку. Підключіться для сканування та збереження.",
+    wrongQr: "Покажіть QR-код із картки гостя.",
+    heldQr: "Заберіть попередню картку з кадру.",
+    confirmReward: "Видати цю нагороду?",
+    recentStamp: "Щойно додано штамп. Це окрема покупка?",
+    checkPurchase: "Перевірте картку й покупку перед наступним штампом.",
+    pin: "Додати касу на головний екран",
+    pinHint:
+      "У Safari натисніть «Поділитися», потім «На початковий екран». У Chrome відкрийте меню і виберіть «Установити додаток» або «Додати на головний екран».",
+    retryAction: "Повторити цю дію",
+    uncertain: "Не вдалося підтвердити збереження. Повторіть, щоб безпечно перевірити результат.",
     scanHint: "Наведіть камеру на QR-код на телефоні гостя.",
     startCamera: "Увімкнути камеру",
     cameraDenied:
@@ -446,11 +453,17 @@ export const uk: DashboardDictionary = {
       event_not_found: "Цього запису вже немає.",
       event_already_reversed: "Це вже скасовано.",
       correction_not_possible: "Неможливо скасувати: ці штампи вже оплатили видану нагороду.",
+      card_changed: "Після сканування картка змінилася. Нічого не збережено. Відскануйте ще раз.",
       action_conflict: "Це вже збережено. Знайдіть картку ще раз.",
       failed: "Не вдалося. Перевірте з’єднання й спробуйте ще раз.",
     },
   },
   team: {
+    accessLabel: "Доступ до закладів",
+    allVenues: "Усі наявні та майбутні заклади",
+    accessUpdated: "Доступ оновлено.",
+    accessHint:
+      "Власники мають доступ до всіх закладів. Менеджери одного закладу не можуть керувати командою.",
     title: "Команда",
     columns: { member: "Учасник", role: "Роль", status: "Статус", actions: "Дії" },
     status: { active: "Активний", invited: "Запрошено", expired: "Спливло" },
@@ -497,6 +510,7 @@ export const uk: DashboardDictionary = {
     },
   },
   admin: {
+    walletSetup: "Перевірте відсутні або неправильні налаштування",
     title: "Компанії",
     body: "Усі кав’ярні та ресторани, що користуються PapuPay. Відкрийте компанію, щоб налаштувати її разом із власником.",
     searchLabel: "Пошук компаній",

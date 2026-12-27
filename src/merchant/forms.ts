@@ -60,7 +60,13 @@ export type ReviewsValues = z.infer<typeof reviewsSchema>;
 const email = text.toLowerCase().max(254, "email").pipe(z.email("email"));
 const language = z.enum(["pl", "en", "uk", "ru", "ar"], "invalid");
 
+export const venueFormSchema = z.object({
+  name: text.min(2, "name").max(80, "name"),
+});
+export type VenueValues = z.infer<typeof venueFormSchema>;
+
 export const invitationFormSchema = z.object({
+  venueId: z.union([z.literal("all"), z.uuid()]).optional(),
   email,
   role: z.enum(["OWNER", "MANAGER", "STAFF"], "invalid"),
   locale: language,

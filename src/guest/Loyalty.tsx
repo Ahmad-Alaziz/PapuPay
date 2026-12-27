@@ -1,14 +1,22 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "papu-guest-motion/react";
 import { ArrowRight, Check, Gift, MoreHorizontal, RefreshCw, WalletCards } from "papu-guest-icons";
+import { describeRuleItems } from "@/merchant/loyalty-summary";
+import type { PublishedLoyaltyRules } from "@/merchant/loyalty-rules";
 import type { Language } from "./catalog";
 import { copy } from "./copy";
 import { GuestMotion } from "./GuestMotion";
 import { SweetoCardFace, SweetoMemberCard } from "./SweetoCard";
 import { guestRoute } from "./route";
 import { observeStampBalance } from "./stampObservation";
-import { guestRequest, isGuestServiceUnavailable, type LoyaltyCard } from "./api";
+import {
+  guestRequest,
+  GuestRequestError,
+  isGuestServiceUnavailable,
+  type LoyaltyCard,
+} from "./api";
 import { GuestLink, useVenue } from "./VenueContext";
+import { SaveCard } from "./SaveCard";
 import { AppleWalletLink, GoogleWalletButton } from "./WalletActions";
 import {
   canOpenAppleWallet,
@@ -24,10 +32,10 @@ interface CardResponse {
 type CodeRenderer = (typeof import("./QRCode"))["QRCode"];
 // Keep creation shared when the guest closes and reopens the sheet mid-request.
 const pendingJoins = new Map<string, Promise<CardResponse>>();
-const joinCard = (cardPath: string) => {
+const joinCard = (cardPath: string, version: number) => {
   const pending = pendingJoins.get(cardPath);
   if (pending) return pending;
-  const request = guestRequest<CardResponse>(cardPath, {
+  const request = guestRequest<CardResponse>(cardPath + "?version=" + version, {
     method: "POST",
   }).finally(() => {
     pendingJoins.delete(cardPath);
@@ -37,6 +45,10 @@ const joinCard = (cardPath: string) => {
 };
 const cardLinks = {
   ar: {
+    rules: "شروط البطاقة",
+    nextExpiry: (date: string) => `تنتهي صلاحية أول ختم في ${date}`,
+    offerChanged: "تغيّرت المكافأة أو شروطها. حدّث الصفحة وراجع الشروط قبل الانضمام.",
+    alreadyJoined: "هل لديك بطاقة؟ اعرضها من المحفظة أو افتحها في المتصفح الذي أنشأتها فيه.",
     walletOptions: "خيارات المحفظة",
     title: "بطاقة الأختام",
     paperTitle: "بطاقة الأختام",
@@ -59,6 +71,11 @@ const cardLinks = {
     unavailable: "برنامج الولاء غير متاح مؤقتاً هنا.",
   },
   en: {
+    rules: "Card rules",
+    nextExpiry: (date: string) => `Next stamp expiry on ${date}`,
+    offerChanged: "The offer has changed. Refresh to check the new terms before joining.",
+    alreadyJoined:
+      "Already have a card? Show it from your wallet or open it in the browser you used to join.",
     walletOptions: "Wallet options",
     title: "Stamp card",
     paperTitle: "Stamp card",
@@ -76,6 +93,11 @@ const cardLinks = {
     unavailable: "Loyalty is temporarily unavailable at this venue.",
   },
   pl: {
+    rules: "Zasady programu",
+    nextExpiry: (date: string) => `Najbliższa pieczątka wygasa ${date}`,
+    offerChanged: "Oferta się zmieniła. Odśwież stronę i sprawdź nowe zasady przed dołączeniem.",
+    alreadyJoined:
+      "Masz już kartę? Pokaż ją w portfelu lub otwórz w przeglądarce, w której powstała.",
     walletOptions: "Opcje portfela",
     title: "Karta gościa",
     paperTitle: "Karta na pieczątki",
@@ -93,6 +115,11 @@ const cardLinks = {
     unavailable: "Karty lojalnościowe są chwilowo niedostępne w tym lokalu.",
   },
   ru: {
+    rules: "Правила программы",
+    nextExpiry: (date: string) => `Срок ближайшей отметки истекает ${date}`,
+    offerChanged: "Условия изменились. Обновите страницу и проверьте их перед созданием карты.",
+    alreadyJoined:
+      "Уже есть карта? Покажите её в кошельке или откройте в том же браузере, где вы её создали.",
     walletOptions: "Варианты сохранения",
     title: "Карта гостя",
     paperTitle: "Карта отметок",
@@ -110,6 +137,11 @@ const cardLinks = {
     unavailable: "Карты лояльности временно недоступны в этом заведении.",
   },
   uk: {
+    rules: "Правила програми",
+    nextExpiry: (date: string) => `Термін дії найближчого штампа спливає ${date}`,
+    offerChanged: "Умови змінилися. Оновіть сторінку й перевірте їх перед створенням картки.",
+    alreadyJoined:
+      "Уже є картка? Покажіть її в гаманці або відкрийте в тому самому браузері, де ви її створили.",
     walletOptions: "Варіанти збереження",
     title: "Картка гостя",
     paperTitle: "Картка зі штампами",
@@ -145,6 +177,41 @@ const PassIdentity = ({ name, logo }: { name: string; logo?: string }) => {
   );
 };
 
+const CardTerms = ({
+  rules,
+  language,
+  expiresAt,
+}: {
+  rules: PublishedLoyaltyRules;
+  language: Language;
+  expiresAt?: string | null;
+}) => {
+  const labels = cardLinks[language];
+  const [offer, earning, ...terms] = describeRuleItems(rules, language);
+  return (
+    <div className="guest-card-rules">
+      <strong>{offer.text}</strong>
+      <span>{earning.text}</span>
+      {expiresAt && (
+        <time dateTime={expiresAt}>
+          {labels.nextExpiry(
+            new Date(expiresAt).toLocaleDateString(language, { dateStyle: "medium" }),
+          )}
+        </time>
+      )}
+      <details>
+        <summary>{labels.rules}</summary>
+        <ul>
+          <li>{copy[language].showCode}</li>
+          {terms.map(({ text }) => (
+            <li key={text}>{text}</li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  );
+};
+
 const CardSummary = ({ card, language }: { card: LoyaltyCard; language: Language }) => {
   const [visits, rewards] = {
     pl: ["Wizyty", "Nagrody do odbioru"],
@@ -170,10 +237,12 @@ export const Loyalty = ({ language }: { language: Language }) => {
   const { venue, apiBase } = useVenue();
   const useFlipCard = venue.id === "sweeto" || venue.features?.loyalty === true;
   // The programme set up in the dashboard; cards report their own goal once issued.
-  const programGoal = venue.loyalty?.stampsRequired ?? 6;
+  const program = venue.loyalty;
   const cardPath = `${apiBase}/loyalty/card`;
   const [card, setCard] = useState<LoyaltyCard | null>(null);
-  const [status, setStatus] = useState<"loading" | "ready" | "error" | "unavailable">("loading");
+  const [status, setStatus] = useState<"loading" | "ready" | "error" | "unavailable" | "changed">(
+    "loading",
+  );
   const [QRCode, setQRCode] = useState<CodeRenderer | "loading" | "unavailable">("loading");
   const [qrAttempt, setQrAttempt] = useState(0);
   const [saving, setSaving] = useState(false);
@@ -197,6 +266,8 @@ export const Loyalty = ({ language }: { language: Language }) => {
     !error && wallet?.path === apiBase && wallet.code === cardCode ? wallet.pass : null;
   const appleDevice = canOpenAppleWallet(navigator.userAgent);
   const googleReady = walletPass?.googleStatus === "ready";
+  const androidFallback =
+    /Android/i.test(navigator.userAgent) && !googleReady && (walletPass || error);
   const applePass =
     appleDevice || (!googleReady && !/Android/i.test(navigator.userAgent))
       ? walletPass?.passUrl
@@ -245,10 +316,11 @@ export const Loyalty = ({ language }: { language: Language }) => {
         if (id !== request.current || (useFlipCard && document.hidden)) return;
         if (observation?.kind === "stale" && next) {
           // Keep the newer confirmed balance and the server-supplied scannable QR.
-          const { goal, visits, stamps } = observation.previous;
+          const { goal, visits, stamps, stampsEarned } = observation.previous;
           const last = {
             ...next,
             stamps,
+            stampsEarned,
             visits,
             goal,
             rewardAvailable: stamps === goal,
@@ -275,7 +347,7 @@ export const Loyalty = ({ language }: { language: Language }) => {
             count: gained,
             key: next.visits + "-" + next.updatedAt,
           });
-          setEarnedRevision(next.code + "-" + next.visits);
+          setEarnedRevision(next.code + "-" + next.updatedAt);
         } else if (
           !next ||
           next.checkout !== previous?.checkout ||
@@ -285,7 +357,7 @@ export const Loyalty = ({ language }: { language: Language }) => {
         }
         current.current = next;
         setCard(next);
-        setStatus("ready");
+        setStatus(!next && !program ? "unavailable" : "ready");
         setError(false);
       } catch (failure) {
         if (id === request.current && !controller.signal.aborted) {
@@ -300,7 +372,7 @@ export const Loyalty = ({ language }: { language: Language }) => {
         if (id === request.current) setRefreshing(false);
       }
     },
-    [apiBase, cardPath, useFlipCard],
+    [apiBase, cardPath, useFlipCard, program],
   );
   useEffect(() => {
     current.current = null;
@@ -356,18 +428,19 @@ export const Loyalty = ({ language }: { language: Language }) => {
     return () => controller.abort();
   }, [apiBase, cardCode]);
   useEffect(() => {
-    if (useFlipCard || !receipt) return;
+    if (!receipt) return;
     const id = window.setTimeout(() => {
       setReceipt(null);
     }, 4200);
     return () => window.clearTimeout(id);
-  }, [useFlipCard, receipt]);
+  }, [receipt]);
   const join = async () => {
+    if (!program) return;
     const id = ++request.current;
     setSaving(true);
     setError(false);
     try {
-      const { card: created } = await joinCard(cardPath);
+      const { card: created } = await joinCard(cardPath, program.version);
       if (id !== request.current) return;
       if (!created) throw new Error("Missing card");
       if (useFlipCard) {
@@ -383,7 +456,8 @@ export const Loyalty = ({ language }: { language: Language }) => {
       setCard(created);
     } catch (failure) {
       if (id === request.current) {
-        if (isGuestServiceUnavailable(failure)) setStatus("unavailable");
+        if (failure instanceof GuestRequestError && failure.status === 409) setStatus("changed");
+        else if (isGuestServiceUnavailable(failure)) setStatus("unavailable");
         else setError(true);
       }
     } finally {
@@ -470,8 +544,8 @@ export const Loyalty = ({ language }: { language: Language }) => {
                   earnedKey={error ? undefined : receipt?.key}
                   initiallyAtCounter={guestRoute(location.pathname).placement === "counter"}
                 />
-                {!error && <CardSummary language={language} card={card} />}
                 {(receipt || error || QRCode === "unavailable") && cardMeta}
+                {!error && <CardSummary language={language} card={card} />}
               </>
             ) : (
               <>
@@ -530,7 +604,23 @@ export const Loyalty = ({ language }: { language: Language }) => {
                 </div>
               </>
             )}
-            {(applePass || googleReady || walletIssue) && (
+            {card.rules && (
+              <CardTerms
+                rules={card.rules}
+                language={language}
+                expiresAt={error ? null : card.stampsExpireAt}
+              />
+            )}
+            {androidFallback && (
+              <SaveCard
+                key={card.checkout}
+                language={language}
+                name={venue.name}
+                code={card.code}
+                checkout={card.checkout}
+              />
+            )}
+            {!androidFallback && (applePass || googleReady || walletIssue) && (
               <div className="papu-loyalty-wallet">
                 {applePass ? (
                   <AppleWalletLink
@@ -539,7 +629,19 @@ export const Loyalty = ({ language }: { language: Language }) => {
                     supported={appleDevice}
                   />
                 ) : googleReady ? (
-                  <GoogleWalletButton key={card.checkout} apiBase={apiBase} language={language} />
+                  <GoogleWalletButton
+                    key={card.checkout}
+                    apiBase={apiBase}
+                    language={language}
+                    fallback={
+                      <SaveCard
+                        language={language}
+                        name={venue.name}
+                        code={card.code}
+                        checkout={card.checkout}
+                      />
+                    }
+                  />
                 ) : (
                   <GuestLink className="papu-loyalty-save" view="wallet">
                     <span>{labels.walletOptions}</span>
@@ -562,12 +664,17 @@ export const Loyalty = ({ language }: { language: Language }) => {
           <div
             className={useFlipCard && status === "ready" ? "sweeto-card-page" : "papu-member-pass"}
           >
-            {useFlipCard && status === "ready" ? (
+            {useFlipCard && status === "ready" && program ? (
               <>
                 <h2 className="guest-card-title" id="papu-loyalty-title">
                   {labels.paperTitle}
                 </h2>
-                <SweetoCardFace language={language} goal={programGoal} stamps={0} unissued />
+                <SweetoCardFace
+                  language={language}
+                  goal={program.stampsRequired}
+                  stamps={0}
+                  unissued
+                />
               </>
             ) : (
               <header className="papu-pass-heading">
@@ -585,12 +692,12 @@ export const Loyalty = ({ language }: { language: Language }) => {
                 </h2>
               </header>
             )}
-            {status === "ready" && (
+            {status === "ready" && program && (
               <>
                 {!useFlipCard && (
                   <div className="papu-join-illustration" aria-hidden="true">
                     <ol className="papu-member-stamps">
-                      {Array.from({ length: Math.max(0, programGoal - 1) }, (_, i) => (
+                      {Array.from({ length: Math.max(0, program.stampsRequired - 1) }, (_, i) => (
                         <li key={i} />
                       ))}
                       <li>
@@ -600,7 +707,7 @@ export const Loyalty = ({ language }: { language: Language }) => {
                   </div>
                 )}
                 <div className="papu-join-actions">
-                  <p className="sweeto-join-description">{t.joinText}</p>
+                  <CardTerms rules={program} language={language} />
                   <motion.button
                     className="sweeto-button sweeto-join"
                     type="button"
@@ -625,27 +732,30 @@ export const Loyalty = ({ language }: { language: Language }) => {
                 {t.loading}
               </p>
             )}
-            {(status === "error" || status === "unavailable") && (
+            {(status === "error" || status === "unavailable" || status === "changed") && (
               <div className="papu-join-actions">
                 <p className="sweeto-error" role="alert">
-                  {status === "unavailable" ? labels.unavailable : t.connection}
+                  {status === "changed"
+                    ? labels.offerChanged
+                    : status === "unavailable"
+                      ? labels.unavailable
+                      : t.connection}
                 </p>
                 <button
                   className="sweeto-button sweeto-join"
                   type="button"
                   disabled={refreshing}
-                  onClick={() => void load()}
+                  onClick={() => (status === "error" ? void load() : location.reload())}
                 >
-                  {t.retry}
+                  {status === "error" ? t.retry : t.refresh}
                 </button>
               </div>
             )}
           </div>
         </div>
       )}
-      {((!card && status === "ready") || (card && !useFlipCard)) && (
-        <p className="sweeto-card-terms">{t.terms}</p>
-      )}
+      {!card && status === "ready" && <p className="sweeto-card-terms">{labels.alreadyJoined}</p>}
+      {card && !card.rules && <p className="sweeto-card-terms">{t.terms}</p>}
       {error && !card && status === "ready" && (
         <p className="sweeto-error" role="alert">
           {t.connection}

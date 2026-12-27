@@ -9,7 +9,7 @@ export const pl: Dictionary = {
     title:
       "PapuPay: cyfrowe menu, opinie Google i karty lojalnościowe dla restauracji, barów i kawiarni",
     description:
-      "Jedna naklejka na stoliku, jeden panel. Z PapuPay goście otwierają Twoje cyfrowe menu, w kilka sekund wystawiają opinię w Google i zbierają pieczątki lojalnościowe jednym dotknięciem lub skanem.",
+      "Menu, opinie Google i karta lojalnościowa pod jednym kodem QR. Przy kasie obsługa skanuje kartę gościa i dodaje pieczątkę.",
     ogAlt: "PapuPay: menu, opinie i stali goście jednym dotknięciem.",
   },
 
@@ -33,9 +33,9 @@ export const pl: Dictionary = {
   hero: {
     title: ["Menu", "Opinie", "Karty lojalnościowe"],
     subtitle:
-      "PapuPay to jedna naklejka na Twoich stolikach i jeden panel za nią. Goście otwierają cyfrowe menu, w kilka sekund wystawiają opinię w Google i zbierają pieczątki lojalnościowe, a wszystko jednym dotknięciem lub skanem.",
+      "Gość skanuje kod QR lub zbliża telefon do naklejki NFC. Może zobaczyć menu, wystawić opinię albo otworzyć kartę lojalnościową. Przy kasie obsługa skanuje kartę i dodaje pieczątkę.",
     primaryCta: "Skontaktuj się",
-    secondaryCta: "Zobacz funkcje",
+    secondaryCta: "Wypróbuj demo",
     highlights: ["Cyfrowe menu z panelem", "Link do opinii Google", "Karty lojalnościowe"],
   },
 
@@ -51,7 +51,7 @@ export const pl: Dictionary = {
     loyaltySub: "6 z 8 pieczątek",
     notificationTitle: "Pieczątka dodana!",
     notificationBody: "Jeszcze 2 do darmowej kawy.",
-    sticker: "Dotknij lub zeskanuj",
+    sticker: "Zeskanuj i wypróbuj",
     tagline: "Dotknij. Zeskanuj. Wracaj",
   },
 
@@ -92,12 +92,12 @@ export const pl: Dictionary = {
     menu: {
       tag: "Cyfrowe menu",
       title: "Menu, które zmienisz w kilka sekund",
-      body: "Ułóż menu w panelu albo po prostu wgraj PDF, który już masz. Tak czy inaczej każdy stolik od razu widzi zmianę. Bez dodruku i bez skreślonych cen.",
+      body: "Ułóż menu w panelu lub wgraj PDF. Goście zobaczą najnowszą wersję po otwarciu menu. Kod QR pozostaje ten sam.",
       points: [
+        "Podziel dania na kategorie i dodaj ceny",
         "Dodaj zdjęcia, opisy, kalorie i alergeny",
-        "Albo po prostu wgraj menu jako PDF",
-        "Zmiany od razu widoczne na każdym stoliku",
-        "Naklejki z kodem QR na stoliki w zestawie",
+        "Oznacz wyprzedane dania",
+        "Pobierz kody QR do druku",
       ],
       mock: {
         window: "Edytor menu",
@@ -108,15 +108,15 @@ export const pl: Dictionary = {
           { name: "Iced latte", price: "16,00" },
         ],
         editing: "15,00",
-        saved: "Zapisano. Widoczne na wszystkich stolikach",
+        saved: "Zapisano. Zmiany widać po otwarciu menu",
         phoneTitle: "Kawa",
         currency: "zł",
       },
     },
     reviews: {
       tag: "Opinie Google",
-      title: "Więcej opinii w Google, bez niezręcznego proszenia",
-      body: "Jedno dotknięcie przenosi zadowolonych gości prosto do formularza opinii w Google. Bez szukania lokalu i bez dodatkowych kartek na stoliku.",
+      title: "Prosty dostęp do opinii Google",
+      body: "Każdy gość może otworzyć formularz opinii Google obok menu. Osobny przycisk pozwala wysłać prywatną sugestię do zespołu lokalu.",
       points: [
         "Otwiera bezpośrednio formularz opinii Google",
         "Działa z tej samej naklejki na stoliku",
@@ -132,8 +132,12 @@ export const pl: Dictionary = {
     loyalty: {
       tag: "Karty lojalnościowe",
       title: "Karta lojalnościowa, której nikt nie zostawi w domu",
-      body: "Goście otwierają kartę przez App Clip na iPhonie. Przy kasie pokazują kod QR, a obsługa dodaje pieczątkę w panelu.",
-      points: ["Kod QR przy kasie", "Karta w Apple Wallet", "Ty decydujesz o nagrodach"],
+      body: "Gość otwiera kartę w przeglądarce i pokazuje jej kod QR przy kasie. Obsługa potwierdza w panelu każdą pieczątkę i wydanie nagrody.",
+      points: [
+        "Osobny kod QR dla każdej karty",
+        "Skanowanie lub wpisanie kodu ręcznie",
+        "Ty wybierasz nagrodę",
+      ],
       mock: {
         title: "Twoja karta",
         cards: [
@@ -155,26 +159,23 @@ export const pl: Dictionary = {
 
   benefits: {
     eyebrow: "Korzyści",
-    title: ["Więcej stałych gości", "Więcej opinii", "Mniej zachodu"],
+    title: ["Jeden skan", "Jedno menu", "Jedna karta"],
     intro: "Co się zmienia, gdy menu, opinie i lojalność są pod jednym dotknięciem.",
     owners: {
       loyalty: {
         tag: "Lojalność",
-        title: "Goście wracają częściej",
-        metric: "powracających wizyt",
-        body: "Karta z pieczątkami, która zawsze jest w kieszeni, daje gościom powód, by znowu wybrać Ciebie.",
+        title: "Daj gościom powód do powrotu",
+        body: "Ustal nagrodę. Po każdym zakupie objętym promocją obsługa skanuje kartę gościa.",
       },
       reviews: {
         tag: "Opinie Google",
-        title: "Więcej opinii co miesiąc",
-        metric: "opinii miesięcznie",
-        body: "Prośba we właściwym momencie, jednym dotknięciem, zamienia udane wizyty w publiczne opinie.",
+        title: "Zapytaj o wrażenia",
+        body: "Każdy gość może wystawić publiczną opinię w Google lub wysłać prywatną wiadomość do lokalu.",
       },
       menus: {
         tag: "Cyfrowe menu",
-        title: "Zmiany w menu w kilka sekund",
-        metric: "czasu na aktualizację menu",
-        body: "Zmień cenę albo oznacz danie jako niedostępne z telefonu. Bez grafika i drukarni.",
+        title: "Aktualne menu",
+        body: "Zmień cenę lub oznacz wyprzedane danie. Goście zobaczą zmianę po ponownym otwarciu menu.",
       },
       allInOne: {
         tag: "Wszystko w jednym",
@@ -183,18 +184,14 @@ export const pl: Dictionary = {
         features: ["Cyfrowe menu", "Opinie Google", "Karty lojalnościowe"],
       },
     },
-    chart: {
-      before: "Przed",
-      after: "Z PapuPay",
-    },
     guests: {
       tag: "Dla Twoich gości",
-      title: "Lepiej dla ludzi przy stoliku",
+      title: "Przy stoliku",
       items: [
         { title: "Zawsze aktualne menu", body: "Dzisiejsze dania i ceny, za każdym razem." },
         {
-          title: "Karty, które się nie gubią",
-          body: "Pieczątki są w telefonie, nie w szufladzie.",
+          title: "Karta w telefonie",
+          body: "Gość otworzy kartę ponownie w tej samej przeglądarce.",
         },
         {
           title: "Prywatne sugestie",
@@ -203,15 +200,26 @@ export const pl: Dictionary = {
         { title: "Podziękuj w kilka sekund", body: "Opinia jest o jedno dotknięcie." },
       ],
     },
-    footnote: "* Przykładowe dane poglądowe.",
   },
 
   pricing: {
     eyebrow: "Cennik",
-    title: "Zacznij od małego. Resztę włącz, kiedy zechcesz",
-    intro:
-      "Proste plany dla restauracji, barów i kawiarni każdej wielkości. Pomożemy we wdrożeniu.",
-    featured: "Najczęściej wybierany",
+    title: "Jeden plan na lokal",
+    intro: "Okres próbny zaczyna się w dniu uruchomienia usługi w lokalu.",
+    trial: "dni gratis",
+    month: "/ miesiąc",
+    or: "lub",
+    year: "/ rok",
+    terms: "Ceny netto za lokal. Przy płatności rocznej oszczędzasz równowartość dwóch miesięcy.",
+    cta: "Zgłoś lokal do testów",
+    features: [
+      "Menu ze zdjęciami i opcjonalne pliki PDF",
+      "Link do opinii Google i prywatne sugestie",
+      "Karty lojalnościowe i skaner dla obsługi we wczesnym dostępie",
+      "Panel lokalu i pliki QR do druku",
+    ],
+    hardware:
+      "Druk naklejek i tagi NFC wyceniamy osobno w zależności od liczby sztuk i wykończenia.",
   },
 
   faq: {
@@ -220,23 +228,23 @@ export const pl: Dictionary = {
     items: [
       {
         q: "Czy goście muszą pobierać aplikację?",
-        a: "Nie. Menu i link do opinii otwierają się od razu w przeglądarce telefonu. Karty lojalnościowe otwierają się na iPhonie jako lekki App Clip, więc nie trzeba instalować pełnej aplikacji. Dopracowujemy szczegóły na wszystkich telefonach i portfelach, a przy wdrożeniu wszystko wyjaśnimy.",
+        a: "Nie. Menu, opinie i karta lojalnościowa działają w przeglądarce na iPhonie i Androidzie. App Clip na iPhone’a jest jeszcze w fazie testów.",
       },
       {
         q: "Czy mogę sam aktualizować menu?",
-        a: "Tak. Panel jest stworzony dla właścicieli i obsługi. Zmieniasz dania, ceny i zdjęcia albo wgrywasz nowy PDF z menu, a zmiana od razu jest widoczna na każdym stoliku.",
+        a: "Tak. Właściciele i menedżerowie mogą zmieniać pozycje, ceny i zdjęcia albo wgrać plik PDF. Goście zobaczą zapisane zmiany przy kolejnym otwarciu menu.",
       },
       {
         q: "Jak działa link do opinii Google?",
-        a: "Łączymy Twoją naklejkę z formularzem opinii Twojego lokalu w Google. Gość dotyka lub skanuje i od razu trafia do formularza, gotowy wystawić gwiazdki i komentarz.",
+        a: "Po zeskanowaniu kodu gość wybiera przycisk opinii Google, który otwiera formularz Twojego lokalu.",
       },
       {
         q: "Czy mogę zacząć od jednej funkcji?",
-        a: "Tak. Wiele lokali zaczyna od cyfrowego menu, a opinie i lojalność dodaje później. To ta sama naklejka i ten sam panel, więc dla gości nic się nie zmienia.",
+        a: "Tak. Zacznij od menu, a potem włącz opinie lub karty lojalnościowe. Wydrukowany kod QR pozostaje ten sam.",
       },
       {
         q: "Czy program lojalnościowy jest już dostępny?",
-        a: "Karty lojalnościowe są we wczesnym dostępie. Napisz do nas, a powiemy, na jakim etapie jesteśmy i jak dołączyć do pierwszych lokali.",
+        a: "Zapraszamy kawiarnie do pilotażu. Obsługa skanuje kartę gościa po zakupie objętym programem. Naklejka na stoliku nie dodaje pieczątek ani nie pobiera płatności.",
       },
       {
         q: "Jak zacząć?",

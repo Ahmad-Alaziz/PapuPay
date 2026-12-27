@@ -2,7 +2,7 @@
 
 The marketing site at [papupay.com](https://papupay.com/) for PapuPay, one platform for restaurants, bars and cafés: digital menus with an admin dashboard and QR table stickers, a Google review link, and NFC/App Clip loyalty cards (in early access).
 
-Built with Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS v4, shadcn/ui and Motion. English and Polish are served from `/en` and `/pl`.
+Built with Next.js 16 (App Router, Cache Components), TypeScript, Tailwind CSS v4, shadcn/ui and Motion. English, Polish and Arabic are served from `/en`, `/pl` and `/ar`.
 
 ## Getting started
 
@@ -14,7 +14,7 @@ cp .env.example .env.local   # then fill in the values
 npm run dev                  # http://localhost:3000
 ```
 
-Visiting `/` redirects to `/en` or `/pl`. The choice uses the `NEXT_LOCALE` cookie first (set by the language switcher), then the browser's `Accept-Language` header, and falls back to English.
+Visiting `/` redirects to `/en`, `/pl` or `/ar`. The choice uses the `NEXT_LOCALE` cookie first (set by the language switcher), then the browser's `Accept-Language` header, and falls back to English.
 
 ### Scripts
 
@@ -29,15 +29,7 @@ Visiting `/` redirects to `/en` or `/pl`. The choice uses the `NEXT_LOCALE` cook
 
 ## Environment variables
 
-| Variable               | Required | Description                                                                                                     |
-| ---------------------- | -------- | --------------------------------------------------------------------------------------------------------------- |
-| `MAILJET_API_KEY`      | yes      | Mailjet API key                                                                                                 |
-| `MAILJET_SECRET_KEY`   | yes      | Mailjet secret key                                                                                              |
-| `MAILJET_SENDER_EMAIL` | yes      | "From" address. Must be a validated sender or domain in Mailjet.                                                |
-| `CONTACT_RECIPIENTS`   | yes      | Comma-separated list of addresses that receive contact form messages. Only ever read on the server.             |
-| `NEXT_PUBLIC_SITE_URL` | no       | Public URL for canonical links, Open Graph, sitemap and robots. On Vercel it defaults to the production domain. |
-
-Never commit real values. `.env*` files are git-ignored except `.env.example`.
+Set `DATABASE_URL`, `DIRECT_URL` and `PAPUPAY_SECRETS_KEY` to run the dashboard and guest API locally. Supabase Storage handles venue uploads, Mailjet delivers sign-in and contact emails, and Apple and Google Wallet each require their own issuer credentials. The [environment template](.env.example) lists the usual settings, and the [deployment reference](docs/architecture/08-build-deploy-operate.md#environment-variables) lists advanced options. Keep real values in `.env.local` or the deployment environment.
 
 ## Where things live
 
@@ -50,8 +42,8 @@ src/
   content/
     en.ts              All English copy (this file defines the shape)
     pl.ts              Polish copy (type-checked against en.ts)
-    pricing.ts         Pricing tiers. Values marked PLACEHOLDER need editing.
-    stats.ts           Benefit figures and chart data. Example values marked PLACEHOLDER.
+    ar.ts              Arabic copy (type-checked against en.ts)
+    pricing.ts         Per-venue pilot prices and trial duration
   components/
     sections/          One component per page section
     contact/           Contact form (client component)
@@ -60,7 +52,7 @@ src/
     motion/            Motion provider and scroll-reveal helpers
     ui/                shadcn/ui components
   i18n/                Locale config and dictionary loader
-  guest/               Guest web app (/v/<venue>)
+  guest/               Guest web app (/v/<venue>) and standalone sales demo (/showcase)
   guest-api/           Guest API behind /api/v/<venue>/… and Apple/Google Wallet passes
   merchant/            Merchant dashboard: data, auth, actions, loyalty rules, cards and the Counter
   proxy.ts             Locale redirect (Next 16's replacement for middleware)
@@ -93,13 +85,17 @@ The iOS project lives in `apps/ios`. Regenerate it with `ruby scripts/generate-i
 
 ### Editing copy
 
-All text is in `src/content/en.ts` and `src/content/pl.ts`. Both files share one TypeScript type, so a missing or misspelled key in Polish fails `tsc`.
+Landing-page text lives in `src/content/en.ts`, `src/content/pl.ts` and `src/content/ar.ts`. All three share the same TypeScript dictionary type.
 
-To add a language, add its code to `locales` in `src/i18n/config.ts`, create `src/content/<code>.ts` typed as `Dictionary`, register it in `src/i18n/dictionaries.ts` and add translations to `pricing.ts`.
+To add a language, add its code to `locales` in `src/i18n/config.ts`, create `src/content/<code>.ts` typed as `Dictionary`, and register it in `src/i18n/dictionaries.ts`.
 
 ### Pricing
 
-Edit `src/content/pricing.ts`. Every value marked `PLACEHOLDER` (names, prices, currency, period, features) is a stand-in. Set `price: null` to hide the price on a tier. The third tier ("Not sure? Ask us") links to `#contact`.
+The pilot includes 30 free days from go-live, followed by 79 PLN per month or 790 PLN per year per venue, before VAT. Printable QR files are included. Quote physical stickers and NFC tags separately. Keep [offer values](src/content/pricing.ts), translations and any billing configuration in sync. The landing page directs trial requests to the contact form.
+
+### Business-card demo
+
+[`/showcase`](src/app/%28venue%29/showcase/page.tsx) opens a fictional Café Papaya in the browser. The menu, stamp and redemption examples, feedback and review simulation use local data. Only the booking button leaves the demo, taking prospects to the PapuPay contact form. See the [production routing check](docs/deployment.md#business-card-demo).
 
 ## Contact form
 

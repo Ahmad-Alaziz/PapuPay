@@ -7,6 +7,9 @@ import re
 import sys
 from pathlib import Path
 
+marketing_version = (
+    Path(__file__).resolve().parents[2] / "apps/ios/MarketingVersion.txt"
+).read_text().strip()
 archive = Path(sys.argv[1])
 expected_version = sys.argv[2]
 app = archive / "Products/Applications/PapuPay.app"
@@ -29,7 +32,9 @@ for bundle, identifier in bundles.items():
     assert launch.get("UIColorName") == "GuestLaunchPaper", f"Missing launch paper: {bundle}"
     assert info["CFBundleIdentifier"] == identifier, f"Wrong identifier: {bundle}"
     assert info["CFBundleVersion"] == expected_version, f"Wrong build number: {bundle}"
-    assert info["CFBundleShortVersionString"] == "1.1", f"Wrong marketing version: {bundle}"
+    assert info["CFBundleShortVersionString"] == marketing_version, (
+        f"Wrong marketing version: {bundle}"
+    )
     assert (bundle / info["CFBundleExecutable"]).is_file(), f"Missing executable: {bundle}"
     assert (bundle / "PrivacyInfo.xcprivacy").is_file(), f"Missing privacy manifest: {bundle}"
     assert (bundle / "Frameworks/RiveRuntime.framework/RiveRuntime").is_file(), (

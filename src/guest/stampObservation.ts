@@ -1,6 +1,6 @@
 import type { LoyaltyCard } from "./api";
 
-interface Checkpoint extends Pick<LoyaltyCard, "stamps" | "goal" | "visits"> {
+interface Checkpoint extends Pick<LoyaltyCard, "stamps" | "goal" | "visits" | "stampsEarned"> {
   membership: string;
   updated: number;
 }
@@ -11,6 +11,25 @@ const quiet: Change = { kind: "quiet" };
 const memory = new Map<string, Checkpoint>();
 const unsaved = new Set<string>();
 
+const validCounts = ({
+  stamps,
+  goal,
+  visits,
+  stampsEarned,
+}: Omit<Checkpoint, "membership" | "updated">) => {
+  // Old checkpoints only tracked visits. A single purchase can earn multiple stamps.
+  const earned = stampsEarned ?? visits;
+  return (
+    [stamps, goal, visits, earned].every(Number.isSafeInteger) &&
+    goal > 0 &&
+    stamps >= 0 &&
+    stamps <= goal &&
+    visits >= 0 &&
+    earned >= visits &&
+    earned >= stamps
+  );
+};
+
 const read = (key: string, persistent: boolean): Checkpoint | undefined => {
   if (persistent && !unsaved.has(key)) {
     try {
@@ -19,11 +38,8 @@ const read = (key: string, persistent: boolean): Checkpoint | undefined => {
       const value = JSON.parse(raw) as Checkpoint;
       if (
         typeof value.membership === "string" &&
-        value.goal > 0 &&
-        value.stamps >= 0 &&
-        value.stamps <= value.goal &&
-        value.stamps <= value.visits &&
-        [value.stamps, value.goal, value.visits, value.updated].every(Number.isSafeInteger)
+        validCounts(value) &&
+        Number.isSafeInteger(value.updated)
       )
         return value;
     } catch {
@@ -61,11 +77,8 @@ export const observeStampBalance = async (
     const updated = Date.parse(card.updatedAt);
     if (
       !card.checkout ||
-      ![card.stamps, card.goal, card.visits, updated].every(Number.isSafeInteger) ||
-      card.stamps < 0 ||
-      card.goal < 1 ||
-      card.stamps > card.goal ||
-      card.visits < card.stamps ||
+      !validCounts(card) ||
+      !Number.isSafeInteger(updated) ||
       card.rewardAvailable !== (card.stamps === card.goal)
     )
       return quiet;
@@ -87,6 +100,7 @@ export const observeStampBalance = async (
     next = {
       membership,
       stamps: card.stamps,
+      stampsEarned: card.stampsEarned,
       visits: card.visits,
       goal: card.goal,
       updated,
@@ -106,6 +120,7 @@ export const observeStampBalance = async (
       previous?.membership === next.membership &&
       previous.updated === next.updated &&
       previous.stamps === next.stamps &&
+      previous.stampsEarned === next.stampsEarned &&
       previous.visits === next.visits &&
       previous.goal === next.goal &&
       !unsaved.has(key)
@@ -114,6 +129,10 @@ export const observeStampBalance = async (
     write(key, next, persistent);
     if (!previous || previous.membership !== next.membership || previous.goal !== next.goal)
       return quiet;
+    if (next.stampsEarned !== undefined && previous.stampsEarned !== undefined) {
+      const count = next.stampsEarned - previous.stampsEarned;
+      return count > 0 ? { kind: "earned", count } : quiet;
+    }
     const gained = next.stamps - previous.stamps;
     return gained > 0 && next.visits - previous.visits === gained
       ? { kind: "earned", count: gained }

@@ -16,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { createGoogleWalletSigner } from "@/guest-api/google-wallet";
 import { requireUser } from "@/merchant/auth/session";
 import { db } from "@/merchant/db";
 import {
@@ -47,8 +48,19 @@ const Home = async ({ searchParams }: Pick<PageProps<"/dashboard">, "searchParam
   const { locale, t } = await getDashboardDictionary();
 
   if (user.isPlatformAdmin) return <Merchants locale={locale} t={t} query={await searchParams} />;
-  if (user.memberships.length === 1)
-    redirect(paths.organization(user.memberships[0].organization.slug));
+  if (user.memberships.length === 1) {
+    const member = user.memberships[0];
+    const org = member.organization;
+    if (member.role === "STAFF") {
+      const venues = await db.venue.findMany({
+        where: { organizationId: org.id, ...(member.venueId ? { id: member.venueId } : {}) },
+        select: { slug: true },
+        take: 2,
+      });
+      if (venues.length === 1) redirect(paths.venue(org.slug, venues[0].slug, "counter"));
+    }
+    redirect(paths.organization(org.slug));
+  }
 
   return (
     <ContentArea>
@@ -89,6 +101,7 @@ interface MerchantsProps {
 
 const Merchants = async ({ locale, t, query }: MerchantsProps) => {
   const copy = t.admin;
+  const googleProblems = createGoogleWalletSigner(process.env).configurationProblems();
   const search = typeof query.q === "string" ? query.q.trim().slice(0, 80) : "";
   const page = Math.max(
     1,
@@ -130,6 +143,26 @@ const Merchants = async ({ locale, t, query }: MerchantsProps) => {
   return (
     <ContentArea>
       <PageHeading title={copy.title} body={copy.body} />
+      {googleProblems.length > 0 && (
+        <details className="mb-5 rounded-2xl border border-border bg-card px-4 py-3 text-sm">
+          <summary className="cursor-pointer font-semibold">
+            Google Wallet · {copy.walletSetup}
+          </summary>
+          <ul className="mt-2 grid gap-1 break-all font-mono text-xs">
+            {googleProblems.map((problem) => (
+              <li key={problem}>{problem}</li>
+            ))}
+          </ul>
+          <a
+            className="mt-2 inline-block text-leaf underline"
+            href="https://pay.google.com/business/console/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Google Pay &amp; Wallet Console ↗
+          </a>
+        </details>
+      )}
 
       {notice || error ? (
         <div className="mb-6">

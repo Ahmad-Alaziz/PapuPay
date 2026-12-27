@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Camera, Flashlight, FlashlightOff, SwitchCamera } from "lucide-react";
+import { createScanGate, cardQrPattern } from "@/merchant/counter";
 import { cn } from "@/lib/utils";
 
 interface Detector {
@@ -13,7 +14,7 @@ interface Detector {
  * otherwise the WebAssembly reader from barcode-detector (Safari, Firefox),
  * whose .wasm is served from our domain (src/app/dashboard/scanner).
  */
-const createDetector = async (): Promise<Detector> => {
+const createDetector = async (fallback = false): Promise<Detector> => {
   const Native = (
     globalThis as {
       BarcodeDetector?: {
@@ -22,7 +23,7 @@ const createDetector = async (): Promise<Detector> => {
       };
     }
   ).BarcodeDetector;
-  if (Native) {
+  if (!fallback && Native) {
     try {
       if ((await Native.getSupportedFormats()).includes("qr_code"))
         return new Native({ formats: ["qr_code"] });
@@ -47,6 +48,8 @@ type CameraState = "starting" | "on" | "denied" | "unavailable";
 
 export interface ScannerLabels {
   scanHint: string;
+  wrongQr: string;
+  heldQr: string;
   startCamera: string;
   cameraDenied: string;
   cameraUnavailable: string;
@@ -57,7 +60,7 @@ export interface ScannerLabels {
 
 export interface QrScannerProps {
   active: boolean;
-  accept: (value: string) => boolean;
+  enabled: boolean;
   onCode: (value: string) => void;
   labels: ScannerLabels;
 }
@@ -67,38 +70,47 @@ export interface QrScannerProps {
  * `accept` lets through, while `active`; the camera stays on in between, so
  * the next guest scans straight away.
  */
-export const QrScanner = ({ active, accept, onCode, labels }: QrScannerProps) => {
+export const QrScanner = ({ active, enabled, onCode, labels }: QrScannerProps) => {
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
   const [state, setState] = useState<CameraState>("starting");
   const [cameras, setCameras] = useState<string[]>([]);
-  const [cameraIndex, setCameraIndex] = useState<number | null>(null);
-  const [torch, setTorch] = useState<{ supported: boolean; on: boolean }>({
-    supported: false,
-    on: false,
-  });
+  const [cameraId, setCameraId] = useState<string>();
+  const [selected, setSelected] = useState<string>();
+  const [hint, setHint] = useState<"scanHint" | "wrongQr" | "heldQr">("scanHint");
+  const [foreground, setForeground] = useState(true);
+  const [torch, setTorch] = useState({ supported: false, on: false });
   const [attempt, setAttempt] = useState(0);
-  // The last card read: when scanning resumes, the same guest's phone is often
-  // still in view, so it's ignored for a few seconds.
-  const lastRead = useRef({ value: "", at: 0 });
-
-  // Latest callbacks without restarting the camera when they change.
-  const handlers = useRef({ accept, onCode, active });
+  const [gate] = useState(() => createScanGate());
+  const handlers = useRef({ onCode, active });
   useEffect(() => {
-    handlers.current = { accept, onCode, active };
+    handlers.current = { onCode, active };
   });
 
   useEffect(() => {
+    const visibility = () => setForeground(document.visibilityState === "visible");
+    visibility();
+    document.addEventListener("visibilitychange", visibility);
+    return () => document.removeEventListener("visibilitychange", visibility);
+  }, []);
+
+  useEffect(() => {
+    if (!enabled || !foreground) return;
     let cancelled = false;
+    const element = video.current!;
+    const release = () => {
+      stream.current?.getTracks().forEach((track) => track.stop());
+      stream.current = null;
+      element.srcObject = null;
+    };
     const start = async () => {
       if (!navigator.mediaDevices?.getUserMedia) return setState("unavailable");
       setState("starting");
       try {
-        const deviceId = cameraIndex === null ? undefined : cameras[cameraIndex];
         const media = await navigator.mediaDevices.getUserMedia({
           audio: false,
-          video: deviceId
-            ? { deviceId: { exact: deviceId } }
+          video: cameraId
+            ? { deviceId: { exact: cameraId } }
             : {
                 facingMode: { ideal: "environment" },
                 width: { ideal: 1280 },
@@ -107,68 +119,81 @@ export const QrScanner = ({ active, accept, onCode, labels }: QrScannerProps) =>
         });
         if (cancelled) return media.getTracks().forEach((track) => track.stop());
         stream.current = media;
-        const element = video.current!;
         element.srcObject = media;
-        await element.play().catch(() => {});
+        await element.play();
+        if (cancelled) return;
         const track = media.getVideoTracks()[0];
+        track.onended = () => {
+          if (!cancelled) setState("unavailable");
+        };
+        setSelected(track.getSettings?.().deviceId);
         const capabilities = (track.getCapabilities?.() ?? {}) as { torch?: boolean };
         setTorch({ supported: Boolean(capabilities.torch), on: false });
         setState("on");
-        // Labels and IDs are only listed once permission is granted.
-        const devices = await navigator.mediaDevices.enumerateDevices();
+        const devices = await navigator.mediaDevices.enumerateDevices?.().catch(() => []);
         if (!cancelled)
           setCameras(
-            devices
+            (devices ?? [])
               .filter((device) => device.kind === "videoinput")
               .map((device) => device.deviceId),
           );
       } catch (error) {
-        if (!cancelled)
-          setState(
-            error instanceof DOMException && error.name === "NotAllowedError"
-              ? "denied"
-              : "unavailable",
-          );
+        if (cancelled) return;
+        release();
+        setState(
+          error instanceof DOMException && error.name === "NotAllowedError"
+            ? "denied"
+            : "unavailable",
+        );
       }
     };
     void start();
     return () => {
       cancelled = true;
-      stream.current?.getTracks().forEach((track) => track.stop());
-      stream.current = null;
+      release();
     };
-    // `cameras` is read only to pick the chosen one; switching sets cameraIndex.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cameraIndex, attempt]);
+  }, [cameraId, attempt, enabled, foreground]);
 
-  // Read frames while active, a few times a second, one at a time.
+  // Keep the stream warm between guests, without decoding while a card is open.
   useEffect(() => {
-    if (state !== "on" || !active) return;
+    if (!active || !enabled || !foreground || state !== "on") return;
     let stopped = false;
     let timer: ReturnType<typeof setTimeout>;
-    // The window starts when scanning resumes, not when the card was first read.
-    if (lastRead.current.value) lastRead.current.at = Date.now();
-    const detector = createDetector();
+    let detector: Detector | undefined;
+    let fallback = false;
+    let failures = 0;
+    const element = video.current!;
+    if (element.paused) void element.play().catch(() => {});
     const scan = async () => {
       if (stopped) return;
-      const element = video.current;
       try {
-        if (element && element.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
-          const found = await (await detector).detect(element);
-          const value = found
-            .map((code) => code.rawValue.trim())
-            .find((raw) => handlers.current.accept(raw));
-          const repeat =
-            value === lastRead.current.value && Date.now() - lastRead.current.at < 4000;
-          if (value && !repeat && handlers.current.active && !stopped) {
-            lastRead.current = { value, at: Date.now() };
-            navigator.vibrate?.(50);
+        if (element.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA && !element.paused) {
+          detector ??= await createDetector(fallback);
+          if (stopped) return;
+          const values = (await detector.detect(element)).map((code) => code.rawValue.trim());
+          if (stopped || !handlers.current.active) return;
+          failures = 0;
+          const value = values.find((raw) => cardQrPattern.test(raw)) ?? values[0];
+          const result = gate(value, Date.now());
+          setHint(result === "wrong" ? "wrongQr" : result === "held" ? "heldQr" : "scanHint");
+          if (result === "read" && value) {
             handlers.current.onCode(value);
+            navigator.vibrate?.(50);
             return;
           }
         }
       } catch {
-        // A frame that can't be read; try the next one.
+        if (stopped) return;
+        if (++failures >= 3) {
+          if (fallback) {
+            stream.current?.getTracks().forEach((track) => track.stop());
+            setState("unavailable");
+            return;
+          }
+          fallback = true;
+          detector = undefined;
+          failures = 0;
+        }
       }
       timer = setTimeout(scan, 150);
     };
@@ -177,7 +202,7 @@ export const QrScanner = ({ active, accept, onCode, labels }: QrScannerProps) =>
       stopped = true;
       clearTimeout(timer);
     };
-  }, [state, active]);
+  }, [state, active, enabled, foreground, gate]);
 
   const toggleTorch = async () => {
     const track = stream.current?.getVideoTracks()[0];
@@ -192,7 +217,7 @@ export const QrScanner = ({ active, accept, onCode, labels }: QrScannerProps) =>
   };
 
   return (
-    <div className="relative aspect-[4/5] max-h-[62dvh] w-full overflow-hidden rounded-[1.75rem] bg-leaf sm:aspect-[4/3]">
+    <div className="relative h-[clamp(14rem,40dvh,23rem)] w-full overflow-hidden rounded-[1.75rem] bg-leaf">
       <video
         ref={video}
         playsInline
@@ -207,10 +232,13 @@ export const QrScanner = ({ active, accept, onCode, labels }: QrScannerProps) =>
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 grid place-items-center"
           >
-            <div className="aspect-square w-[62%] max-w-72 rounded-[1.75rem] shadow-[0_0_0_100vmax_rgb(23_61_43/0.45)] ring-4 ring-white/90" />
+            <div className="aspect-square w-[min(60%,25dvh,15rem)] rounded-3xl shadow-[0_0_0_100vmax_rgb(10_31_22/0.52)] ring-2 ring-white/90" />
           </div>
-          <p className="absolute inset-x-4 bottom-4 text-center text-sm font-semibold text-white drop-shadow">
-            {labels.scanHint}
+          <p
+            role="status"
+            className="absolute inset-x-4 bottom-3 text-center text-sm font-semibold text-pretty text-white drop-shadow"
+          >
+            {labels[hint]}
           </p>
           <div className="absolute top-3 right-3 flex gap-2">
             {torch.supported ? (
@@ -231,7 +259,11 @@ export const QrScanner = ({ active, accept, onCode, labels }: QrScannerProps) =>
             {cameras.length > 1 ? (
               <button
                 type="button"
-                onClick={() => setCameraIndex((index) => ((index ?? 0) + 1) % cameras.length)}
+                onClick={() =>
+                  setCameraId(
+                    cameras[(cameras.indexOf(selected ?? cameraId ?? "") + 1) % cameras.length],
+                  )
+                }
                 aria-label={labels.switchCamera}
                 className="grid size-11 place-items-center rounded-full bg-black/45 text-white outline-none backdrop-blur focus-visible:outline-3 focus-visible:outline-white"
               >
@@ -254,7 +286,10 @@ export const QrScanner = ({ active, accept, onCode, labels }: QrScannerProps) =>
                 </p>
                 <button
                   type="button"
-                  onClick={() => setAttempt((count) => count + 1)}
+                  onClick={() => {
+                    setCameraId(undefined);
+                    setAttempt((count) => count + 1);
+                  }}
                   className="rounded-full bg-cream px-4 py-2 text-sm font-semibold text-leaf outline-none focus-visible:outline-3 focus-visible:outline-papaya"
                 >
                   {labels.startCamera}

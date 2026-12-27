@@ -48,7 +48,8 @@ import { usePreviewUpdate } from "./preview-swap";
 import { useDictionary } from "./dictionary-context";
 import { Notice, Panel } from "./form";
 import { TextField } from "./form-fields";
-import { GuestCardPreview, describeRuleItems, formatMoney } from "./loyalty-views";
+import { GuestCardPreview } from "./loyalty-views";
+import { describeRuleItems, formatMoney } from "@/merchant/loyalty-summary";
 
 interface StepValues {
   reward: RewardValues;
@@ -175,7 +176,7 @@ export const LoyaltyWizard = ({
     stepValues: K extends keyof StepValues ? StepValues[K] : null,
   ) => {
     if (current !== "review") setValues((previous) => ({ ...previous, [current]: stepValues }));
-    setCompleted((previous) => new Set(previous).add(current));
+    if (current !== "review") setCompleted((previous) => new Set(previous).add(current));
     setFailure(null);
     const next = wizardSteps[wizardSteps.indexOf(current) + 1];
     if (next) goTo(next);
@@ -190,7 +191,10 @@ export const LoyaltyWizard = ({
       );
       setSaving((count) => count - 1);
       if (result.ok) {
-        if (current === "review") toast.success(t.venue.notices.saved);
+        if (current === "review") {
+          setCompleted((previous) => new Set(previous).add("review"));
+          toast.success(t.venue.notices.saved);
+        }
         return;
       }
       const message =
@@ -219,7 +223,7 @@ export const LoyaltyWizard = ({
           <ol className="flex flex-wrap gap-2">
             {wizardSteps.map((target, position) => {
               const active = target === step;
-              const done = completed.has(target) && !active;
+              const done = completed.has(target) && !active && (target !== "review" || !changed);
               const canGo = reachable(target, position) && !active;
               return (
                 <li key={target}>
@@ -266,7 +270,7 @@ export const LoyaltyWizard = ({
               <LoaderCircle aria-hidden="true" className="size-3.5 animate-spin" />
               {copy.saving}
             </>
-          ) : completed.size > 0 ? (
+          ) : completed.size > 0 && !failure ? (
             <>
               <CloudCheck aria-hidden="true" className="size-3.5" />
               {copy.savedAll}
@@ -328,25 +332,23 @@ export const LoyaltyWizard = ({
                     <div>
                       <h3 className="font-semibold">{copy.review.rulesTitle}</h3>
                       <ul className="mt-3 divide-y divide-border">
-                        {describeRuleItems(draft.rules, draft.copy, locale, copy).map(
-                          ({ text, step: target }) => (
-                            <li
-                              key={text}
-                              className="flex items-start justify-between gap-4 py-3 text-sm leading-relaxed first:pt-0"
-                            >
-                              <span>{text}</span>
-                              {target ? (
-                                <button
-                                  type="button"
-                                  onClick={() => goTo(target)}
-                                  className="shrink-0 font-semibold underline-offset-4 hover:underline"
-                                >
-                                  {copy.edit}
-                                </button>
-                              ) : null}
-                            </li>
-                          ),
-                        )}
+                        {describeRuleItems(draft.rules, locale).map(({ text, step: target }) => (
+                          <li
+                            key={text}
+                            className="flex items-start justify-between gap-4 py-3 text-sm leading-relaxed first:pt-0"
+                          >
+                            <span>{text}</span>
+                            {target ? (
+                              <button
+                                type="button"
+                                onClick={() => goTo(target)}
+                                className="shrink-0 font-semibold underline-offset-4 hover:underline"
+                              >
+                                {copy.edit}
+                              </button>
+                            ) : null}
+                          </li>
+                        ))}
                       </ul>
                     </div>
                     <div>
@@ -404,6 +406,7 @@ export const LoyaltyWizard = ({
                     type="button"
                     size="lg"
                     variant="primary"
+                    disabled={saving > 0 || (failure !== null && failure.step !== "review")}
                     onClick={() => complete("review", null)}
                   >
                     {saving > 0 ? (

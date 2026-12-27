@@ -30,6 +30,7 @@ export interface AppShellProps {
     slug: string;
     name: string;
     role: string;
+    canManageTeam: boolean;
     venues: { slug: string; name: string }[];
   }[];
   locale: DashboardLocale;
@@ -82,6 +83,16 @@ export const AppShell = ({ user, merchants, locale, t, collapsed, children }: Ap
                     papu<span className="text-[#ff7938]">pay</span>
                   </SidebarLabel>
                 </Link>
+                <form action={signOut} className="ms-auto lg:hidden">
+                  <button
+                    type="submit"
+                    className="grid size-11 place-items-center rounded-full text-leaf hover:bg-leaf/10"
+                    aria-label={t.shell.signOut}
+                    title={t.shell.signOut}
+                  >
+                    <LogOut aria-hidden className="size-5" />
+                  </button>
+                </form>
                 <LanguageMenu
                   locale={locale}
                   label={t.shell.languageLabel}
@@ -94,6 +105,7 @@ export const AppShell = ({ user, merchants, locale, t, collapsed, children }: Ap
                 <MemberNav
                   merchants={merchants.map((merchant) => ({
                     ...merchant,
+                    canBill: merchant.role === "OWNER",
                     canEdit: canEditSettings(merchant.role as never),
                   }))}
                   labels={merchantNavLabels(t)}
@@ -153,7 +165,11 @@ export interface ContentAreaProps {
 /** The content column: one main landmark, a readable width, and a short fade-in. */
 export const ContentArea = ({ children, wide = false }: ContentAreaProps) => {
   return (
-    <main id="content" tabIndex={-1} className="px-4 py-8 outline-none sm:px-8 lg:px-12 lg:py-12">
+    <main
+      id="content"
+      tabIndex={-1}
+      className="px-4 py-8 outline-none max-lg:has-[[data-scanner]]:py-4 sm:px-8 lg:px-12 lg:py-12"
+    >
       <div
         className={`mx-auto animate-in duration-300 fade-in ${wide ? "max-w-6xl" : "max-w-4xl"}`}
       >

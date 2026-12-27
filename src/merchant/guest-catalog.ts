@@ -1,7 +1,9 @@
 import "server-only";
 import { db } from "./db";
+import { publicMenuItem } from "@/lib/menu";
 import type { LiveVenue } from "@/guest-api/types";
-import type { ProgramCopy } from "./loyalty-rules";
+import { rulesOfVersion } from "./loyalty";
+import { publishedWording, type ProgramCopy } from "./loyalty-rules";
 import { getVenueDraft, getWifiPassword, type VenueDraft } from "./venues";
 
 /** Branding and services use the same saved settings in the preview and public API. */
@@ -11,20 +13,7 @@ export const guestVenueSettings = (venue: { slug: string; name: string }, draft:
   bannerMode: draft.bannerMode,
   instagram: draft.features.instagram ? draft.instagram : null,
   wifiUrl: draft.features.wifi ? draft.wifiUrl : null,
-  menuItems: draft.features.menu
-    ? draft.menuItems.map(
-        ({ id, name, summary, translations, description, kcal, allergens, photo }) => ({
-          summary,
-          translations,
-          id,
-          name,
-          description,
-          kcal,
-          allergens,
-          photoUrl: photo?.url ?? null,
-        }),
-      )
-    : [],
+  menuItems: draft.features.menu ? draft.menuItems.map(publicMenuItem) : [],
   name: venue.name,
   address: draft.address,
   mapUrl: draft.mapUrl || null,
@@ -66,27 +55,19 @@ export const liveGuestVenue = async (slug: string): Promise<LiveVenue | null> =>
   const wifi = draft.features.wifi ? draft.wifi : null;
   const password = wifi && wifi.security !== "NOPASS" ? await getWifiPassword(venue.id) : "";
   const version = program?.versions[0] ?? null;
-  const copy = program?.copy as ProgramCopy | undefined;
+  const rules = version && rulesOfVersion(version);
 
-  // The rules guests join under: the latest version, frozen when the loyalty
-  // wizard is finished. Names and descriptions are display text, not rules,
-  // so they come from the current programme.
-  const loyalty = version
-    ? {
-        version: version.version,
-        text: copy ?? null,
-        stampIcon: program?.stampIcon ?? "finger-heart",
-        reward: version.reward,
-        stampsRequired: version.stampsRequired,
-        earnMethod: version.earnMethod,
-        amountPerStampMinor: version.amountPerStampMinor,
-        currency: version.currency,
-        maxPerTransaction: version.maxPerTransaction,
-        maxPerDay: version.maxPerDay,
-        expiryMonths: version.expiryMonths,
-        requireReceipt: version.requireReceipt,
-      }
-    : null;
+  // Keep the legacy text field in step with the published reward. Older App
+  // Clips read text.pl.reward while new clients read the versioned rules.
+  const loyalty =
+    program && version && rules
+      ? {
+          ...rules,
+          version: version.version,
+          text: publishedWording(program.copy as ProgramCopy, rules.reward),
+          stampIcon: program.stampIcon,
+        }
+      : null;
 
   const result = {
     /** The venue's ID in the dashboard, for its card store. */

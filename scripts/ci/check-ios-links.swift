@@ -33,6 +33,10 @@ struct GuestChecks {
     precondition(VenueGuestLink.parse(demo)?.0.slug == "demo")
 
     let sweeto = VenueGuestLink(origin: origin, slug: "sweeto")
+    precondition(VenueGuestLink.parse(origin.appending(path: "go/sweeto/table"))?.0 == sweeto)
+    precondition(GuestLanguage.preferred(["fr-FR", "uk-UA", "en-US"]) == .uk)
+    precondition(GuestLanguage.preferred(["ar-EG"]) == .ar)
+    precondition(GuestLanguage.preferred(["de-DE"]) == .pl)
     func config(_ enabled: Bool, _ details: String = "") throws -> VenueGuestConfig {
       let text =
         #"{"features":{"menu":true,"loyalty":true,"wifi":\#(enabled),"reviews":true,"feedback":true}\#(details)}"#
@@ -66,6 +70,78 @@ struct GuestChecks {
     precondition(
       active.rewardsAvailable == 2 && active.visits == 20
         && active.nextStampExpiry == card.revisionDate)
-    print("Guest links, languages, Wi-Fi preview rules and card decoding passed.")
+    try checkMenu()
+    try checkLoyalty(venue)
+    print("Guest links, languages, Wi-Fi, menu, loyalty rules and stamp receipts passed.")
+  }
+
+  static func checkMenu() throws {
+    let json = """
+      [
+        {"id":"a","category":"Kawa","name":"Latte","description":"","allergens":"",
+         "priceMinor":1250,"currency":"PLN","soldOut":true},
+        {"id":"b","name":"Herbata","description":"Z cytryną","allergens":""},
+        {"id":"c","category":"Kawa","name":"Espresso","description":"","allergens":"",
+         "priceMinor":0,"translations":{"en":{"category":"Coffee","name":"","summary":"","description":""}}}
+      ]
+      """
+    let dishes = try JSONDecoder().decode([GuestMenuDish].self, from: Data(json.utf8))
+    let groups = GuestMenuSection.group(dishes, language: .en)
+    precondition(groups.map(\.title) == ["Coffee", "Other"])
+    precondition(groups[0].items.map(\.id) == ["a", "c"])
+    precondition(dishes[0].price(.pl)?.contains("12,50") == true && dishes[0].soldOut == true)
+    precondition(dishes[1].price(.pl) == nil && dishes[1].soldOut != true)
+    precondition(dishes[2].price(.en)?.contains("0.00") == true)
+    precondition(GuestMenuSection.group([dishes[1]], language: .pl)[0].title == nil)
+    precondition(GuestMenuSection.group([dishes[0]], language: .uk)[0].title == "Kawa")
+  }
+
+  static func checkLoyalty(_ venue: VenueGuestLink) throws {
+    let api = VenueGuestAPI(venue: venue)
+    let request = api.joinRequest(version: 4)
+    precondition(request.httpMethod == "POST")
+    precondition(
+      request.url?.absoluteString == "https://papupay.com/api/v/cafe-lumi/loyalty/card?version=4")
+    precondition(api.joinRequest(version: nil).url?.query == nil)
+    let json = """
+      {"code":"example","checkout":"demo","goal":6,"stamps":3,"visits":1,"stampsEarned":3,
+      "rewardAvailable":false,"updatedAt":"2027-01-21T17:00:00Z",
+      "rules":{"version":1,"reward":{"pl":"Herbata"},"stampsRequired":6,"earnMethod":"PER_AMOUNT",
+      "currency":"PLN","amountPerStampMinor":1250,"maxPerDay":8,"expiryMonths":3,"requireReceipt":true}}
+      """
+    let member = try JSONDecoder().decode(VenueLoyaltyCard.self, from: Data(json.utf8))
+    precondition(member.terms?.rewardName(.en) == "Herbata" && member.terms?.version == 1)
+    precondition(member.terms?.earningDescription(.pl)?.contains("12,50") == true)
+    precondition(member.terms?.requireReceipt == true && member.terms?.maxPerDay == 8)
+    let encoded = try JSONEncoder().encode(member)
+    let restored = try JSONDecoder().decode(VenueLoyaltyCard.self, from: encoded)
+    precondition(restored == member)
+
+    func observation(_ stamps: Int, _ total: Int?, _ visits: Int, _ minute: Int) throws
+      -> VenueStampObservation
+    {
+      let payload = """
+        {"code":"example","checkout":"demo","goal":6,"stamps":\(stamps),"visits":\(visits),
+         "stampsEarned":\(total.map(String.init) ?? "null"),"rewardAvailable":\(stamps == 6),
+         "updatedAt":"2027-01-21T17:0\(minute):00Z"}
+        """
+      let card = try JSONDecoder().decode(VenueLoyaltyCard.self, from: Data(payload.utf8))
+      return VenueStampObservation.checkpoint(card, venue: venue)!
+    }
+    let joined = try observation(0, 0, 0, 0)
+    let first = try observation(3, 3, 1, 1)
+    let full = try observation(6, 8, 2, 2)
+    let extra = try observation(6, 10, 3, 3)
+    let redeemed = try observation(4, 10, 3, 4)
+    let reversed = try observation(6, 10, 3, 5)
+    precondition(first.change(since: nil) == .quiet)
+    precondition(first.change(since: joined) == .earned(3))
+    precondition(full.change(since: first) == .earned(5))
+    precondition(extra.change(since: full) == .earned(2))
+    precondition(redeemed.change(since: extra) == .quiet)
+    precondition(reversed.change(since: redeemed) == .quiet)
+    precondition(full.change(since: extra) == .stale)
+    let legacy = try observation(1, nil, 1, 1)
+    precondition(legacy.change(since: joined) == .earned(1))
   }
 }

@@ -1,6 +1,9 @@
 import type { Language } from "./catalog";
+import type { PublishedLoyaltyRules } from "@/merchant/loyalty-rules";
 
 export interface LoyaltyCard {
+  rules?: PublishedLoyaltyRules;
+  stampsEarned?: number;
   code: string;
   checkout: string;
   stamps: number;
@@ -56,16 +59,14 @@ export interface ProgramText {
   reward: string;
 }
 
-export interface VenueLoyalty {
-  version: number;
-  stampsRequired: number;
+export interface VenueLoyalty extends PublishedLoyaltyRules {
   /** The programme's wording, under `pl` (older programmes may carry other keys, unused). */
   text: (Partial<Record<Language, ProgramText>> & { pl: ProgramText }) | null;
   /** What an earned stamp shows (src/guest/home/stamp-icons.tsx). */
   stampIcon?: string;
 }
 
-class GuestRequestError extends Error {
+export class GuestRequestError extends Error {
   constructor(readonly status: number) {
     super(`Request failed: ${status}`);
   }

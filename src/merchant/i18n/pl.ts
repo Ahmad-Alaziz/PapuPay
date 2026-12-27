@@ -1,8 +1,5 @@
+import { loyaltySummary, plStamps as stamps } from "./loyalty-summary";
 import type { DashboardDictionary } from "./en";
-import { pluralCount } from "./plural";
-
-/** "1 pieczątka", "3 pieczątki", "5 pieczątek", "22 pieczątki", "12 pieczątek". */
-const stamps = pluralCount("pl", { one: "pieczątka", few: "pieczątki", many: "pieczątek" });
 
 export const pl: DashboardDictionary = {
   meta: {
@@ -37,6 +34,7 @@ export const pl: DashboardDictionary = {
     menu: "Menu",
     loyalty: "Karta lojalnościowa",
     counter: "Lada",
+    billing: "Płatności",
     team: "Zespół",
   },
   roles: {
@@ -92,6 +90,15 @@ export const pl: DashboardDictionary = {
     },
   },
   home: {
+    addVenue: "Dodaj lokal",
+    addVenueHint:
+      "Nowy lokal jest początkowo ukryty. Ma własny link dla gości i własne karty. Osoby z dostępem do wszystkich lokali będą miały do niego dostęp.",
+    venueAdded: "Dodano lokal. Skonfiguruj go przed publikacją.",
+    returns: "Powroty gości",
+    redemptions: "Odebrane nagrody",
+    clicks: "Kliknięcia w link do opinii Google",
+    activityHint:
+      "Od początku. Powrót to kolejny dzień z pieczątką na tej samej karcie. Kliknięcia dotyczą linku do opinii.",
     eyebrow: "Panel lokalu",
     title: "Ustaw, co zobaczą goście po zbliżeniu telefonu",
     body: "Skonfiguruj baner, Wi-Fi, link do opinii Google, menu i kartę lojalnościową, które otwierają się w App Clipie i na Androidzie.",
@@ -220,7 +227,7 @@ export const pl: DashboardDictionary = {
     },
     menu: {
       title: "Menu",
-      body: "Prześlij menu jako PDF. Goście zobaczą wersję w języku telefonu, a jeśli jej nie ma, polską.",
+      body: "Utwórz menu tutaj lub dodaj plik PDF. Goście zobaczą menu w swoim języku, a jeśli go brakuje, po polsku.",
       languages: { ar: "Arabski", pl: "Polski", en: "Angielski", ru: "Rosyjski", uk: "Ukraiński" },
       requiredNote: "Wersja polska jest domyślna dla wszystkich gości.",
     },
@@ -344,18 +351,7 @@ export const pl: DashboardDictionary = {
       versionNote: "Członkowie zachowują wersję, z którą dołączyli. Nowi dostają najnowszą.",
       version: (number: number) => `Wersja ${number}`,
     },
-    summary: {
-      goal: (count: number, reward: string) => `Zbierz ${stamps(count)} → ${reward}`,
-      perPurchase: "1 pieczątka za zakup",
-      perItem: "1 pieczątka za produkt",
-      perAmount: (amount: string) => `1 pieczątka za każde ${amount} (liczą się tylko pełne kwoty)`,
-      perTransaction: (count: number) => `Maksymalnie ${stamps(count)} na transakcję`,
-      perDay: (count: number) => `Maksymalnie ${stamps(count)} dziennie`,
-      neverExpire: "Pieczątki nigdy nie wygasają",
-      expire: (months: number) => `Każda pieczątka wygasa ${months} mies. po zdobyciu`,
-      receipt: "Przy każdej pieczątce potrzebny jest numer paragonu",
-      carryOver: "Nadmiarowe pieczątki przechodzą na kolejną nagrodę",
-    },
+    summary: loyaltySummary.pl,
     card: {
       stamps: (count: number, goal: number) => `${count} z ${stamps(goal)}`,
       join: "Dołącz jednym dotknięciem",
@@ -377,6 +373,19 @@ export const pl: DashboardDictionary = {
     title: "Lada",
     body: "Zeskanuj kartę lojalnościową gościa, aby dodać pieczątki i wydać nagrody.",
     open: "Otwórz Ladę",
+    manualMode: "Wpisz kod",
+    cameraMode: "Użyj aparatu",
+    offline: "Brak internetu. Połącz się, żeby skanować i zapisywać.",
+    wrongQr: "Pokaż kod QR z karty lojalnościowej gościa.",
+    heldQr: "Odsuń poprzednią kartę.",
+    confirmReward: "Wydać tę nagrodę?",
+    recentStamp: "Pieczątka została właśnie dodana. To kolejny zakup?",
+    checkPurchase: "Sprawdź kartę i zakup przed dodaniem następnej pieczątki.",
+    pin: "Dodaj ladę do ekranu",
+    pinHint:
+      "W Safari stuknij Udostępnij, a następnie Do ekranu początkowego. W Chrome otwórz menu i wybierz Zainstaluj aplikację lub Dodaj do ekranu głównego.",
+    retryAction: "Ponów tę samą czynność",
+    uncertain: "Nie udało się potwierdzić zapisu. Ponów, aby bezpiecznie sprawdzić wynik.",
     scanHint: "Skieruj aparat na kod QR na telefonie gościa.",
     startCamera: "Włącz aparat",
     cameraDenied:
@@ -440,11 +449,17 @@ export const pl: DashboardDictionary = {
       event_not_found: "Ten wpis już nie istnieje.",
       event_already_reversed: "To zostało już cofnięte.",
       correction_not_possible: "Nie można cofnąć: te pieczątki opłaciły już wydaną nagrodę.",
+      card_changed: "Karta zmieniła się od skanowania. Nic nie zapisano. Zeskanuj ją ponownie.",
       action_conflict: "To już zostało zapisane. Wyszukaj kartę ponownie.",
       failed: "Nie udało się. Sprawdź połączenie i spróbuj ponownie.",
     },
   },
   team: {
+    accessLabel: "Dostęp do lokali",
+    allVenues: "Wszystkie obecne i przyszłe lokale",
+    accessUpdated: "Zaktualizowano dostęp do lokali.",
+    accessHint:
+      "Właściciele mają dostęp do wszystkich lokali. Menedżer jednego lokalu nie zarządza zespołem.",
     title: "Zespół",
     columns: { member: "Osoba", role: "Rola", status: "Status", actions: "Działania" },
     status: { active: "Aktywny", invited: "Zaproszony", expired: "Wygasło" },
@@ -490,6 +505,7 @@ export const pl: DashboardDictionary = {
     },
   },
   admin: {
+    walletSetup: "Sprawdź brakujące lub nieprawidłowe ustawienia",
     title: "Firmy",
     body: "Wszystkie kawiarnie i restauracje korzystające z PapuPay. Otwórz jedną, aby skonfigurować ją razem z właścicielem.",
     searchLabel: "Szukaj firm",

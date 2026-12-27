@@ -28,6 +28,7 @@ export const VenueSettingsPage = async ({
   locale,
   t,
   venue,
+  section,
   title,
   body,
   notice,
@@ -36,7 +37,10 @@ export const VenueSettingsPage = async ({
   children,
 }: VenueSettingsPageProps) => {
   const loyalty = await getLoyalty(venue.id);
-  const loyaltyGoal = loyalty?.completed.has("reward") ? loyalty.rules.stampsRequired : null;
+  const loyaltyGoal =
+    section === "loyalty" && loyalty?.completed.has("reward")
+      ? loyalty.rules.stampsRequired
+      : (loyalty?.versions[0]?.stampsRequired ?? null);
   return (
     <ContentArea wide>
       <PageHeading eyebrow={venue.name} title={title} body={body} />
@@ -48,9 +52,13 @@ export const VenueSettingsPage = async ({
               <Notice tone={error ? "error" : "success"}>{error ?? notice}</Notice>
             ) : null}
             {children}
-            {/* Saves are live; the note says whether guests can see this venue yet. */}
+            {/* Other settings go live on save. Loyalty rules need a final review. */}
             <p className="text-sm leading-relaxed text-muted-foreground">
-              {venue.status === "LIVE" ? t.venue.liveNote.live : t.venue.liveNote.offline}
+              {venue.status !== "LIVE"
+                ? t.venue.liveNote.offline
+                : section === "loyalty"
+                  ? t.loyalty.review.versionNote
+                  : t.venue.liveNote.live}
             </p>
           </div>
           <aside className="xl:sticky xl:top-[calc(var(--strip-height)+3rem)] xl:self-start">
@@ -58,6 +66,7 @@ export const VenueSettingsPage = async ({
               venue={venue}
               draft={draft}
               loyaltyGoal={loyaltyGoal}
+              stampIcon={loyalty?.program.stampIcon}
               language={locale}
               t={t.venue}
             />

@@ -165,6 +165,11 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
       id: randomUUID(),
       name: "Soup",
       description: "Tomato",
+      priceMinor: 1875,
+      currency: "EUR",
+      category: "Zupy",
+      translations: { en: { name: "", description: "", summary: "", category: "Soups" } },
+      soldOut: true,
       photoId: null,
       allergens: "Milk",
       kcal: 225,
@@ -173,17 +178,47 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
     await db.venueSettings.update({
       where,
       data: {
-        menuItems: [dish],
+        menuItems: [
+          dish,
+          {
+            id: randomUUID(),
+            name: "Tea",
+            description: "",
+            photoId: null,
+            allergens: "",
+            kcal: null,
+          },
+        ],
         wifiUrl: "https://wifi.example.com/",
         bannerMode: "cutout",
         reviewUrl: "https://g.page/r/abc/review",
       },
     });
     expect((await api(base + "/venue")).data).toMatchObject({
-      menuItems: [{ name: "Soup", kcal: 225, allergens: "Milk", photoUrl: null }],
+      menuItems: [
+        {
+          name: "Soup",
+          kcal: 225,
+          allergens: "Milk",
+          photoUrl: null,
+          priceMinor: 1875,
+          currency: "EUR",
+          category: "Zupy",
+          translations: { en: { category: "Soups" } },
+          soldOut: true,
+        },
+        { name: "Tea", priceMinor: null, currency: "PLN", soldOut: false },
+      ],
       wifiUrl: "https://wifi.example.com/",
       bannerMode: "cutout",
     });
+    await db.venueSettings.update({
+      where,
+      data: { menuItems: [{ ...dish, priceMinor: 1850, soldOut: false }] },
+    });
+    expect((await api(base + "/venue")).data.menuItems).toMatchObject([
+      { priceMinor: 1850, soldOut: false },
+    ]);
     expect((await note("   ")).status).toBe(400);
     expect((await note("x".repeat(1001))).status).toBe(400);
     expect((await note("  More vegan options  ")).status).toBe(201);
@@ -231,6 +266,54 @@ describe.skipIf(!url)("guest API on the card store (PostgreSQL)", () => {
     expect(
       (await start()(bakery("/loyalty/card"), { method: "POST", cookie: a.cookie })).data,
     ).toEqual(a.data);
+  });
+
+  it("keeps the offer and each member's terms tied to the published version", async () => {
+    const request = start();
+    const cafe = await venue("Club");
+    const base = `/api/v/${cafe.slug}`;
+    const join = (version: number) =>
+      request(base + "/loyalty/card?version=" + version, { method: "POST" });
+    const member = await join(1);
+    expect(member.status).toBe(201);
+    const original = member.data.card.rules;
+    expect(original).toMatchObject({
+      version: 1,
+      reward: { pl: "kawa" },
+      stampsRequired: 6,
+      earnMethod: "PER_PURCHASE",
+    });
+    const program = await db.loyaltyProgram.update({
+      where: { venueId: cafe.id },
+      data: { copy: { pl: { name: "Club", reward: "herbata" } }, stampsRequired: 8 },
+    });
+    const offer = async () => (await request(base + "/venue")).data.loyalty;
+    expect(await offer()).toMatchObject({ ...original, text: { pl: { reward: "kawa" } } });
+    const updated = {
+      version: 2,
+      reward: { pl: "herbata" },
+      stampsRequired: 8,
+      earnMethod: "PER_AMOUNT" as const,
+      amountPerStampMinor: 2500,
+      currency: "PLN",
+      requireReceipt: true,
+      maxPerTransaction: 3,
+      maxPerDay: 6,
+      expiryMonths: 2,
+    };
+    await db.loyaltyProgramVersion.create({ data: { ...updated, programId: program.id } });
+    expect(await offer()).toMatchObject({ ...updated, text: { pl: { reward: "herbata" } } });
+    expect(await join(1)).toMatchObject({
+      status: 409,
+      data: { error: "loyalty_changed" },
+      cookie: undefined,
+    });
+    expect((await join(2)).data.card.rules).toEqual(updated);
+    const returning = await request(base + "/loyalty/card", { cookie: member.cookie });
+    expect(returning.data.card.rules).toEqual(original);
+    expect((await openCardStore(cafe.id).lookup(member.data.card.checkout)).rules).toEqual(
+      original,
+    );
   });
 
   it("distinguishes a saved font override from the preset font in the guest API", async () => {

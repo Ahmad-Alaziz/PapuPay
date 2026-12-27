@@ -17,6 +17,7 @@ export interface IssueInvitationOptions {
   role: Role;
   locale: Locale;
   invitedById: string;
+  venueId?: string | null;
 }
 
 /**
@@ -30,6 +31,7 @@ export const issueInvitation = async ({
   role,
   locale,
   invitedById,
+  venueId = null,
 }: IssueInvitationOptions) => {
   const { token, hash } = newToken();
   const invitation = await db.$transaction(async (tx) => {
@@ -44,6 +46,7 @@ export const issueInvitation = async ({
         role,
         locale,
         invitedById,
+        venueId,
         tokenHash: hash,
         expiresAt: new Date(Date.now() + invitationLifetime),
       },
@@ -55,7 +58,7 @@ export const issueInvitation = async ({
         organizationId,
         targetType: "invitation",
         targetId: created.id,
-        metadata: { email, role },
+        metadata: { email, role, venueId },
       },
       tx,
     );

@@ -1,3 +1,4 @@
+import { counterPath } from "@/merchant/counter";
 import { Suspense } from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -21,12 +22,13 @@ const LoginPage = ({ searchParams }: PageProps<"/dashboard/login">) => {
 export default LoginPage;
 
 const Login = async ({ searchParams }: Pick<PageProps<"/dashboard/login">, "searchParams">) => {
-  if (await getCurrentUser()) redirect("/dashboard");
   const [{ locale, t }, query, pendingEmail] = await Promise.all([
     getDashboardDictionary(),
     searchParams,
     pendingSignInEmail(),
   ]);
+  const next = counterPath(query.next);
+  if (await getCurrentUser()) redirect(next ?? "/dashboard");
   const error = pickMessage(t.login.errors, query.error);
   const errorNotice = error ? (
     <div className="mt-6">
@@ -51,6 +53,7 @@ const Login = async ({ searchParams }: Pick<PageProps<"/dashboard/login">, "sear
           </p>
           {errorNotice}
           <form action={verifySignInCode} className="mt-7 grid gap-5">
+            {next && <input type="hidden" name="next" value={next} />}
             <Field
               id="code"
               name="code"
@@ -68,6 +71,7 @@ const Login = async ({ searchParams }: Pick<PageProps<"/dashboard/login">, "sear
           </form>
           <div className="mt-6 flex flex-wrap items-center justify-between gap-x-5 gap-y-3 text-sm">
             <form action={requestSignInLink}>
+              {next && <input type="hidden" name="next" value={next} />}
               <input type="hidden" name="email" value={pendingEmail} />
               <button
                 type="submit"
@@ -77,7 +81,7 @@ const Login = async ({ searchParams }: Pick<PageProps<"/dashboard/login">, "sear
               </button>
             </form>
             <Link
-              href="/dashboard/login"
+              href={next ? `/dashboard/login?next=${encodeURIComponent(next)}` : "/dashboard/login"}
               className="font-semibold text-leaf underline underline-offset-4"
             >
               {t.login.tryAgain}
@@ -92,6 +96,7 @@ const Login = async ({ searchParams }: Pick<PageProps<"/dashboard/login">, "sear
           <p className="mt-3 leading-relaxed text-muted-foreground">{t.login.body}</p>
           {errorNotice}
           <form action={requestSignInLink} className="mt-7 grid gap-5">
+            {next && <input type="hidden" name="next" value={next} />}
             <Field
               id="email"
               name="email"

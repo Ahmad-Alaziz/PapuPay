@@ -16,6 +16,10 @@ export const canEditSettings = (role: Role) => {
   return role === "OWNER" || role === "MANAGER";
 };
 
+/** The team directory and role changes are organization-wide. */
+export const canManageTeam = (role: Role, venueId: string | null) =>
+  canEditSettings(role) && venueId === null;
+
 export const invitableRoles = (role: Role): Role[] => {
   if (role === "OWNER") return ["OWNER", "MANAGER", "STAFF"];
   if (role === "MANAGER") return ["STAFF"];
@@ -36,6 +40,7 @@ export interface OrganizationContext {
     venues: { id: string; slug: string; name: string; status: "DRAFT" | "LIVE" }[];
   };
   role: Role;
+  venueId: string | null;
   /** True when a platform admin is working in an organisation they don't belong to. */
   viaPlatformAdmin: boolean;
 }
@@ -64,8 +69,15 @@ const loadOrganization = cache(
     });
     if (!organization) return null;
     const membership = user.memberships.find((m) => m.organization.id === organization.id);
-    if (membership) return { user, organization, role: membership.role, viaPlatformAdmin: false };
-    if (user.isPlatformAdmin) return { user, organization, role: "OWNER", viaPlatformAdmin: true };
+    if (membership) {
+      // All venue reads, mutations and Counter actions use this authorized list.
+      const { role, venueId } = membership;
+      if (venueId !== null)
+        organization.venues = organization.venues.filter((venue) => venue.id === venueId);
+      return { user, organization, role, venueId, viaPlatformAdmin: false };
+    }
+    if (user.isPlatformAdmin)
+      return { user, organization, role: "OWNER", venueId: null, viaPlatformAdmin: true };
     return null;
   },
 );
@@ -73,22 +85,22 @@ const loadOrganization = cache(
 /** For pages: the organisation in the URL, or a 404 if it doesn't exist or isn't the user's. */
 export const requireOrganization = async (
   slug: string,
-  check: (role: Role) => boolean = () => true,
+  check: (role: Role, venueId: string | null) => boolean = () => true,
 ) => {
   const context = await loadOrganization("slug", slug);
   if (!context) notFound();
-  if (!check(context.role)) redirect(`/dashboard/${context.organization.slug}`);
+  if (!check(context.role, context.venueId)) redirect(`/dashboard/${context.organization.slug}`);
   return context;
 };
 
 /** For actions, which receive the organisation's ID in a hidden field. */
 export const requireOrganizationById = async (
   id: unknown,
-  check: (role: Role) => boolean = () => true,
+  check: (role: Role, venueId: string | null) => boolean = () => true,
 ) => {
   if (typeof id !== "string" || !/^[0-9a-f-]{36}$/.test(id)) redirect("/dashboard");
   const context = await loadOrganization("id", id);
-  if (!context || !check(context.role)) redirect("/dashboard");
+  if (!context || !check(context.role, context.venueId)) redirect("/dashboard");
   return context;
 };
 

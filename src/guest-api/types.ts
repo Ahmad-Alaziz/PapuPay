@@ -1,5 +1,6 @@
 // Shapes shared by the guest API, Wallet code and the dashboard's card store
 // (src/merchant/cards/store.ts), which implements GuestStore.
+import type { PublishedLoyaltyRules } from "../merchant/loyalty-rules";
 
 /** What a Wallet pass and the guest apps show of a card. */
 export interface WalletCard {
@@ -11,6 +12,8 @@ export interface WalletCard {
 
 /** A card as the guest API returns it. */
 export interface GuestCard extends WalletCard {
+  rules?: PublishedLoyaltyRules;
+  stampsEarned?: number;
   rewardAvailable: boolean;
   rewardsAvailable?: number;
   visits?: number;
@@ -107,7 +110,11 @@ export type RateLimit = (
 export interface GuestStore {
   wallet: WalletStore;
   guest(token: string | null): Promise<GuestCard | null>;
-  createGuest(token: string, expiresAt: number): Promise<GuestCard | null>;
+  createGuest(
+    token: string,
+    expiresAt: number,
+    expectedVersion?: number,
+  ): Promise<GuestCard | null>;
   submitFeedback?(message: string): Promise<unknown>;
   countReviewClick(): Promise<unknown>;
   rateLimit: RateLimit;
@@ -134,9 +141,16 @@ export interface GuestFeatures {
 }
 
 export interface MenuItem {
+  priceMinor?: number | null;
+  currency?: string;
+  soldOut?: boolean;
+  category?: string;
   summary?: string;
   translations?: Partial<
-    Record<"en" | "ru" | "uk" | "ar", { name: string; summary: string; description: string }>
+    Record<
+      "en" | "ru" | "uk" | "ar",
+      { name: string; summary: string; description: string; category?: string }
+    >
   >;
   id: string;
   name: string;

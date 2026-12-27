@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import type { Language } from "./catalog";
 import { guestRequest, isGuestServiceUnavailable, type LoyaltyCard } from "./api";
 import { GuestLink, useVenue } from "./VenueContext";
+import { SaveCard } from "./SaveCard";
 import { WalletPocket } from "./WalletPocket";
 import { AppleWalletLink, GoogleWalletButton } from "./WalletActions";
 import {
@@ -168,7 +169,8 @@ export const Wallet = ({ language }: { language: Language }) => {
   const card = preview?.apiBase === apiBase ? preview.card : null;
   const appleDevice = canOpenAppleWallet(navigator.userAgent);
   const googleReady = providers?.googleStatus === "ready";
-  const applePass = providers?.passUrl;
+  const android = /Android/i.test(navigator.userAgent);
+  const applePass = android ? null : providers?.passUrl;
   const canSave = Boolean(applePass) || googleReady;
   const requiresCard = status === "requires_card" || providers?.googleStatus === "requires_card";
   const cardNeeded = requiresCard || (!canSave && preview?.apiBase === apiBase && !card);
@@ -286,7 +288,15 @@ export const Wallet = ({ language }: { language: Language }) => {
           </button>
         </>
       )}
-      {canSave ? (
+      {android && card && !googleReady && status !== "loading" ? (
+        <SaveCard
+          key={card.checkout}
+          language={language}
+          name={venue.name}
+          code={card.code}
+          checkout={card.checkout}
+        />
+      ) : canSave ? (
         <div className="papu-wallet-save">
           <WalletPocket handoff={handoff} />
           <div className="papu-wallet-actions">
@@ -302,6 +312,16 @@ export const Wallet = ({ language }: { language: Language }) => {
               <GoogleWalletButton
                 key={`${apiBase}:${card?.checkout ?? ""}`}
                 apiBase={apiBase}
+                fallback={
+                  card && (
+                    <SaveCard
+                      language={language}
+                      name={venue.name}
+                      code={card.code}
+                      checkout={card.checkout}
+                    />
+                  )
+                }
                 language={language}
                 onHandoff={showHandoff}
               />

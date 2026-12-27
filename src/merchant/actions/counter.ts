@@ -1,6 +1,7 @@
 "use server";
 
 import { z } from "zod";
+import { cardQrPattern, shortCodePattern, normalizeCardCode } from "@/merchant/counter";
 import { canEditSettings } from "@/merchant/auth/organization";
 import {
   openCardStore,
@@ -30,6 +31,7 @@ export type CounterError =
   | "event_not_found"
   | "event_already_reversed"
   | "correction_not_possible"
+  | "card_changed"
   | "action_conflict"
   | "failed";
 
@@ -39,10 +41,8 @@ type Outcome<T> = ({ ok: true } & T) | { ok: false; error: CounterError };
 const presentedCode = z
   .string()
   .trim()
-  .transform((value) =>
-    value.startsWith("pp_") ? value : value.replace(/[\s-]/g, "").toUpperCase(),
-  )
-  .pipe(z.union([z.string().regex(/^pp_[\w-]{24}$/), z.string().regex(/^[2-9A-HJ-NP-Z]{8}$/)]));
+  .transform((value) => (value.startsWith("pp_") ? value : normalizeCardCode(value)))
+  .pipe(z.union([z.string().regex(cardQrPattern), z.string().regex(shortCodePattern)]));
 
 const actionSchema = z.discriminatedUnion("kind", [
   z.object({
@@ -86,13 +86,16 @@ export const cardAction = async (
   presented: string,
   actionId: string,
   input: CounterInput,
+  expectedEventId: string | null,
 ): Promise<Outcome<CounterResult>> => {
   const access = await requireCounterVenueById(venueId);
   if (!access) return { ok: false, error: "forbidden" };
   const code = presentedCode.safeParse(presented);
   const id = z.uuid().safeParse(actionId);
   const parsed = actionSchema.safeParse(input);
-  if (!code.success || !id.success || !parsed.success) return { ok: false, error: "invalid" };
+  const revision = z.uuid().nullable().safeParse(expectedEventId);
+  if (!code.success || !id.success || !parsed.success || !revision.success)
+    return { ok: false, error: "invalid" };
   const { context } = access;
   if (parsed.data.kind === "reverse" && !canEditSettings(context.role))
     return { ok: false, error: "forbidden" };
@@ -113,10 +116,16 @@ export const cardAction = async (
 
   const store = openCardStore(access.venue.id);
   try {
-    const result = await store.act(code.data, id.data, action, {
-      id: context.user.id,
-      role: context.role,
-    });
+    const result = await store.act(
+      code.data,
+      id.data,
+      action,
+      {
+        id: context.user.id,
+        role: context.role,
+      },
+      revision.data,
+    );
     pushWalletUpdates(store);
     return { ok: true, ...result };
   } catch (error) {

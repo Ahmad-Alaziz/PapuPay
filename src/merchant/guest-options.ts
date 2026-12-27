@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { maxMenuPriceMinor, menuCurrencies } from "../lib/menu.ts";
 import { instagramHandle } from "./instagram.ts";
 
 export const featuresSchema = z.object({
@@ -36,17 +37,23 @@ export const pinSchema = z.object({
   longitude: z.number().min(-180).max(180),
 });
 
+const category = z.string().trim().max(60).optional();
 export const menuItemsSchema = z
   .array(
     z.object({
       id: z.uuid(),
       name: z.string().trim().min(1).max(100),
+      category,
+      priceMinor: z.number().int().min(0).max(maxMenuPriceMinor).nullable().default(null),
+      currency: z.enum(menuCurrencies).default("PLN"),
+      soldOut: z.boolean().default(false),
       summary: z.string().trim().max(180).optional(),
       translations: z
         .partialRecord(
           z.enum(["en", "ar", "uk", "ru"]),
           z.object({
             name: z.string().trim().max(100),
+            category,
             summary: z.string().trim().max(180),
             description: z.string().trim().max(700),
           }),

@@ -2,7 +2,7 @@
 
 import { audit } from "@/merchant/audit";
 import {
-  canEditSettings,
+  canManageTeam,
   canManageMember,
   invitableRoles,
   requireOrganizationById,
@@ -14,12 +14,18 @@ import { refreshDashboard } from "@/merchant/refresh";
 
 /** A member of the organisation that the signed-in user may manage. */
 const manageableMember = async (organizationId: string, membershipId: string) => {
-  const context = await requireOrganizationById(organizationId, canEditSettings);
+  const context = await requireOrganizationById(organizationId, canManageTeam);
   const id = idSchema.safeParse(membershipId);
   if (!id.success) return { context, error: "invalid" as const };
   const member = await db.membership.findFirst({
     where: { id: id.data, organizationId: context.organization.id },
-    select: { id: true, role: true, userId: true, user: { select: { email: true } } },
+    select: {
+      id: true,
+      role: true,
+      venueId: true,
+      userId: true,
+      user: { select: { email: true } },
+    },
   });
   if (!member) return { context, error: "invalid" as const };
   if (member.userId === context.user.id) return { context, error: "self" as const };
@@ -49,7 +55,10 @@ export const changeMemberRole = async (
     return { ok: false, error: "last-owner" };
 
   await db.$transaction(async (tx) => {
-    await tx.membership.update({ where: { id: member.id }, data: { role: next.data } });
+    await tx.membership.update({
+      where: { id: member.id, role: member.role },
+      data: { role: next.data, ...(next.data === "OWNER" ? { venueId: null } : {}) },
+    });
     await audit(
       {
         action: "member.role_changed",
@@ -77,7 +86,7 @@ export const removeMember = async (
     return { ok: false, error: "last-owner" };
 
   await db.$transaction(async (tx) => {
-    await tx.membership.delete({ where: { id: member.id } });
+    await tx.membership.delete({ where: { id: member.id, role: member.role } });
     await audit(
       {
         action: "member.removed",
@@ -86,6 +95,41 @@ export const removeMember = async (
         targetType: "membership",
         targetId: member.id,
         metadata: { email: member.user.email, role: member.role },
+      },
+      tx,
+    );
+  });
+  refreshDashboard();
+  return { ok: true };
+};
+
+export const changeMemberVenue = async (
+  organizationId: string,
+  membershipId: string,
+  venueId: string | null,
+): Promise<ActionResult> => {
+  const found = await manageableMember(organizationId, membershipId);
+  if (!found.member) return { ok: false, error: found.error };
+  const { context, member } = found;
+  if (
+    member.role === "OWNER" ||
+    (venueId !== null && !context.organization.venues.some((venue) => venue.id === venueId))
+  )
+    return { ok: false, error: "forbidden" };
+  if (member.venueId === venueId) return { ok: true };
+  await db.$transaction(async (tx) => {
+    await tx.membership.update({
+      where: { id: member.id, role: member.role, venueId: member.venueId },
+      data: { venueId },
+    });
+    await audit(
+      {
+        action: "member.venue_changed",
+        actorId: context.user.id,
+        organizationId: context.organization.id,
+        targetType: "membership",
+        targetId: member.id,
+        metadata: { from: member.venueId, to: venueId },
       },
       tx,
     );

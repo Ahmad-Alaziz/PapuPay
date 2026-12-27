@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowRight, Check, Gift } from "papu-guest-icons";
+import { ArrowRight, Gift } from "papu-guest-icons";
 import type { Language } from "../catalog";
 import { homeCopy } from "./copy";
 import { Diamond } from "./Diamond";
-import { stampGlyph, type StampIcon } from "./stamp-icons";
+import { EarnedStamp } from "./EarnedStamp";
+import type { StampIcon } from "./stamp-icons";
 import "./loyalty-card-face.css";
 
 // Up to this many stamps show as circles, wrapping onto a second line when they
@@ -31,29 +31,6 @@ export interface LoyaltyCardFaceProps {
   /** What an earned stamp shows (the merchant's choice); the finger heart by default. */
   stampIcon?: StampIcon;
 }
-
-interface CardLogoProps {
-  logoUrl?: string | null;
-}
-
-/** The venue's logo as uploaded (transparency kept), or a check when it has none or fails. */
-const CardLogo = ({ logoUrl }: CardLogoProps) => {
-  const [failed, setFailed] = useState(false);
-  return logoUrl && !failed ? (
-    <img src={logoUrl} alt="" draggable={false} onError={() => setFailed(true)} />
-  ) : (
-    <Check size={16} strokeWidth={2.4} />
-  );
-};
-
-interface EarnedStampProps {
-  icon: StampIcon;
-  logoUrl?: string | null;
-}
-
-const EarnedStamp = ({ icon, logoUrl }: EarnedStampProps) => {
-  return icon === "logo" ? <CardLogo logoUrl={logoUrl} /> : stampGlyph(icon, 19);
-};
 
 /** The loyalty card, as it appears on the home screen, the card screen and the wallets. */
 export const LoyaltyCardFace = ({

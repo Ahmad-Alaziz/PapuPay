@@ -1,7 +1,13 @@
 "use client";
 
 import { useState, useTransition, type ReactNode } from "react";
-import { useForm, type FieldValues, type Path, type UseFormReturn } from "react-hook-form";
+import {
+  useForm,
+  useWatch,
+  type FieldValues,
+  type Path,
+  type UseFormReturn,
+} from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, UserPlus } from "lucide-react";
 import { toast } from "sonner";
@@ -14,10 +20,12 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
-import { createOrganization } from "@/merchant/actions/admin";
+import { createOrganization, createVenue } from "@/merchant/actions/admin";
 import { inviteMember } from "@/merchant/actions/invitations";
 import {
   invitationFormSchema,
+  venueFormSchema,
+  type VenueValues,
   merchantFormSchema,
   type ActionResult,
   type InvitationValues,
@@ -167,7 +175,46 @@ export const AddMerchantDrawer = () => {
   );
 };
 
+export const AddVenueDrawer = ({ organizationId }: { organizationId: string }) => {
+  const { t } = useDictionary();
+  const [open, setOpen] = useState(false);
+  const form = useForm<VenueValues>({
+    resolver: zodResolver(venueFormSchema),
+    defaultValues: { name: "" },
+    mode: "onTouched",
+  });
+  return (
+    <FormDrawer
+      open={open}
+      onOpenChange={setOpen}
+      form={form}
+      title={t.home.addVenue}
+      description={t.home.addVenueHint}
+      submitLabel={t.home.addVenue}
+      messages={t.venue.branding.errors}
+      successMessage={t.home.venueAdded}
+      save={(values) => createVenue(organizationId, values)}
+      trigger={
+        <Button size="lg" variant="primary">
+          <Plus data-icon="inline-start" aria-hidden="true" />
+          {t.home.addVenue}
+        </Button>
+      }
+    >
+      <TextField
+        control={form.control}
+        name="name"
+        label={t.venue.branding.nameLabel}
+        messages={t.venue.branding.errors}
+        autoComplete="off"
+        autoFocus
+      />
+    </FormDrawer>
+  );
+};
+
 export interface InviteMemberDrawerProps {
+  venues: { value: string; label: string }[];
   organizationId: string;
   roles: { value: InvitationValues["role"]; label: string }[];
   roleHelp: { role: string; body: string }[];
@@ -177,6 +224,7 @@ export interface InviteMemberDrawerProps {
 export const InviteMemberDrawer = ({
   organizationId,
   roles,
+  venues,
   roleHelp,
   defaultLocale,
 }: InviteMemberDrawerProps) => {
@@ -185,9 +233,15 @@ export const InviteMemberDrawer = ({
   const [open, setOpen] = useState(false);
   const form = useForm<InvitationValues>({
     resolver: zodResolver(invitationFormSchema),
-    defaultValues: { email: "", role: roles.at(-1)?.value ?? "STAFF", locale: defaultLocale },
+    defaultValues: {
+      email: "",
+      role: roles.at(-1)?.value ?? "STAFF",
+      venueId: venues[0]?.value ?? "all",
+      locale: defaultLocale,
+    },
     mode: "onTouched",
   });
+  const role = useWatch({ control: form.control, name: "role" });
 
   return (
     <FormDrawer
@@ -199,7 +253,12 @@ export const InviteMemberDrawer = ({
       submitLabel={copy.inviteSubmit}
       messages={copy.errors}
       successMessage={copy.notices.invited}
-      save={(values) => inviteMember(organizationId, values)}
+      save={(values) =>
+        inviteMember(organizationId, {
+          ...values,
+          venueId: values.role === "OWNER" ? "all" : values.venueId,
+        })
+      }
       trigger={
         <Button size="lg" variant="primary">
           <UserPlus data-icon="inline-start" aria-hidden="true" />
@@ -217,6 +276,15 @@ export const InviteMemberDrawer = ({
         autoFocus
       />
       <SelectField control={form.control} name="role" label={copy.columns.role} options={roles} />
+      {role !== "OWNER" && (
+        <SelectField
+          control={form.control}
+          name="venueId"
+          label={copy.accessLabel}
+          options={[...venues, { value: "all", label: copy.allVenues }]}
+        />
+      )}
+      <p className="text-sm text-muted-foreground">{copy.accessHint}</p>
       <ul className="grid gap-1.5 rounded-2xl bg-muted/60 p-4 text-sm leading-relaxed text-muted-foreground">
         {roleHelp.map(({ role, body }) => (
           <li key={role}>

@@ -5,6 +5,7 @@ import { useParams, usePathname } from "next/navigation";
 import {
   LoaderCircle,
   BookOpen,
+  CreditCard,
   LayoutDashboard,
   Palette,
   ScanLine,
@@ -37,10 +38,13 @@ export interface NavMerchant {
   venues: { slug: string; name: string }[];
   /** Owners and managers see the settings sections; staff only the overview and the Counter. */
   canEdit: boolean;
+  canBill: boolean;
+  canManageTeam: boolean;
 }
 
 export interface MerchantNavLabels {
   nav: Record<
+    | "billing"
     | "overview"
     | "counter"
     | "experience"
@@ -72,6 +76,7 @@ const sections: {
   { key: "reviews", icon: Star, settings: true },
   { key: "menu", icon: BookOpen, settings: true },
   { key: "loyalty", icon: Stamp, settings: true },
+  { key: "billing", icon: CreditCard, settings: true },
   { key: "team", icon: Users, settings: true },
 ];
 
@@ -122,9 +127,9 @@ export const MerchantNav = ({ merchant, labels }: MerchantNavProps) => {
           <p className="px-1 text-xs font-bold tracking-wide text-muted-foreground uppercase">
             {labels.venue}
           </p>
-          <ul className="mt-1.5 grid gap-1">
+          <ul className="mt-1.5 flex gap-1 overflow-x-auto lg:grid lg:overflow-visible">
             {merchant.venues.map((option) => (
-              <li key={option.slug}>
+              <li key={option.slug} className="max-lg:max-w-52 max-lg:shrink-0">
                 <Link
                   href={paths.venue(merchant.slug, option.slug, switchTo)}
                   aria-current={option.slug === venue?.slug ? "true" : undefined}
@@ -140,6 +145,8 @@ export const MerchantNav = ({ merchant, labels }: MerchantNavProps) => {
       <nav aria-label={labels.navLabel}>
         <ul className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0">
           {sections
+            .filter((section) => section.key !== "team" || merchant.canManageTeam)
+            .filter((section) => section.key !== "billing" || merchant.canBill)
             .filter((section) => merchant.canEdit || !section.settings)
             .map(({ key, icon: Icon, later }) => {
               const href = later ? null : hrefFor(key);

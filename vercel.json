@@ -4,6 +4,7 @@
   "installCommand": "npm ci",
   "buildCommand": "node scripts/prepare-vercel-assets.mjs && npm run build && node scripts/deploy-guest-schema.mjs",
   "outputDirectory": ".next",
+  "crons": [{ "path": "/api/cron/wallet", "schedule": "15 4 * * *" }],
   "regions": ["fra1"],
   "redirects": [
     {

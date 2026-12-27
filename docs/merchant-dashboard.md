@@ -38,14 +38,14 @@ Adding a merchant takes its name, the owner's email and the invitation language.
 
 - Forms use react-hook-form with the zod schemas in `src/merchant/forms.ts`. The same schema validates in the browser, so errors appear under each field before anything is sent, and again in the server action. Error messages are short codes mapped to the dashboard's language.
 - Settings, team and merchant actions return `{ ok }` or `{ ok: false, error, field }` instead of redirecting. They call `refresh()`, so the server-rendered parts update in place without a page reload. Buttons show a spinner and are disabled while saving, and a toast (sonner) confirms the result.
-- After a settings save, the part of the phone preview that changed (Wi-Fi row, banner, name, menu…) glows and hops (`preview-pulse.tsx`).
+- The menu editor previews unsaved items in the selected language. Only saved edits reach the public guest API.
 - The loyalty wizard is a client-side stepper: steps slide in immediately and save in the background, one after another, so a step is never checked against stale data. If a save fails, the wizard goes back to that step with the error on its field.
 - Adding a merchant and inviting a team member happen in drawers from the right (shadcn Sheet).
 - Both sidebars collapse to icon rails; the state is kept in a cookie so the server renders the right width. Inside a merchant, platform admins see a dismissible orange strip across the top instead of a badge.
 
 ## Languages
 
-The dashboard and its emails are in Polish, English, Ukrainian and Russian (`src/merchant/i18n/`). The language comes from the `NEXT_LOCALE` cookie (shared with the landing page, which only has Polish and English), then the browser, then Polish. The picker lists each language in its own script, without flags. Sign-in emails use the language of the page they were requested from; invitations use the language chosen when sending.
+The dashboard and its emails are in Polish, English, Ukrainian, Russian and Arabic (`src/merchant/i18n/`). The language comes from the `NEXT_LOCALE` cookie (shared with the landing page, which has Polish, English and Arabic), then the browser, then Polish. The picker lists each language in its own script, without flags. Sign-in emails use the language of the page they were requested from; invitations use the language chosen when sending.
 
 ## Roles
 
@@ -67,7 +67,9 @@ Owners and managers edit each venue under `/dashboard/<merchant>/<venue>/`:
 | Branding       | Name, address, Google Maps link, banner photo, logo, white logo, colour theme, font | `name`, `address`, `mapUrl`, `photoUrl`, `logoUrl`, `logoWhiteUrl`, `theme` |
 | Wi-Fi          | Network name, security, password, hidden                                            | `wifi` (the password is served separately)                                  |
 | Google reviews | Review link                                                                         | `reviewUrl`                                                                 |
-| Menu           | PDF per language: Polish, English, Russian, Ukrainian                               | `menuPdf`                                                                   |
+| Menu           | Up to 80 items and optional PDFs in five languages                                  | `menuItems`, `menuPdf`                                                      |
+
+Edit prices in major units, using a decimal point or comma. Leave the field blank for an unpriced item. Zero is shown as a price. The editor saves integer hundredths in `priceMinor`, defaults `currency` to PLN and stores `soldOut` separately. Group dishes by their Polish category and translate each category once. The item list appears before any PDF. Update the PDF separately whenever the printed information changes.
 
 Saves are live: there's no publish step. A venue is shown to guests once an owner or manager switches it to live on Overview (`venues.status = LIVE`); from then on every save reaches the App Clip and the Android web app on the next request. Guest-facing URLs are filtered by `src/guest-api/api.ts` and `src/guest-api/venues.ts`; Wi-Fi passwords are served separately from other venue data.
 

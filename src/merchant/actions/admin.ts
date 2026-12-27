@@ -1,12 +1,14 @@
 "use server";
 
 import { audit } from "@/merchant/audit";
-import { requirePlatformAdmin } from "@/merchant/auth/organization";
+import { requireOrganizationById, requirePlatformAdmin } from "@/merchant/auth/organization";
 import { db } from "@/merchant/db";
 import { issueInvitation } from "@/merchant/invitations";
 import {
   firstIssue,
   merchantFormSchema,
+  venueFormSchema,
+  type VenueValues,
   type ActionResult,
   type MerchantValues,
 } from "@/merchant/forms";
@@ -86,6 +88,40 @@ export const createOrganization = async (values: MerchantValues): Promise<Action
     refreshDashboard();
     return { ok: false, error: "send" };
   }
+  refreshDashboard();
+  return { ok: true };
+};
+
+/** Give each location a permanent, organization-prefixed address and its own draft. */
+export const createVenue = async (
+  organizationId: string,
+  values: VenueValues,
+): Promise<ActionResult> => {
+  const { organization, user } = await requireOrganizationById(
+    organizationId,
+    (role) => role === "OWNER",
+  );
+  const parsed = venueFormSchema.safeParse(values);
+  if (!parsed.success) return firstIssue(parsed.error);
+  const { name } = parsed.data;
+  const slug = await freeSlug(
+    `${organization.slug.slice(0, 15)}-${name}`,
+    async (slug) => (await db.venue.count({ where: { slug } })) > 0,
+  );
+  await db.$transaction(async (tx) => {
+    const venue = await tx.venue.create({ data: { organizationId: organization.id, name, slug } });
+    await audit(
+      {
+        action: "venue.created",
+        actorId: user.id,
+        organizationId: organization.id,
+        targetType: "venue",
+        targetId: venue.id,
+        metadata: { slug },
+      },
+      tx,
+    );
+  });
   refreshDashboard();
   return { ok: true };
 };

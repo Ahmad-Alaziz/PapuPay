@@ -5,6 +5,8 @@ src/components/venue/launch-brand-data.ts
 package-lock.json
 .next/
 build/
+output/
+tmp/
 coverage/
 
 # Applied database migrations must stay byte-for-byte (Prisma checksums them)

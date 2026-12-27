@@ -24,7 +24,7 @@ The last word of a printed link selects the first screen. It does not identify a
 
 Use **Venue home** for a single all-purpose QR code. Use **View menu** on printed menus and **Show card at checkout** beside the register. A guest shows their code to staff. Staff scan it in **Dashboard → Counter**. There is no Kitchen app or kitchen order queue in this project.
 
-Direct links under `/v/<slug>/` include `menu`, `card`, `wifi`, `feedback`, `reviews` and `wallet`. The native Wallet link opens the card with its Wallet actions. The separate `restore` link uses the recovery flow. Guests can switch between Polish, English, Russian and Ukrainian.
+Direct links under `/v/<slug>/` include `menu`, `card`, `wifi`, `feedback`, `reviews` and `wallet`. The native Wallet link opens the card with its Wallet actions. The separate `restore` link uses the recovery flow. Guests can switch between Polish, English, Russian, Ukrainian and Arabic.
 
 The card shows the balance and goal for the membership’s own programme version. When the server supplies them, the guest can see visits, rewards ready to claim and the next stamp expiry in local time. That date applies to unspent stamps. Earned rewards do not expire. When the app only has an offline copy, it labels the saved balance and omits the live details.
 
@@ -64,7 +64,7 @@ sequenceDiagram
 
 ## Guest controls and feedback
 
-In the dashboard, owners and managers can open **App & feedback** to set each service independently, switch between a full cover and a transparent cutout, enter an HTTPS Wi-Fi portal and read private messages. **Branding** controls the logo, cover file and theme. **Menu** supports photos, descriptions, optional calories and allergens, plus PDFs. An uploaded photo menu takes priority over the sample desserts.
+In the dashboard, owners and managers can open **App & feedback** to set each service independently, switch between a full cover and a transparent cutout, enter an HTTPS Wi-Fi portal and read private messages. **Branding** controls the logo, cover file and theme. **Menu** supports categories, optional prices and currency, sold-out status, photos, descriptions, calories and allergens, plus PDFs. A venue’s own dishes appear first. The web-only sales demo at `/showcase` uses separate local sample data.
 
 The iOS app, App Clip and Android web app use the same venue settings. With no valid Wi-Fi network or portal the Wi-Fi action stays hidden. When a portal is present it takes precedence over network details. Turning off loyalty leaves existing Wallet registrations intact.
 
@@ -72,7 +72,7 @@ The iOS app, App Clip and Android web app use the same venue settings. With no v
 
 ## Home, menu, reviews and Wi-Fi
 
-Guests can choose the web UI language; the selection is saved locally. The menu reader presents the venue's uploaded menu PDF (in the guest's language, else Polish); native screens use the same venue/menu language data. The venue response provides guest-safe details; the Wi-Fi password is fetched separately only when the guest opens Wi-Fi. A review tap is counted by a POST before opening the configured destination. The web can display Wi-Fi details/QR; native code can request a network join using iOS Wi-Fi configuration. ([guest app](../../src/guest/GuestApp.tsx), [menu reader](../../src/guest/MenuReader.tsx), [API handlers](../../src/guest-api/api.ts), [iOS guest features](../../apps/ios/Shared/VenueGuestFeatures.swift))
+Guests can choose the web UI language; the selection is saved locally. The menu reader shows the venue’s items and offers a PDF when available. It prefers a translation in the guest’s language and falls back to Polish. Native screens use the same venue data. The venue response provides guest-safe details; the Wi-Fi password is fetched separately only when the guest opens Wi-Fi. A review tap is counted by a POST before opening the configured destination. The web can display Wi-Fi details/QR; native code can request a network join using iOS Wi-Fi configuration. ([guest app](../../src/guest/GuestApp.tsx), [menu reader](../../src/guest/MenuReader.tsx), [API handlers](../../src/guest-api/api.ts), [iOS guest features](../../apps/ios/Shared/VenueGuestFeatures.swift))
 
 ```mermaid
 sequenceDiagram

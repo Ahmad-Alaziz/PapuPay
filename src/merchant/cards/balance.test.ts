@@ -36,7 +36,13 @@ describe("cardBalance", () => {
       6,
       now,
     );
-    expect(balance).toMatchObject({ stamps: 3, goal: 6, rewardsAvailable: 0, visits: 2 });
+    expect(balance).toMatchObject({
+      stamps: 3,
+      stampsEarned: 3,
+      goal: 6,
+      rewardsAvailable: 0,
+      visits: 2,
+    });
   });
 
   it("turns a full card into a reward and carries extra stamps over", () => {
@@ -71,7 +77,11 @@ describe("cardBalance", () => {
       stamp("2026-02-01T10:00:00Z", 2, "2026-05-01T10:00:00Z"),
     ];
     // The first six became a reward before expiring; the last two expired in May.
-    expect(cardBalance(events, 6, now)).toMatchObject({ stamps: 0, rewardsAvailable: 1 });
+    expect(cardBalance(events, 6, now)).toMatchObject({
+      stamps: 0,
+      rewardsAvailable: 1,
+      stampsEarned: 8,
+    });
   });
 
   it("doesn't let expired stamps count towards a reward", () => {
@@ -99,7 +109,7 @@ describe("cardBalance", () => {
   it("ignores reversed events", () => {
     const wrong = stamp("2026-11-02T10:00:00Z", 3);
     const events = [stamp("2026-11-01T10:00:00Z"), wrong, reversal("2026-11-02T10:05:00Z", wrong)];
-    expect(cardBalance(events, 6, now)).toMatchObject({ stamps: 1, visits: 1 });
+    expect(cardBalance(events, 6, now)).toMatchObject({ stamps: 1, visits: 1, stampsEarned: 1 });
   });
 
   it("flags a reversal that would leave a given reward uncovered", () => {

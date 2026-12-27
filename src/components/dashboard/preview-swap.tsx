@@ -20,7 +20,12 @@ export type PreviewPart = "theme" | "banner" | "identity" | "menu" | "loyalty" |
 
 import type { BrandingValues } from "@/merchant/forms";
 import type { GuestOptions } from "@/merchant/guest-options";
-type Draft = Partial<BrandingValues & GuestOptions>;
+import type { MenuItem } from "@/guest-api/types";
+import type { Language } from "@/guest/catalog";
+type Draft = Partial<BrandingValues & GuestOptions> & {
+  menuItems?: MenuItem[];
+  menuLanguage?: Language;
+};
 const DraftContext = createContext<{ draft: Draft; update: (next: Draft) => void }>({
   draft: {},
   update: () => {},

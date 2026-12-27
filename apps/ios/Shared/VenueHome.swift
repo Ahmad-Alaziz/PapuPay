@@ -298,11 +298,12 @@ private struct VenueStamps: View {
           ForEach(0..<goal, id: \.self) { index in
             ZStack {
               if index < balance {
-                if palette.isSweeto {
+                if palette.usesSweetoSeal {
                   Image("sweeto-pass-settled").resizable().scaledToFit()
                 } else {
-                  Circle().fill(palette.primary)
-                  Image(systemName: "checkmark").font(.headline).foregroundStyle(palette.ink)
+                  Circle().fill(palette.stampUsesLogo ? .white : palette.primary)
+                  (palette.stamp ?? Image(systemName: "checkmark")).resizable().scaledToFit()
+                    .padding(5).foregroundStyle(palette.onAccent)
                 }
               } else if index == goal - 1 {
                 Circle().fill(palette.primary)
@@ -428,23 +429,56 @@ struct VenueHeading: View {
   }
 }
 
+struct VenueMenuPrice: View {
+  let dish: GuestMenuDish
+  let palette: VenueGuestPalette
+
+  var body: some View {
+    let price = dish.price(palette.language)
+    if price != nil || dish.soldOut == true {
+      VStack(alignment: .leading, spacing: 5) {
+        if let price {
+          Text(price)
+            .font(.subheadline.weight(.bold)).monospacedDigit()
+        }
+        if dish.soldOut == true {
+          Text(
+            palette.language.text(
+              "Wyprzedane", "Sold out", "Распродано", "Розпродано", "نفدت الكمية")
+          )
+          .font(.caption.weight(.bold))
+          .foregroundStyle(palette.frosting)
+          .padding(.horizontal, 9)
+          .padding(.vertical, 4)
+          .background(palette.ink, in: .rect(cornerRadius: 9))
+        }
+      }
+      .fixedSize(horizontal: false, vertical: true)
+    }
+  }
+}
+
 struct VenueDessertTile: View {
   let photo: URL?
-  let title: String
-  let summary: String
+  let dish: GuestMenuDish
   let palette: VenueGuestPalette
   @Environment(\.dynamicTypeSize) private var typeSize
 
   var body: some View {
+    let words = dish.text(for: palette.language)
     VStack(alignment: .leading, spacing: 0) {
       if let photo {
         palette.peach.opacity(0.23)
           .frame(height: typeSize.isAccessibilitySize ? 210 : 124)
           .overlay {
-            AsyncImage(url: photo) { image in
-              image.resizable().scaledToFit()
-            } placeholder: {
-              ProgressView()
+            AsyncImage(url: photo) { phase in
+              if let image = phase.image {
+                image.resizable().scaledToFit().saturation(dish.soldOut == true ? 0.3 : 1)
+              } else if phase.error != nil {
+                Image(systemName: "fork.knife").font(.title2).foregroundStyle(palette.muted)
+              } else {
+                ProgressView()
+              }
             }
           }
           .clipped()
@@ -456,14 +490,17 @@ struct VenueDessertTile: View {
           .accessibilityHidden(true)
       }
       VStack(alignment: .leading, spacing: 5) {
-        Text(title)
+        Text(words.name)
           .font(
             palette.isSweeto
               ? .custom("Nunito-Black", size: 16, relativeTo: .headline)
               : palette.display(.headline)
           )
           .tracking(-0.35)
-        Text(summary).font(.caption.weight(.medium)).foregroundStyle(palette.muted)
+        VenueMenuPrice(dish: dish, palette: palette)
+        if !words.summary.isEmpty {
+          Text(words.summary).font(.caption.weight(.medium)).foregroundStyle(palette.muted)
+        }
       }
       .fixedSize(horizontal: false, vertical: true)
       .padding(13)
@@ -479,41 +516,84 @@ struct VenueDessertTile: View {
 
 struct VenueCardInstructions: View {
   let palette: VenueGuestPalette
-  let reward: String?
+  let rules: VenueGuestLoyalty?
+
+  private var language: GuestLanguage { palette.language }
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 18) {
+    VStack(alignment: .leading, spacing: 12) {
       step(
         "qrcode", palette.line,
-        palette.language.text(
-          "Pokaż kod przy kasie, żeby zebrać pieczątkę.",
-          "Show your code at checkout to collect a stamp.",
-          "Покажите код на кассе, чтобы получить отметку.",
-          "Покажіть код на касі, щоб отримати штамп.", "اعرض الرمز عند الدفع للحصول على ختم."))
+        language.text(
+          "Pokaż kod przy kasie.", "Show your code at checkout.",
+          "Покажите код на кассе.", "Покажіть код на касі.", "اعرض الرمز عند الدفع."),
+        detail: rules?.earningDescription(language))
       step(
         "gift.fill", palette.peach,
-        reward.flatMap { value in
-          guard !value.isEmpty else { return nil }
-          return palette.language.text(
-            "Nagroda za komplet", "Reward for a full card", "Награда за полную карту",
-            "Винагорода за повну картку", "مكافأة عند اكتمال البطاقة") + " · " + value
+        language.text(
+          "Nagroda za komplet", "Reward for a full card", "Награда за полную карту",
+          "Винагорода за повну картку", "مكافأة عند اكتمال البطاقة"),
+        detail: rules?.rewardName(language)
+          ?? language.text(
+            "Zapytaj obsługę o nagrodę.", "Ask staff about the reward.",
+            "Уточните награду у сотрудников.", "Запитайте про винагороду у персоналу.",
+            "اسأل الموظفين عن المكافأة."))
+      if let rules {
+        if rules.earnMethod != "PER_PURCHASE", let limit = rules.maxPerTransaction {
+          limitRow(
+            language.text(
+              "Limit pieczątek na zakup", "Stamp limit per purchase", "Лимит отметок за покупку",
+              "Ліміт штампів за покупку", "الحد الأقصى للأختام لكل عملية شراء"), limit)
         }
-          ?? palette.language.text(
-            "Zbierz komplet i odbierz nagrodę.",
-            "Fill your card and claim your reward.",
-            "Соберите все отметки и получите награду.",
-            "Зберіть усі штампи й отримайте винагороду.", "أكمل الأختام واستلم مكافأتك."))
+        if let limit = rules.maxPerDay {
+          limitRow(
+            language.text(
+              "Dzienny limit pieczątek", "Daily stamp limit", "Лимит отметок в день",
+              "Денний ліміт штампів", "الحد اليومي للأختام"), limit)
+        }
+        if let months = rules.expiryMonths {
+          limitRow(
+            language.text(
+              "Ważność pieczątek w miesiącach", "Stamp validity in months",
+              "Срок действия отметок в месяцах", "Термін дії штампів у місяцях",
+              "مدة صلاحية الأختام بالأشهر"), months)
+        }
+        if rules.requireReceipt == true {
+          Label(
+            language.text(
+              "Wymagany paragon", "Receipt required", "Нужен чек", "Потрібен чек",
+              "إيصال الشراء مطلوب"), systemImage: "doc.text"
+          )
+          .font(.subheadline.weight(.semibold))
+        }
+      }
     }
-    .padding(.vertical, 12)
+    .padding(.vertical, 6)
   }
 
-  private func step(_ symbol: String, _ tint: Color, _ text: String) -> some View {
+  private func limitRow(_ title: String, _ limit: Int) -> some View {
+    HStack {
+      Text(title).fixedSize(horizontal: false, vertical: true)
+      Spacer(minLength: 8)
+      Text(String(limit)).bold().monospacedDigit()
+    }
+    .font(.subheadline)
+    .accessibilityElement(children: .combine)
+  }
+
+  private func step(_ symbol: String, _ tint: Color, _ text: String, detail: String?) -> some View {
     HStack(spacing: 14) {
       Image(systemName: symbol).font(.system(size: 21, weight: .semibold))
-        .frame(width: 48, height: 48).background(tint, in: .circle).accessibilityHidden(true)
-      Text(text)
-        .font(.system(.body, design: .rounded, weight: .medium))
-        .fixedSize(horizontal: false, vertical: true)
+        .foregroundStyle(Papu.ink)
+        .frame(width: 44, height: 44).background(tint, in: .circle).accessibilityHidden(true)
+      VStack(alignment: .leading, spacing: 3) {
+        Text(text).font(.subheadline)
+        if let detail {
+          Text(detail).font(.system(.body, design: .rounded, weight: .semibold))
+        }
+      }
+      .fixedSize(horizontal: false, vertical: true)
     }
+    .accessibilityElement(children: .combine)
   }
 }

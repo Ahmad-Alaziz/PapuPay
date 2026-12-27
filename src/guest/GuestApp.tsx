@@ -39,7 +39,11 @@ const initialLanguage = (): Language => {
   } catch {
     /* Optional storage. */
   }
-  return navigator.language?.split("-")[0] === "ar" ? "ar" : "pl";
+  return (
+    (navigator.languages ?? [navigator.language])
+      .map((tag) => tag.split("-")[0].toLowerCase())
+      .find(isGuestLanguage) ?? "pl"
+  );
 };
 const reviewClick = (apiBase: string) => {
   void fetch(`${apiBase}/venue/review-click`, {
