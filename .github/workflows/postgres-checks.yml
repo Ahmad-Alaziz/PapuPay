@@ -82,6 +82,7 @@ jobs:
           SELECT count(*) FROM loyalty_cards;
           SELECT id, card_id, kind, stamps, reverses_id FROM loyalty_card_events ORDER BY sequence;
           SQL
+          done
           test "$(wc -l < "$RUNNER_TEMP/papupay_ci")" -gt 4
           cmp "$RUNNER_TEMP/papupay_ci" "$RUNNER_TEMP/papupay_restored"
       - run: npm run build
