@@ -15,14 +15,14 @@ import {
   guestAppearance,
   type GuestHomeBalance,
 } from "./GuestHome";
-import { isGuestLanguage, type Language } from "./catalog";
+import { initialLanguage, type Language } from "./catalog";
 import { copy } from "./copy";
 import { guestRequest, type LoyaltyCard, type VenueStatus } from "./api";
 import { Loyalty } from "./Loyalty";
 import { MenuReader } from "./MenuReader";
-import { parseRecoveryLink } from "./recovery-link";
+import { parseRecoveryLink, type RecoveryLink } from "./recovery-link";
 import { RestoreCard } from "./RestoreCard";
-import { guestPath, guestRoute, venueId, type View } from "./route";
+import { guestPath, guestRoute, type View } from "./route";
 import { VenueContext } from "./VenueContext";
 import { Wallet } from "./Wallet";
 import { Feedback, feedbackCopy } from "./Feedback";
@@ -30,21 +30,6 @@ import { Wifi } from "./Wifi";
 import "./destination-nav.css";
 
 const ease = [0.22, 1, 0.36, 1] as const;
-const initialLanguage = (): Language => {
-  const requested = new URLSearchParams(location.search).get("lang");
-  if (isGuestLanguage(requested)) return requested;
-  try {
-    const saved = localStorage.getItem("papupay-language");
-    if (isGuestLanguage(saved)) return saved;
-  } catch {
-    /* Optional storage. */
-  }
-  return (
-    (navigator.languages ?? [navigator.language])
-      .map((tag) => tag.split("-")[0].toLowerCase())
-      .find(isGuestLanguage) ?? "pl"
-  );
-};
 const reviewClick = (apiBase: string) => {
   void fetch(`${apiBase}/venue/review-click`, {
     method: "POST",
@@ -75,7 +60,7 @@ const Sheet = ({
 }: SheetProps) => {
   const ref = useRef<HTMLDialogElement>(null);
   const reduced = useReducedMotion();
-  useEffect(() => {
+  useLayoutEffect(() => {
     const dialog = ref.current;
     const old = document.body.style.overflow;
     const trigger = document.activeElement as HTMLElement | null;
@@ -116,10 +101,10 @@ const Sheet = ({
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
-      initial={{ opacity: 0, y: reduced ? 0 : 28 }}
+      initial={reduced ? false : { opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0, y: reduced ? 0 : 16 }}
-      transition={{ duration: 0.3, ease }}
+      transition={{ duration: reduced ? 0 : 0.22, ease }}
     >
       {navigation ?? (
         <button className="sweeto-close" type="button" aria-label={closeLabel} onClick={onClose}>
@@ -154,11 +139,17 @@ const GoogleMark = () => {
   );
 };
 
-export const GuestApp = () => {
+export const GuestApp = ({
+  venue,
+  initialRecovery,
+}: {
+  venue: VenueStatus;
+  initialRecovery: RecoveryLink | null;
+}) => {
   const [language, setLanguage] = useState(initialLanguage);
   const [view, setView] = useState<View>(() => guestRoute(location.pathname).view);
-  const [restoreLink, setRestoreLink] = useState(() =>
-    parseRecoveryLink(location.pathname, location.hash),
+  const [restoreLink, setRestoreLink] = useState(
+    () => parseRecoveryLink(location.pathname, location.hash) ?? initialRecovery,
   );
   useLayoutEffect(() => {
     const resolveLocation = (initial = false) => {
@@ -183,14 +174,12 @@ export const GuestApp = () => {
       window.removeEventListener("popstate", sync);
     };
   }, []);
-  const id = venueId(location.pathname);
-  const apiBase = id ? `/api/v/${id}` : null;
-  // Everything about the venue comes from the merchant dashboard, via the guest API.
-  const [venue, setVenue] = useState<VenueStatus | null>(null);
-  const [venueError, setVenueError] = useState(false);
-  const [balance, setBalance] = useState<GuestHomeBalance | null>(null);
+  const id = venue.id;
+  const apiBase = `/api/v/${id}`;
+  // An unknown balance must never look like an empty stamp card.
+  const [balance, setBalance] = useState<GuestHomeBalance | null | "failed" | "pending">("pending");
   const t = copy[language];
-  const venueName = venue?.name ?? "";
+  const venueName = venue.name;
   const titles: Record<View, string> = {
     home: venueName,
     menu: t.menuTitle,
@@ -205,23 +194,12 @@ export const GuestApp = () => {
   const screenTitle = titles[view];
   const parentView: View | undefined = history.state?.papupayParentView;
   const path = (next: Exclude<View, "missing">) => {
-    const base = id ? guestPath(next, id) : location.pathname;
+    const base = guestPath(next, id);
     const params = new URLSearchParams();
     if (new URLSearchParams(location.search).has("lang")) params.set("lang", language);
     const query = params.toString();
     return query ? `${base}?${query}` : base;
   };
-  useEffect(() => {
-    // No venue in the address: the render shows the "venue not found" screen.
-    if (!apiBase) return;
-    const controller = new AbortController();
-    void guestRequest<VenueStatus>(`${apiBase}/venue`, { signal: controller.signal })
-      .then(setVenue)
-      .catch(() => {
-        if (!controller.signal.aborted) setVenueError(true);
-      });
-    return () => controller.abort();
-  }, [apiBase]);
   useEffect(() => {
     document.documentElement.lang = language;
     document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
@@ -233,7 +211,7 @@ export const GuestApp = () => {
     }
   }, [language, screenTitle, venueName, view]);
   useEffect(() => {
-    if (view !== "home" || !apiBase || !venue || venue.features?.loyalty === false) return;
+    if (view !== "home" || venue.features?.loyalty === false) return;
     const controller = new AbortController();
     void guestRequest<{ card: LoyaltyCard | null }>(`${apiBase}/loyalty/card`, {
       signal: controller.signal,
@@ -247,7 +225,7 @@ export const GuestApp = () => {
         );
       })
       .catch(() => {
-        if (!controller.signal.aborted) setBalance(null);
+        if (!controller.signal.aborted) setBalance("failed");
       });
     return () => controller.abort();
   }, [apiBase, view, venue]);
@@ -298,18 +276,6 @@ export const GuestApp = () => {
     event.preventDefault();
     navigate(next);
   };
-  if (!id || !apiBase || !venue || venueError)
-    return (
-      <main className="sweeto-venue-status">
-        <h1>{venueError || !id ? t.missing : t.openingVenue}</h1>
-        <p>{venueError || !id ? t.missingText : ""}</p>
-        {venueError && (
-          <button className="sweeto-button" onClick={() => location.reload()}>
-            {t.retry}
-          </button>
-        )}
-      </main>
-    );
   const reviewUrl = venue.reviewUrl;
   const blocked =
     (view === "wifi" && (venue.features?.wifi === false || (!venue.wifi && !venue.wifiUrl))) ||
@@ -337,7 +303,7 @@ export const GuestApp = () => {
               onLanguageChange={changeLanguage}
               welcome={view === "home"}
             />
-            <AnimatePresence mode="wait">
+            <AnimatePresence initial={false} mode="wait">
               {view !== "home" && !blocked && (
                 <Sheet
                   key={view === "restore" ? "card" : view}

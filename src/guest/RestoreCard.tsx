@@ -1,3 +1,4 @@
+import { CardSkeleton } from "./GuestSkeleton";
 import { useEffect, useId, useRef, useState } from "react";
 import { ArrowRight, RefreshCw } from "papu-guest-icons";
 import type { Language } from "./catalog";
@@ -244,9 +245,10 @@ export const RestoreCard = ({ language, token, onRestored }: RestoreCardProps) =
 
   if (check.status === "loading")
     return (
-      <p className="sweeto-loading" role="status">
-        {t.loading}
-      </p>
+      <div className="venue-skeleton-loyalty" role="status">
+        <span className="sweeto-sr-only">{t.loading}</span>
+        <CardSkeleton />
+      </div>
     );
   return (
     <section className="papu-restore" aria-labelledby={heading}>

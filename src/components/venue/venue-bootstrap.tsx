@@ -1,35 +1,68 @@
-import { PapupayLogo } from "@/components/brand/papupay-logo";
+import { CardSkeleton } from "@/guest/GuestSkeleton";
 import type { VenueScreen } from "./venue-screens";
 export { venueScreens, type VenueScreen } from "./venue-screens";
 
-export interface VenueBootstrapProps {
-  screen: VenueScreen;
-  venue?: string;
-}
-
-/** Use a neutral lockup until the venue response supplies the current brand. */
-export const VenueBootstrap = ({ screen }: VenueBootstrapProps) => {
-  const home = screen === "home";
-  return (
-    <main className="venue-bootstrap" data-home={home ? "true" : undefined}>
-      {home && (
-        <div className="venue-bootstrap-lockup">
-          <PapupayLogo size={44} />
-        </div>
-      )}
-      <div className="venue-bootstrap-content">
-        {!home && <PapupayLogo size={28} className="venue-bootstrap-papu" />}
-        <h1>PapuPay</h1>
-        <noscript>
-          <p>
-            Włącz JavaScript, aby korzystać z karty lojalnościowej, menu i pozostałych funkcji
-            PapuPay.
-          </p>
-          <p lang="ar" dir="rtl">
-            فعّل JavaScript لاستخدام بطاقة الولاء والقائمة وبقية مزايا PapuPay.
-          </p>
-        </noscript>
+const HomeSkeleton = () => (
+  <>
+    <div className="venue-skeleton-cover">
+      <div className="venue-skeleton-header" />
+      <span>✦</span>
+    </div>
+    <div className="venue-skeleton-actions">
+      <div className="venue-skeleton-menu" />
+      <div className="venue-skeleton-ticket" />
+      <div className="venue-skeleton-services">
+        <div />
+        <div />
       </div>
-    </main>
-  );
-};
+    </div>
+  </>
+);
+
+const DestinationSkeleton = ({ screen }: { screen: VenueScreen }) => (
+  <>
+    <div className="venue-skeleton-nav">
+      <span />
+    </div>
+    {screen === "menu" ? (
+      <div className="venue-skeleton-catalog">
+        <div className="guest-skeleton-title" />
+        <div className="venue-skeleton-grid">
+          {[0, 1, 2, 3].map((n) => (
+            <div key={n}>
+              <div className="guest-skeleton-lines" />
+            </div>
+          ))}
+        </div>
+      </div>
+    ) : screen === "card" || screen === "restore" || screen === "wallet" ? (
+      <div className="venue-skeleton-loyalty">
+        <CardSkeleton />
+      </div>
+    ) : (
+      <div className="venue-skeleton-service">
+        <div className="guest-skeleton-title" />
+        <div className="guest-skeleton-lines" />
+      </div>
+    )}
+  </>
+);
+
+/** The static QR shell knows the destination but never guesses a venue's data. */
+export const VenueBootstrap = ({ screen }: { screen: VenueScreen }) => (
+  <main className="venue-bootstrap" data-screen={screen}>
+    <h1 className="venue-skeleton-label">PapuPay</h1>
+    <noscript>
+      <p>
+        Włącz JavaScript, aby korzystać z karty lojalnościowej, menu i pozostałych funkcji PapuPay.
+      </p>
+      <p lang="en">Enable JavaScript to open this venue.</p>
+      <p lang="ar" dir="rtl">
+        فعّل JavaScript لاستخدام بطاقة الولاء والقائمة وبقية مزايا PapuPay.
+      </p>
+    </noscript>
+    <div aria-busy="true" aria-hidden="true" className="venue-skeleton">
+      {screen === "home" ? <HomeSkeleton /> : <DestinationSkeleton screen={screen} />}
+    </div>
+  </main>
+);

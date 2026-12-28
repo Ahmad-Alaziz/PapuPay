@@ -1,0 +1,26 @@
+.venue-photo,
+.venue-skeleton-cover {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: clamp(265px, 43svh, 495px);
+  height: clamp(265px, calc(var(--guest-viewport-height, 100svh) * 0.44), 495px);
+  overflow: hidden;
+  background: var(--guest-green, #123c2d);
+  /* Same cubic curve as VenueWave in the native guest app. */
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 1000' preserveAspectRatio='none'%3E%3Cpath d='M0 0V956C290 1078 680 855 1000 972V0Z'/%3E%3C/svg%3E");
+  mask-size: 100% 100%;
+}
+@media (max-height: 800px) {
+  .venue-photo,
+  .venue-skeleton-cover {
+    height: clamp(
+      260px,
+      min(
+        calc(var(--guest-viewport-height, 100svh) * 0.44),
+        calc(var(--guest-viewport-height, 100svh) - 445px)
+      ),
+      385px
+    );
+  }
+}

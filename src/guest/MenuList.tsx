@@ -1,5 +1,5 @@
-import { ArrowUpRight } from "papu-guest-icons";
-import type { Ref } from "react";
+import { ArrowUpRight, Utensils } from "papu-guest-icons";
+import { useState, type Ref } from "react";
 import type { MenuItem } from "@/guest-api/types";
 import { formatMenuPrice, menuSections } from "@/lib/menu";
 import type { Language } from "./catalog";
@@ -45,6 +45,36 @@ export const MenuPrice = ({ dish, language }: { dish: MenuItem; language: Langua
   );
 };
 
+/** Reserve the photo's space and keep the dish readable even when its upload fails. */
+export const MenuPhoto = ({ src, detail = false }: { src: string; detail?: boolean }) => {
+  const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  return (
+    <span
+      className={
+        detail ? "papu-menu-photo papu-menu-detail-frame" : "papu-menu-photo papu-menu-thumbnail"
+      }
+      aria-hidden="true"
+      data-status={status}
+    >
+      {status === "error" ? (
+        <Utensils className="papu-menu-photo-fallback" size={32} />
+      ) : (
+        // eslint-disable-next-line @next/next/no-img-element -- venue uploads from Storage
+        <img
+          className={detail ? "papu-menu-detail-photo" : undefined}
+          src={src}
+          alt=""
+          decoding="async"
+          loading={detail ? "eager" : "lazy"}
+          onLoad={() => setStatus("ready")}
+          onError={() => setStatus("error")}
+        />
+      )}
+      {!detail && <ArrowUpRight size={16} />}
+    </span>
+  );
+};
+
 interface MenuListProps {
   items: MenuItem[];
   language: Language;
@@ -81,20 +111,7 @@ export const MenuList = ({ items, language, heading, register, onOpen }: MenuLis
                   aria-labelledby={dish.id + "-title"}
                   onClick={(event) => onOpen?.(dish, event.currentTarget)}
                 >
-                  {dish.photoUrl && (
-                    <span className="papu-menu-thumbnail">
-                      {/* eslint-disable-next-line @next/next/no-img-element -- venue uploads from Storage */}
-                      <img
-                        src={dish.photoUrl}
-                        alt=""
-                        width={589}
-                        height={440}
-                        decoding="async"
-                        loading="lazy"
-                      />
-                      <ArrowUpRight size={16} aria-hidden="true" />
-                    </span>
-                  )}
+                  {dish.photoUrl && <MenuPhoto key={dish.photoUrl} src={dish.photoUrl} />}
                   <span className="papu-dessert-info">
                     <span id={dish.id + "-title"} className="papu-menu-item-heading">
                       <strong dir="auto">{name}</strong>

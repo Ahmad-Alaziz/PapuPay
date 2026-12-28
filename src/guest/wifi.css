@@ -184,3 +184,16 @@
 .papu-wifi-qr figcaption {
   max-width: 30ch;
 }
+
+.papu-wifi-pending .papu-wifi-network span {
+  display: inline-block;
+  margin-top: 6px;
+  width: 52%;
+  height: 22px;
+  background: currentColor;
+  opacity: 0.15;
+  border-radius: 12px;
+}
+.papu-wifi-pending .guest-skeleton-lines {
+  padding: 26px 20px 70px;
+}

@@ -38,34 +38,35 @@ test("the business-card QR opens a stand-alone web demo without a live venue red
 });
 
 test("venue QR and page links render the browser fallback while the app loads", async () => {
-  for (const [path, title] of [
-    ["/go/cafe-lumi", "PapuPay"],
-    ["/go/cafe-lumi/table", "PapuPay"],
-    ["/go/cafe-lumi/menu", "PapuPay"],
-    ["/go/cafe-lumi/counter", "PapuPay"],
-    ["/v/cafe-lumi", "PapuPay"],
-    ["/v/cafe-lumi/reviews", "PapuPay"],
-    ["/v/cafe-lumi/feedback", "PapuPay"],
-    ["/v/cafe-lumi/wifi", "PapuPay"],
-    ["/v/another-venue", "PapuPay"],
+  for (const [path, screen] of [
+    ["/go/cafe-lumi", "home"],
+    ["/go/cafe-lumi/table", "home"],
+    ["/go/cafe-lumi/menu", "menu"],
+    ["/go/cafe-lumi/counter", "card"],
+    ["/v/cafe-lumi", "home"],
+    ["/v/cafe-lumi/card", "card"],
+    ["/v/cafe-lumi/menu", "menu"],
+    ["/v/cafe-lumi/wallet", "wallet"],
+    ["/v/cafe-lumi/restore", "restore"],
+    ["/v/cafe-lumi/reviews", "reviews"],
+    ["/v/cafe-lumi/feedback", "feedback"],
+    ["/v/cafe-lumi/wifi", "wifi"],
+    ["/v/another-venue", "home"],
   ]) {
     const response = await request(path, {
       headers: { "Accept-Language": "en" },
     });
     assert.equal(response.status, 200, path);
     const html = await response.text();
-    assert.match(html, new RegExp(`<h1[^>]*>${title}</h1>`), path);
+    assert.match(html, /<h1[^>]*>PapuPay<\/h1>/, path);
     assert.match(html, /app-clip-bundle-id=com\.papupay\.app\.Clip/, path);
-    // A venue's home shows the PapuPay lockup while the app loads.
-    if (["/go/cafe-lumi/table", "/v/cafe-lumi", "/v/another-venue"].includes(path)) {
-      assert.match(html, /class="venue-bootstrap-lockup"/, path);
-    }
-  }
-
-  for (const path of ["/v/cafe-lumi/wallet", "/v/cafe-lumi/restore"]) {
-    const response = await request(path);
-    assert.equal(response.status, 200, path);
-    assert.match(await response.text(), /venue-bootstrap/, path);
+    assert.match(html, new RegExp(`class="venue-bootstrap" data-screen="${screen}"`), path);
+    assert.match(html, /role="status"/, path);
+    assert.match(html, /<noscript>/, path);
+    assert.doesNotMatch(html, /papu-launch-film/, path);
+    if (screen === "menu") assert.match(html, /venue-skeleton-grid/, path);
+    if (screen === "card") assert.match(html, /guest-skeleton-pass/, path);
+    if (screen === "home") assert.match(html, /venue-skeleton-cover/, path);
   }
   // The web app's checkout simulation is gone; stamping happens at the dashboard's Counter.
   assert.equal((await request("/v/cafe-lumi/test")).status, 404);

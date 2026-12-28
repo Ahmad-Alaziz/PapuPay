@@ -1,11 +1,39 @@
 import SwiftUI
 
+enum HomeStampState { case loading, ready, unavailable }
+
+/// Keep the structure visible during a network read without exposing fake controls.
+struct VenueSkeleton: ViewModifier {
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  var label: String? = nil
+
+  func body(content: Content) -> some View {
+    Group {
+      if reduceMotion {
+        content
+      } else {
+        content.phaseAnimator([false, true]) { view, dimmed in
+          view.opacity(dimmed ? 0.68 : 1)
+        } animation: { _ in
+          .easeInOut(duration: 1.15)
+        }
+      }
+    }
+    .allowsHitTesting(false)
+    .accessibilityElement(children: .ignore)
+    .accessibilityLabel(label ?? "")
+    .accessibilityHidden(label == nil)
+  }
+}
+
 /// One venue experience for the installed app and its App Clip.
 struct VenueHome<Header: View, Cover: View, Footer: View>: View {
   let palette: VenueGuestPalette
+  let loading: Bool
   let hasPhoto: Bool
   let hasMenu: Bool
   let stamps: VenueLoyaltyCard?
+  let stampState: HomeStampState
   let goal: Int?
   let programUnavailable: Bool
   let caption: String
@@ -74,9 +102,13 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
           }
           VStack(spacing: 10) {
             VStack(spacing: 14) {
-              if hasMenu { menuButton }
-              if hasLoyalty && (stamps != nil || !programUnavailable) { loyaltyButton }
-              if hasWifi || hasFeedback || openReview != nil { services }
+              if loading {
+                actionSkeleton
+              } else {
+                if hasMenu { menuButton }
+                if hasLoyalty && (stamps != nil || !programUnavailable) { loyaltyButton }
+                if hasWifi || hasFeedback || openReview != nil { services }
+              }
             }
             .buttonStyle(GuestActionPress(prominent: true, cornerRadius: 24))
             .padding(.horizontal, 19)
@@ -110,6 +142,22 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
       palette.forest.frame(height: 110).ignoresSafeArea(.container, edges: .top)
     }
     .background(palette.paper.ignoresSafeArea())
+  }
+
+  private var actionSkeleton: some View {
+    let tiles =
+      typeSize.isAccessibilitySize
+      ? AnyLayout(VStackLayout(spacing: 12)) : AnyLayout(HStackLayout(spacing: 12))
+    return VStack(spacing: 14) {
+      RoundedRectangle(cornerRadius: 26).frame(height: 64)
+      RoundedRectangle(cornerRadius: 24).frame(height: 129)
+      tiles {
+        RoundedRectangle(cornerRadius: 22).frame(height: 110)
+        RoundedRectangle(cornerRadius: 22).frame(height: 110)
+      }
+    }
+    .foregroundStyle(palette.ink.opacity(0.095))
+    .modifier(VenueSkeleton(label: palette.loadingVenue))
   }
 
   private var menuButton: some View {
@@ -151,7 +199,12 @@ struct VenueHome<Header: View, Cover: View, Footer: View>: View {
           Text(caption).font(.system(.subheadline, design: .rounded, weight: .medium))
             .foregroundStyle(palette.frosting.opacity(0.86))
             .contentTransition(reduceMotion ? .identity : .numericText())
-          if let target = stamps?.goal ?? goal, target > 0 {
+          if stampState == .loading {
+            Capsule().fill(palette.frosting.opacity(0.16))
+              .frame(maxWidth: 168).frame(height: 19)
+              .padding(.vertical, 10)
+              .modifier(VenueSkeleton())
+          } else if stampState == .ready, let target = stamps?.goal ?? goal, target > 0 {
             VenueStamps(balance: stamps?.stamps ?? 0, goal: target, palette: palette)
               .padding(.top, 8)
           }
@@ -343,6 +396,23 @@ private struct VenueWave: Shape {
   }
 }
 
+/// A continuous field of colour behind both the loading and downloaded photo.
+struct VenuePhotoBackdrop: View {
+  let palette: VenueGuestPalette
+
+  var body: some View {
+    palette.forest.overlay {
+      EllipticalGradient(
+        colors: [.black.opacity(0.54), .clear],
+        center: UnitPoint(x: 0.46, y: 0.65), endRadiusFraction: 0.82)
+    }.overlay {
+      EllipticalGradient(
+        colors: [palette.peach.opacity(0.08), .clear],
+        center: UnitPoint(x: 0.7, y: 0.76), endRadiusFraction: 0.56)
+    }
+  }
+}
+
 struct VenuePhotoCover: View {
   let palette: VenueGuestPalette
   let photo: Image
@@ -354,34 +424,33 @@ struct VenuePhotoCover: View {
       let size = frame.size
       let side = min(size.width, size.height * 0.94)
       ZStack {
-        palette.forest
-        photo.resizable().scaledToFill()
-          .frame(width: size.width, height: size.height)
-          .blur(radius: 19).opacity(0.65)
-          .mask(
-            LinearGradient(
-              stops: [.init(color: .clear, location: 0.22), .init(color: .black, location: 0.6)],
-              startPoint: .top, endPoint: .bottom))
+        VenuePhotoBackdrop(palette: palette)
+        // The soft perimeter blends one sharp photo into the venue colour.
         photo.resizable().scaledToFill()
           .frame(width: side, height: side)
-          .mask(
-            LinearGradient(
+          .mask {
+            let center = UnitPoint(x: 0.5, y: 0.55)
+            RadialGradient(
               stops: [
-                .init(color: .clear, location: 0), .init(color: .black, location: 0.07),
-                .init(color: .black, location: 0.93), .init(color: .clear, location: 1),
-              ], startPoint: .leading, endPoint: .trailing)
-          )
-          .mask(
-            LinearGradient(
-              stops: [
-                .init(color: .clear, location: 0.194),
-                .init(color: .black, location: 0.28),
-                .init(color: .black, location: 0.94),
+                .init(color: .black, location: 0.73),
+                .init(color: .black.opacity(0.94), location: 0.83),
+                .init(color: .black.opacity(0.4), location: 0.94),
                 .init(color: .clear, location: 1),
-              ],
-              startPoint: .top, endPoint: .bottom)
-          )
-          .offset(y: (size.height - side) / 2 + 11)
+              ], center: center, startRadius: 0, endRadius: side * 0.5
+            )
+            .scaleEffect(x: 1, y: 1.46, anchor: center)
+          }
+          .mask {
+            LinearGradient(
+              stops: [
+                .init(color: .clear, location: 0.19),
+                .init(color: .black.opacity(0.24), location: 0.225),
+                .init(color: .black, location: 0.30),
+                .init(color: .black, location: 0.90),
+                .init(color: .clear, location: 1),
+              ], startPoint: .top, endPoint: .bottom)
+          }
+          .offset(y: (size.height - side) / 2 + side * 0.03)
         ForEach(0..<3) { index in
           Image(systemName: "sparkle")
             .font(.system(size: [24, 13, 23][index], weight: .black))
@@ -396,7 +465,7 @@ struct VenuePhotoCover: View {
       .clipped()
     }
     .onAppear {
-      withAnimation(reduceMotion ? nil : .spring(duration: 0.6, bounce: 0.35).delay(1.05)) {
+      withAnimation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.2)) {
         arrived = true
       }
     }
@@ -458,6 +527,27 @@ struct VenueMenuPrice: View {
   }
 }
 
+struct VenueDishPhoto: View {
+  let url: URL
+  let palette: VenueGuestPalette
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    AsyncImage(
+      url: url,
+      transaction: Transaction(animation: reduceMotion ? nil : .easeOut(duration: 0.18))
+    ) { phase in
+      if let image = phase.image {
+        image.resizable().scaledToFit()
+      } else if phase.error != nil {
+        Image(systemName: "fork.knife").font(.title2).foregroundStyle(palette.muted)
+      } else {
+        palette.ink.opacity(0.09).modifier(VenueSkeleton())
+      }
+    }
+  }
+}
+
 struct VenueDessertTile: View {
   let photo: URL?
   let dish: GuestMenuDish
@@ -471,15 +561,8 @@ struct VenueDessertTile: View {
         palette.peach.opacity(0.23)
           .frame(height: typeSize.isAccessibilitySize ? 210 : 124)
           .overlay {
-            AsyncImage(url: photo) { phase in
-              if let image = phase.image {
-                image.resizable().scaledToFit().saturation(dish.soldOut == true ? 0.3 : 1)
-              } else if phase.error != nil {
-                Image(systemName: "fork.knife").font(.title2).foregroundStyle(palette.muted)
-              } else {
-                ProgressView()
-              }
-            }
+            VenueDishPhoto(url: photo, palette: palette)
+              .saturation(dish.soldOut == true ? 0.3 : 1)
           }
           .clipped()
           .overlay(alignment: .bottomTrailing) {

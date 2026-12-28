@@ -1,3 +1,4 @@
+import { CardSkeleton } from "./GuestSkeleton";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "papu-guest-motion/react";
 import { ArrowRight, Check, Gift, MoreHorizontal, RefreshCw, WalletCards } from "papu-guest-icons";
@@ -513,9 +514,10 @@ export const Loyalty = ({ language }: { language: Language }) => {
       aria-label={useFlipCard && status === "loading" && !card ? labels.paperTitle : undefined}
     >
       {useFlipCard && status === "loading" && !card ? (
-        <p role="status" className="sweeto-loading">
-          {t.loading}
-        </p>
+        <div role="status">
+          <span className="sweeto-sr-only">{t.loading}</span>
+          <CardSkeleton />
+        </div>
       ) : card ? (
         <div key="card">
           <div

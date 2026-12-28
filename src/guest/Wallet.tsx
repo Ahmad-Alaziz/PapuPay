@@ -121,10 +121,13 @@ export const Wallet = ({ language }: { language: Language }) => {
     apiBase: string;
     result: WalletAvailability | "loading" | "error" | "unavailable";
   }>();
-  const [preview, setPreview] = useState<{
-    apiBase: string;
-    card: LoyaltyCard | null;
-  }>();
+  const [preview, setPreview] = useState<
+    | {
+        apiBase: string;
+        card: LoyaltyCard | null;
+      }
+    | "failed"
+  >();
   const [attempt, setAttempt] = useState(0);
   const [handoff, setHandoff] = useState(false);
   const handoffTimeout = useRef<number | undefined>(undefined);
@@ -158,7 +161,9 @@ export const Wallet = ({ language }: { language: Language }) => {
       .then((result) => {
         if (!signal.aborted) setPreview({ apiBase, card: result.card });
       })
-      .catch(() => {});
+      .catch(() => {
+        if (!signal.aborted) setPreview("failed");
+      });
 
     return () => controller.abort();
   }, [apiBase, attempt]);
@@ -166,14 +171,15 @@ export const Wallet = ({ language }: { language: Language }) => {
   const result = wallet?.apiBase === apiBase ? wallet.result : "loading";
   const providers = typeof result === "object" ? result : null;
   const status = typeof result === "string" ? result : result.status;
-  const card = preview?.apiBase === apiBase ? preview.card : null;
+  const loaded = preview && preview !== "failed" && preview.apiBase === apiBase;
+  const card = loaded ? preview.card : null;
   const appleDevice = canOpenAppleWallet(navigator.userAgent);
   const googleReady = providers?.googleStatus === "ready";
   const android = /Android/i.test(navigator.userAgent);
   const applePass = android ? null : providers?.passUrl;
   const canSave = Boolean(applePass) || googleReady;
   const requiresCard = status === "requires_card" || providers?.googleStatus === "requires_card";
-  const cardNeeded = requiresCard || (!canSave && preview?.apiBase === apiBase && !card);
+  const cardNeeded = requiresCard || (!canSave && loaded && !card);
   const canRetry =
     !canSave &&
     !requiresCard &&
@@ -190,7 +196,11 @@ export const Wallet = ({ language }: { language: Language }) => {
       <header className="papu-flow-heading papu-wallet-heading">
         <h2 id="wallet-title">{t.title}</h2>
       </header>
-      {venue.id === "sweeto" ? (
+      {!preview ? (
+        <div className="guest-skeleton-pass" role="status">
+          <span className="sweeto-sr-only">{t.loading}</span>
+        </div>
+      ) : preview === "failed" ? null : venue.id === "sweeto" ? (
         <div role="group" aria-label={t.preview}>
           {card ? (
             <SweetoMemberCard
@@ -269,7 +279,7 @@ export const Wallet = ({ language }: { language: Language }) => {
         </div>
       )}
 
-      {status === "loading" && (
+      {preview && status === "loading" && (
         <p className="sweeto-wallet-note" role="status">
           {t.loading}
         </p>

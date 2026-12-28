@@ -5,6 +5,76 @@ import PassKit
 import SwiftUI
 import UIKit
 
+struct VenueMenuSkeleton: View {
+  let palette: VenueGuestPalette
+  var document = false
+  @Environment(\.dynamicTypeSize) private var typeSize
+
+  var body: some View {
+    let columns = Array(
+      repeating: GridItem(.flexible(), spacing: 12),
+      count: typeSize.isAccessibilitySize ? 1 : 2)
+    let language = palette.language
+    ScrollView {
+      VStack(alignment: .leading, spacing: 18) {
+        VenueHeading(
+          title: language.text("Menu", "Menu", "Меню", "Меню", "قائمة الطعام"),
+          subtitle: nil, palette: palette)
+        Group {
+          if document {
+            RoundedRectangle(cornerRadius: 16).aspectRatio(0.71, contentMode: .fit)
+          } else {
+            LazyVGrid(columns: columns, spacing: 14) {
+              ForEach(0..<4) { _ in
+                VStack(alignment: .leading, spacing: 0) {
+                  Rectangle().frame(height: typeSize.isAccessibilitySize ? 210 : 124)
+                  VStack(alignment: .leading, spacing: 10) {
+                    Capsule().frame(height: 15)
+                    Capsule().frame(maxWidth: 55).frame(height: 11)
+                    Capsule().frame(maxWidth: 94).frame(height: 10)
+                  }
+                  .padding(13)
+                }
+                .background(palette.surface)
+                .clipShape(.rect(cornerRadius: 22))
+              }
+            }
+          }
+        }
+        .foregroundStyle(palette.ink.opacity(0.095))
+        .modifier(
+          VenueSkeleton(
+            label: language.text(
+              "Wczytywanie menu…", "Loading menu…", "Загрузка меню…", "Завантажуємо меню…",
+              "جارٍ تحميل القائمة…")))
+      }
+      .padding(20)
+      .frame(maxWidth: 620, alignment: .leading)
+      .frame(maxWidth: .infinity)
+    }
+    .background(palette.paper.ignoresSafeArea())
+  }
+}
+
+struct VenueFeatureSkeleton: View {
+  let palette: VenueGuestPalette
+
+  var body: some View {
+    VStack(alignment: .leading, spacing: 15) {
+      Circle().frame(width: 60, height: 60)
+      Capsule().frame(maxWidth: 165).frame(height: 24)
+      Capsule().frame(height: 12)
+      Capsule().frame(maxWidth: 204).frame(height: 12)
+    }
+    .foregroundStyle(palette.ink.opacity(0.095))
+    .modifier(VenueSkeleton(label: palette.loadingVenue))
+    .padding(20)
+    .frame(maxWidth: 520, alignment: .leading)
+    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    .background(palette.paper.ignoresSafeArea())
+  }
+}
+
 struct VenueDessertMenu: View {
   let original: URL?
   let language: GuestLanguage
@@ -124,11 +194,7 @@ struct VenueDessertMenu: View {
           .frame(height: dessert.photoUrl == nil ? 48 : 227)
           .overlay {
             if let url = venue.imageURL(dessert.photoUrl) {
-              AsyncImage(url: url) { image in
-                image.resizable().scaledToFit()
-              } placeholder: {
-                ProgressView()
-              }
+              VenueDishPhoto(url: url, palette: palette)
             }
           }
           .clipShape(.rect(cornerRadius: 24))
@@ -224,10 +290,13 @@ struct VenueImageMenu: View {
             )
             .foregroundStyle(palette.muted)
           } else {
-            ProgressView(
-              language.text(
-                "Wczytywanie menu…", "Loading menu…", "Загрузка меню…", "Завантажуємо меню…",
-                "جارٍ تحميل القائمة…"))
+            RoundedRectangle(cornerRadius: 16).fill(palette.ink.opacity(0.095))
+              .aspectRatio(0.71, contentMode: .fit)
+              .modifier(
+                VenueSkeleton(
+                  label: language.text(
+                    "Wczytywanie menu…", "Loading menu…", "Загрузка меню…", "Завантажуємо меню…",
+                    "جارٍ تحميل القائمة…")))
           }
         }
         Link(destination: image) {
@@ -297,12 +366,7 @@ struct VenuePDFMenu: View {
               "Попросіть меню в персоналу.", "اطلب القائمة من الموظفين."))
         )
       } else {
-        ProgressView(
-          language.text(
-            "Wczytywanie menu…", "Loading menu…", "Загрузка меню…", "Завантажуємо меню…",
-            "جارٍ تحميل القائمة…")
-        )
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        VenueMenuSkeleton(palette: palette, document: true)
       }
     }
     .foregroundStyle(palette.ink)
@@ -443,6 +507,20 @@ struct VenueLoyaltyView: View {
     language.text(pl, en, ru, uk, ar)
   }
 
+  private var cardSkeleton: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      Capsule().frame(maxWidth: 168).frame(height: 28).padding(.vertical, 9)
+      RoundedRectangle(cornerRadius: 26).frame(height: 272)
+      RoundedRectangle(cornerRadius: 20).frame(height: 54)
+    }
+    .foregroundStyle(palette.ink.opacity(0.095))
+    .modifier(
+      VenueSkeleton(
+        label: t(
+          "Wczytywanie karty…", "Loading your card…", "Загрузка карты…", "Завантажуємо картку…",
+          "جارٍ تحميل بطاقتك…")))
+  }
+
   var body: some View {
     ScrollView {
       VStack(alignment: .leading, spacing: 15) {
@@ -488,7 +566,7 @@ struct VenueLoyaltyView: View {
                   "Цей заклад зараз не видає нових карток.",
                   "هذا المكان لا يصدر بطاقات جديدة حالياً.")))
           } else if program == nil {
-            ProgressView()
+            cardSkeleton
           } else {
             Group {
               membership(nil)
@@ -507,11 +585,7 @@ struct VenueLoyaltyView: View {
             }
           }
         } else {
-          ProgressView(
-            t(
-              "Wczytywanie karty…", "Loading your card…", "Загрузка карты…", "Завантажуємо картку…",
-              "جارٍ تحميل بطاقتك…")
-          )
+          cardSkeleton
         }
       }
       .padding(.horizontal, 20)

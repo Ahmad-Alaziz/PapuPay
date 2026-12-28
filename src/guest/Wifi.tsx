@@ -201,9 +201,13 @@ export const Wifi = ({ language }: { language: Language }) => {
             </button>
           </div>
         ) : result === undefined ? (
-          <p className="papu-wifi-empty" role="status">
-            {t.loading}
-          </p>
+          <div className="papu-wifi-pending" role="status">
+            <span className="sweeto-sr-only">{t.loading}</span>
+            <div className="papu-wifi-network" aria-hidden="true">
+              <span />
+            </div>
+            <div className="guest-skeleton-lines" aria-hidden="true" />
+          </div>
         ) : result === null ? (
           <p className="papu-wifi-empty">{t.unavailable}</p>
         ) : (

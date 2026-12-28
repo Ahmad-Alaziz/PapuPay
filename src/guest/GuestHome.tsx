@@ -98,7 +98,7 @@ type Destination = Exclude<View, "missing">;
 interface GuestHomeProps {
   venue: GuestHomeVenue;
   language: Language;
-  balance: GuestHomeBalance | null;
+  balance: GuestHomeBalance | null | "pending" | "failed";
   path?: (view: Destination) => string;
   onRoute?: (event: MouseEvent<HTMLAnchorElement>, view: Destination) => void;
   onReview?: () => void;
@@ -143,9 +143,9 @@ interface VenueMarkProps {
 }
 
 export const VenueMark = ({ venue, onPhoto = false }: VenueMarkProps) => {
-  const [unavailable, setUnavailable] = useState<string>();
+  const [mark, setMark] = useState<{ src: string; failed: boolean }>();
   const logo = onPhoto ? venue.logoWhiteUrl || venue.logoUrl : venue.logoUrl;
-  return logo && unavailable !== logo ? (
+  return logo && !(mark?.src === logo && mark.failed) ? (
     <img
       className="sweeto-venue-mark"
       data-custom-logo
@@ -153,7 +153,9 @@ export const VenueMark = ({ venue, onPhoto = false }: VenueMarkProps) => {
       alt={venue.name}
       width="398"
       height="63"
-      onError={() => setUnavailable(logo)}
+      data-pending={mark?.src !== logo || undefined}
+      onLoad={() => setMark({ src: logo, failed: false })}
+      onError={() => setMark({ src: logo, failed: true })}
     />
   ) : (
     <span className="sweeto-venue-wordmark">{venue.name}</span>
@@ -218,7 +220,7 @@ const HomeAction = ({
 export const GuestHome = ({
   venue,
   language,
-  balance,
+  balance: result,
   path,
   onRoute,
   onReview,
@@ -227,9 +229,12 @@ export const GuestHome = ({
   welcome = false,
   wrapPart = (_part, _value, node) => node,
 }: GuestHomeProps) => {
+  const balance = typeof result === "string" ? null : result;
   const t = copy[language];
   const headingId = useId();
-  const photo = venue.photoUrl;
+  const [cover, setCover] = useState<{ src: string; failed: boolean }>();
+  const photo = cover?.failed && cover.src === venue.photoUrl ? null : venue.photoUrl;
+  const loadingPhoto = photo && cover?.src !== photo;
   const reviewUrl = venue.features?.reviews === false ? null : venue.reviewUrl;
   const showMenu =
     venue.features?.menu !== false &&
@@ -327,11 +332,9 @@ export const GuestHome = ({
             <section
               className="venue-photo"
               data-mode={venue.bannerMode ?? "full"}
+              data-waiting={loadingPhoto || undefined}
               aria-labelledby={headingId}
             >
-              {photo && venue.bannerMode !== "cutout" && (
-                <img className="venue-blur" alt="" src={photo} aria-hidden="true" />
-              )}
               {photo && (
                 <img
                   className="venue-image"
@@ -340,7 +343,10 @@ export const GuestHome = ({
                   alt=""
                   width="1200"
                   height="1200"
-                  fetchPriority="high"
+                  fetchPriority={welcome ? "high" : "low"}
+                  data-pending={loadingPhoto || undefined}
+                  onLoad={() => setCover({ src: photo, failed: false })}
+                  onError={() => setCover({ src: photo, failed: true })}
                   draggable={false}
                 />
               )}
@@ -366,32 +372,42 @@ export const GuestHome = ({
                   label={!balance ? t.openCard : t.homeCard}
                   destination="card"
                   detail={
-                    balance
-                      ? balance.rewardAvailable
-                        ? t.homeReward
-                        : `${balance.stamps} ${t.from} ${balance.goal} ${t.progress}`
-                      : t.cardNote
+                    result === "pending"
+                      ? undefined
+                      : balance
+                        ? balance.rewardAvailable
+                          ? t.homeReward
+                          : `${balance.stamps} ${t.from} ${balance.goal} ${t.progress}`
+                        : t.cardNote
                   }
                   href={path?.("card")}
                   onClick={(event) => onRoute?.(event, "card")}
                   pullable
                 >
-                  {goal && goal <= 12 && (
-                    <span className="venue-progress" aria-hidden>
-                      {Array.from({ length: goal }, (_, i) => (
-                        <span key={i} data-earned={i < (balance?.stamps ?? 0) || undefined}>
-                          {i < (balance?.stamps ?? 0) ? (
-                            icon ? (
-                              <EarnedStamp icon={icon} logoUrl={venue.logoUrl} />
-                            ) : (
-                              <PapupayLogo variant="mark" size={18} />
-                            )
-                          ) : i === goal - 1 ? (
-                            <Gift size={16} />
-                          ) : null}
-                        </span>
-                      ))}
+                  {result === "pending" ? (
+                    <span className="venue-balance-pending" role="status">
+                      <span className="sweeto-sr-only">{t.loading}</span>
                     </span>
+                  ) : (
+                    result !== "failed" &&
+                    goal &&
+                    goal <= 12 && (
+                      <span className="venue-progress" aria-hidden>
+                        {Array.from({ length: goal }, (_, i) => (
+                          <span key={i} data-earned={i < (balance?.stamps ?? 0) || undefined}>
+                            {i < (balance?.stamps ?? 0) ? (
+                              icon ? (
+                                <EarnedStamp icon={icon} logoUrl={venue.logoUrl} />
+                              ) : (
+                                <PapupayLogo variant="mark" size={18} />
+                              )
+                            ) : i === goal - 1 ? (
+                              <Gift size={16} />
+                            ) : null}
+                          </span>
+                        ))}
+                      </span>
+                    )
                   )}
                 </HomeAction>,
               )}

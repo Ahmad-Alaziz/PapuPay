@@ -2,7 +2,7 @@ import { FileText, X } from "papu-guest-icons";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MenuItem as Dessert } from "@/guest-api/types";
 import type { Language } from "./catalog";
-import { localizedDish, MenuList, MenuPrice } from "./MenuList";
+import { localizedDish, MenuList, MenuPhoto, MenuPrice } from "./MenuList";
 import { copy as guestCopy } from "./copy";
 
 const copy = {
@@ -42,7 +42,11 @@ const dessertFromHistory = (desserts: Dessert[]) => {
     : undefined;
 };
 
+const thumbnailRect = (button?: HTMLButtonElement) =>
+  button?.querySelector('.papu-menu-thumbnail[data-status="ready"] img')?.getBoundingClientRect();
+
 const liftThumbnail = (dialog: HTMLDialogElement, target: HTMLImageElement, origin: DOMRect) => {
+  if (!target.complete || !target.naturalWidth) return;
   const preferences = window.matchMedia(motionPreference);
   if (!origin.width || !origin.height || preferences.matches || !target.animate) return;
   const destination = target.getBoundingClientRect();
@@ -115,8 +119,15 @@ const DessertDetail = ({
     dialog.showModal();
     close.current?.focus({ preventScroll: true });
     const image = dialog.querySelector<HTMLImageElement>(".papu-menu-detail-photo");
-    const stop = image && origin ? liftThumbnail(dialog, image, origin) : undefined;
+    // A cached image may still be decoding when the dialog mounts.
+    let stop: (() => void) | undefined;
+    const lift = () => {
+      if (image && origin) stop = liftThumbnail(dialog, image, origin);
+    };
+    if (image?.complete) lift();
+    else if (origin) image?.addEventListener("load", lift, { once: true });
     return () => {
+      image?.removeEventListener("load", lift);
       stop?.();
       dialog.close();
       focus.current();
@@ -155,15 +166,7 @@ const DessertDetail = ({
             <X size={20} aria-hidden="true" />
           </button>
         </div>
-        {dessert.photoUrl && (
-          <img
-            className="papu-menu-detail-photo"
-            src={dessert.photoUrl ?? undefined}
-            alt=""
-            width={589}
-            height={440}
-          />
-        )}
+        {dessert.photoUrl && <MenuPhoto key={dessert.photoUrl} src={dessert.photoUrl} detail />}
         <h2 id="papu-menu-detail-title" className="papu-menu-detail-title">
           {name}
         </h2>
@@ -232,15 +235,7 @@ export const DessertCatalog = ({
       closing.current = false;
       const dessert = dessertFromHistory(desserts);
       setPresentation(
-        dessert
-          ? {
-              dessert,
-              origin: triggers.current
-                .get(dessert.id)
-                ?.querySelector("img")
-                ?.getBoundingClientRect(),
-            }
-          : null,
+        dessert ? { dessert, origin: thumbnailRect(triggers.current.get(dessert.id)) } : null,
       );
     };
     window.addEventListener("popstate", restore);
@@ -255,10 +250,7 @@ export const DessertCatalog = ({
       },
       "",
     );
-    setPresentation({
-      dessert,
-      origin: trigger.querySelector("img")?.getBoundingClientRect(),
-    });
+    setPresentation({ dessert, origin: thumbnailRect(trigger) });
   };
 
   const close = () => {

@@ -179,13 +179,14 @@ const PdfPreview = ({
           key={attempt}
           className="sweeto-pdf"
           title={label}
+          inert={status === "loading"}
           src={src}
           onLoad={() => setStatus((previous) => (previous === "error" ? previous : "ready"))}
           onError={() => setStatus("error")}
         />
       )}
       {status === "loading" && (
-        <p className="sweeto-reader-pdf-loading" role="status">
+        <p className="sweeto-reader-document-loading" role="status">
           {strings.pdfLoading}
         </p>
       )}
@@ -337,19 +338,18 @@ const MenuDocument = ({
               onDoubleClick={toggleZoom}
             />
           </div>
-          {status !== "ready" && (
+          {status === "loading" && (
+            <p className="sweeto-reader-document-loading" role="status">
+              {strings.loading}
+            </p>
+          )}
+          {status === "error" && (
             <div className="sweeto-reader-state">
-              {status === "loading" ? (
-                <p role="status">{strings.loading}</p>
-              ) : (
-                <>
-                  <p role="alert">{strings.unavailable}</p>
-                  <button className="sweeto-reader-retry" type="button" onClick={retryImage}>
-                    {strings.retry}
-                  </button>
-                  {pdf && <PdfLink source={pdf} strings={strings} />}
-                </>
-              )}
+              <p role="alert">{strings.unavailable}</p>
+              <button className="sweeto-reader-retry" type="button" onClick={retryImage}>
+                {strings.retry}
+              </button>
+              {pdf && <PdfLink source={pdf} strings={strings} />}
             </div>
           )}
         </div>

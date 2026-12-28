@@ -38,6 +38,11 @@ struct VenueGuestPalette {
   var line: Color { isSweeto ? Papu.line : Color(hex: "E6D8C1") }
   var onAccent: Color { readable(theme?.accent, preferred: theme?.ink, fallback: ink) }
   var actionCorner: CGFloat { isSweeto ? 24 : 16 }
+  var loadingVenue: String {
+    language.text(
+      "Wczytywanie lokalu…", "Loading venue…", "Загрузка заведения…",
+      "Завантажуємо заклад…", "جارٍ تحميل بيانات المكان…")
+  }
 
   func display(_ style: Font.TextStyle) -> Font {
     let size: CGFloat =
@@ -73,14 +78,14 @@ struct PapupayGuestView: View {
   @State private var link: VenueGuestLink? = VenueGuestLink.lastOpened
   @State private var homeStamps: VenueLoyaltyCard?
   @State private var homeStampsAreSaved = false
+  // A pending or failed read is not an empty card.
+  @State private var homeStampState = HomeStampState.loading
   @State private var ticketPull: CGFloat = 0
-  @State private var showLaunchHandoff = true
-  /// When the launch animation started, so a venue link arriving mid-way doesn't restart its clock.
-  @State private var launchStarted: ContinuousClock.Instant?
   @State private var config: VenueGuestConfig?
   @State private var configFailed = false
   @State private var stampArtwork: (url: URL, image: Image)?
   @State private var badLink = false
+  @State private var waitingForInvocation = Self.isAppClip
   @State private var walletRecovery: VenueWalletRecovery?
   @State private var membershipRevision = UUID()
   @State private var wifiBusy = false
@@ -171,14 +176,6 @@ struct PapupayGuestView: View {
     }
     .tint(palette.ink)
     .preferredColorScheme(path.isEmpty ? .dark : .light)
-    .overlay {
-      // Only a cold launch gets the intro. Loading the venue happens concurrently.
-      if showLaunchHandoff {
-        PapuLaunchHandoff()
-          .environment(\.layoutDirection, .leftToRight)
-          .transition(.opacity)
-      }
-    }
     .environment(\.locale, Locale(identifier: language.rawValue))
     .environment(\.layoutDirection, language == .ar ? .rightToLeft : .leftToRight)
     .onChange(of: path) { _, screens in
@@ -190,9 +187,21 @@ struct PapupayGuestView: View {
     }
     .onOpenURL(perform: follow)
     .onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
-      if let url = activity.webpageURL { follow(url) }
+      if let url = activity.webpageURL {
+        follow(url)
+      } else {
+        waitingForInvocation = false
+        badLink = true
+      }
     }
-    .task(id: LaunchStage(active: scenePhase == .active, venue: link?.slug)) {
+    // A cold App Clip can become active before iOS delivers the invocation URL.
+    // Only the missing-link fallback waits. A valid link starts loading immediately.
+    .task(id: scenePhase == .active && link == nil && waitingForInvocation) {
+      guard scenePhase == .active, link == nil, waitingForInvocation else { return }
+      do { try await Task.sleep(for: .seconds(2)) } catch { return }
+      if !Task.isCancelled, link == nil { waitingForInvocation = false }
+    }
+    .task(id: scenePhase == .active ? link : nil) {
       if scenePhase == .active { await load() }
     }
     // Load once per venue, regardless of how many stamps the guest has collected.
@@ -203,16 +212,9 @@ struct PapupayGuestView: View {
       else { return }
       stampArtwork = (url, Image(uiImage: image))
     }
-    .task(id: LaunchStage(active: scenePhase == .active, venue: link?.slug)) {
-      guard scenePhase == .active, showLaunchHandoff else { return }
-      let started = launchStarted ?? .now
-      launchStarted = started
-      // Without a venue link (a fresh full app) the animation plays once, then the scan prompt shows.
-      let length: Duration = .milliseconds(reduceMotion ? 230 : 1050)
-      do { try await Task.sleep(until: started + length) } catch { return }
-      withAnimation(.easeOut(duration: 0.16)) { showLaunchHandoff = false }
+    .task(id: path.isEmpty && scenePhase == .active && !configFailed ? link : nil) {
+      await refreshHomeStamps()
     }
-    .task(id: path.isEmpty && scenePhase == .active ? link : nil) { await refreshHomeStamps() }
     .alert(
       t(
         "Sprawdź kod", "Check your QR code", "Проверьте QR-код", "Перевірте QR-код",
@@ -246,7 +248,11 @@ struct PapupayGuestView: View {
       if available(screen) {
         destination(screen)
       } else if config == nil && !configFailed {
-        ProgressView()
+        if screen == .menu {
+          VenueMenuSkeleton(palette: palette)
+        } else {
+          VenueFeatureSkeleton(palette: palette)
+        }
       } else {
         Color.clear.onAppear { popGuestScreen() }
       }
@@ -257,7 +263,10 @@ struct PapupayGuestView: View {
   }
 
   @ViewBuilder private var destinationIdentity: some View {
-    if isSweeto {
+    if config == nil && !configFailed {
+      Capsule().fill(palette.ink.opacity(0.1))
+        .frame(width: 86, height: 17).accessibilityHidden(true)
+    } else if isSweeto {
       VenueIdentityMark(
         name: venueName, isSweeto: true, logo: venueLogo(onPhoto: false), ink: palette.ink,
         width: dynamicTypeSize.isAccessibilitySize ? 83 : 113
@@ -354,10 +363,10 @@ struct PapupayGuestView: View {
   }
 
   @ViewBuilder private var home: some View {
-    if config != nil {
+    if config != nil || (!configFailed && (link != nil || waitingForInvocation)) {
       VenueHome(
-        palette: palette, hasPhoto: venueCover != nil, hasMenu: hasMenu,
-        stamps: homeStamps,
+        palette: palette, loading: config == nil, hasPhoto: venueCover != nil, hasMenu: hasMenu,
+        stamps: homeStamps, stampState: homeStampState,
         goal: config?.loyalty?.stampsRequired,
         programUnavailable: programUnavailable, caption: ticketCaption,
         hasLoyalty: hasLoyalty, hasWifi: hasWifi, portal: portal, hasFeedback: hasFeedback,
@@ -380,7 +389,12 @@ struct PapupayGuestView: View {
 
   private var heroHeader: some View {
     HStack(spacing: 8) {
-      homeVenueIdentity
+      if config == nil {
+        Capsule().fill(palette.frosting.opacity(0.16))
+          .frame(width: 132, height: 22).accessibilityHidden(true)
+      } else {
+        homeVenueIdentity
+      }
       Spacer(minLength: 0)
       if let url = config?.instagramURL, let handle = config?.instagram {
         Link(destination: url) {
@@ -406,7 +420,7 @@ struct PapupayGuestView: View {
   private var venuePhotograph: some View {
     GeometryReader { frame in
       GuestCoverArt(
-        palette: palette, remotePhoto: venueCover,
+        palette: palette, remotePhoto: venueCover, loading: config == nil,
         cutout: config?.bannerMode == "cutout"
       )
       .frame(width: frame.size.width, height: frame.size.height)
@@ -462,35 +476,26 @@ struct PapupayGuestView: View {
                 "Spróbuj ponownie", "Try again", "Повторить", "Спробувати ще раз", "حاول مرة أخرى"),
               systemImage: "arrow.clockwise", palette: palette
             ) { Task { await load() } }
-          } else if link != nil || Self.isAppClip {
-            ProgressView(
-              t(
-                "Wczytywanie lokalu…", "Loading venue…", "Загрузка заведения…",
-                "Завантажуємо заклад…", "جارٍ تحميل بيانات المكان…")
-            )
-            .tint(palette.ink)
           }
-          #if !PAPUPAY_APP_CLIP
-            if link == nil {
-              Image(systemName: "qrcode.viewfinder").font(.system(size: 42, weight: .semibold))
-                .accessibilityHidden(true)
-              Text(
-                t(
-                  "Zeskanuj kod lokalu", "Scan the venue code", "Сканируйте код заведения",
-                  "Скануйте код закладу", "امسح رمز المكان")
-              )
-              .font(palette.display(.title)).accessibilityAddTraits(.isHeader)
-              Text(
-                t(
-                  "Otwórz Aparat i zeskanuj kod QR lokalu, aby zobaczyć menu i kartę na pieczątki.",
-                  "Use your iPhone camera to scan a venue’s QR code for its menu and stamp card.",
-                  "Откройте Камеру и отсканируйте QR-код заведения, чтобы увидеть меню и карту отметок.",
-                  "Відкрийте Камеру й відскануйте QR-код закладу, щоб побачити меню та картку зі штампами.",
-                  "امسح رمز QR بكاميرا الآيفون لعرض قائمة الطعام وبطاقة الأختام.")
-              )
-              .foregroundStyle(palette.muted)
-            }
-          #endif
+          if link == nil {
+            Image(systemName: "qrcode.viewfinder").font(.system(size: 42, weight: .semibold))
+              .accessibilityHidden(true)
+            Text(
+              t(
+                "Zeskanuj kod lokalu", "Scan the venue code", "Сканируйте код заведения",
+                "Скануйте код закладу", "امسح رمز المكان")
+            )
+            .font(palette.display(.title)).accessibilityAddTraits(.isHeader)
+            Text(
+              t(
+                "Otwórz Aparat i zeskanuj kod QR lokalu, aby zobaczyć menu i kartę na pieczątki.",
+                "Use your iPhone camera to scan a venue’s QR code for its menu and stamp card.",
+                "Откройте Камеру и отсканируйте QR-код заведения, чтобы увидеть меню и карту отметок.",
+                "Відкрийте Камеру й відскануйте QR-код закладу, щоб побачити меню та картку зі штампами.",
+                "امسح رمز QR بكاميرا الآيفون لعرض قائمة الطعام وبطاقة الأختام.")
+            )
+            .foregroundStyle(palette.muted)
+          }
           privacyLink
         }
         .multilineTextAlignment(.center)
@@ -554,7 +559,14 @@ struct PapupayGuestView: View {
 
   private var homeFooter: some View {
     HStack(spacing: 12) {
-      venueDetails
+      if config == nil {
+        Capsule().fill(palette.ink.opacity(0.095))
+          .frame(maxWidth: 168).frame(height: 12)
+          .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+          .accessibilityHidden(true)
+      } else {
+        venueDetails
+      }
       BrandView(size: 16)
     }
     .frame(maxWidth: .infinity)
@@ -602,21 +614,27 @@ struct PapupayGuestView: View {
   }
 
   @MainActor private func refreshHomeStamps() async {
-    guard path.isEmpty, hasLoyalty, scenePhase == .active else { return }
-    let current = link
+    guard path.isEmpty, hasLoyalty, !configFailed, scenePhase == .active, let current = link else {
+      return
+    }
     if homeStamps == nil, let saved = api.cachedCard() {
       homeStamps = saved
       homeStampsAreSaved = true
+      homeStampState = .ready
+    } else if homeStampState == .unavailable {
+      homeStampState = .loading
     }
     do {
       let card = try await api.card()
       guard !Task.isCancelled, link == current else { return }
       homeStamps = card.flatMap { $0.goal > 0 ? $0 : nil }
       homeStampsAreSaved = false
+      homeStampState = .ready
     } catch {
       guard !Task.isCancelled, link == current else { return }
       homeStamps = api.cachedCard()
       homeStampsAreSaved = homeStamps != nil
+      homeStampState = homeStamps == nil ? .unavailable : .ready
     }
   }
 
@@ -728,7 +746,6 @@ struct PapupayGuestView: View {
     #endif
   }
 
-  // The App Clip always starts from a venue link, so it waits for it instead of asking for a scan.
   private static var isAppClip: Bool {
     #if PAPUPAY_APP_CLIP
       true
@@ -738,8 +755,8 @@ struct PapupayGuestView: View {
   }
 
   private func follow(_ url: URL) {
+    waitingForInvocation = false
     if let recovery = VenueWalletRecovery(url) {
-      showLaunchHandoff = false
       #if !PAPUPAY_APP_CLIP
         handledInvocation = true
       #endif
@@ -776,6 +793,7 @@ struct PapupayGuestView: View {
       config = nil
       homeStamps = nil
       homeStampsAreSaved = false
+      homeStampState = .loading
       configFailed = false
       wifiDetails = nil
       wifiFailed = false
@@ -790,6 +808,7 @@ struct PapupayGuestView: View {
   @MainActor private func load() async {
     guard link != nil else { return }
     let current = link
+    if config == nil { configFailed = false }
     do {
       let remote = try await api.configuration()
       guard !Task.isCancelled, current == link else { return }
@@ -841,27 +860,27 @@ struct PapupayGuestView: View {
   }
 }
 
-/// What the launch animation waits on: the app being active and the venue its link names.
-private struct LaunchStage: Equatable {
-  let active: Bool
-  let venue: String?
-}
-
 struct VenueIdentityMark: View {
   let name: String
   let isSweeto: Bool
   let logo: URL?
   let ink: Color
   let width: CGFloat
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   var body: some View {
     Group {
       if let logo {
-        AsyncImage(url: logo) { phase in
+        AsyncImage(
+          url: logo,
+          transaction: Transaction(animation: reduceMotion ? nil : .easeOut(duration: 0.18))
+        ) { phase in
           if let image = phase.image {
             image.resizable().scaledToFit().frame(maxWidth: width, maxHeight: 36)
-          } else {
+          } else if phase.error != nil {
             fallbackMark
+          } else {
+            Capsule().fill(ink.opacity(0.16)).frame(maxWidth: width * 0.85).frame(height: 20)
           }
         }
       } else {
@@ -1260,11 +1279,18 @@ struct GuestPaperNavigation: ViewModifier {
 private struct GuestCoverArt: View {
   let palette: VenueGuestPalette
   let remotePhoto: URL?
+  let loading: Bool
   var cutout = false
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
   @ViewBuilder var body: some View {
-    if let remotePhoto {
-      AsyncImage(url: remotePhoto) { phase in
+    if loading {
+      VenuePhotoBackdrop(palette: palette)
+    } else if let remotePhoto {
+      AsyncImage(
+        url: remotePhoto,
+        transaction: Transaction(animation: reduceMotion ? nil : .easeOut(duration: 0.2))
+      ) { phase in
         if let image = phase.image {
           if cutout {
             ZStack {
@@ -1277,8 +1303,10 @@ private struct GuestCoverArt: View {
           } else {
             VenuePhotoCover(palette: palette, photo: image)
           }
-        } else {
+        } else if phase.error != nil {
           fallback
+        } else {
+          VenuePhotoBackdrop(palette: palette)
         }
       }
     } else {

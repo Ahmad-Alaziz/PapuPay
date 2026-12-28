@@ -34,41 +34,6 @@ import class RiveRuntime.Worker
   }
 }
 
-/// Continue from the 96-point mark on the iOS launch screen, then reveal the full lockup.
-struct PapuLaunchHandoff: View {
-  @Environment(\.accessibilityReduceMotion) private var reduceMotion
-  @State private var opened = false
-  @State private var revealed = false
-
-  var body: some View {
-    ZStack {
-      Color("GuestLaunchPaper")
-      if reduceMotion {
-        BrandView(size: 43)
-      } else {
-        PapuWordmark(size: 45)
-          .offset(x: revealed ? 0 : -14, y: revealed ? 0 : 6)
-          .opacity(revealed ? 1 : 0)
-          .mask { Rectangle().scaleEffect(x: revealed ? 1 : 0, anchor: .leading) }
-          .offset(x: 38)
-        PapayaMark()
-          .frame(width: 96, height: 96)
-          .scaleEffect(opened ? 0.74 : 1)
-          .rotationEffect(.degrees(opened ? -8 : 0))
-          .offset(x: opened ? -88 : 0)
-      }
-    }
-    .ignoresSafeArea()
-    .allowsHitTesting(false)
-    .accessibilityHidden(true)
-    .onAppear {
-      guard !reduceMotion else { return }
-      withAnimation(.spring(duration: 0.52, bounce: 0.18).delay(0.08)) { opened = true }
-      withAnimation(.easeOut(duration: 0.38).delay(0.24)) { revealed = true }
-    }
-  }
-}
-
 @MainActor @Observable final class SweetoStampPlayback {
   fileprivate enum Phase {
     case waiting

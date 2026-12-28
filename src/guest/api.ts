@@ -77,8 +77,16 @@ export const isGuestServiceUnavailable = (error: unknown) => {
 };
 
 export const guestRequest = async <T>(path: string, init?: RequestInit): Promise<T> => {
+  // Bound passive reads on weak connections. A timed-out read can offer retry.
+  // Never interrupt a join, redemption or other write with this timer.
+  const caller = init?.signal;
+  const signal =
+    (!init?.method || init.method === "GET") && typeof AbortSignal.any === "function"
+      ? AbortSignal.any([...(caller ? [caller] : []), AbortSignal.timeout(15000)])
+      : caller;
   const response = await fetch(path, {
     ...init,
+    signal,
     credentials: "same-origin",
     cache: "no-store",
   });
