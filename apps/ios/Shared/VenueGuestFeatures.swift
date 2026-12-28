@@ -165,12 +165,13 @@ struct VenueDessertMenu: View {
             t("Alergeny", "Allergens", "Аллергены", "Алергени", "مسببات الحساسية"),
             value: dessert.allergens)
         }
-        if let kcal = dessert.kcal {
+        if let energy = dessert.estimatedEnergy(language) {
           menuFact(
             t(
-              "Wartość energetyczna porcji", "Energy per serving", "Энергетическая ценность порции",
-              "Енергетична цінність порції", "السعرات لكل حصة"),
-            value: "\(kcal) " + t("kcal", "kcal", "ккал", "ккал", "سعرة حرارية"))
+              "Szacunkowa wartość energetyczna porcji", "Estimated calories per serving",
+              "Примерная калорийность порции", "Орієнтовна калорійність порції",
+              "السعرات الحرارية التقديرية لكل حصة"),
+            value: energy)
         }
       }
       .fixedSize(horizontal: false, vertical: true)

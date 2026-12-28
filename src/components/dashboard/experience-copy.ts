@@ -93,6 +93,13 @@ export const experienceCopy = (locale: DashboardLocale) => {
     ),
     name: t("Nazwa", "Name", "Назва", "Название", "الاسم"),
     description: t("Opis", "Description", "Опис", "Описание", "الوصف"),
+    kcal: t(
+      "Szacunkowe kcal na porcję",
+      "Estimated kcal per serving",
+      "Орієнтовна калорійність порції (ккал)",
+      "Примерная калорийность порции (ккал)",
+      "السعرات الحرارية التقديرية لكل حصة",
+    ),
     allergens: t("Alergeny", "Allergens", "Алергени", "Аллергены", "مسببات الحساسية"),
     save: t(
       "Zapisz zmiany",

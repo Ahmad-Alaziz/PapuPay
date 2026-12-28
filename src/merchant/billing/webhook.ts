@@ -109,6 +109,17 @@ export const processBillingEvent = async (
       const current = await stripe.subscriptions.retrieve(subscription);
       const data = subscriptionUpdate(row, current, settings, new Date());
       if (!data) return;
+      // A declined first payment can leave Checkout open for a retry. Keep
+      // its link and attempt until the session actually finishes. An expired
+      // link is replaced under this same lock by openBilling.
+      if (
+        row.checkoutSessionId &&
+        current.id !== row.subscriptionId &&
+        (current.status === "incomplete" || current.status === "incomplete_expired")
+      ) {
+        const session = await stripe.checkout.sessions.retrieve(row.checkoutSessionId);
+        if (session.status !== "complete" || stripeId(session.subscription) !== current.id) return;
+      }
       await tx.venueBilling.update({ where: { venueId }, data });
       await tx.billingEvent.create({ data: { id: event.id, venueId } });
     },

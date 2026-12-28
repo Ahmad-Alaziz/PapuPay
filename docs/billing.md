@@ -13,10 +13,12 @@ Owners open **Billing** under the location they want to pay for. PapuPay uses [S
 
 | Setting                                       | Value                                                             |
 | --------------------------------------------- | ----------------------------------------------------------------- |
-| `STRIPE_SECRET_KEY`                           | Sandbox secret key beginning with `sk_test_`                      |
+| `STRIPE_SECRET_KEY`                           | Sandbox restricted key (`rk_test_`) or secret key (`sk_test_`)    |
 | `STRIPE_WEBHOOK_SECRET`                       | Endpoint or local listener signing secret beginning with `whsec_` |
 | `STRIPE_PRICE_MONTHLY`, `STRIPE_PRICE_ANNUAL` | The two distinct `price_` IDs                                     |
 | `STRIPE_PORTAL_CONFIGURATION`                 | The dedicated `bpc_` ID                                           |
+
+Prefer a [restricted key](https://docs.stripe.com/keys) for the application. It needs to read prices and subscriptions, create customers, create and expire Checkout sessions and create customer portal sessions. Check those operations in the sandbox before creating the equivalent live key. Keep account setup and tax configuration permissions separate.
 
 ## Rehearse without live charges
 

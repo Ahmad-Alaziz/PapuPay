@@ -1,6 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
-import type Stripe from "stripe";
+import Stripe from "stripe";
 import type { Prisma, VenueBilling } from "@/generated/prisma/client";
 import { audit } from "@/merchant/audit";
 import { db } from "@/merchant/db";
@@ -55,7 +55,7 @@ interface Request {
 export const openBilling = async (stripe: Stripe, settings: Settings, request: Request) => {
   const { venueId, organizationId, actorId, email, action, path } = request;
   const returnUrl = settings.origin + path;
-  return db.$transaction(
+  const result = await db.$transaction(
     async (tx) => {
       const row = await lockedBilling(tx, venueId);
       if (row.venue.slug === "demo" || row.venue.organizationId !== organizationId) return null;
@@ -119,12 +119,33 @@ export const openBilling = async (stripe: Stripe, settings: Settings, request: R
             { idempotencyKey: "papupay:customer:" + venueId },
           )
         ).id;
-      const session = await stripe.checkout.sessions.create(
-        checkoutParams(row, action, settings, customer, attempt, returnUrl, new Date()),
-        { idempotencyKey: "papupay:checkout:" + attempt },
-      );
-      if (!session.url || session.status !== "open" || session.livemode !== settings.live) {
-        throw new Error("Checkout unavailable");
+      let session: Stripe.Checkout.Session;
+      try {
+        session = await stripe.checkout.sessions.create(
+          checkoutParams(row, action, settings, customer, attempt, returnUrl, new Date()),
+          { idempotencyKey: "papupay:checkout:" + attempt },
+        );
+        if (!session.url || session.status !== "open" || session.livemode !== settings.live) {
+          throw new Error("Checkout unavailable");
+        }
+      } catch (error) {
+        // Stripe can cache an invalid request (e.g. missing tax origin). Only
+        // retire the key if we know that no session could have been created.
+        const rejected =
+          error instanceof Stripe.errors.StripeInvalidRequestError &&
+          error.statusCode === 400 &&
+          error.rawType === "invalid_request_error" &&
+          error.code !== "idempotency_key_in_use" &&
+          error.headers?.["stripe-should-retry"] !== "true";
+        await tx.venueBilling.update({
+          where: { venueId },
+          data: {
+            customerId: customer,
+            checkoutAttempt: rejected ? randomUUID() : attempt,
+            checkoutSessionId: null,
+          },
+        });
+        return { error };
       }
       await tx.venueBilling.update({
         where: { venueId },
@@ -135,4 +156,7 @@ export const openBilling = async (stripe: Stripe, settings: Settings, request: R
     },
     { timeout: 20_000 },
   );
+  // Commit the customer and retry key before propagating the Stripe failure.
+  if (result !== null && typeof result === "object") throw result.error;
+  return result;
 };

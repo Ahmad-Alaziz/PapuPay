@@ -6,11 +6,12 @@ import { supabaseRootCa } from "../src/merchant/supabase-ca.ts";
 // This release adds columns used by Prisma's default SELECT. Never promote the new
 // server unless the live schema is ready. Preview builds must never migrate a DB.
 if (process.env.VERCEL_ENV === "production") {
-  // Only additive migrations reviewed for compatibility with the running app.
+  // Only migrations reviewed for compatibility with the running app.
   const allowed = new Set([
     "20261217223000_instagram",
     "20261227160000_venue_access",
     "20261227211500_venue_billing",
+    "20261228032000_sweeto_menu_values",
   ]);
   const runtime = new URL(process.env.DATABASE_URL);
   const local = ["127.0.0.1", "localhost", "[::1]"].includes(runtime.hostname);

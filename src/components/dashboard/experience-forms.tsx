@@ -485,11 +485,13 @@ export const MenuEditor = ({
                       onChange={(e) => updateText("description", e.target.value)}
                     />
                   </label>
-                  <div className="grid gap-3 sm:grid-cols-[7rem_1fr]">
+                  <div className="grid items-end gap-3 sm:grid-cols-2">
                     <Field
                       id={row.id + "-kcal"}
-                      label="kcal"
+                      label={t.kcal}
                       type="number"
+                      inputMode="numeric"
+                      className="min-w-0"
                       min={0}
                       max={99999}
                       value={row.kcal ?? ""}
@@ -502,6 +504,7 @@ export const MenuEditor = ({
                     <Field
                       id={row.id + "-allergens"}
                       label={t.allergens}
+                      className="min-w-0"
                       maxLength={300}
                       value={row.allergens}
                       onChange={(e) => change(row.id, { allergens: e.target.value })}

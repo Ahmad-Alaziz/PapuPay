@@ -318,6 +318,11 @@ struct GuestMenuDish: Decodable, Identifiable {
   func price(_ language: GuestLanguage) -> String? {
     priceMinor.flatMap { language.price(minor: $0, currency: currency ?? "PLN") }
   }
+
+  func estimatedEnergy(_ language: GuestLanguage) -> String? {
+    guard let kcal else { return nil }
+    return "≈ \(kcal) " + language.text("kcal", "kcal", "ккал", "ккал", "سعرة حرارية")
+  }
 }
 
 struct GuestMenuSection: Identifiable {

@@ -79,10 +79,10 @@ struct GuestChecks {
     let json = """
       [
         {"id":"a","category":"Kawa","name":"Latte","description":"","allergens":"",
-         "priceMinor":1250,"currency":"PLN","soldOut":true},
+         "priceMinor":1250,"currency":"PLN","soldOut":true,"kcal":130},
         {"id":"b","name":"Herbata","description":"Z cytryną","allergens":""},
         {"id":"c","category":"Kawa","name":"Espresso","description":"","allergens":"",
-         "priceMinor":0,"translations":{"en":{"category":"Coffee","name":"","summary":"","description":""}}}
+         "priceMinor":0,"kcal":0,"translations":{"en":{"category":"Coffee","name":"","summary":"","description":""}}}
       ]
       """
     let dishes = try JSONDecoder().decode([GuestMenuDish].self, from: Data(json.utf8))
@@ -92,6 +92,9 @@ struct GuestChecks {
     precondition(dishes[0].price(.pl)?.contains("12,50") == true && dishes[0].soldOut == true)
     precondition(dishes[1].price(.pl) == nil && dishes[1].soldOut != true)
     precondition(dishes[2].price(.en)?.contains("0.00") == true)
+    precondition(dishes[0].estimatedEnergy(.pl) == "≈ 130 kcal")
+    precondition(dishes[1].estimatedEnergy(.en) == nil)
+    precondition(dishes[2].estimatedEnergy(.uk) == "≈ 0 ккал")
     precondition(GuestMenuSection.group([dishes[1]], language: .pl)[0].title == nil)
     precondition(GuestMenuSection.group([dishes[0]], language: .uk)[0].title == "Kawa")
   }

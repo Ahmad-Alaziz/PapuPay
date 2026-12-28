@@ -89,6 +89,21 @@ describe("PapuPay subscription boundaries", () => {
     expect(stripeSettings({ ...live, VERCEL_ENV: "production" }, origin)?.live).toBe(true);
   });
 
+  it("applies the same deployment restrictions to limited Stripe keys", () => {
+    const sandbox = { ...env, STRIPE_SECRET_KEY: "rk_test_fixture" };
+    const live = { ...env, STRIPE_SECRET_KEY: "rk_live_fixture" };
+    expect(stripeSettings(sandbox, origin)?.live).toBe(false);
+    expect(stripeSettings({ ...sandbox, VERCEL_ENV: "production" }, origin)).toBeNull();
+    expect(stripeSettings(live, origin)).toBeNull();
+    expect(stripeSettings({ ...live, VERCEL_ENV: "production" }, "http://localhost")).toBeNull();
+    expect(stripeSettings({ ...live, VERCEL_ENV: "production" }, origin)?.live).toBe(true);
+    expect(stripeSettings({ ...env, STRIPE_SECRET_KEY: "pk_test_fixture" }, origin)).toBeNull();
+    const temporary = { ...env, STRIPE_SECRET_KEY: "rkcs_test_fixture" };
+    expect(stripeSettings(temporary, origin)?.live).toBe(false);
+    expect(stripeSettings({ ...temporary, VERCEL_ENV: "production" }, origin)).toBeNull();
+    expect(stripeSettings({ ...env, STRIPE_SECRET_KEY: "rkcs_live_fixture" }, origin)).toBeNull();
+  });
+
   it("checks the price, currency, billing period and tax behaviour", () => {
     expect(matchesPlan(price, "month", settings)).toBe(true);
     expect(matchesPlan(price, "year", settings)).toBe(false);

@@ -42,10 +42,29 @@ it("shows the right guest price, availability and category in both languages", (
   expect(en).toContain("Sold out");
 });
 
-it("renders a legacy menu without inventing a price, sold-out state or category", () => {
+it("includes a localized serving estimate in the card and its accessible description", () => {
+  const dish = { ...tea, description: "Herbata z mlekiem", kcal: 225 };
+  const en = renderToStaticMarkup(<MenuList items={[dish]} language="en" />);
+  expect(en).toContain('aria-describedby="tea-summary tea-energy"');
+  expect(en).toContain("Estimated calories per serving");
+  expect(en).toContain("≈");
+  expect(en).toContain("225 kcal");
+  const uk = renderToStaticMarkup(<MenuList items={[dish]} language="uk" />);
+  expect(uk).toContain("225 ккал");
+  const ar = renderToStaticMarkup(<MenuList items={[dish]} language="ar" />);
+  expect(ar).toContain("سعرة حرارية");
+});
+
+it("distinguishes zero calories from missing information even without a summary", () => {
+  const zero = renderToStaticMarkup(<MenuList items={[{ ...legacy, kcal: 0 }]} language="pl" />);
+  expect(zero).toContain('aria-describedby="water-energy"');
+  expect(zero).toContain("0 kcal");
+});
+
+it("renders a legacy menu without inventing a price, calories, sold-out state or category", () => {
   const html = renderToStaticMarkup(<MenuList items={[legacy]} language="pl" />);
   expect(html).toContain("Woda");
-  expect(html).not.toMatch(/papu-menu-meta|<h3/);
+  expect(html).not.toMatch(/papu-menu-meta|<h3|kcal|≈|aria-describedby/);
   const free = renderToStaticMarkup(
     <MenuList items={[{ ...legacy, priceMinor: 0 }]} language="pl" />,
   );

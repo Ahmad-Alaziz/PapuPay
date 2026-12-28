@@ -498,6 +498,9 @@ struct VenueDessertTile: View {
           )
           .tracking(-0.35)
         VenueMenuPrice(dish: dish, palette: palette)
+        if let energy = dish.estimatedEnergy(palette.language) {
+          Text(energy).font(.caption.weight(.medium)).foregroundStyle(palette.muted)
+        }
         if !words.summary.isEmpty {
           Text(words.summary).font(.caption.weight(.medium)).foregroundStyle(palette.muted)
         }

@@ -14,7 +14,7 @@ export const stripeSettings = (env: NodeJS.ProcessEnv = process.env, origin = ap
   } = env;
   if (
     !key ||
-    !/^sk_(live|test)_[a-zA-Z0-9]+$/.test(key) ||
+    !/^(?:(?:sk|rk)_(?:live|test)|rkcs_test)_[a-zA-Z0-9]+$/.test(key) ||
     !secret ||
     !/^whsec_[a-zA-Z0-9]+$/.test(secret) ||
     !month ||
@@ -25,7 +25,7 @@ export const stripeSettings = (env: NodeJS.ProcessEnv = process.env, origin = ap
     !/^bpc_[a-zA-Z0-9]+$/.test(portal)
   )
     return null;
-  const live = key.startsWith("sk_live_");
+  const live = key.includes("_live_");
   if (live && (env.VERCEL_ENV !== "production" || !origin.startsWith("https://"))) return null;
   if (!live && env.VERCEL_ENV === "production") return null;
   return { key, secret, price: { month, year }, portal, live, origin };

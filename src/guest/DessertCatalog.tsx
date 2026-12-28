@@ -9,32 +9,22 @@ const copy = {
   pl: {
     done: "Zamknij",
     polish: "W polskim menu",
-    energy: "Wartość energetyczna porcji",
-    kcal: "kcal",
   },
   ar: {
     done: "إغلاق",
     polish: "الاسم في القائمة البولندية",
-    energy: "السعرات لكل حصة",
-    kcal: "سعرة حرارية",
   },
   en: {
     done: "Close",
     polish: "On the Polish menu",
-    energy: "Energy per serving",
-    kcal: "kcal",
   },
   ru: {
     done: "Закрыть",
     polish: "В польском меню",
-    energy: "Энергетическая ценность порции",
-    kcal: "ккал",
   },
   uk: {
     done: "Закрити",
     polish: "У польському меню",
-    energy: "Енергетична цінність порції",
-    kcal: "ккал",
   },
 };
 
@@ -97,20 +87,18 @@ const liftThumbnail = (dialog: HTMLDialogElement, target: HTMLImageElement, orig
 const DessertDetail = ({
   dessert,
   language,
-  kcal,
   origin,
   onClose,
   returnFocus,
 }: {
   dessert: Dessert;
   language: Language;
-  kcal?: number;
   origin?: DOMRect;
   onClose: () => void;
   returnFocus: () => void;
 }) => {
   const t = copy[language];
-  const { name, description } = localizedDish(dessert, language);
+  const { name, description, energy } = localizedDish(dessert, language);
   const host = useRef<HTMLDialogElement>(null);
   const close = useRef<HTMLButtonElement>(null);
   const focus = useRef(returnFocus);
@@ -197,7 +185,7 @@ const DessertDetail = ({
             · {dessert.allergens}
           </p>
         )}
-        {(language !== "pl" || kcal !== undefined) && (
+        {(language !== "pl" || energy) && (
           <dl className="papu-menu-facts">
             {language !== "pl" && (
               <div>
@@ -205,12 +193,10 @@ const DessertDetail = ({
                 <dd lang="pl">{dessert.name}</dd>
               </div>
             )}
-            {kcal !== undefined && (
+            {energy && (
               <div>
-                <dt>{t.energy}</dt>
-                <dd>
-                  {kcal.toLocaleString(language)} {t.kcal}
-                </dd>
+                <dt>{energy.label}</dt>
+                <dd>{energy.value}</dd>
               </div>
             )}
           </dl>
@@ -308,7 +294,6 @@ export const DessertCatalog = ({
           key={presentation.dessert.id}
           dessert={presentation.dessert}
           language={language}
-          kcal={presentation.dessert.kcal ?? undefined}
           origin={presentation.origin}
           onClose={close}
           returnFocus={() => {

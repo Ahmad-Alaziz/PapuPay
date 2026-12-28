@@ -14,12 +14,23 @@ const soldOut = {
   ar: "نفدت الكمية",
 };
 
+const energyPerServing = {
+  pl: { label: "Szacunkowa wartość energetyczna porcji", unit: "kcal" },
+  en: { label: "Estimated calories per serving", unit: "kcal" },
+  uk: { label: "Орієнтовна калорійність порції", unit: "ккал" },
+  ru: { label: "Примерная калорийность порции", unit: "ккал" },
+  ar: { label: "السعرات الحرارية التقديرية لكل حصة", unit: "سعرة حرارية" },
+};
+
 export const localizedDish = (dish: MenuItem, language: Language) => {
   const text = language === "pl" ? null : dish.translations?.[language];
+  const { label, unit } = energyPerServing[language];
   return {
     name: text?.name || dish.name,
     description: text?.description || dish.description,
     summary: text?.summary || text?.description || dish.summary || dish.description,
+    energy:
+      dish.kcal == null ? null : { label, value: `${dish.kcal.toLocaleString(language)} ${unit}` },
   };
 };
 
@@ -55,7 +66,10 @@ export const MenuList = ({ items, language, heading, register, onOpen }: MenuLis
         {section.heading && <h3 dir="auto">{section.heading}</h3>}
         <ul className="papu-dessert-list" role="list">
           {section.dishes.map((dish) => {
-            const { name, summary } = localizedDish(dish, language);
+            const { name, summary, energy } = localizedDish(dish, language);
+            const descriptionIds = [summary && dish.id + "-summary", energy && dish.id + "-energy"]
+              .filter(Boolean)
+              .join(" ");
             return (
               <li className="papu-dessert-item" key={dish.id}>
                 <button
@@ -63,7 +77,7 @@ export const MenuList = ({ items, language, heading, register, onOpen }: MenuLis
                   type="button"
                   className="papu-menu-open-detail"
                   aria-haspopup="dialog"
-                  aria-describedby={summary ? dish.id + "-summary" : undefined}
+                  aria-describedby={descriptionIds || undefined}
                   aria-labelledby={dish.id + "-title"}
                   onClick={(event) => onOpen?.(dish, event.currentTarget)}
                 >
@@ -89,6 +103,13 @@ export const MenuList = ({ items, language, heading, register, onOpen }: MenuLis
                     {summary && (
                       <span id={dish.id + "-summary"} dir="auto">
                         {summary}
+                      </span>
+                    )}
+                    {energy && (
+                      <span id={dish.id + "-energy"}>
+                        <span className="sweeto-sr-only">{energy.label} </span>
+                        <span aria-hidden="true">≈ </span>
+                        {energy.value}
                       </span>
                     )}
                   </span>

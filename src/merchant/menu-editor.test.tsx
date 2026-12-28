@@ -41,6 +41,7 @@ it("previews prices as typed and saves sold-out status plus translated categorie
   expect(saveMenuItems).not.toHaveBeenCalled();
   field("Price", "12,35");
   field("Currency", "EUR");
+  field("Estimated kcal per serving", "225");
   fireEvent.click(screen.getByRole("switch"));
   const preview = () => JSON.parse(screen.getByTestId("preview").textContent!);
   expect(preview().menuItems[0]).toMatchObject({
@@ -48,10 +49,15 @@ it("previews prices as typed and saves sold-out status plus translated categorie
     currency: "EUR",
     category: "Napoje",
     soldOut: true,
+    kcal: 225,
   });
   click("Add dish");
   field("Name", "Kawa");
   field("Category", "Napoje");
+  field("Estimated kcal per serving", "0");
+  expect(preview().menuItems[1].kcal).toBe(0);
+  field("Estimated kcal per serving", "");
+  expect(preview().menuItems[1].kcal).toBeNull();
   click("en");
   field("Category", "Drinks");
   expect(preview().menuItems[0].translations.en.category).toBe("Drinks");
@@ -61,6 +67,6 @@ it("previews prices as typed and saves sold-out status plus translated categorie
   const [venueId, dishes] = vi.mocked(saveMenuItems).mock.calls[0];
   expect(venueId).toBe("example");
   expect(dishes[0]).not.toHaveProperty("photo");
-  expect(dishes[0]).toMatchObject({ priceMinor: 1235, currency: "EUR", soldOut: true });
-  expect(dishes[1]).toMatchObject({ priceMinor: null, soldOut: false });
+  expect(dishes[0]).toMatchObject({ priceMinor: 1235, currency: "EUR", soldOut: true, kcal: 225 });
+  expect(dishes[1]).toMatchObject({ priceMinor: null, soldOut: false, kcal: null });
 });
