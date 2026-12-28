@@ -29,12 +29,13 @@
   },
   "productPhotography": {
     "source": "https://wolt.com/pl/pol/warsaw/venue/sweeto",
+    "menuUpdate": "28 December 2026. Sweeto's Matylda, chocolate San Sebastian and Chrupiący bowl use the full dimensions of the newly listed portraits, encoded as WebP. The original Forest Cloud photo is still the largest verified copy.",
     "files": {
       "merchant-cover.webp": "https://imageproxy.wolt.com/assets/6ae9efc1573611456e4d17c3?w=800",
-      "matylda.webp": "https://imageproxy.wolt.com/menu/menu-images/6ae09a24d81cde02a5c02af3/63688c24-d6af-11f1-b2d5-be5009f01cdf_3b56097c_ac2d_477f_9711_faa28ac25abf?w=1050",
-      "crunch-bowl.webp": "https://imageproxy.wolt.com/menu/menu-images/6ae09a24d81cde02a5c02af3/636fa716-d6af-11f1-b2d5-be5009f01cdf_5dae31f1_de03_4408_89be_5731b2602f17?w=1050",
+      "matylda.webp": "https://imageproxy.wolt.com/menu/menu-images/6ae09a24d81cde02a5c02af3/f659718e-e41e-11f1-a9e3-3a6b38b8bf32_09db20fa_87af_46a1_ac69_229960388d14",
+      "crunch-bowl.webp": "https://imageproxy.wolt.com/menu/menu-images/6ae09a24d81cde02a5c02af3/f65ee4de-e41e-11f1-a9e3-3a6b38b8bf32_b95deaaf_d62c_4b47_93fe_1a4a669af0cb",
       "forest-cloud.webp": "https://imageproxy.wolt.com/menu/menu-images/6ae09a24d81cde02a5c02af3/636377de-d6af-11f1-b2d5-be5009f01cdf_7e3d36b0_2aeb_4030_9d85_861ec3b4bd6b?w=1050",
-      "san-sebastian.webp": "https://imageproxy.wolt.com/menu/menu-images/6ae09a24d81cde02a5c02af3/636a07fc-d6af-11f1-b2d5-be5009f01cdf_3ef1923d_7d77_48ad_8675_9534d1e5f840?w=1050",
+      "san-sebastian.webp": "https://imageproxy.wolt.com/menu/menu-images/6ae09a24d81cde02a5c02af3/f65ac0d4-e41e-11f1-a9e3-3a6b38b8bf32_a190b034_eab0_40c5_a282_c7a89b2bdb0e",
       "dubai-crepe.webp": "https://imageproxy.wolt.com/menu/menu-images/6ae09a24d81cde02a5c02af3/636b55bc-d6af-11f1-b2d5-be5009f01cdf_66995393_3893_4c20_b153_9961997ba7bc?w=1050"
     }
   },

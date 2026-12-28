@@ -428,7 +428,7 @@
   display: block;
   width: 100%;
   height: auto;
-  aspect-ratio: 1.4;
+  aspect-ratio: 1;
   object-fit: cover;
 }
 
@@ -597,9 +597,13 @@
 
 .papu-menu-detail-photo {
   display: block;
-  width: 100%;
-  height: clamp(96px, 20dvh, 180px);
-  object-fit: cover;
+  /* Portrait and landscape uploads both open at their full aspect ratio. */
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(45dvh, 440px);
+  margin-inline: auto;
+  object-fit: contain;
   border-radius: 12px;
   background: #f5f4f9;
 }

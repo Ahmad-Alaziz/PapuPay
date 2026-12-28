@@ -12,6 +12,7 @@ if (process.env.VERCEL_ENV === "production") {
     "20261227160000_venue_access",
     "20261227211500_venue_billing",
     "20261228032000_sweeto_menu_values",
+    "20261228103100_sweeto_photo_metadata",
   ]);
   const runtime = new URL(process.env.DATABASE_URL);
   const local = ["127.0.0.1", "localhost", "[::1]"].includes(runtime.hostname);

@@ -47,9 +47,8 @@ const liftThumbnail = (dialog: HTMLDialogElement, target: HTMLImageElement, orig
   if (!origin.width || !origin.height || preferences.matches || !target.animate) return;
   const destination = target.getBoundingClientRect();
   if (!destination.width || !destination.height) return;
-  const scale = Math.min(destination.width / origin.width, destination.height / origin.height);
-  const x = destination.left + (destination.width - origin.width * scale) / 2 - origin.left;
-  const y = destination.top + (destination.height - origin.height * scale) / 2 - origin.top;
+  const x = destination.left - origin.left;
+  const y = destination.top - origin.top;
   const clone = document.createElement("img");
   clone.src = target.src;
   clone.alt = "";
@@ -65,8 +64,13 @@ const liftThumbnail = (dialog: HTMLDialogElement, target: HTMLImageElement, orig
   target.style.visibility = "hidden";
   const animation = clone.animate(
     [
-      { transform: "translate(0, 0) scale(1)" },
-      { transform: `translate(${x}px, ${y}px) scale(${scale})` },
+      { transform: "translate(0, 0)", width: `${origin.width}px`, height: `${origin.height}px` },
+      {
+        transform: `translate(${x}px, ${y}px)`,
+        width: `${destination.width}px`,
+        height: `${destination.height}px`,
+        borderRadius: "12px",
+      },
     ],
     { duration: 260, easing: "cubic-bezier(.22,1,.36,1)", fill: "both" },
   );
